@@ -658,6 +658,11 @@ export async function runAll(ctx, hooks) {
       const cfgIt = (S.cfg.iterations || {})[it] || {}, sp0 = itPath(it, "model_scaled", cfgIt.model_scaled);
       if (!(sp0 && await fileIn(sp0)) && !(hooks.hasScaled && hooks.hasScaled())) { needScale = true; log(`${it}: ${T("ss_scaleForced")}`); }
     }
+    if (needScale) {   // Scale needs the static trial's markers: say so here instead of a bare "scale failed" from the engine
+      const st = S.cfg.top.static_trial;
+      if (!st) throw new Error(T("ss_noStaticScale"));
+      if (!await fileIn(sp(`2_experimental/${st}/marker_experimental.trc`))) throw new Error(T("ss_noStaticTrc", { trial: st }));
+    }
     if (needScale) { if (await run("scale", it)) { await hooks.save("scale"); tick(`${it}: scale`); } else throw new Error("scale failed"); }
     else log(`${it}: scale ${T("sq_skipped")} — ${T("ss_usingScaled")}`);
     let calibrated = false;
@@ -894,13 +899,13 @@ export function sessionHTML(ctx) {
     <div class="simOpts" style="margin-top:6px">
       <label class="simOpt">${t("ss_iteration")} <select data-ss-iteration>${opt(S.iterations, S.iteration, t("ss_none"))}</select></label>
       <button type="button" class="ghost" data-ss-itnew>${t("ss_newIteration")}…</button>
-      <label class="simOpt">${t("ss_trial")} <select data-ss-trial>${opt(S.trials, S.trial, t("ss_none"))}</select></label>
     </div>
     ${itForm}
     <div style="margin-top:8px"><span class="sub">${t("ss_runTrials")}</span>
       <div style="display:flex;gap:4px 14px;flex-wrap:wrap;margin-top:4px">${S.trials.filter((x) => x !== top.static_trial).map((x) => `<label class="simOpt" style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" data-ss-tick="${esc(x)}"${!S.pick || S.pick.has(x) ? " checked" : ""}> ${esc(x)}</label>`).join("") || `<span class="sub">—</span>`}</div>
       <label class="simOpt" style="display:inline-flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" data-ss-exportskip${S.exportSkip ? " checked" : ""}> ${t("ss_exportSkip")}</label>
     </div>
+    ${!top.static_trial ? `<p class="note" style="margin:6px 0 0;color:var(--warn,#e0a040)">⚠ ${t("ss_noStaticScale")}</p>` : ""}
     <div style="margin-top:10px"><span class="sub">${t("ss_batchSessions")}</span>
       <a href="#" data-ss-ball="1">${t("sim_all")}</a> · <a href="#" data-ss-ball="0">${t("sim_none")}</a>
       <div style="display:flex;gap:4px 14px;flex-wrap:wrap;margin-top:4px">${(S.all || []).map((k) => `<label class="simOpt" style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" data-ss-bsel="${esc(k)}"${S.batchSel && S.batchSel.has(k) ? " checked" : ""}> ${esc(k)}</label>`).join("")}</div>
@@ -912,6 +917,10 @@ export function sessionHTML(ctx) {
       <button type="button" class="ghost" data-ss-runall${S.busy || !S.iteration ? " disabled" : ""}>${t("ss_runAll")}</button>
       <button type="button" class="ghost" data-ss-figs${S.busy || !S.iteration ? " disabled" : ""}>${t("sq_figs")}</button>
       ${S.msg ? `<span class="sub">${esc(S.msg)}</span>` : ""}
+    </div>
+    <div class="simOpts" style="margin-top:8px">
+      <label class="simOpt">${t("ss_trialStep")} <select data-ss-trial>${opt(S.trials, S.trial, t("ss_none"))}</select></label>
+      <span class="sub">${t("ss_trialStepNote")}</span>
     </div>
     ${S.batchLog && S.batchLog.length ? `<div class="osimLog" style="margin-top:8px">${S.batchLog.map(esc).join("\n")}</div>` : ""}
     ${S.runLog.length ? `<div class="osimLog" style="margin-top:8px">${S.runLog.map(esc).join("\n")}</div>` : ""}` : ""}
