@@ -26,7 +26,7 @@ export const METHODS = [
 // muscle groups, named as the jra_*_contrib.sto columns
 const GROUPS = [
   ["Gluteus_maximus", /^glmax/], ["Gluteus_med+min", /^gl(med|min)/], ["Iliopsoas", /^(iliacus|psoas)/], ["Adductors", /^add|^grac/],
-  ["Hamstrings", /^(bflh|bfsh|semimem|semiten)/], ["Rectus_femoris", /^recfem/], ["Vasti", /^vas/], ["Triceps_surae", /^(gas|soleus)/],
+  ["Hamstrings", /^(bflh|bfsh|semimem|semiten)/], ["Rectus_femoris", /^recfem/], ["Vasti", /^vas/], ["Gastrocnemius", /^gas/], ["Soleus", /^soleus/],
   ["Tibialis_anterior", /^tibant/], ["Other_muscles", /./],
 ];
 const groupOf = (m) => GROUPS.find(([, re]) => re.test(m.replace(/_[rl]$/, "")))[0];
@@ -231,7 +231,7 @@ details.sec>summary{margin:22px 0 4px}details.sec h2{margin:0}
 </main>
 <script>
 let D = ${json};
-const GC = {"Intersegmental":"#b5a07a","Adductors":"#2bb5c4","Gluteus_maximus":"#a464b0","Gluteus_med+min":"#5b8db8","Hamstrings":"#6b2f6e","Iliopsoas":"#e0703a","Rectus_femoris":"#2e6b44","Triceps_surae":"#a51f24","Vasti":"#6abf6a","Tibialis_anterior":"#e8c547","Other_muscles":"#c8c8c8","Reserve_actuators":"#4a4a4a"};
+const GC = {"Intersegmental":"#b5a07a","Adductors":"#2bb5c4","Gluteus_maximus":"#a464b0","Gluteus_med+min":"#5b8db8","Hamstrings":"#6b2f6e","Iliopsoas":"#e0703a","Rectus_femoris":"#2e6b44","Gastrocnemius":"#a51f24","Soleus":"#e8899a","Triceps_surae":"#7a1418","Vasti":"#6abf6a","Tibialis_anterior":"#e8c547","Other_muscles":"#c8c8c8","Reserve_actuators":"#4a4a4a"};
 const ORDER = Object.keys(GC);
 const MC = {so:"#1f77b4", ceinms:"#ff7f0e", moco:"#2ca02c", mew:"#9467bd", cmc:"#8c564b"}, DASH = {so:"solid", ceinms:"dash", moco:"dot", mew:"dashdot", cmc:"longdash"};
 let keys = Object.keys(D.methods).filter((k) => D.methods[k].ok);

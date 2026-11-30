@@ -1,0 +1,21 @@
+/**
+ * summarysrc.js -- where the trial summary page code comes from.
+ *
+ * summaryhtml.js lives in the Python bioscout package (bioscout/plot/summary_web/), the single
+ * source shared with bioscout's own summary.html and live results page. It is loaded from jsDelivr
+ * (GitHub, public repo) the first time a summary is drawn, at the bioscout commit pinned below.
+ *
+ * After pushing a change to summaryhtml.js in bioscout, set BIOSCOUT_REF to that commit (git rev-parse
+ * HEAD in C:\Git\bioscout). A pinned commit never changes under the app; "main" would follow every push
+ * but jsDelivr caches a branch for up to ~12 h.
+ */
+export const BIOSCOUT_REF = "main";
+export const SUMMARY_URL =
+  `https://cdn.jsdelivr.net/gh/basgoncalves/bioscout@${BIOSCOUT_REF}/bioscout/plot/summary_web/summaryhtml.js`;
+
+let mod = null;
+/** -> the summaryhtml.js module ({summaryData, summaryHtml, plotlyInline, METHODS}); cached. */
+export function summaryModule() {
+  if (!mod) mod = import(/* @vite-ignore */ SUMMARY_URL).catch((e) => { mod = null; throw new Error(`summary page code could not be loaded (${SUMMARY_URL}): ${e.message || e}`); });
+  return mod;
+}

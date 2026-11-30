@@ -18,7 +18,7 @@ import { buildSetup, downloadText } from "./simsetup.js";
 import { makeZip } from "./zip.js";
 import { readSto, emgEnvelope, emgColumn } from "./simfigs.js";
 import { readC3d } from "./proc_io.js";
-import { sessionHTML, sessionWire, S as session, openSingleSession, exportC3d, runAll, applySelection, createIteration, iterationDefaults, setStaticTrial, setTrialFlag, trialFlag, setT as sessionT, readActuators, saveActuators, emgMapInfo, saveEmgMap, timeRanges, saveTimeRanges, trialData, eventWindow, setSubject, weightFromStatic, setBodyMass, completeFigures, yamlEmgMap, liveUpdate, runStep } from "./simsession.js";
+import { sessionHTML, sessionWire, S as session, openSingleSession, exportC3d, runAll, applySelection, createIteration, iterationDefaults, setStaticTrial, setTrialFlag, trialFlag, setT as sessionT, readActuators, saveActuators, emgMapInfo, saveEmgMap, timeRanges, saveTimeRanges, trialData, eventWindow, labAxes, setLabAxes, setSubject, weightFromStatic, setBodyMass, completeFigures, yamlEmgMap, liveUpdate, runStep } from "./simsession.js";
 import { quickHTML, quickWire, quickFooterHTML, Q as quick } from "./simquick.js";
 const SETUP_TOOLS = new Set(["scale", "ik", "id", "ma", "so"]);   // steps whose OpenSim setup .xml can be written before running
 const TPL = "./data/opensim/setup_files/";
@@ -152,6 +152,7 @@ function section0(ctx) {
         <label class="simOpt">${esc(t("sim_s0subject"))}<input type="text" data-s0subject value="${esc(top.subject || session.subject || "")}"></label>
         <label class="simOpt">${esc(t("sim_s0session"))}<input type="text" data-s0session value="${esc(session.sessionName || session.session || "")}"></label>
         <label class="simOpt" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" data-s0events${session.useEvents ? " checked" : ""} style="width:auto;margin:0"> ${esc(t("sim_s0events"))}</label>
+        <label class="simOpt" title="${esc(t("sim_s0labNote"))}">${esc(t("sim_s0lab"))}<select data-s0lab>${["zup", "zup_y", "zup_-x", "zup_-y", "yup", "yup_z", "yup_-x", "auto"].map((k) => `<option value="${k}"${labAxes() === k ? " selected" : ""}>${esc(t("sim_lab_" + k))}</option>`).join("")}</select></label>
         <label class="simOpt">${esc(t("sim_s0static"))}<select data-s0static>${opt(session.trials, top.static_trial || "", "–")}</select></label>
         </div>
       <div style="display:flex;justify-content:flex-end;margin:6px 0 -2px"><a href="#" data-yamledit class="sub" style="font-size:12px">${esc(t(yamlOpen ? "sim_yamlClose" : "sim_yamlEdit"))}</a></div>
@@ -587,6 +588,8 @@ function stepWire(box, ctx, hooks) {
     else for (const x of others()) if (trialFlag(x, flag[k]) !== (v === "1")) await setTrialFlag(x, flag[k], v === "1");
   }); }; });
   const ticked = () => new Set([(session.cfg.top || {}).static_trial, ...others().filter((x) => !session.pick || session.pick.has(x)), ...others().filter((x) => trialFlag(x, "calibration"))].filter(Boolean));
+  // lab axes changed: re-export the ticked trials (+ static) so the .trc / grf.mot follow
+  on("[data-s0lab]", "onchange", (e) => busy(async () => { await setLabAxes(e.target.value); await exportC3d(log, { onlyMissing: false, only: ticked() }); await applySelection(hooks); }));
   on("[data-s0events]", "onchange", (e) => busy(async () => { session.useEvents = e.target.checked; for (const x of ticked()) await eventWindow(x, null, log); await applySelection(hooks); }));
   on("[data-s0subject]", "onchange", (e) => busy(async () => { const v = e.target.value.trim().replace(/[^\w.-]+/g, "_"); if (v) { await setSubject(v); session.subject = v; } }));
   on("[data-s0session]", "onchange", (e) => { session.sessionName = e.target.value.trim().replace(/[^\w.-]+/g, "_"); hooks.repaint(); });

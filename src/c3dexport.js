@@ -19,8 +19,49 @@ const norm = (a) => { const n = Math.hypot(...a) || 1; return a.map((v) => v / n
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const mul = (R, v) => [0, 1, 2].map((r) => R[0][r] * v[0] + R[1][r] * v[1] + R[2][r] * v[2]);   // R = [ex, ey, ez] columns
 
-// lab (Z-up) -> OpenSim (Y-up): x -> x, y -> z, z -> -y  (exportC3D._remap_grf_axes default; markers rotate -90 about X)
-const toOsim = (v) => [v[0], v[2], -v[1]];
+/**
+ * Lab -> OpenSim axes. OpenSim: X forward, Y up, Z = X x Y (to the right). A lab is described by which of its
+ * axes points forward (direction of walking) and which points up; the third follows, so it stays a rotation.
+ *   zup      Z up, walking along +X   (Vicon default: x -> x, y -> z, z -> -y, as bioscout's exportC3D)
+ *   zup_y    Z up, walking along +Y
+ *   zup_-x   Z up, walking along -X
+ *   zup_-y   Z up, walking along -Y
+ *   yup      Y up, walking along +X   (no rotation: Qualisys / OptiTrack / Motive exports set up like OpenSim)
+ *   yup_z    Y up, walking along +Z
+ *   yup_-x   Y up, walking along -X
+ *   auto     the up axis from the markers (the axis with the largest head-to-foot spread), forward = the
+ *            first horizontal lab axis (x, else y); decided per file
+ */
+export const LAB_AXES = {
+  "zup": [[1, 0, 0], [0, 0, 1]], "zup_y": [[0, 1, 0], [0, 0, 1]], "zup_-x": [[-1, 0, 0], [0, 0, 1]], "zup_-y": [[0, -1, 0], [0, 0, 1]],
+  "yup": [[1, 0, 0], [0, 1, 0]], "yup_z": [[0, 0, 1], [0, 1, 0]], "yup_-x": [[-1, 0, 0], [0, 1, 0]],
+};
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+export function axesMap(fwd, up) {
+  const r = cross(fwd, up);
+  return (v) => [dot(v, fwd), dot(v, up), dot(v, r)];
+}
+/** "auto": [fwd, up] from the markers -- up = the axis with the largest median per-frame spread, signed so
+ *  markers sit above the floor (median height > 0). */
+export function guessLabAxes(mk) {
+  const names = mk.meta.markers, n = mk.time.length, step = Math.max(1, Math.floor(n / 100));
+  const ext = [[], [], []], pos = [[], [], []];
+  for (let i = 0; i < n; i += step) {
+    const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+    for (const m of names) {
+      const p = ["X", "Y", "Z"].map((a) => mk.cols[`${m} ${a}`][i]);
+      if (!p.every(Number.isFinite)) continue;
+      for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], p[k]); hi[k] = Math.max(hi[k], p[k]); pos[k].push(p[k]); }
+    }
+    if (Number.isFinite(lo[0])) for (let k = 0; k < 3; k++) ext[k].push(hi[k] - lo[k]);
+  }
+  const med = (a) => { const b = a.slice().sort((x, y) => x - y); return b.length ? b[b.length >> 1] : 0; };
+  const e = ext.map(med), k = e.indexOf(Math.max(...e));
+  const up = [0, 0, 0]; up[k] = med(pos[k]) < 0 ? -1 : 1;
+  const fwd = [0, 0, 0]; fwd[k === 0 ? 1 : 0] = 1;
+  return [fwd, up];
+}
+const axisName = (v) => `${v.find((x) => x) < 0 ? "-" : "+"}${"XYZ"[v.findIndex((x) => x)]}`;
 
 const fmt = (v) => (Number.isFinite(v) ? v.toFixed(8) : "nan");
 
@@ -29,10 +70,13 @@ export function c3dEvents(buf, fileName = "") {
   const mk = readC3d(buf, fileName).find((d) => d.meta.markers);
   return (mk && mk.meta.events) || [];
 }
-export function c3dToOpenSim(buf, fileName, { emgPattern = /emg|voltage/i, forceThreshold = 10 } = {}) {
+export function c3dToOpenSim(buf, fileName, { emgPattern = /emg|voltage/i, forceThreshold = 10, lab = "zup", info = null } = {}) {
   const ds = readC3d(buf, fileName);
   const mk = ds.find((d) => d.meta.markers), an = ds.find((d) => d.meta.platesRaw);
   const out = {};
+  const [fwd, up] = lab === "auto" && mk ? guessLabAxes(mk) : (LAB_AXES[lab] || LAB_AXES.zup);
+  const toOsim = axesMap(fwd, up);
+  if (info) { info.forward = axisName(fwd); info.up = axisName(up); }
   // ---- markers -> .trc
   if (mk) {
     const names = mk.meta.markers, n = mk.time.length, rate = mk.fs;

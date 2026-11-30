@@ -17,7 +17,7 @@
  */
 import { c3dToOpenSim, c3dEvents } from "./c3dexport.js";
 import { grfEventsFigure, emgProcessingFigure } from "./simfigs.js";
-import { summaryData, summaryHtml, plotlyInline } from "./summaryhtml.js";
+import { summaryModule } from "./summarysrc.js";   // summaryhtml.js lives in the Python bioscout package
 
 let T = (k) => k;
 export const setT = (t) => { T = t; };
@@ -354,8 +354,9 @@ export async function exportC3d(log, { onlyMissing = true, only = null } = {}) {
     if (onlyMissing && await readFile(S.root, sp(`2_experimental/${stem}/marker_experimental.trc`))) { log(`${stem}: already exported`); continue; }
     const f = await readFile(S.root, `${S.c3dAbs}/${name}`); if (!f) continue;
     log(`${stem}: reading ${(f.size / 1e6).toFixed(1)} MB`);
-    const out = c3dToOpenSim(await f.arrayBuffer(), f.name);
+    const info = {}, out = c3dToOpenSim(await f.arrayBuffer(), f.name, { lab: labAxes(), info });
     for (const [fn, text] of Object.entries(out)) await writeFile(S.root, sp(`2_experimental/${stem}/${fn}`), text);
+    log(`${stem}: lab ${info.forward} forward, ${info.up} up → OpenSim X forward, Y up`);
     log(`${stem}: ${Object.keys(out).join(", ")} → 2_experimental/${stem}`); n++;
     try { const figs = await experimentalFigures(stem); if (figs.length) log(`${stem}: ${figs.join(", ")}`); } catch (e) { log(`${stem}: figures — ${e.message}`); }
     if (S.useEvents) await eventWindow(stem, f, log);
@@ -406,7 +407,7 @@ export async function weightFromStatic() {
   let f = await readFile(S.root, sp(`2_experimental/${st}/grf.mot`));
   if (!f) {   // not exported yet: export just the static trial from the c3d folder
     const c = S.c3ds.find((n) => n.replace(/\.c3d$/i, "") === st), raw = c && S.c3dAbs && await readFile(S.root, `${S.c3dAbs}/${c}`);
-    if (raw) { const out = c3dToOpenSim(await raw.arrayBuffer(), raw.name); for (const [fn, text] of Object.entries(out)) await writeFile(S.root, sp(`2_experimental/${st}/${fn}`), text); }
+    if (raw) { const out = c3dToOpenSim(await raw.arrayBuffer(), raw.name, { lab: labAxes() }); for (const [fn, text] of Object.entries(out)) await writeFile(S.root, sp(`2_experimental/${st}/${fn}`), text); }
     f = await readFile(S.root, sp(`2_experimental/${st}/grf.mot`));
     if (!f) throw new Error(T("ss_noGrf", { trial: st }));
   }
@@ -421,6 +422,11 @@ export async function weightFromStatic() {
 }
 export async function setBodyMass(kg) {
   S.yaml = setTopKey(S.yaml, "body_mass", (+kg).toFixed(2)); await writeFile(S.root, sp("session.yaml"), S.yaml); S.cfg = parseYaml(S.yaml);
+}
+/** How the lab's axes map to OpenSim's (session.yaml lab_axes; c3dexport.LAB_AXES or "auto"; default zup = Vicon). */
+export const labAxes = () => String((S.cfg && S.cfg.top && S.cfg.top.lab_axes) || "zup").replace(/^['"]|['"]$/g, "");
+export async function setLabAxes(v) {
+  S.yaml = setTopKey(S.yaml, "lab_axes", v); await writeFile(S.root, sp("session.yaml"), S.yaml); S.cfg = parseYaml(S.yaml);
 }
 export async function setSubject(name) {
   S.yaml = setTopKey(S.yaml, "subject", name); await writeFile(S.root, sp("session.yaml"), S.yaml); S.cfg = parseYaml(S.yaml);
@@ -718,6 +724,7 @@ export async function trialSummaryData(it, trial) {
   }
   const g = await textIn(sp(`2_experimental/${trial}/grf.mot`)); if (g) files["grf.mot"] = g;
   const e = await textIn(sp(`2_experimental/${trial}/emg.mot`)); if (e) files["emg.mot"] = e;
+  const { summaryData } = await summaryModule();
   const top = (S.cfg && S.cfg.top) || {}, D = summaryData(files, { mass: +top.body_mass || 0, emgMap: yamlEmgMap(S.yaml) });
   const sides = Object.values(yamlEmgMap(S.yaml)).flat().map((m) => (m.match(/_([rl])$/) || [])[1]).filter(Boolean);
   const side = sides.filter((x) => x === "l").length > sides.length / 2 ? "l" : "r";
@@ -741,12 +748,14 @@ export async function liveUpdate(it, trial, { open = false } = {}) {
     live.box = b; live.frame = b.querySelector("iframe");
   }
   const key = `${it}/${trial}`;
+  const { summaryHtml, plotlyInline } = await summaryModule();
   if (live.key !== key) { live.key = key; live.frame.srcdoc = summaryHtml(D, { title: r.title, side: r.side, plotly: await plotlyInline() }); }   // a new trial: a new page
   else live.frame.contentWindow && live.frame.contentWindow.postMessage({ type: "bioscout-summary", D, title: r.title }, "*");
 }
 export async function trialSummary(it, trial) {
   const { D, title, side } = await trialSummaryData(it, trial);
   if (!D) return false;
+  const { summaryHtml, plotlyInline } = await summaryModule();
   const html = summaryHtml(D, { title, side, plotly: await plotlyInline() });
   await writeFile(S.root, `${trialDir(it, trial)}/summary.html`, new Blob([html], { type: "text/html" }));
   return true;
