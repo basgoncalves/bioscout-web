@@ -911,6 +911,7 @@ export function sessionHTML(ctx) {
       <div style="display:flex;gap:4px 14px;flex-wrap:wrap;margin-top:4px">${(S.all || []).map((k) => `<label class="simOpt" style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" data-ss-bsel="${esc(k)}"${S.batchSel && S.batchSel.has(k) ? " checked" : ""}> ${esc(k)}</label>`).join("")}</div>
       <p class="note" style="margin:4px 0 0">${t("ss_batchNote")}</p>
     </div>
+    <p class="note" style="margin:8px 0 0">${t("ss_stepsLine", { steps: STEP_ORDER.filter((x) => !S.skip.has(x)).map((x) => t(`sim_tool_${x}`)).join(" → ") || "—", n: pickedTrials().length })}</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center">
       <button type="button" data-ss-runsel${S.busy || S.batchRun || !S.iteration || !(S.batchSel && S.batchSel.size) ? " disabled" : ""}>${t("ss_runSelected", { n: S.batchSel ? S.batchSel.size : 0 })}</button>
       ${S.busy || S.batchRun ? `<button type="button" class="ghost" data-ss-cancel>${t("sim_cancel")}</button>` : ""}
@@ -918,7 +919,9 @@ export function sessionHTML(ctx) {
       <button type="button" class="ghost" data-ss-figs${S.busy || !S.iteration ? " disabled" : ""}>${t("sq_figs")}</button>
       ${S.msg ? `<span class="sub">${esc(S.msg)}</span>` : ""}
     </div>
-    <div class="simOpts" style="margin-top:8px">
+    <div style="margin-top:14px;padding-top:8px;border-top:1px solid var(--line,#333)"><b>${t("ss_stepHead")}</b>
+      <p class="note" style="margin:2px 0 0">${t("ss_stepHeadNote")}</p></div>
+    <div class="simOpts" style="margin-top:6px">
       <label class="simOpt">${t("ss_trialStep")} <select data-ss-trial>${opt(S.trials, S.trial, t("ss_none"))}</select></label>
       <span class="sub">${t("ss_trialStepNote")}</span>
     </div>
