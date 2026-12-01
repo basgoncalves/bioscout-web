@@ -143,8 +143,7 @@ function section0(ctx) {
   const others = open ? session.trials.filter((x) => x !== top.static_trial) : [];
   const opt = (list, cur, none) => (none != null ? `<option value="">${esc(none)}</option>` : "") + list.map((x) => `<option value="${esc(x)}"${x === cur ? " selected" : ""}>${esc(x)}</option>`).join("");
   return `<details class="simTool${session.exportSkip ? " skipped" : ""}" data-tool="c3d"${ctx.open.has("c3d") || !open ? " open" : ""}>
-    <summary><input type="checkbox" class="simIncl" data-incl0${session.exportSkip ? "" : " checked"} title="${esc(t("sim_inRunAll"))}" aria-label="${esc(t("sim_inRunAll"))}" onclick="event.stopPropagation()"><b>0 · ${esc(t("sim_tool_c3d"))}</b> ${open ? `<span class="simBadge done">${esc(session.name)}</span>` : ""}</summary>
-    <p class="note" style="margin:4px 0 8px">${t("sim_note_c3d")}</p>
+    <summary><input type="checkbox" class="simIncl" data-incl0${session.exportSkip ? "" : " checked"} title="${esc(t("sim_inRunAll"))}" aria-label="${esc(t("sim_inRunAll"))}" onclick="event.stopPropagation()"><b>0 · ${esc(t("sim_tool_c3d"))}</b> ${infoBtn(t("sim_note_c3d"), esc, true)} ${open ? `<span class="simBadge done">${esc(session.name)}</span>` : ""}</summary>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" data-sesspick>${esc(t("sim_pickC3dDir"))}</button><input type="file" webkitdirectory directory multiple data-sessdir hidden>
       <span class="sub">${open ? esc(session.name) : esc(t("sim_noC3dDir"))}</span></div>
     ${open ? `<p class="sub" style="margin:8px 0 0">${esc(t("sim_c3dSummary", { c3d: session.c3ds.length, exp: (session.exported || []).length, it: session.iteration || "–" }))}</p>
@@ -152,7 +151,6 @@ function section0(ctx) {
         <label class="simOpt">${esc(t("sim_s0subject"))}<input type="text" data-s0subject value="${esc(top.subject || session.subject || "")}"></label>
         <label class="simOpt">${esc(t("sim_s0session"))}<input type="text" data-s0session value="${esc(session.sessionName || session.session || "")}"></label>
         <label class="simOpt" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" data-s0events${session.useEvents ? " checked" : ""} style="width:auto;margin:0"> ${esc(t("sim_s0events"))}</label>
-        <label class="simOpt" title="${esc(t("sim_s0labNote"))}">${esc(t("sim_s0lab"))}<select data-s0lab>${["zup", "zup_y", "zup_-x", "zup_-y", "yup", "yup_z", "yup_-x", "auto"].map((k) => `<option value="${k}"${labAxes() === k ? " selected" : ""}>${esc(t("sim_lab_" + k))}</option>`).join("")}</select></label>
         <label class="simOpt">${esc(t("sim_s0static"))}<select data-s0static>${opt(session.trials, top.static_trial || "", "–")}</select></label>
         </div>
       <div style="display:flex;justify-content:flex-end;margin:6px 0 -2px"><a href="#" data-yamledit class="sub" style="font-size:12px">${esc(t(yamlOpen ? "sim_yamlClose" : "sim_yamlEdit"))}</a></div>
@@ -161,7 +159,8 @@ function section0(ctx) {
       ${trialTicks(ctx, "emg", t("sim_emgTrials"), (x) => trialFlag(x, "emg_normalisation"))}
       <div class="simRunRow" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px">
         <button type="button" data-s0convert${session.busy ? " disabled" : ""}>${esc(t("sim_s0convert"))}</button></div>
-      <button type="button" class="ghost" data-crop style="width:100%;margin-top:10px"${session.busy || !others.length ? " disabled" : ""}>✂ ${esc(t("sim_crop_btn"))}</button>` : ""}
+      <div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="ghost" data-crop style="flex:1"${session.busy || !others.length ? " disabled" : ""}>✂ ${esc(t("sim_crop_btn"))}</button>
+        <button type="button" class="ghost" data-viewtr style="flex:1"${session.busy || !others.length ? " disabled" : ""}>👁 ${esc(t("sim_view_btn"))}</button></div>` : ""}
   </details>`;
 }
 /* (i) next to a title or an option: its text in a balloon, shown only when clicked (html: the text is trusted app markup). */
@@ -565,7 +564,14 @@ function stepWire(box, ctx, hooks) {
     await applySelection(hooks);
   });
   on("[data-yamledit]", "onclick", (e) => { if (e) e.preventDefault(); yamlOpen = !yamlOpen; hooks.repaint(); });
-  on("[data-crop]", "onclick", () => cropTrials(ctx, hooks));
+  // Crop / View: convert the ticked trials (+ static) that have no 2_experimental files yet, then open the viewer
+  const ensureExported = async () => {
+    const need = [...ticked()]; let missing = 0;
+    for (const x of need) { const d = await trialData(x).catch(() => ({})); if (!d || !d.trc) missing++; }
+    if (missing) { log(ctx.t("sim_autoConvert", { n: missing })); await exportC3d(log, { onlyMissing: true, only: new Set(need) }); await applySelection(hooks); }
+  };
+  on("[data-crop]", "onclick", () => busy(ensureExported).then(() => cropTrials(ctx, hooks, { log })));
+  on("[data-viewtr]", "onclick", () => busy(ensureExported).then(() => cropTrials(ctx, hooks, { log, view: true })));
   on("[data-yamlsave]", "onclick", () => busy(async () => {
     const txt = box.querySelector("[data-yamltext]").value;
     const w = await (await session.root.getFileHandle("session.yaml", { create: true })).createWritable(); await w.write(txt); await w.close();
@@ -850,7 +856,8 @@ function cropSignals(grfText, emgText) {
 /** Crop trials: one trial at a time in the marker viewer (3D markers + GRF / EMG under them, picked from a
  *  drop-down), Start / End set by slider, click or "start / end = frame"; the trial drop-down moves to another
  *  trial keeping what was set; Save writes every time_range into session.yaml. */
-async function cropTrials(ctx, hooks) {
+const LAB_KEYS = ["zup", "zup_y", "zup_-x", "zup_-y", "yup", "yup_z", "yup_-x", "auto"];
+async function cropTrials(ctx, hooks, { log = () => {}, view = false } = {}) {
   const t = ctx.t, rows = timeRanges();
   if (!rows.length) return;
   const ranges = Object.fromEntries(rows.map((r) => [r.trial, r.range]));
@@ -859,7 +866,17 @@ async function cropTrials(ctx, hooks) {
     const { trc, grf, emg } = await trialData(trial);
     if (!trc) { alert(t("sim_tr_noTrc", { trial })); return; }
     const r = await viewTrc(t, parseTrc(trc), ranges[trial] || [NaN, NaN], null,
-      { signals: cropSignals(grf, emg), signal, trials: rows.map((x) => x.trial), trial, title: `✂ ${t("sim_crop_btn")} · ${trial}`, okLabel: t("sim_crop_save") });
+      { signals: cropSignals(grf, emg), signal, trials: rows.map((x) => x.trial), trial, viewOnly: view,
+        title: `${view ? "👁 " + t("sim_view_btn") : "✂ " + t("sim_crop_btn")} · ${trial}`, okLabel: t("sim_crop_save"),
+        labAxes: { label: t("sim_s0lab"), note: t("sim_s0labNote"), value: labAxes(), options: LAB_KEYS.map((k) => [k, t("sim_lab_" + k)]) } });
+    if (r && r.relabel) {                         // lab axes changed in the window: re-export every trial (+ static) and show this one again
+      signal = r.signal; if (!view) { ranges[trial] = r.whole ? null : [r.t0, r.t1]; changed = true; }
+      await setLabAxes(r.relabel);
+      const all = new Set([(session.cfg.top || {}).static_trial, ...rows.map((x) => x.trial)].filter(Boolean));
+      await exportC3d(log, { onlyMissing: false, only: all }); await applySelection(hooks); hooks.repaint();
+      continue;
+    }
+    if (view) { if (r && r.switchTo) { trial = r.switchTo; signal = r.signal; continue; } return; }
     if (!r) { if (changed && !confirm(t("sim_crop_discard"))) continue; return; }
     ranges[trial] = r.whole ? null : [r.t0, r.t1]; signal = r.signal; changed = true;
     if (r.switchTo) { trial = r.switchTo; continue; }

@@ -117,7 +117,9 @@ export function parseGrfMot(text) {
 
 /** opts (all optional): signals [{key, label, t, series: [{name, y}]}] -- the plot under the markers, picked
  *  from a drop-down (default: the vertical GRF); trials + trial -- a trial drop-down (resolves {switchTo});
- *  signal -- the signal key to start with; okLabel -- the confirm button's text. */
+ *  signal -- the signal key to start with; okLabel -- the confirm button's text;
+ *  labAxes {label, note, value, options: [[key, label]]} -- a lab-axes drop-down (resolves {relabel, switchTo});
+ *  viewOnly -- no crop controls, only Close (resolves null, or {switchTo} / {relabel}). */
 export function viewTrc(t, trc, range, grf = null, opts = {}) {
   const { names, P } = trc, T = trc.t, n = T.length;
   const idx = (time) => { let k = 0; while (k < n - 1 && T[k] < time - 1e-9) k++; return k; };
@@ -160,6 +162,7 @@ export function viewTrc(t, trc, range, grf = null, opts = {}) {
     const f3 = (v) => (+v).toFixed(3);
     const d = dialog(`<div class="tvHead tvCompact"><h3 style="margin:0">${esc(opts.title || t("sim_v_title"))}</h3>
         ${opts.trials && opts.trials.length > 1 ? `<label class="sub">${esc(t("sim_crop_trial"))} <select data-trial>${opts.trials.map((x) => `<option${x === opts.trial ? " selected" : ""}>${esc(x)}</option>`).join("")}</select></label>` : ""}
+        ${opts.labAxes ? `<label class="sub" title="${esc(opts.labAxes.note || "")}">${esc(opts.labAxes.label)} <select data-lab>${opts.labAxes.options.map(([k, l]) => `<option value="${esc(k)}"${k === opts.labAxes.value ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label>` : ""}
         ${sigs.length > 1 ? `<label class="sub">${esc(t("sim_crop_signal"))} <select data-sig>${sigs.map((x, j) => `<option value="${j}"${j === sk ? " selected" : ""}>${esc(x.label)}</option>`).join("")}</select></label>` : ""}
         <label class="sub">${esc(t("sim_v_view"))} <select data-mode>
           <option value="3d">${esc(t("sim_v_3d"))}</option><option value="sag">${esc(t("sim_v_sag"))}</option>
@@ -170,12 +173,13 @@ export function viewTrc(t, trc, range, grf = null, opts = {}) {
         <div class="tvSide tvCompact"><div class="sub">${esc(t("sim_v_markers"))} <a href="#" data-all="1">${esc(t("sim_tw_all"))}</a> · <a href="#" data-all="0">${esc(t("sim_tw_none"))}</a></div>
           <div class="tvList" data-list>${names.map((m) => `<label><input type="checkbox" data-m="${esc(m)}"${on.has(m) ? " checked" : ""}> ${esc(m)}</label>`).join("")}</div></div></div>
       <label class="tvSl"><span>${esc(t("sim_v_frame"))}</span><input type="range" min="0" max="${n - 1}" value="${fr}" data-fr><b data-frt></b></label>
-      <div class="tvCompact" style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:6px">
+      <div class="tvCompact${opts.viewOnly ? " tvViewOnly" : ""}" style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:6px">
+        ${opts.viewOnly ? `<style>.tvViewOnly>label,.tvViewOnly>[data-setS],.tvViewOnly>[data-setE],.tvViewOnly>[data-whole],.tvViewOnly>[data-ok]{display:none!important}</style>` : ""}
         <label class="sub" style="display:flex;gap:4px;align-items:center">${esc(t("sim_v_start"))} <input type="text" inputmode="decimal" data-t0 style="width:76px"> s</label>
         <label class="sub" style="display:flex;gap:4px;align-items:center">${esc(t("sim_v_end"))} <input type="text" inputmode="decimal" data-t1 style="width:76px"> s</label>
         <button type="button" class="ghost" data-setS>${esc(t("sim_crop_setStart"))}</button><button type="button" class="ghost" data-setE>${esc(t("sim_crop_setEnd"))}</button>
         <button type="button" class="ghost" data-whole>${esc(t("sim_tr_whole"))}</button>
-        <span style="flex:1"></span><button type="button" class="ghost" data-x>${esc(t("cancel"))}</button><button type="button" data-ok>${esc(opts.okLabel || t("sim_v_use"))}</button></div>`);
+        <span style="flex:1"></span><button type="button" class="ghost" data-x>${esc(t(opts.viewOnly ? "close" : "cancel"))}</button><button type="button" data-ok>${esc(opts.okLabel || t("sim_v_use"))}</button></div>`);
     const q = (s) => d.querySelector(s), cv = q("[data-c]");
     function path(g, m, a, b, X, Y, proj) {
       g.beginPath(); let pen = false;
@@ -284,6 +288,8 @@ export function viewTrc(t, trc, range, grf = null, opts = {}) {
     q("[data-whole]").onclick = () => { i0 = 0; i1 = n - 1; sel(fr); };
     if (q("[data-sig]")) q("[data-sig]").onchange = (e) => { sk = +e.target.value; draw(); };
     if (q("[data-trial]")) q("[data-trial]").onchange = (e) => { d.close(); resolve(out({ switchTo: e.target.value })); };
+    // lab axes changed: the caller re-exports the trials and reopens this trial
+    if (q("[data-lab]")) q("[data-lab]").onchange = (e) => { d.close(); resolve(out({ relabel: e.target.value, switchTo: opts.trial })); };
     // typed times
     for (const [k, which] of [["[data-t0]", 0], ["[data-t1]", 1]]) q(k).onchange = (e) => {
       const v = parseFloat(String(e.target.value).replace(",", ".")); if (!isFinite(v)) { draw(); return; }
