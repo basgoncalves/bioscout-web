@@ -914,6 +914,7 @@ meta = d[["file", "subject", "group", "condition", "covariate"]].fillna("")
     root.innerHTML = `<div class="card"><div class="labHead"><b style="font-size:16px">${L("title")}</b>
         <button type="button" class="ghost labBackBtn anSmall">${t("labBack")}</button>
         <button type="button" class="ghost labHomeBtn anSmall">${t("labHome")}</button></div>
+      <p data-secinfo hidden>${t("an_info")}</p>
       <div class="anTabs">${tabBtn("basic", L("tabBasic"))}${tabBtn("rel", L("tabRel"))}${tabBtn("stats", L("tabStats"))}${tabBtn("spm", "SPM")}</div>
       ${st.msg ? `<p class="note bad anNote">${esc(st.msg)}</p>` : ""}${st.busy ? `<p class="note">${L("working")}</p>` : ""}</div>
       ${st.tab === "basic" ? `<div id="anBasicHost">${basicHTML(L)}</div>` : st.tab === "rel" ? relHTML() : st.tab === "stats" ? statsHTML() : spmHTML()}`;

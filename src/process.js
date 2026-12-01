@@ -16,6 +16,7 @@
  * Nothing leaves the device: files are read in the browser.
  */
 import { readAny, toCsv } from "./proc_io.js";
+import { docxToHtml, printDocx } from "./docx.js";
 import * as D from "./proc_dsp.js";
 import { writeC3d } from "./c3dwrite.js";
 
@@ -1223,7 +1224,7 @@ export function mountProcess(root, { t, download }) {
     const ds = P.current();
     root.innerHTML = `
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <div class="labHead" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
         <b style="font-size:16px">${t("pr_title")}</b>
         <span style="display:flex;gap:6px">
           ${document.documentElement.dataset.fromSim ? `<button type="button" class="ghost labSimBtn" style="margin:0;width:auto;padding:6px 12px">${t("pr_backSim")}</button>` : ""}
@@ -1233,13 +1234,14 @@ export function mountProcess(root, { t, download }) {
       </div>
       <p class="note" style="margin:4px 0 10px">${t("pr_intro")}</p>
       <label class="prDrop" for="prFiles"><input id="prFiles" type="file" multiple style="display:none"
-        accept=".csv,.txt,.tsv,.mot,.sto,.trc,.c3d,.xlsx,.xlsm,.zip">${t("pr_drop")}</label>
+        accept=".csv,.txt,.tsv,.mot,.sto,.trc,.c3d,.xlsx,.xlsm,.zip,.docx">${t("pr_drop")}</label>
       <label class="ghost prFolderBtn" style="display:inline-block;margin:6px 0 0;cursor:pointer;padding:6px 12px;border:1px solid var(--line);border-radius:8px">📁 ${t("pr_folder")}<input id="prFolder" type="file" webkitdirectory multiple style="display:none"></label>
       ${S.ds.length ? `<div class="prFiles">${S.ds.map((d, i) => `<div class="prFile${i === S.cur ? " sel" : ""}">
         <button type="button" class="ghost" data-use="${i + 1}" style="margin:0;text-align:left">${i + 1} · ${escX(d.name)}
           <span class="sub" style="font-size:15.5px;display:block;margin:0">${d.fs ? `${+d.fs.toFixed(2)} Hz · ` : ""}${d.time.length} ${t("pr_samples")} · ${Object.keys(d.cols).length} ${t("pr_columns")}${d.meta?.noTime ? " · " + t("pr_noTime") : ""}</span></button>
         <button type="button" class="ghost" data-del="${i}" aria-label="${t("pr_remove")}" style="margin:0;width:auto;padding:6px 10px">×</button></div>`).join("")}</div>` : ""}
     </div>
+    ${S.docx ? docCardHTML() : ""}
     ${ds ? plotCardHTML(ds) : ""}
     ${ds ? `<div class="card"><b>${t("pr_tools")}</b><p class="note" style="margin:4px 0 6px">${t("pr_toolsNote")}</p>${toolsHTML(ds)}</div>` : ""}
     ${ds && S.jump && S.jump.file === ds.name ? jumpCardHTML(S.jump) : ""}
@@ -1261,8 +1263,24 @@ export function mountProcess(root, { t, download }) {
     wire(ds);
   }
 
+  /* Word .docx -> preview with typeable form boxes -> print to PDF (src/docx.js) */
+  function docCardHTML() {
+    return `<div class="card prDocCard"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <b>${escX(S.docx.name)}</b>
+      <span style="display:flex;gap:6px"><button type="button" id="prDocPdf" style="margin:0;width:auto;padding:6px 14px">${t("pr_docPdf")}</button>
+      <button type="button" class="ghost" id="prDocClose" style="margin:0;width:auto;padding:6px 12px">${t("pr_docClose")}</button></span></div>
+      <p class="note" style="margin:4px 0 8px">${t("pr_docNote")}${S.docx.fields ? ` (${S.docx.fields})` : ""}</p>
+      <div class="prDocView"><style>${S.docx.css}</style>${S.docx.html}</div></div>`;
+  }
+  async function loadDocx(f) {
+    const r = await docxToHtml(await f.arrayBuffer());
+    S.docx = { name: f.name, html: r.html, css: r.css.replace(/@page[^}]*}/, ""), page: r.css, fields: r.fields.length, vals: {} };
+    say({ ok: true, msg: `${r.fields.length} ${t("pr_docFields")}` }, `load ${f.name}`);
+  }
+
   async function load(files) {
     for (const f of files) {
+      if (/\.docx$/i.test(f.name)) { try { await loadDocx(f); } catch (e) { say({ ok: false, msg: e.message }, `load ${f.name}`); } continue; }
       try {
         const list = await readAny(f); P.add(list);
         // open on something: the first few channels of the new file
@@ -1298,6 +1316,16 @@ export function mountProcess(root, { t, download }) {
   function wire(ds) {
     const q = (s) => root.querySelector(s);
     q("#prFiles").onchange = (e) => load([...e.target.files]);
+    const dv = q(".prDocView");
+    if (dv) {   // keep what was typed across re-renders
+      const v = S.docx.vals;
+      dv.querySelectorAll("input,select").forEach((el) => {
+        if (el.id in v) { if (el.type === "checkbox") el.checked = v[el.id]; else el.value = v[el.id]; }
+        el.oninput = el.onchange = () => { v[el.id] = el.type === "checkbox" ? el.checked : el.value; };
+      });
+      q("#prDocPdf").onclick = () => printDocx(dv.querySelector(".dxDoc"), S.docx.page, S.docx.name.replace(/\.docx$/i, ""));
+      q("#prDocClose").onclick = () => { S.docx = null; render(); };
+    }
     // a whole folder (e.g. one saved by BioFeedback / Record): every data file in it, sub-folders too
     q("#prFolder").onchange = (e) => {
       const fs = [...e.target.files].filter((f) => /\.(csv|txt|tsv|mot|sto|trc|c3d|xlsx|xlsm)$/i.test(f.name) && !/(^|\/)\./.test(f.webkitRelativePath || f.name));

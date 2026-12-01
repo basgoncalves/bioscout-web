@@ -327,6 +327,17 @@ Vicon trial of the same movement go through the same pipeline.
 #### `process.js` · `proc_io.js` · `proc_dsp.js`
 The Process page: reads marker, force-plate, EMG and OpenSim files, filters and plots them.
 
+#### `docx.js`
+Process also opens a Word `.docx`: it is rendered on the device as a page whose form
+fields (legacy text/check boxes, content controls) can be typed into, then printed to
+PDF through the browser. The PDF keeps what was typed but is not itself a fillable form.
+
+#### `secinfo.js`
+Every lab section (Lab demo, Process, Simulate, Visualise, Analysis, BioFeedback,
+Physics) shows its intro behind an (i) next to the title and ends its title card with a
+folded "Data protection" note: everything stays on the device, the only exception
+being the lab engine in Simulate when the person connects to it.
+
 <a id="simtools"></a>
 #### `simtools.js` · `simquick.js` · `simsession.js` · `localengine.js` · `pyosim_worker.js` · `py/pyosim/`
 The Simulate page and its three modes (see [Simulate in the browser](#simulate-in-the-browser)).

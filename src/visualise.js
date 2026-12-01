@@ -508,7 +508,7 @@ export function initVisualise({ host, tr }) {
     const ex = extraFiles(), act = "static_optimisation/StaticOptimization_activation.sto";
     host.innerHTML = `<div class="rmWrap"><div class="rmSide">
       <div class="chips phTabs"><button type="button" class="ghost${S.mode === "session" ? " on" : ""}" data-mode="session">${tr("vi_tSession")}</button><button type="button" class="ghost${S.mode === "single" ? " on" : ""}" data-mode="single">${tr("vi_tSingle")}</button><button type="button" class="ghost${S.mode === "compare" ? " on" : ""}" data-mode="compare">${tr("vi_tCompare")}</button></div>
-      ${controls()}${S.err ? `<p class="warn">${S.err}</p>` : ""}<details class="note"><summary>${tr("vi_about")}</summary>${tr("vi_note")}</details></div>
+      ${controls()}${S.err ? `<p class="warn">${S.err}</p>` : ""}<p data-secinfo hidden>${tr("vi_note")}</p></div>
       ${S.M ? `<div class="rmMain">
       <div class="row bfbRow viBar"><button type="button" id="viPlay" style="width:auto">${tr(S.play ? "ph_pause" : "ph_play")}</button>
         <div class="viSpeed" title="${tr("vi_speed")}"><button type="button" class="ghost" data-sp="-1" aria-label="slower">−</button><b data-spv>${S.speed}×</b><button type="button" class="ghost" data-sp="1" aria-label="faster">+</button></div>

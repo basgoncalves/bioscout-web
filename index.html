@@ -901,6 +901,19 @@ try {
             color:var(--muted); cursor:pointer; font-size:13.5px; }
   .prDrop.over, .prDrop:hover { border-color:var(--accent); color:var(--ink); }
   .prFiles { display:grid; gap:6px; margin-top:10px; }
+  /* (i) next to a lab section's title (src/secinfo.js): the intro shows on hover / focus / tap */
+  .secTitle { display:inline-flex; align-items:center; gap:7px; }
+  .dpBox { margin-top:12px; } .dpBox summary { cursor:pointer; }
+  .secInfo { position:relative; display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px;
+            border:1.5px solid var(--muted); border-radius:50%; color:var(--muted); font:italic 600 12px Georgia, serif; cursor:help; }
+  .secInfo:hover, .secInfo:focus { border-color:var(--accent); color:var(--accent); outline:none; }
+  .secInfoTip { display:none; position:absolute; left:0; top:calc(100% + 8px); z-index:50; width:min(460px, 80vw);
+               padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink);
+               font:normal 400 14px/1.45 system-ui, sans-serif; box-shadow:0 8px 24px rgba(0,0,0,.35); cursor:auto; }
+  .secInfo:hover .secInfoTip, .secInfo:focus .secInfoTip, .secInfo:focus-within .secInfoTip { display:block; }
+  /* Word .docx preview: a white page, scrolls inside the card */
+  .prDocView { max-height:75vh; overflow:auto; background:#8a8d93; border-radius:8px; padding:12px; }
+  .prDocView .dxSheet { box-shadow:0 2px 10px rgba(0,0,0,.35); max-width:100%; }
   .prFile { display:flex; gap:6px; align-items:stretch; }
   .prFile > button:first-child { flex:1; }
   .prFile.sel > button:first-child { border-color:var(--accent); outline:1px solid var(--accent); }
@@ -2330,8 +2343,8 @@ try {
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V2";
-window.BUILD = 196;
-window.BUILD_AT = "2026-12-01 16:11";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 197;
+window.BUILD_AT = "2026-12-01 16:24";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -2470,6 +2483,8 @@ import { photoId, putPhoto, getPhoto, delPhoto, shrink } from "./src/media.js";
 import { t as tr, getLang, setLang, LANGUAGES, termsAccepted, acceptTerms } from "./src/i18n.js";
 import { initBiofeedback } from "./src/biofeedback.js";
 import { initPhysics } from "./src/physics.js";
+import { mountSecInfo } from "./src/secinfo.js";
+mountSecInfo();   // (i) tooltips + folded "Data protection" on every lab section
 import { startPresence } from "./src/presence.js";
 import { createPreview, openReview } from "./src/lmreview.js";
 import { ensembleRep, mergeSides } from "./src/ensemble.js";
