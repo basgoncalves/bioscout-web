@@ -367,7 +367,17 @@ export function printDocx(container, css, title) {
   document.body.appendChild(fr);
   const d = fr.contentDocument;
   d.open();
-  d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>html,body{margin:0;background:#fff}${css}</style></head><body>${clone.outerHTML}</body></html>`);
+  // A page margin of 0 leaves the browser no room for its own print header / footer (date, title, the
+  // app's address, page number). The document's margins come back as a table whose head and foot rows
+  // repeat on every printed page (top / bottom) and as side padding of its one cell.
+  const pm = css.match(/@page\s*{\s*size:\s*([^;]+);\s*margin:\s*(\S+)\s+(\S+)\s+(\S+)\s+([^;\s]+)\s*;/);
+  let body = clone.outerHTML;
+  if (pm) {
+    css = css.replace(/@page[^}]*}/, `@page { size: ${pm[1]}; margin: 0; }`)
+      + `\ntable.dxPg { border-collapse: collapse; width: 100%; } table.dxPg > * > tr > td { padding: 0; } td.dxPgT { height: ${pm[2]}; } td.dxPgB { height: ${pm[4]}; } table.dxPg > tbody > tr > td.dxPgC { padding: 0 ${pm[3]} 0 ${pm[5]}; }`;
+    body = `<table class="dxPg"><thead><tr><td class="dxPgT"></td></tr></thead><tbody><tr><td class="dxPgC">${body}</td></tr></tbody><tfoot><tr><td class="dxPgB"></td></tr></tfoot></table>`;
+  }
+  d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>html,body{margin:0;background:#fff}${css}</style></head><body>${body}</body></html>`);
   d.close();
   const go = () => { try { fr.contentWindow.focus(); fr.contentWindow.print(); } finally { setTimeout(() => fr.remove(), 60000); } };
   const imgs = [...d.images].filter((i) => !i.complete);
