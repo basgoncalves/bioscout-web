@@ -1,7 +1,6 @@
 """Inverse kinematics: weighted least squares on marker positions, frame by frame,
 like OpenSim's InverseKinematicsTool (same task set and setup files)."""
 import os
-import re
 import xml.etree.ElementTree as ET
 import numpy as np
 from scipy.optimize import least_squares
@@ -23,16 +22,19 @@ def read_tasks(path):
     return mk, co
 
 
-def default_weight(name):
-    """Weight of a marker no task set names. The model's torso is one rigid body without a neck or
-    shoulder girdle, so head and shoulder markers move on it (60-100 mm in running) and, at full
-    weight, drag the trunk and pelvis after them: they are tracked lightly. Everything else 1."""
-    n = name.upper()
-    if re.search(r"(^|[LR_])[FB]?HD\d*$|HEAD|FHD|BHD", n):
-        return 0.02
-    if re.search(r"SHO|ACR(?!$)|ACROM", n) and "SACR" not in n:
-        return 0.1
-    return 1.0
+def _starts(model, free, x, lo, hi, n=24, seed=0):
+    """Start poses for the first IK frame: the default pose, then n poses with the rotational
+    coordinates drawn inside their ranges (+-90 deg when unbounded); translations stay at default."""
+    yield x
+    rng = np.random.default_rng(seed)
+    rot = [i for i, c in enumerate(free) if not model.coords[c].translational]
+    for _ in range(n if rot else 0):
+        x0 = x.copy()
+        for i in rot:
+            a = lo[i] if np.isfinite(lo[i]) else -np.pi / 2
+            b = hi[i] if np.isfinite(hi[i]) else np.pi / 2
+            x0[i] = rng.uniform(a, b)
+        yield x0
 
 
 def solve(model, times, markers, marker_w, coord_tasks=None, t_range=None, log=print):
@@ -44,13 +46,13 @@ def solve(model, times, markers, marker_w, coord_tasks=None, t_range=None, log=p
     # shared marker is tracked with weight 1 instead (the task-set weights only where they match)
     if len(names) < 6 or len(names) < 0.5 * len(common):
         log(f"[ik] task set names only {len(names)} of the {len(common)} markers shared by model and .trc; "
-            f"tracking all {len(common)} (task-set weights where named; elsewhere 1, head / shoulder markers light)")
-        marker_w = {n: marker_w.get(n, default_weight(n)) for n in common}
+            f"tracking all {len(common)} (task-set weights where named, 1 elsewhere)")
+        marker_w = {n: marker_w.get(n, 1.0) for n in common}
         names = common
     elif len(common) > len(names):   # markers the placer added from the c3d: track them too, weight 1
         extra = [n for n in common if n not in marker_w]
         log(f"[ik] also tracking {len(extra)} markers not in the task set (weight 1): {' '.join(extra[:15])}")
-        marker_w = {**marker_w, **{n: default_weight(n) for n in extra}}
+        marker_w = {**marker_w, **{n: 1.0 for n in extra}}
         names = names + extra
     missing = [n for n in marker_w if n not in markers or n not in model.markers]
     if len(names) < 6:
@@ -66,7 +68,7 @@ def solve(model, times, markers, marker_w, coord_tasks=None, t_range=None, log=p
     sel = np.ones(len(times), bool)
     if t_range is not None:
         half = 0.5 * np.median(np.diff(times))
-        sel = (times >= t_range[0] - 1e-9) & (times <= t_range[1] + half)
+        sel = (times >= t_range[0] - half) & (times <= t_range[1] + half)   # nearest frame at both ends, as OpenSim
     x = np.array([model.coords[n].default for n in free])
     x = np.clip(x, lo, hi)
     kin = Kinematics(model, names)
@@ -114,8 +116,21 @@ def solve(model, times, markers, marker_w, coord_tasks=None, t_range=None, log=p
                 fun(v)
             return cache["J"]
 
-        sol = least_squares(fun, x, jac=jac, bounds=(lo, hi), method="trf", x_scale="jac",
-                            xtol=1e-6, ftol=1e-6, gtol=1e-6, max_nfev=200 if first else 20)
+        if first:
+            # the first frame decides every later one (each frame starts from the last): from the
+            # default pose alone a swing trial can land in a local minimum (leg39: knee pinned at its
+            # +10 deg limit, 18 cm RMS), so try starts spread over the rotational ranges, keep the best
+            best = None
+            for x0 in _starts(model, free, x, lo, hi):
+                cache.clear()
+                sol = least_squares(fun, x0, jac=jac, bounds=(lo, hi), method="trf", x_scale="jac",
+                                    xtol=1e-6, ftol=1e-6, gtol=1e-6, max_nfev=200)
+                if best is None or sol.cost < best.cost - 1e-12:
+                    best = sol
+            sol = best
+        else:
+            sol = least_squares(fun, x, jac=jac, bounds=(lo, hi), method="trf", x_scale="jac",
+                                xtol=1e-6, ftol=1e-6, gtol=1e-6, max_nfev=20)
         x = sol.x; first = False
         P = kin.markers(x[None])[0]
         d = np.linalg.norm(P - obs, axis=1)
@@ -154,12 +169,8 @@ def run(model_path, trc_path, task_path, out_mot, t_range=None, log=print, marke
         write_mot(allp, ["time"] + list(used), np.column_stack([t, per]), name="Per-marker errors from IK", degrees=False)
     if setup_path:
         write_setup(setup_path, model_path, trc_path, task_path, out_mot, t if len(t) else None)
-    log(f"[ik] {len(t)} frames, {len(used)} markers; RMS error mean {np.nanmean(errs[:,0])*1000:.1f} mm, "
-        f"max {np.nanmax(errs[:,1])*1000:.1f} mm")
-    full = [k for k, n in enumerate(used) if default_weight(n) >= 1.0]
-    if 0 < len(full) < len(used):
-        log(f"[ik] without the lightly tracked head / shoulder markers: RMS {np.sqrt(np.nanmean(per[:, full] ** 2))*1000:.1f} mm "
-            f"over {len(full)} markers")
+    log(f"[ik] {len(t)} frames, {len(used)} markers; RMS error mean {errs[:,0].mean()*1000:.1f} mm, "
+        f"max {errs[:,1].max()*1000:.1f} mm")
     return out_mot, errs
 
 
