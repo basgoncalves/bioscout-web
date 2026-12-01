@@ -277,19 +277,22 @@ export function initVisualise({ host, tr }) {
 
   function controls() {
     const fileIn = ([k, lab, sd]) => `<label class="phSl">${tr(lab)}${sd ? ` — ${tr(sd === "r" ? "vi_right" : "vi_left")}` : ""}<input type="file" accept=".mot,.sto,.txt" data-role="${k}"><small>${single[k] ? single[k].name : ""}</small></label>`;
-    if (S.mode === "single") {                         // grouped like the pipeline: external biomechanics -> muscle analysis -> muscle forces
-      const one = (k, lab) => `<label class="phSl">${tr(lab)}<input type="file" accept=".mot,.sto,.txt" data-role="${k}"><small>${single[k] ? single[k].name : ""}</small></label>`;
-      const maIn = ([k, , sd], j) => `<label class="phSl">${tr(["vi_hip", "vi_knee", "vi_ankle"][Math.floor(j / 2)])} — ${tr(sd === "r" ? "vi_right" : "vi_left")}<input type="file" accept=".mot,.sto,.txt" data-role="${k}"><small>${single[k] ? single[k].name : ""}</small></label>`;
-      const head = (n, key, note) => `<h4 style="margin:14px 0 4px">${n}. ${tr(key)}</h4>${note ? `<p class="sub" style="margin:0 0 6px">${tr(note)}</p>` : ""}`;
-      return `<label class="phSl" style="max-width:220px">${tr("vi_side")}<select data-vs="side"><option value="r"${S.side === "r" ? " selected" : ""}>${tr("vi_right")}</option><option value="l"${S.side === "l" ? " selected" : ""}>${tr("vi_left")}</option></select></label>
-      ${head(1, "vi_secExt")}<div class="phCtl">${one("grf", "vi_fGrf")}${one("ik", "vi_fIK")}${one("ikerr", "vi_fIkErr")}${one("id", "vi_fID")}${one("mk", "vi_fMk")}</div>
-      <div class="phCtl"><label class="phSl">${tr("vi_f3dModel")}<input type="file" accept=".osim" data-osim3d><small>${single.osim ? single.osim.name : ""}</small></label>
-        <label class="phSl">${tr("vi_f3dGeom")}<input type="file" multiple accept=".vtp" data-geom3d><small>${geomFiles.length ? geomFiles.length + " .vtp" : ""}</small></label></div>
-      ${head(2, "vi_secMA", "vi_secMANote")}<div class="viMA">${MA.map(maIn).join("")}</div>
-      ${head(3, "vi_secForce")}<div class="phCtl">${one("force", "vi_fForce")}${one("act", "vi_fAct")}</div>
-      ${head(4, "vi_secJcf", "vi_secJcfNote")}<div class="phCtl">${one("jra", "vi_fJra")}${one("invivo", "vi_fInvivo")}<label class="phSl">${tr("vi_bwN")}<input type="number" min="0" step="1" data-bwn value="${S.bwN || ""}" placeholder="${tr("vi_bwAuto")}"></label></div>
-      ${head(5, "vi_secMore")}<div class="phSl"><span>${tr("vi_fExtras")}</span><input type="file" multiple accept=".mot,.sto,.txt" data-extras><small>${extras.map((fl) => fl.name).join(", ")}</small>
-        ${extras.length ? `<a href="#" data-extrasclr class="sub">${tr("vi_cmpClear")}</a>` : ""}</div>`;
+    if (S.mode === "single") {                         // grouped like the pipeline: external biomechanics -> muscle analysis -> muscle forces -> joint loads
+      const split = (lab) => { const t = tr(lab), m = t.match(/^(.*?)\s*\((.*)\)\s*$/); return m ? [m[1], m[2]] : [t, ""]; };
+      const card = (k, lab, opts = {}) => { const [ttl, hint] = opts.title ? [opts.title, opts.hint || ""] : split(lab), fl = opts.files ? null : single[k], n = opts.files ? opts.files.length : 0, ok = opts.files ? n > 0 : !!fl;
+        return `<label class="viCard${ok ? " ok" : ""}" data-card="${k}"><input type="file" ${opts.multi ? "multiple " : ""}accept="${opts.accept || ".mot,.sto,.txt"}" ${opts.attr || `data-role="${k}"`} hidden>
+          <span class="viCardT">${ok ? "✓ " : ""}${ttl}</span><span class="viCardF">${ok ? (opts.files ? n + " " + (opts.unit || "files") : fl.name) : hint || tr("vi_dropOne")}</span>${ok && !opts.files ? `<a href="#" class="viCardX" data-unset="${k}" title="${tr("vi_cmpClear")}">✕</a>` : ""}</label>`; };
+      const sec = (n, key, body, note) => `<section class="viSec"><h4>${n}. ${tr(key)}</h4>${note ? `<p class="sub">${tr(note)}</p>` : ""}<div class="viCards">${body}</div></section>`;
+      const sd = S.side, maCards = DOFS.map((d, j) => card(`ma_${d}_${sd}`, "", { title: tr(["vi_hip", "vi_knee", "vi_ankle"][j]), hint: `_MuscleAnalysis_MomentArm_${d}_${sd}.sto` })).join("");
+      const nSet = Object.values(single).filter(Boolean).length + geomFiles.length + extras.length;
+      return `<div class="viDrop" data-dropall><b>${tr("vi_dropAll")}</b><span class="sub">${tr("vi_dropAllNote")}</span>${nSet ? `<a href="#" class="sub" data-unsetall>${tr("vi_cmpClear")}</a>` : ""}</div>
+      <label class="phSl" style="max-width:220px">${tr("vi_side")}<select data-vs="side"><option value="r"${sd === "r" ? " selected" : ""}>${tr("vi_right")}</option><option value="l"${sd === "l" ? " selected" : ""}>${tr("vi_left")}</option></select></label>
+      ${sec(1, "vi_secExt", card("ik", "vi_fIK") + card("grf", "vi_fGrf") + card("id", "vi_fID") + card("ikerr", "vi_fIkErr") + card("mk", "vi_fMk")
+        + card("osim", "vi_f3dModel", { accept: ".osim", attr: "data-osim3d" }) + card("geom", "vi_f3dGeom", { accept: ".vtp", multi: true, attr: "data-geom3d", files: geomFiles, unit: ".vtp" }))}
+      ${sec(2, "vi_secMA", maCards, "vi_secMANote")}
+      ${sec(3, "vi_secForce", card("force", "vi_fForce") + card("act", "vi_fAct"))}
+      ${sec(4, "vi_secJcf", card("jra", "vi_fJra") + card("invivo", "vi_fInvivo") + `<label class="viCard"><span class="viCardT">${tr("vi_bwN")}</span><input type="number" min="0" step="1" data-bwn value="${S.bwN || ""}" placeholder="${tr("vi_bwAuto")}" style="margin:4px 0 0"></label>`, "vi_secJcfNote")}
+      ${sec(5, "vi_secMore", card("extras", "vi_fExtras", { title: tr("vi_secMore"), multi: true, attr: "data-extras", files: extras }))}`;
     }
     const it = S.sess ? Object.keys(S.sess.iters) : [], trials = S.sess && S.iter ? S.sess.iters[S.iter] || [] : [];
     const opt = (arr, v) => arr.map((a) => `<option value="${a}"${a === v ? " selected" : ""}>${a}</option>`).join("");
@@ -745,6 +748,9 @@ export function initVisualise({ host, tr }) {
     const vw = e.target.closest("[data-view]"); if (vw && !vw.disabled) { S.view = vw.dataset.view; render(); return; }
     const sb = e.target.closest("[data-src]"); if (sb) { S.src = sb.dataset.src; refresh(); return; }
     const sp = e.target.closest("[data-sp]"); if (sp) { const L = [0.1, 0.25, 0.5, 1, 2, 5], i = Math.max(0, Math.min(L.length - 1, L.indexOf(S.speed) + +sp.dataset.sp)); S.speed = L[i]; host.querySelector("[data-spv]").textContent = S.speed + "×"; return; }
+    const un = e.target.closest("[data-unset]"); if (un) { e.preventDefault(); e.stopPropagation(); const k = un.dataset.unset; delete single[k]; if (k === "osim") M3key = ""; refresh(); return; }
+    if (e.target.closest("[data-unsetall]")) { e.preventDefault(); for (const k of Object.keys(single)) delete single[k]; geomFiles.length = 0; extras.length = 0; S.extra = ""; M3key = ""; refresh(); return; }
+    if (e.target.closest("[data-dropall]") && S.mode === "single") { let inp = host.querySelector("[data-allfiles]"); if (!inp) { inp = document.createElement("input"); inp.type = "file"; inp.multiple = true; inp.hidden = true; inp.dataset.allfiles = "1"; host.appendChild(inp); } inp.click(); return; }
     if (e.target.closest("[data-pickdir]")) { host.querySelector("[data-dir]").click(); return; }
     if (e.target.closest("[data-extrasclr]")) { e.preventDefault(); extras.length = 0; if (!extraFiles().includes(S.extra)) S.extra = ""; refresh(); return; }
     if (e.target.closest("[data-cmppick]")) { host.querySelector("[data-cmpfiles]").click(); return; }
@@ -833,12 +839,46 @@ export function initVisualise({ host, tr }) {
     if (items.length) for (const en of items) await walk(en); else out.push(...[...dt.files].filter((fl) => /\.(mot|sto|csv|osim)$/i.test(fl.name)));
     return out;
   }
+  // individual files: put each file in its slot by its name (OpenSim's default output names)
+  function assignFiles(list) {
+    const RULES = [[/marker_errors/i, "ikerr"], [/marker_locations/i, "mk"], [/StaticOptimization_force/i, "force"], [/StaticOptimization_activation/i, "act"],
+      [/JointReaction|ReactionLoads/i, "jra"], [/invivo|in_vivo|measured/i, "invivo"], [/(^|[_-])grf|ground_reaction/i, "grf"], [/inverse_dynamics|(^|_)id\.sto$/i, "id"],
+      [/(^|_)ik\.mot$|joint_angles|inverse_kinematics|_ik\.(mot|sto)$/i, "ik"]];
+    let sideSeen = null;
+    for (const fl of list) {
+      const n = fl.name;
+      if (/\.osim$/i.test(n)) { single.osim = fl; M3key = ""; continue; }
+      if (/\.vtp$/i.test(n)) { const k = geomFiles.findIndex((x) => x.name === n); k >= 0 ? geomFiles.splice(k, 1, fl) : geomFiles.push(fl); delete GEO[n.toLowerCase()]; M3key = ""; continue; }
+      const ma = n.match(/_(MomentArm|Moment)_(hip_flexion|knee_angle|ankle_angle)_([lr])\b/i);
+      if (ma) { const key = `ma_${ma[2]}_${ma[3]}`; if (!single[key] || /MomentArm/i.test(ma[1])) single[key] = fl; sideSeen = sideSeen || ma[3]; continue; }
+      const r = RULES.find(([re]) => re.test(n)); if (r && !/\.(xml|trc|c3d)$/i.test(n)) { single[r[1]] = fl; continue; }
+      if (/\.(mot|sto|txt)$/i.test(n)) { const k = extras.findIndex((x) => x.name === n); k >= 0 ? extras.splice(k, 1, fl) : extras.push(fl); }
+    }
+    if (sideSeen) S.side = sideSeen;
+    return refresh();
+  }
+  host.addEventListener("dragover", (e) => { if (S.mode !== "single") return; e.preventDefault(); e.dataTransfer.dropEffect = "copy"; host.classList.add("viDrag"); });
+  host.addEventListener("drop", async (e) => { if (S.mode !== "single") return; e.preventDefault(); host.classList.remove("viDrag");
+    const out = []; const items = e.dataTransfer.items ? [...e.dataTransfer.items].map((it) => it.webkitGetAsEntry && it.webkitGetAsEntry()).filter(Boolean) : [];
+    const walk = async (en) => { if (en.isFile) { out.push(await new Promise((ok, no) => en.file(ok, no))); return; } const rd = en.createReader(); for (;;) { const b = await new Promise((ok, no) => rd.readEntries(ok, no)); if (!b.length) break; for (const x of b) await walk(x); } };
+    if (items.length) for (const en of items) await walk(en); else out.push(...e.dataTransfer.files);
+    const card = e.target.closest && e.target.closest("[data-card]"), k = card && card.dataset.card;
+    if (k && out.length === 1 && !["geom", "extras", "osim"].includes(k)) { single[k] = out[0]; return refresh(); }
+    assignFiles(out); });
   host.addEventListener("dragover", (e) => { if (S.mode !== "compare") return; e.preventDefault(); e.dataTransfer.dropEffect = "copy"; host.classList.add("viDrag"); });
   host.addEventListener("dragleave", (e) => { if (!host.contains(e.relatedTarget)) host.classList.remove("viDrag"); });
   host.addEventListener("drop", async (e) => { if (S.mode !== "compare") return; e.preventDefault(); host.classList.remove("viDrag");
     S.err = ""; const list = await dropped(e.dataTransfer); if (!list.length) { S.err = tr("vi_cmpNoFiles"); render(); return; } await addCompareFiles(list); });
   if (!document.getElementById("viDragCss")) { const st = document.createElement("style"); st.id = "viDragCss";
-    st.textContent = ".viDrag .rmSide{outline:2px dashed var(--accent,#4ab3a6);outline-offset:4px;border-radius:12px}"; document.head.appendChild(st); }
+    st.textContent = ".viDrag .rmSide{outline:2px dashed var(--accent,#4ab3a6);outline-offset:4px;border-radius:12px}"
+      + ".viDrop{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;padding:18px 12px;margin:6px 0 14px;border:2px dashed var(--line,#3a4450);border-radius:14px;cursor:pointer;transition:border-color .15s,background .15s}"
+      + ".viDrop:hover,.viDrag .viDrop{border-color:var(--accent,#4ab3a6);background:color-mix(in srgb,var(--accent,#4ab3a6) 8%,transparent)}"
+      + ".viSec{margin:16px 0 4px}.viSec h4{margin:0 0 4px}.viSec>.sub{margin:0 0 8px}"
+      + ".viCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}"
+      + ".viCard{position:relative;display:flex;flex-direction:column;gap:3px;padding:10px 12px;border:1px solid var(--line,#3a4450);border-radius:10px;cursor:pointer;margin:0;min-height:58px;transition:border-color .15s,background .15s}"
+      + ".viCard:hover{border-color:var(--accent,#4ab3a6)}.viCard.ok{border-color:color-mix(in srgb,var(--accent,#4ab3a6) 70%,transparent);background:color-mix(in srgb,var(--accent,#4ab3a6) 10%,transparent)}"
+      + ".viCardT{font-weight:600;font-size:13px}.viCardF{font-size:11.5px;opacity:.7;word-break:break-all}.viCard.ok .viCardF{opacity:.95}"
+      + ".viCardX{position:absolute;top:6px;right:8px;text-decoration:none;opacity:.6;font-size:12px}.viCardX:hover{opacity:1}"; document.head.appendChild(st); }
   let cmpT = 0;
   host.addEventListener("input", (e) => { if ("cmpfilter" in e.target.dataset) { CMP.filter = e.target.value; clearTimeout(cmpT); cmpT = setTimeout(() => { const pos = e.target.selectionStart; render(); const el = host.querySelector("[data-cmpfilter]"); if (el) { el.focus(); el.setSelectionRange(pos, pos); } }, 250); } });
   host.addEventListener("input", (e) => { if ("vfr" in e.target.dataset) { S.fr = +e.target.value; const o = host.querySelector("[data-vv]"); if (o) o.textContent = f(S.M.t[S.fr], 3) + " s"; draw(); } });
@@ -857,6 +897,7 @@ export function initVisualise({ host, tr }) {
     if ("emg" in el.dataset) { S.emgFile = el.value; await loadEmg(); render(); return; }
     if ("extra" in el.dataset) { S.extra = el.value; await loadExtra(); if (S.extra) S.E = null; else await loadEmg(); render(); return; }
     if (el.dataset.role) { single[el.dataset.role] = el.files[0]; return refresh(); }
+    if ("allfiles" in el.dataset) { const l = [...el.files]; el.value = ""; return assignFiles(l); }
     if ("bwn" in el.dataset) { S.bwN = +el.value || 0; draw(); return; }
     if ("osim3d" in el.dataset) { single.osim = el.files[0]; M3key = ""; return refresh(); }
     if ("geom3d" in el.dataset) { for (const fl of el.files) { const k = geomFiles.findIndex((x) => x.name === fl.name); k >= 0 ? geomFiles.splice(k, 1, fl) : geomFiles.push(fl); delete GEO[fl.name.toLowerCase()]; } M3key = ""; return refresh(); }
