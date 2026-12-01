@@ -322,10 +322,19 @@ export async function docxToHtml(buf, { parseXml = (t) => new DOMParser().parseF
   const header = await hf("header"), content = await blocks(kids(body).filter((n) => n.nodeName !== "w:sectPr"), R), footer = await hf("footer");
 
   const font = defRPr ? runCss([defRPr]) : "";
-  const css = `
-@page { size: ${mm(W)} ${mm(H)}; margin: ${mm(m("w:top", 1440))} ${mm(m("w:right", 1440))} ${mm(m("w:bottom", 1440))} ${mm(m("w:left", 1440))}; }
+  // As in Word, the header and footer sit INSIDE the page margins (w:header / w:footer = their distance from
+  // the paper edge) and only push the text when they are taller than the margin. Putting them in the text
+  // flow instead made a one-page form run onto a second page (2026-12-01).
+  const mT = mm(m("w:top", 1440)), mR = mm(m("w:right", 1440)), mB = mm(m("w:bottom", 1440)), mL = mm(m("w:left", 1440)), hD = mm(m("w:header", 708)), fD = mm(m("w:footer", 708));
+  const css = `/*dxpage ${mm(W)} ${mm(H)} ${mT} ${mR} ${mB} ${mL} ${hD} ${fD}*/
+@page { size: ${mm(W)} ${mm(H)}; margin: ${mT} ${mR} ${mB} ${mL}; }
 .dxDoc { font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 11pt; color: #000; background: #fff; line-height: 1.15; ${font} }
-.dxSheet { width: ${mm(W)}; min-height: ${mm(H)}; box-sizing: border-box; padding: ${mm(m("w:top", 1440))} ${mm(m("w:right", 1440))} ${mm(m("w:bottom", 1440))} ${mm(m("w:left", 1440))}; margin: 0 auto; background:#fff; }
+.dxSheet { width: ${mm(W)}; min-height: ${mm(H)}; box-sizing: border-box; padding: 0 ${mR} 0 ${mL}; margin: 0 auto; background:#fff; display: flex; flex-direction: column; }
+.dxDoc .dxHead { flex: none; display: flow-root; box-sizing: border-box; min-height: ${mT}; padding-top: ${hD}; }
+.dxDoc .dxBody { flex: 1 0 auto; }
+.dxDoc .dxFoot { flex: none; box-sizing: border-box; min-height: ${mB}; padding-bottom: ${fD}; display: flex; flex-direction: column; justify-content: flex-end; }
+.dxDoc .dxFoot > div { display: flow-root; }
+.dxDoc .dxHead > :last-child, .dxDoc .dxFoot > div > :last-child { margin-bottom: 0; }
 .dxDoc p, .dxDoc h1, .dxDoc h2, .dxDoc h3, .dxDoc h4, .dxDoc h5, .dxDoc h6 { margin: 0 0 8px; font-size: inherit; }
 .dxDoc h1 { font-size: 1.6em; } .dxDoc h2 { font-size: 1.3em; } .dxDoc h3 { font-size: 1.15em; }
 .dxDoc .dxTab { display: inline-block; width: 4em; }
@@ -336,17 +345,16 @@ export async function docxToHtml(buf, { parseXml = (t) => new DOMParser().parseF
 .dxDoc td p:last-child { margin-bottom: 0; }
 .dxDoc img { max-width: 100%; }
 .dxDoc a { color: #0563c1; }
-.dxDoc .dxHead { overflow: auto; margin-bottom: 8px; } .dxDoc .dxFoot { overflow: auto; margin-top: 16px; }
 .dxDoc input.dxField, .dxDoc select.dxField { font: inherit; color: #000; background: #eef3ff; border: 0; border-bottom: 1px solid #667; padding: 0 3px; min-width: 6ch; max-width: 100%; box-sizing: border-box; }
 .dxDoc input.dxField::placeholder { color: #8a8fa0; }
 .dxDoc input.dxCheck { width: 1em; height: 1em; margin: 0 .25em; vertical-align: -0.1em; }
 @media print {
-  .dxSheet { width: auto; min-height: 0; padding: 0; margin: 0; }
+  .dxSheet { display: block; width: auto; min-height: 0; padding: 0; margin: 0; }
   .dxDoc input.dxField { background: transparent; border-bottom: 0; }
   .dxDoc input.dxField:placeholder-shown { border-bottom: 1px dotted #999; }
   .dxDoc input.dxField::placeholder { color: transparent; }
 }`;
-  const html = `<div class="dxDoc"><div class="dxSheet">${header ? `<div class="dxHead">${header}</div>` : ""}${content}${footer ? `<div class="dxFoot">${footer}</div>` : ""}</div></div>`;
+  const html = `<div class="dxDoc"><div class="dxSheet"><div class="dxHead">${header}</div><div class="dxBody">${content}</div><div class="dxFoot"><div>${footer}</div></div></div></div>`;
   return { html, css, fields };
 }
 
@@ -368,18 +376,28 @@ export function printDocx(container, css, title) {
   const d = fr.contentDocument;
   d.open();
   // A page margin of 0 leaves the browser no room for its own print header / footer (date, title, the
-  // app's address, page number). The document's margins come back as a table whose head and foot rows
-  // repeat on every printed page (top / bottom) and as side padding of its one cell.
-  const pm = css.match(/@page\s*{\s*size:\s*([^;]+);\s*margin:\s*(\S+)\s+(\S+)\s+(\S+)\s+([^;\s]+)\s*;/);
+  // app's address, page number). The page is rebuilt as in Word instead: a table whose head row (the
+  // document's header, inside the top margin) repeats on every printed page, the text in its one body
+  // cell, and the footer fixed to the bottom of every page, with a foot row keeping the text clear of it.
+  const pm = css.match(/\/\*dxpage (\S+) (\S+) (\S+) (\S+) (\S+) (\S+) (\S+) (\S+)\*\//);
   let body = clone.outerHTML;
   if (pm) {
-    css = css.replace(/@page[^}]*}/, `@page { size: ${pm[1]}; margin: 0; }`)
-      + `\ntable.dxPg { border-collapse: collapse; width: 100%; } table.dxPg > * > tr > td { padding: 0; } td.dxPgT { height: ${pm[2]}; } td.dxPgB { height: ${pm[4]}; } table.dxPg > tbody > tr > td.dxPgC { padding: 0 ${pm[3]} 0 ${pm[5]}; }`;
-    body = `<table class="dxPg"><thead><tr><td class="dxPgT"></td></tr></thead><tbody><tr><td class="dxPgC">${body}</td></tr></tbody><tfoot><tr><td class="dxPgB"></td></tr></tfoot></table>`;
+    const [, pW, pH, , pR, pB, pL] = pm, head = clone.querySelector(".dxHead"), foot = clone.querySelector(".dxFoot");
+    if (head) head.remove(); if (foot) foot.remove();
+    css = css.replace(/@page[^}]*}/, `@page { size: ${pW} ${pH}; margin: 0; }`)
+      + `\ntable.dxPg { border-collapse: collapse; width: ${pW}; } table.dxPg > * > tr > td { padding: 0 ${pR} 0 ${pL}; } td.dxPgB { height: ${pB}; }`
+      + `\n.dxPgFoot { position: fixed; left: 0; bottom: 0; width: ${pW}; box-sizing: border-box; padding: 0 ${pR} 0 ${pL}; }`
+      + `\n.dxPg .dxSheet { display: block; width: auto; min-height: 0; padding: 0; margin: 0; }`;
+    body = `<table class="dxPg"><thead><tr><td><div class="dxDoc">${head ? head.outerHTML : ""}</div></td></tr></thead><tbody><tr><td>${clone.outerHTML}</td></tr></tbody><tfoot><tr><td class="dxPgB"></td></tr></tfoot></table>`
+      + (foot ? `<div class="dxDoc dxPgFoot">${foot.outerHTML}</div>` : "");
+    fr.style.cssText = `position:fixed;left:-20000px;top:0;width:${pW};height:${pH};border:0`;   // real page width, so the footer can be measured
   }
   d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>html,body{margin:0;background:#fff}${css}</style></head><body>${body}</body></html>`);
   d.close();
-  const go = () => { try { fr.contentWindow.focus(); fr.contentWindow.print(); } finally { setTimeout(() => fr.remove(), 60000); } };
+  const go = () => {
+    const pf = d.querySelector(".dxPgFoot"), sp = d.querySelector("td.dxPgB");
+    if (pf && sp && pf.offsetHeight > sp.offsetHeight) sp.style.height = pf.offsetHeight + "px";   // a footer taller than the bottom margin pushes the text up, as in Word
+    try { fr.contentWindow.focus(); fr.contentWindow.print(); } finally { setTimeout(() => fr.remove(), 60000); } };
   const imgs = [...d.images].filter((i) => !i.complete);
   if (!imgs.length) setTimeout(go, 50);
   else Promise.all(imgs.map((i) => new Promise((r) => { i.onload = i.onerror = r; }))).then(go);
