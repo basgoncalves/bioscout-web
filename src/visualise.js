@@ -503,8 +503,8 @@ export function initVisualise({ host, tr }) {
     if (!Number.isFinite(lo)) { lo = -1; hi = 1; }
     lo = Math.min(lo, 0); hi = Math.max(hi, 0); if (hi - lo < 1e-6) hi = lo + 1; const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
     const Y = (v) => y0 + h - h * (v - lo) / (hi - lo);
-    c.font = "11px system-ui"; c.fillStyle = ser[0].col || css("--muted");
-    for (const v of [hi, (hi + lo) / 2, lo]) { const t = f(v, Math.abs(hi - lo) < 5 ? 1 : 0), tw = c.measureText(t).width; c.fillText(t, side < 0 ? x0 - tw - 4 : x0 + w + 4, Math.min(y0 + h, Math.max(y0 + 10, Y(v) + 4))); }
+    c.font = "13px system-ui"; c.fillStyle = ser[0].col || css("--muted");
+    for (const v of [hi, (hi + lo) / 2, lo]) { const t = f(v, Math.abs(hi - lo) < 5 ? 1 : 0), tw = c.measureText(t).width; c.fillText(t, side < 0 ? x0 - tw - 4 : x0 + w + 4, Math.min(y0 + h, Math.max(y0 + 12, Y(v) + 5))); }
     return Y;
   }
   function panel(c, x0, y0, w, h, title, L, R, fr, stack, N) {
@@ -529,12 +529,12 @@ export function initVisualise({ host, tr }) {
     // hover: remember this panel and its named curves (tooltip shows every curve's value at the hovered frame)
     if (c.canvas._hits) c.canvas._hits.push({ x0, y0, w, h, N, title, ser: [...(L ? L.s : []), ...(R ? R.s : []), ...(stack || [])].filter((q) => q.n && !q.hide) });
     if (title) {                                       // readable title: a solid label in the top-left corner
-      c.font = "bold 13px system-ui"; let tw = c.measureText(title).width + 14; c.font = "11px system-ui";
-      const labs = [L, R].filter((a) => a && a.lab); for (const a of labs) tw += c.measureText(a.lab).width + 12;
-      c.fillStyle = css("--bg") || "#111"; c.globalAlpha = 0.92; c.fillRect(x0 + 1, y0 + 1, tw, 22); c.globalAlpha = 1;
-      c.font = "bold 13px system-ui"; c.fillStyle = css("--ink"); c.fillText(title, x0 + 7, y0 + 16);
-      let tx = x0 + 14 + c.measureText(title).width; c.font = "bold 11px system-ui";
-      for (const a of labs) { c.fillStyle = a.s[0].col; c.fillText(a.lab, tx, y0 + 16); tx += c.measureText(a.lab).width + 12; }
+      c.font = "bold 15px system-ui"; let tw = c.measureText(title).width + 16; c.font = "bold 14px system-ui";
+      const labs = [L, R].filter((a) => a && a.lab); for (const a of labs) tw += c.measureText(a.lab).width + 14;
+      c.fillStyle = css("--bg") || "#111"; c.globalAlpha = 0.92; c.fillRect(x0 + 1, y0 + 1, tw, 26); c.globalAlpha = 1;
+      c.font = "bold 15px system-ui"; c.fillStyle = css("--ink"); c.fillText(title, x0 + 7, y0 + 19);
+      let tx = x0 + 16 + c.measureText(title).width; c.font = "bold 14px system-ui";
+      for (const a of labs) { c.fillStyle = a.s[0].col; c.fillText(a.lab, tx, y0 + 19); tx += c.measureText(a.lab).width + 14; }
     }
   }
   function draw() { drawA(); drawB(); drawJ(); draw3d(); }
@@ -636,11 +636,11 @@ export function initVisualise({ host, tr }) {
           let n = 0, mu = 0, ssr = 0, sst = 0; for (let i = 0; i < N; i++) if (Number.isFinite(iv[i])) { n++; mu += iv[i]; } mu /= n || 1;
           for (let i = 0; i < N; i++) if (Number.isFinite(iv[i])) { ssr += (iv[i] - sm[i]) ** 2; sst += (iv[i] - mu) ** 2; }
           const txt = `${tr("vi_invivo")}: RMSE ${f(Math.sqrt(ssr / (n || 1)), 2)} BW · R² ${f(1 - ssr / (sst || 1), 2)} · ${tr("vi_nowJ")} ${f(sm[fr] - iv[fr], 2)} BW`;
-          c.font = "bold 11px system-ui"; const tw = c.measureText(txt).width + 12;
-          c.fillStyle = css("--bg") || "#111"; c.globalAlpha = 0.92; c.fillRect(px + pw - tw - 2, y0 + 2, tw, 20); c.globalAlpha = 1; c.fillStyle = css("--ink"); c.fillText(txt, px + pw - tw + 4, y0 + 16);
+          c.font = "bold 14px system-ui"; const tw = c.measureText(txt).width + 12;
+          c.fillStyle = css("--bg") || "#111"; c.globalAlpha = 0.92; c.fillRect(px + pw - tw - 2, y0 + 2, tw, 22); c.globalAlpha = 1; c.fillStyle = css("--ink"); c.fillText(txt, px + pw - tw + 4, y0 + 16);
         }
       }
-      c.font = "11px system-ui"; c.fillStyle = mut; c.fillText(`${f(M.t[0], 2)} s`, px, H - 2); const te2 = `${f(M.t[N - 1], 2)} s`; c.fillText(te2, px + pw - c.measureText(te2).width, H - 2);
+      c.font = "13px system-ui"; c.fillStyle = mut; c.fillText(`${f(M.t[0], 2)} s`, px, H - 2); const te2 = `${f(M.t[N - 1], 2)} s`; c.fillText(te2, px + pw - c.measureText(te2).width, H - 2);
       return;
     }
     for (let d = 0; d < 3; d++) {
@@ -655,12 +655,12 @@ export function initVisualise({ host, tr }) {
         for (let i = 0; i < N; i++) if (Number.isFinite(id[i])) { n++; mu += id[i]; } mu /= n || 1;
         for (let i = 0; i < N; i++) if (Number.isFinite(id[i])) { ssr += (id[i] - sum[i]) ** 2; sst += (id[i] - mu) ** 2; }
         const txt = `R² ${f(1 - ssr / (sst || 1), 2)} · RMSE ${f(Math.sqrt(ssr / (n || 1)), 1)} N·m · ${tr("vi_now")} ${f(id[fr] - sum[fr], 1)} N·m`;
-        const y0 = py + d * (jh + gap); c.font = "bold 11px system-ui"; const tw = c.measureText(txt).width + 12;
+        const y0 = py + d * (jh + gap); c.font = "bold 14px system-ui"; const tw = c.measureText(txt).width + 12;
         c.fillStyle = css("--bg") || "#111"; c.globalAlpha = 0.92; c.fillRect(px + pw - tw - 2, y0 + 2, tw, 20); c.globalAlpha = 1;
         c.fillStyle = css("--ink"); c.fillText(txt, px + pw - tw + 4, y0 + 16);
       }
     }
-    c.font = "11px system-ui"; c.fillStyle = mut; c.fillText(`${f(M.t[0], 2)} s`, px, H - 2); const te = `${f(M.t[N - 1], 2)} s`; c.fillText(te, px + pw - c.measureText(te).width, H - 2);
+    c.font = "13px system-ui"; c.fillStyle = mut; c.fillText(`${f(M.t[0], 2)} s`, px, H - 2); const te = `${f(M.t[N - 1], 2)} s`; c.fillText(te, px + pw - c.measureText(te).width, H - 2);
   }
   function drawB() {
     const cv = host.querySelector("#viCvB"), M = S.M; if (!cv || !M) return;
@@ -792,6 +792,35 @@ export function initVisualise({ host, tr }) {
       + (hit.jcfErr && Math.abs(hit.jcfErr[1][i]) > 1e-9 ? `<br>${tr("vi_jcfErr")}: <b>${(hit.jcfErr[0][i] >= hit.jcfErr[1][i] ? "+" : "") + f(100 * (hit.jcfErr[0][i] - hit.jcfErr[1][i]) / hit.jcfErr[1][i], 1)} %</b>` : ""));
   });
   host.addEventListener("mouseleave", (e) => tipAt(e, null));
+  // click or drag on any time-series plot panel: move the time line there (pauses playback)
+  function setFrame(i) {
+    if (!S.M) return; S.fr = Math.max(0, Math.min(S.M.N - 1, i));
+    const sl = host.querySelector("[data-vfr]"), o = host.querySelector("[data-vv]"); if (sl) sl.value = Math.round(S.fr); if (o) o.textContent = f(S.M.t[Math.round(S.fr)], 3) + " s";
+    draw();
+  }
+  function frameAt(e, cv) {
+    if (!cv || !cv._hits || !S.M || cv._cmp) return null;
+    const b = cv.getBoundingClientRect(), mx = e.clientX - b.left, my = e.clientY - b.top;
+    const hit = cv._hits.find((q) => !q.cat && !q.cmp && mx >= q.x0 && mx <= q.x0 + q.w && my >= q.y0 && my <= q.y0 + q.h);
+    return hit ? Math.round((mx - hit.x0) / hit.w * (hit.N - 1)) : null;
+  }
+  let dragCv = null;
+  host.addEventListener("pointerdown", (e) => {
+    const cv = e.target.closest && e.target.closest("canvas"), i = frameAt(e, cv); if (i == null) return;
+    dragCv = cv; cv.setPointerCapture(e.pointerId); play(false); setFrame(i); e.preventDefault();
+  });
+  host.addEventListener("pointermove", (e) => {
+    if (!dragCv) return; const b = dragCv.getBoundingClientRect(), hit = dragCv._hits.find((q) => !q.cat && !q.cmp);
+    if (hit) setFrame(Math.round((e.clientX - b.left - hit.x0) / hit.w * (hit.N - 1)));   // keeps following outside the panel
+  });
+  const endDrag = () => { dragCv = null; };
+  host.addEventListener("pointerup", endDrag); host.addEventListener("pointercancel", endDrag);
+  // spacebar: play / pause while the visualiser is on screen (not while typing in a field)
+  document.addEventListener("keydown", (e) => {
+    if (e.code !== "Space" || e.repeat || !S.M || host.closest(".hidden") || !host.isConnected) return;
+    const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(t.tagName))) return;
+    e.preventDefault(); play(!S.play);
+  });
   // Compare files: drag and drop files (or whole folders: every .mot / .sto inside) anywhere on the panel
   async function dropped(dt) {
     const out = [], items = dt.items ? [...dt.items].map((it) => it.webkitGetAsEntry && it.webkitGetAsEntry()).filter(Boolean) : [];
