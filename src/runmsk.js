@@ -61,7 +61,8 @@ function footAngle(s) {                                // absolute foot angle (d
 }
 
 // ---------- the model ----------
-// q = [hip x, hip y, hip flexion, knee flexion, ankle dorsiflexion] (rad); L = segment lengths
+// q = [hip x, hip y, thigh angle from vertical, knee flexion, ankle dorsiflexion, pelvis tilt (anterior +)] (rad); L = segment lengths.
+// Hip flexion is thigh angle + pelvis tilt (femur relative to pelvis, as OpenSim reports it).
 export function fk(q, L) {
   const ht = q[2], ts = ht - q[3], tf = ts + q[4];
   const dt = [Math.sin(ht), -Math.cos(ht)], pt = [Math.cos(ht), Math.sin(ht)];
@@ -70,18 +71,19 @@ export function fk(q, L) {
   const add = (a, u, k, v = [0, 0], m = 0) => [a[0] + k * u[0] + m * v[0], a[1] + k * u[1] + m * v[1]];
   const hip = [q[0], q[1]], knee = add(hip, dt, L.t), ank = add(knee, ds, L.s);
   const heel = add(ank, df, -0.23 * L.f, nf, -0.3 * L.f), toe = add(heel, df, L.f);
+  const tl = q[5] || 0, rp = (v) => [hip[0] + v[0] * Math.cos(tl) + v[1] * Math.sin(tl), hip[1] - v[0] * Math.sin(tl) + v[1] * Math.cos(tl)];   // anterior tilt tips the pelvis forward
   const mk = {
-    ASI: [hip[0] + 0.09, hip[1] + 0.07], PSI: [hip[0] - 0.08, hip[1] + 0.09],
+    ASI: rp([0.09, 0.07]), PSI: rp([-0.08, 0.09]),
     THI: add(hip, dt, 0.55 * L.t, pt, 0.04), KNE: knee.slice(), TIB: add(knee, ds, 0.5 * L.s, ps, 0.03),
     ANK: ank.slice(), HEE: heel.slice(), TOE: toe.slice(),
   };
-  return { hip, knee, ank, heel, toe, dt, ds, df, nf, pt, ps, mk, ang: [ht, ts, tf] };
+  return { hip, knee, ank, heel, toe, dt, ds, df, nf, pt, ps, mk, ang: [ht, ts, tf], rp };
 }
 export function truth(L = SUBJ) {                      // stance-phase running kinematics, foot rolls heel -> toe
   const HIP = [[0, 28], [0.5, 8], [1, -14]], KNEE = [[0, 18], [0.4, 42], [1, 14]], out = [];
   for (let i = 0; i < N; i++) {
     const s = i / (N - 1), h = crs(HIP, s) * D2R, k = crs(KNEE, s) * D2R, phi = footAngle(s) * D2R;
-    const q = [0, 0, h, k, phi - (h - k)], J = fk(q, L);
+    const q = [0, 0, h, k, phi - (h - k), (10 + 3 * Math.sin(2 * Math.PI * s)) * D2R], J = fk(q, L);   // pelvis ~10° anterior tilt, rocking +-3°
     if (phi > 0) { q[0] = -J.heel[0]; q[1] = -J.heel[1]; } else { q[0] = L.f - J.toe[0]; q[1] = -J.toe[1]; }
     out.push(q);
   }
@@ -97,15 +99,15 @@ export function grf(s, o = {}) {                       // force-plate data: N an
 
 // 1. Scaling: fit pose + three segment scale factors to a static trial, weighted markers
 export function doScale(o) {
-  const r = rng(11), qs = [0, 0.9, 5 * D2R, 8 * D2R, 3 * D2R], J = fk(qs, SUBJ);
+  const r = rng(11), qs = [0, 0.9, 5 * D2R, 8 * D2R, 3 * D2R, 8 * D2R], J = fk(qs, SUBJ);
   const exp = {}; for (const m of MK) exp[m] = [J.mk[m][0] + gauss(r) * o.noise / 1000, J.mk[m][1] + gauss(r) * o.noise / 1000];
   const mm = o.misM || "KNE", dir = { ASI: [0, 1], PSI: [0, 1], THI: J.dt.map((v) => -v), KNE: J.dt.map((v) => -v), TIB: J.ds.map((v) => -v), ANK: J.ds.map((v) => -v), HEE: J.df, TOE: J.df }[mm];
   exp[mm] = [exp[mm][0] + dir[0] * o.mis / 100, exp[mm][1] + dir[1] * o.mis / 100];   // marker stuck off its landmark (proximal / up / forward +)
-  const Lof = (x) => ({ t: GEN.t * x[5], s: GEN.s * x[6], f: GEN.f * x[7] });
-  const res = (x) => { const F = fk(x, Lof(x)), out = []; for (const m of MK) { const w = Math.sqrt(o.w[m]); out.push(w * (F.mk[m][0] - exp[m][0]), w * (F.mk[m][1] - exp[m][1])); } return out.concat(x.slice(5).map((v) => 1e-3 * (v - 1))); };
-  const x = lm(res, [0, 0.88, 0, 0, 0, 1, 1, 1], 60), L = Lof(x), F = fk(x, L);
+  const Lof = (x) => ({ t: GEN.t * x[6], s: GEN.s * x[7], f: GEN.f * x[8] });
+  const res = (x) => { const F = fk(x, Lof(x)), out = []; for (const m of MK) { const w = Math.sqrt(o.w[m]); out.push(w * (F.mk[m][0] - exp[m][0]), w * (F.mk[m][1] - exp[m][1])); } return out.concat(x.slice(6).map((v) => 1e-3 * (v - 1))); };
+  const x = lm(res, [0, 0.88, 0, 0, 0, 0, 1, 1, 1], 60), L = Lof(x), F = fk(x, L);
   const err = MK.map((m) => Math.hypot(F.mk[m][0] - exp[m][0], F.mk[m][1] - exp[m][1]));
-  return { x, L, F, exp, err, poseErr: [x[2] - qs[2], x[3] - qs[3], x[4] - qs[4]] };
+  return { x, L, F, exp, err, poseErr: [x[2] + x[5] - qs[2] - qs[5], x[3] - qs[3], x[4] - qs[4]], tiltErr: x[5] - qs[5] };
 }
 // 2. IK: per frame, weighted least squares of markers on the scaled model
 export function doIK(L, o) {
@@ -206,7 +208,7 @@ export function initRunMsk({ host, tr }) {
   const open = new Set(["so"]);
   const wSl = () => MK.map((m) => ["w." + m, 0, 20, 1, "", tr("rm_w") + " " + m]);
   const SL = {
-    scale: () => [["#", tr("rm_secMis")], ["@misM"], ["mis", -4, 4, 0.5, "cm", tr("rm_knMis")], ["noise", 0, 10, 0.5, "mm", tr("rm_noise")], ["#", tr("rm_secW")], ...wSl()],
+    scale: () => [["#", tr("rm_secMis")], ["@misM"], ["mis", -10, 10, 0.5, "cm", tr("rm_knMis")], ["noise", 0, 10, 0.5, "mm", tr("rm_noise")], ["#", tr("rm_secW")], ...wSl()],
     ik: () => [["#", tr("rm_secErr")], ["sta", 0, 4, 0.25, "cm", tr("rm_sta")], ["noise", 0, 10, 0.5, "mm", tr("rm_noise")], ["#", tr("rm_secW")], ...wSl()],
     id: () => [["mag", 50, 150, 5, "%", tr("rm_grf")], ["hx", 0, 200, 10, "%", tr("rm_grfx")], ["cop", -6, 6, 0.5, "cm", tr("rm_cop")], ["inert", 0, 1, 1, "", tr("rm_inert")]],
     so: () => [["#", tr("rm_secKin")], ["kn", 0, 5, 0.25, "° / mm", tr("rm_kn")], ["kf", 0, 8, 1, "", tr("rm_kf")],
@@ -221,7 +223,7 @@ export function initRunMsk({ host, tr }) {
       <div class="rmRes" id="rmOut_${t}"></div>
       ${SL[t]().map(([k, mn, mx, st, u, lab]) => k === "#" ? `<div class="rmSec">${mn}</div>${mn === tr("rm_secW") ? `<div class="rmAll"><input type="number" min="0" max="20" step="1" value="10" data-allv="${t}"><button type="button" class="ghost" data-all="${t}">${tr("rm_applyAll")}</button></div>` : ""}` :
         k === "@misM" ? `<label class="phSl">${tr("rm_misM")}<select data-rm>${MK.map((m) => `<option${S.scale.misM === m ? " selected" : ""}>${m}</option>`).join("")}</select></label>` :
-        `<div class="phSl"><span>${lab} <b data-rv="${t}:${k}">${get(t, k)}</b> ${u}</span><input type="range" min="${mn}" max="${mx}" step="${st}" value="${get(t, k)}" data-rk="${t}:${k}"></div>`).join("")}
+        `<div class="phSl rmSl"><span class="rmLab" title="${lab}">${lab}</span><span class="rmVal"><b data-rv="${t}:${k}">${get(t, k)}</b>${u ? ` <small>${u}</small>` : ""}</span><button type="button" class="rmI" data-info="${k}" data-lab="${lab}" aria-label="info">i</button><input type="range" min="${mn}" max="${mx}" step="${st}" value="${get(t, k)}" data-rk="${t}:${k}"></div>`).join("")}
       <p class="note">${tr("rm_n_" + t)}</p></details>`;
     host.innerHTML = `<div class="rmWrap rmRun"><div class="rmSide">${TABS.map(sec).join("")}</div>
       <div class="rmMain"><canvas class="phCv rmCv" id="rmCv"></canvas>
@@ -273,7 +275,8 @@ export function initRunMsk({ host, tr }) {
       [tr("rm_lenT"), pct(L.t, SUBJ.t)], [tr("rm_lenS"), pct(L.s, SUBJ.s)], [tr("rm_lenF"), pct(L.f, SUBJ.f)],
       [tr("rm_poseErr"), R.sc.poseErr.map((v) => f(deg(v), 1) + "°").join(" · ")]]);
     const all = R.ik.err.flat(), irms = Math.sqrt(all.reduce((s, e) => s + e * e, 0) / all.length) * 1000;
-    const ae = [2, 3, 4].map((d) => Math.sqrt(R.ik.q.reduce((s, y, i) => s + (y[d] - R.ik.Q[i][d]) ** 2, 0) / N) / D2R);
+    const ang = (y, d) => (d === 2 ? y[2] + (y[5] || 0) : y[d]);   // hip flexion = thigh + pelvis tilt
+    const ae = [2, 3, 4].map((d) => Math.sqrt(R.ik.q.reduce((s, y, i) => s + (ang(y, d) - ang(R.ik.Q[i], d)) ** 2, 0) / N) / D2R);
     const worst = MK[R.ik.err[0].map((_, m) => R.ik.err.reduce((s, e) => s + e[m] ** 2, 0)).reduce((b, v, i, a) => (v > a[b] ? i : b), 0)];
     put("ik", [[tr("rm_rms"), f(irms, 1) + " mm"], [tr("rm_worst"), worst], [tr("rm_angErr"), ae.map((v) => f(v, 1) + "°").join(" · ")]]);
     const g = grf(fr / (N - 1), gOpt()), Fm = fk(R.ik.q[fr], R.sc.L);
@@ -337,8 +340,8 @@ export function initRunMsk({ host, tr }) {
     const Fm = fk(R.ik.q[fr], R.sc.L), Ft = fk(R.ik.Q[fr], SUBJ), so = R.so[fr];
     const add = (a, u, k, v, m) => [a[0] + k * u[0] + m * v[0], a[1] + k * u[1] + m * v[1]], H0 = Fm.hip, Lt = R.sc.L.t, Ls = R.sc.L.s;
     const path = [
-      [[H0[0] - 0.1, H0[1] + 0.02], add(H0, Fm.dt, 0.25 * Lt, Fm.pt, -0.04)], [[H0[0] + 0.06, H0[1] + 0.08], add(H0, Fm.dt, 0.12 * Lt, Fm.pt, 0.03)],
-      [[H0[0] - 0.08, H0[1] - 0.02], add(Fm.knee, Fm.ds, 0.1 * Ls, Fm.ps, -0.03)], [[H0[0] + 0.07, H0[1] + 0.03], add(Fm.knee, Fm.ds, 0.06 * Ls, Fm.ps, 0.045)],
+      [Fm.rp([-0.1, 0.02]), add(H0, Fm.dt, 0.25 * Lt, Fm.pt, -0.04)], [Fm.rp([0.06, 0.08]), add(H0, Fm.dt, 0.12 * Lt, Fm.pt, 0.03)],
+      [Fm.rp([-0.08, -0.02]), add(Fm.knee, Fm.ds, 0.1 * Ls, Fm.ps, -0.03)], [Fm.rp([0.07, 0.03]), add(Fm.knee, Fm.ds, 0.06 * Ls, Fm.ps, 0.045)],
       [add(H0, Fm.dt, 0.4 * Lt, Fm.pt, 0.04), add(Fm.knee, Fm.ds, 0.06 * Ls, Fm.ps, 0.05)], [add(H0, Fm.dt, 0.95 * Lt, Fm.pt, -0.03), Fm.heel],
       [add(Fm.knee, Fm.ds, 0.4 * Ls, Fm.ps, -0.025), [Fm.heel[0] + 0.005, Fm.heel[1] + 0.01]], [add(Fm.knee, Fm.ds, 0.3 * Ls, Fm.ps, 0.025), add(Fm.ank, Fm.df, 0.3 * R.sc.L.f, Fm.nf, 0.01)],
     ];
@@ -349,7 +352,7 @@ export function initRunMsk({ host, tr }) {
     c.strokeStyle = red; c.lineWidth = 3; c.beginPath(); c.moveTo(X(g.p[0]), Y(0)); c.lineTo(X(g.p[0] + g.f[0] * k), Y(g.f[1] * k)); c.stroke();
     c.fillStyle = red; c.beginPath(); c.arc(X(g.p[0]), Y(0), 4, 0, 7); c.fill();
     // right column, one shared time axis
-    const gap = 8, jh = ph * 0.17, fhh = ph * 0.28, bh = ph - 3 * (jh + gap) - fhh - gap;
+    const gap = 8, th = ph * 0.09, jh = ph * 0.155, fhh = ph * 0.25, bh = ph - th - gap - 3 * (jh + gap) - fhh - gap;
     const JN = [tr("rm_hip"), tr("rm_knee"), tr("rm_ankle")];
     // each muscle's moment = force x moment arm (+ the reserve), N·m/kg, stacked under the net moment
     const stk = [0, 1, 2].map((d) => {
@@ -358,14 +361,16 @@ export function initRunMsk({ host, tr }) {
       return { items, pos: R.so.map((_, i) => items.reduce((s, it) => s + Math.max(0, it.v[i]), 0)), neg: R.so.map((_, i) => items.reduce((s, it) => s + Math.min(0, it.v[i]), 0)) };
     });
     function m0(it) { return it.v.some((v) => v !== 0); }
+    // pelvis tilt: measured (IK) and true, on top of the three joints
+    panel(c, px, py, pw, th, tr("rm_pelvis"), { lab: tr("rm_tiltAx"), s: [{ v: R.ik.q.map((q) => deg(q[5] || 0)), col: acc }, { v: R.ik.Q.map((q) => deg(q[5] || 0)), col: acc, dash: true }] }, null, fr);
     for (let d = 0; d < 3; d++) {
-      const y = py + d * (jh + gap);
+      const y = py + th + gap + d * (jh + gap);
       panel(c, px, y, pw, jh, JN[d],
-        { lab: tr("rm_angAx"), s: [{ v: R.ik.q.map((q) => deg(q[d + 2])), col: acc }, { v: R.ik.Q.map((q) => deg(q[d + 2])), col: acc, dash: true }] },
+        { lab: tr("rm_angAx"), s: [{ v: R.ik.q.map((q) => deg(q[d + 2] + (d === 0 ? q[5] || 0 : 0))), col: acc }, { v: R.ik.Q.map((q) => deg(q[d + 2] + (d === 0 ? q[5] || 0 : 0))), col: acc, dash: true }] },
         { lab: tr("rm_momAx"), s: [{ v: R.id.map((m) => m[d] / BM), col: mom, lw: 3 }, { v: R.id0.map((m) => m[d] / BM), col: mom, dash: true },
           { v: stk[d].pos, hide: true }, { v: stk[d].neg, hide: true }] }, fr, stk[d].items);
     }
-    const fy = py + 3 * (jh + gap);
+    const fy = py + th + gap + 3 * (jh + gap);
     const ms = MUS.map((m, i) => ({ n: m.n, v: R.so.map((o) => o.a[i] * 100), col: MCOL[i], lw: 2 })).filter((s) => !hide.has(s.n));
     panel(c, px, fy, pw, fhh, tr("rm_actLines"), ms.length ? { lab: "%", s: ms.concat([{ v: [100], hide: true }]) } : null, null, fr);
     // activation bars now
@@ -392,7 +397,18 @@ export function initRunMsk({ host, tr }) {
   }
   function play(on) { S.play = on; const b = host.querySelector("#rmPlay"); if (b) b.textContent = tr(on ? "ph_pause" : "ph_play"); if (on && !raf) { last = 0; raf = requestAnimationFrame(loop); } }
 
+  // ⓘ next to each slider: a balloon with the full name and what the setting does
+  const info = (k) => { const key = k.startsWith("w.") ? (MK.includes(k.slice(2)) ? "rm_i_w" : "rm_i_mus") : "rm_i_" + k, v = tr(key, { m: k.slice(2) }); return v === key ? "" : v; };
+  const closeTip = () => { const o = host.querySelector(".rmTip"); if (o) o.remove(); };
   host.addEventListener("click", (e) => {
+    const ib = e.target.closest("[data-info]");
+    if (ib) {
+      const had = host.querySelector(`.rmTip[data-for="${ib.dataset.info}"]`); closeTip(); if (had) return;
+      const tip = document.createElement("div"); tip.className = "rmTip"; tip.dataset.for = ib.dataset.info;
+      tip.innerHTML = `<b>${ib.dataset.lab}</b><br>${info(ib.dataset.info)}`;
+      ib.closest(".phSl").after(tip); return;
+    }
+    if (!e.target.closest(".rmTip")) closeTip();
     if (e.target.id === "rmPlay") { play(!S.play); return; }
     const mu = e.target.closest("[data-mu]"); if (mu) { const n = mu.dataset.mu; hide.has(n) ? hide.delete(n) : hide.add(n); mu.classList.toggle("off", hide.has(n)); draw(); return; }
     const all = e.target.closest("[data-all]"); if (all) {
