@@ -299,7 +299,7 @@ export function initVisualise({ host, tr }) {
     return `<div class="phSl"><span>${tr("vi_pick")}</span><div class="row"><button type="button" class="ghost" data-pickdir style="width:auto">${tr("vi_chooseDir")}</button><span class="note">${S.dirName || tr("vi_noDir")}</span></div><input type="file" webkitdirectory directory multiple data-dir hidden></div>
       ${S.sess && !S.iter ? `<p class="note">${tr("vi_c3dOnly")}</p><div class="phCtl"><label class="phSl">${tr("vi_trial")}<select data-vs="trial">${opt(Object.keys(S.sess.raw).sort(), S.trial)}</select></label>
         <button type="button" data-rawview style="width:auto;align-self:flex-end">👁 ${tr("vi_showMarkers")}</button></div>` : ""}
-      ${S.sess && S.iter ? `<div class="phCtl"><label class="phSl">${tr("vi_iter")}<select data-vs="iter">${opt(it, S.iter)}</select></label>
+      ${S.sess && S.iter ? `<div class="phCtl viSelCtl"><label class="phSl">${tr("vi_iter")}<select data-vs="iter">${opt(it, S.iter)}</select></label>
       <label class="phSl">${tr("vi_trial")}<select data-vs="trial">${opt(trials, S.trial)}</select></label>
       <label class="phSl">${tr("vi_cycle")}<select data-vs="cycle"><option value="">${tr("vi_whole")}</option>${(S.cycles || []).map((c) => `<option value="${c.name}"${c.name === S.cycle ? " selected" : ""}>${c.name} (${c.side || "?"}, ${f(c.t0, 2)}–${f(c.t1, 2)} s)</option>`).join("")}</select></label>
       <label class="phSl">${tr("vi_side")}<select data-vs="side"><option value="r"${S.side === "r" ? " selected" : ""}>${tr("vi_right")}</option><option value="l"${S.side === "l" ? " selected" : ""}>${tr("vi_left")}</option></select></label>
@@ -475,36 +475,55 @@ export function initVisualise({ host, tr }) {
       q.v.forEach((v, i) => { if (Number.isFinite(v)) { c.beginPath(); c.arc(X(i), Y(v), 2.5, 0, 7); c.fill(); } }); }
     cv._cmp = true; cv._hits = [{ x0, y0, w, h, cat: true, cats, title: name, ser }];
   }
-  // bioscout's own summary pages (built by the Python bioscout, never re-made here): the session's
-  // summary.html and the picked trial's 3_iterations/<it>/<trial>/summary.html, each in a foldable frame
-  const SUMURL = new Map(), sumOpen = new Set();
-  function sumFiles() {
-    if (S.mode !== "session" || !S.sess) return [];
-    const out = [], ses = sessFile("summary.html");
-    if (ses) out.push({ k: "ses", fl: ses, lab: tr("vi_sumSes") });
-    const tf = S.iter && S.trial && sessFile(`3_iterations/${S.iter}/${S.trial}/summary.html`);
-    if (tf) out.push({ k: "trial", fl: tf, lab: `${tr("vi_sumTrial")} · ${S.iter} / ${S.trial}` });
-    return out;
+  // BioScout session tab = bioscout's session summary page (sessionhtml.js of the Python package, the same
+  // code that writes <session>/summary.html), drawn from the picked folder's own result files. The page
+  // styles body/header/h2 itself, so it lives in a frame next to the host, made once per picked folder.
+  const sumOn = () => S.mode === "session" && !!S.sess && Object.keys(S.sess.iters).length > 0;
+  const sumBox = document.createElement("div"); sumBox.className = "viSesSum"; sumBox.style.display = "none"; host.after(sumBox);
+  let sumFor = null, sumRun = 0, playerOpen = false;
+  const SUMBOOT = `<!doctype html><html><head><meta charset="utf-8"></head><body><p style="font:14px system-ui;padding:40px;color:#888">loading the session summary ...</p>
+<script type="module">
+const P = parent.__bsSessionSummary;
+try {
+  try { localStorage.setItem("bioscout.session.theme", P.dark ? "dark" : "light"); } catch (e) {}
+  await new Promise((ok, no) => { const s = document.createElement("script"); s.src = P.plotly; s.onload = ok; s.onerror = () => no(new Error("Plotly could not be loaded from " + P.plotly)); document.head.appendChild(s); });
+  const { sessionPage } = await import(P.url);
+  await sessionPage(P.data, document.body);
+} catch (e) { document.body.innerHTML = '<p style="font:14px system-ui;padding:40px;color:#b00">session summary could not be built: ' + String(e && e.message || e).replace(/</g, "&lt;") + "</p>"; }
+<\/script></body></html>`;
+  async function syncSummary() {
+    if (!sumOn()) { sumBox.style.display = "none"; if (!S.sess) { sumRun++; sumFor = null; sumBox.innerHTML = ""; delete window.__bsSessionSummary; } return; }
+    sumBox.style.display = "";
+    if (sumFor === S.sess) return;
+    sumFor = S.sess; const run = ++sumRun, sess = S.sess;
+    sumBox.innerHTML = `<p class="note" style="margin-top:14px"></p>`; const st = sumBox.firstChild; st.textContent = tr("vi_sumRead");
+    try {
+      const [{ collectSession }, src] = await Promise.all([import("./sessionsummary.js"), import("./summarysrc.js")]);
+      const data = await collectSession(sess.byPath, sess.root, { dirName: S.dirName, onProgress: (i, n, what) => { if (run === sumRun) st.textContent = `${tr("vi_sumRead")} ${i + 1}/${n} · ${what}`; } });
+      if (run !== sumRun) return;
+      if (!data.trials.length) throw new Error(tr("vi_sumEmpty"));
+      const th = document.documentElement.dataset.theme;
+      window.__bsSessionSummary = { data, url: src.SESSION_URL, plotly: src.PLOTLY_URL, dark: th ? th === "dark" : !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) };
+      const fr = document.createElement("iframe"); fr.title = "session summary";
+      fr.style.cssText = "display:block;width:96vw;margin:14px 0 0 calc(50% - 48vw);height:calc(100vh - 16px);border:1px solid var(--line);border-radius:10px;background:var(--card)";
+      sumBox.innerHTML = data.skipped.length ? `<p class="warn">${tr("vi_unread")} ${data.skipped.slice(0, 8).join("; ")}</p>` : ""; sumBox.appendChild(fr); fr.srcdoc = SUMBOOT;
+    } catch (e) { if (run === sumRun) { sumBox.innerHTML = `<p class="warn"></p>`; sumBox.firstChild.textContent = `${tr("vi_sumFail")} ${e.message || e}`; } }
   }
-  function summariesHtml() {
-    if (S.mode !== "session" || !S.sess) return "";
-    const L = sumFiles();
-    if (!L.length) return `<p class="note" style="margin-top:12px">${tr("vi_sumNone")}</p>`;
-    return L.map((x) => `<details class="viSum" data-sumk="${x.k}"${sumOpen.has(x.k) ? " open" : ""} style="margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:6px 10px">
-      <summary style="cursor:pointer;font-weight:600">${x.lab}</summary>
-      <iframe data-sumf="${x.k}" title="${x.lab}" style="width:100%;height:88vh;border:0;margin-top:6px;border-radius:8px;background:var(--card)"></iframe></details>`).join("");
-  }
-  function loadSum(k) {
-    const x = sumFiles().find((q) => q.k === k), fr = host.querySelector(`[data-sumf="${k}"]`); if (!x || !fr) return;
-    let u = SUMURL.get(x.fl); if (!u) { u = URL.createObjectURL(x.fl.slice(0, x.fl.size, "text/html")); SUMURL.set(x.fl, u); }
-    if (fr.src !== u) fr.src = u;
+  // with the summary on, the trial player (animation, plots, crop) and its pickers fold into one line above it
+  function foldPlayer() {
+    if (!sumOn()) return;
+    const main = host.querySelector(".rmMain"), ctl = host.querySelector(".viSelCtl"); if (!main && !ctl) return;
+    const d = document.createElement("details"); d.className = "viPlayer"; d.open = playerOpen;
+    d.style.cssText = "margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:6px 10px";
+    d.innerHTML = `<summary style="cursor:pointer;font-weight:600">${tr("vi_player")}</summary>`;
+    (main || ctl).before(d); if (ctl) d.appendChild(ctl); if (main) d.appendChild(main);
   }
   host.addEventListener("toggle", (e) => {
-    const d = e.target; if (!d.matches || !d.matches("details.viSum")) return;
-    const k = d.dataset.sumk; if (d.open) { sumOpen.add(k); loadSum(k); } else sumOpen.delete(k);
+    const d = e.target; if (!d.matches || !d.matches("details.viPlayer")) return;
+    playerOpen = d.open; if (d.open) { if (V3 && V3.el.isConnected) V3.resize(); draw(); }
   }, true);
   function render() {
-    if (S.mode === "compare") { renderCompare(); return; }
+    if (S.mode === "compare") { renderCompare(); syncSummary(); return; }
     const ex = extraFiles(), act = "static_optimisation/StaticOptimization_activation.sto";
     host.innerHTML = `<div class="rmWrap"><div class="rmSide">
       <div class="chips phTabs"><button type="button" class="ghost${S.mode === "session" ? " on" : ""}" data-mode="session">${tr("vi_tSession")}</button><button type="button" class="ghost${S.mode === "single" ? " on" : ""}" data-mode="single">${tr("vi_tSingle")}</button><button type="button" class="ghost${S.mode === "compare" ? " on" : ""}" data-mode="compare">${tr("vi_tCompare")}</button></div>
@@ -522,8 +541,7 @@ export function initVisualise({ host, tr }) {
       <div class="viSelRow"><select data-extra class="viTitleSel"><option value="">${tr("vi_actDefault")}</option>${ex.filter((r) => !r.endsWith(act)).map((r) => `<option value="${r}"${r === S.extra ? " selected" : ""}>${r.replace(/^file:/, "").replace(/^3_iterations\/[^/]+\/[^/]+\//, "").replace(/^2_experimental\/[^/]+\//, "exp / ")}</option>`).join("")}</select>${!S.extra && S.mode === "session" ? `<select data-emg class="viTitleSel" style="margin-left:8px"><option value="">${tr("vi_noEmg")}</option>${ex.filter((r) => r.startsWith(`2_experimental/${S.trial}/`)).sort((a, b) => (/emg/i.test(b) ? 1 : 0) - (/emg/i.test(a) ? 1 : 0)).map((r) => `<option value="${r}"${r === S.emgFile ? " selected" : ""}>${tr("vi_emgVs")} ${r.split("/").pop()}</option>`).join("")}</select>` : ""}</div>
       <canvas class="phCv viCvB" id="viCvB"></canvas>${S.X ? `<div class="rmLeg">${legendA()}</div>` : ""}<div class="rmLeg">${legendJ()}</div>${S.mode === "single" && S.F && S.F.jra ? `<h4 style="margin:14px 0 4px">${tr("vi_jcfTitle")}</h4><canvas class="phCv" id="viCvJ" style="height:max(260px, 32vh)"></canvas>` : ""}</div>` : ""}</div>`;
     const h3 = host.querySelector("#vi3dHost"); if (h3 && V3) { h3.appendChild(V3.el); V3.resize(); }
-    host.insertAdjacentHTML("beforeend", summariesHtml());
-    for (const k of sumOpen) loadSum(k);
+    foldPlayer(); syncSummary();
     draw();
   }
   function fit(cv) {
@@ -959,7 +977,6 @@ export function initVisualise({ host, tr }) {
       geomFiles.length = 0; extras.length = 0; CMP.files = []; CMP.off.clear();
       hide.clear(); hideA.clear();
       Object.assign(S, { crop: null, fr: 0, files: null, sess: null, iter: "", trial: "", cycle: "", M: null, F: null, X: null, E: null, emgFile: "", emgMap: {}, err: "", dirName: "", extra: "" });
-      for (const u of SUMURL.values()) URL.revokeObjectURL(u); SUMURL.clear(); sumOpen.clear();
       M3key = ""; tipAt(null, null); render();
     },
   };

@@ -13,6 +13,10 @@ export const BIOSCOUT_REF = "main";
 export const SUMMARY_URL =
   `https://cdn.jsdelivr.net/gh/basgoncalves/bioscout@${BIOSCOUT_REF}/bioscout/plot/summary_web/summaryhtml.js`;
 
+/** The session summary page (sessionPage(data, root)) and the Plotly it draws with, from the same folder and commit. */
+export const SESSION_URL = SUMMARY_URL.replace(/summaryhtml\.js$/, "sessionhtml.js");
+export const PLOTLY_URL = SUMMARY_URL.replace(/summaryhtml\.js$/, "plotly-2.35.2.min.js");
+
 let mod = null;
 /** -> the summaryhtml.js module ({summaryData, summaryHtml, plotlyInline, METHODS}); cached. */
 export function summaryModule() {
