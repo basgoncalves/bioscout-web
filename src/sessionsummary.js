@@ -231,6 +231,16 @@ async function collectTrial(X, it, tn) {
   return files;
 }
 
+/** One trial's files (as bioscout's summary page reads them) + mass / emgMap / side, from a picked session folder. */
+export async function trialFiles(byPath, root, it, tn) {
+  const dirs = new Set();
+  for (const p of byPath.keys()) { if (!p.startsWith(`${root}3_iterations/${it}/${tn}/`) && !p.startsWith(`${root}2_experimental/${tn}/`)) continue; let i = p.lastIndexOf("/"); while (i > 0) { const d = p.slice(0, i); if (dirs.has(d)) break; dirs.add(d); i = d.lastIndexOf("/"); } }
+  const X = { byPath, root, dirs, skipped: [] }, y = byPath.get(root + "session.yaml"), cfg = parseSessionYaml(y ? await y.text().catch(() => "") : "");
+  const e = byPath.get(root + "2_experimental/emg_quality.csv"), q = emgQuality(e ? await e.text().catch(() => "") : "");
+  const side = String(cfg.top.instrumented_side || cfg.top.measured_side || cfg.top.implanted_side || "").trim().toLowerCase()[0] || "";
+  return { files: await collectTrial(X, it, tn), mass: +cfg.top.body_mass || 0, emgMap: cfg.emg_map, side, emgQuality: q[tn] || {} };
+}
+
 async function deflate64(text) {
   const buf = new Uint8Array(await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer());
   let s = ""; for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));

@@ -1,10 +1,10 @@
 // sessionsummary.js gathers the same trial files as the Python bioscout did for <session>/summary.html.
-//   node tests/test_sessionsummary.mjs [session folder]     (default: ../bioscout/example_data/charite/simulations/H2R/11_08_15)
+//   node tests/test_sessionsummary.mjs [session folder]     (default: ../bioscout/example_data/orthoload/simulations/H1_orthoload/11_05_06)
 // Skips (exit 0) when the session or its summary.html is not there.
 import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib"; import { fileURLToPath } from "node:url";
 import { collectSession, parseSto } from "../src/sessionsummary.js";
 const here = path.dirname(fileURLToPath(import.meta.url));
-const ses = path.resolve(process.argv[2] || path.join(here, "../../bioscout/example_data/charite/simulations/H2R/11_08_15"));
+const ses = path.resolve(process.argv[2] || path.join(here, "../../bioscout/example_data/orthoload/simulations/H1_orthoload/11_05_06"));
 if (!fs.existsSync(path.join(ses, "summary.html"))) { console.log("skipped: no", path.join(ses, "summary.html")); process.exit(0); }
 const byPath = new Map();
 (function walk(d, rel) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name), r = rel ? `${rel}/${e.name}` : e.name;

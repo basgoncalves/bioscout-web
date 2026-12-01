@@ -271,6 +271,7 @@ export function initVisualise({ host, tr }) {
         if (Number.isFinite(tNow)) { let b = 0; for (let i = 0; i < S.M.N; i++) if (Math.abs(S.M.t[i] - tNow) < Math.abs(S.M.t[b] - tNow)) b = i; S.fr = b; }   // stay at the same time when the side or iteration changes
         if (!extraFiles().includes(S.extra)) S.extra = ""; await loadExtra(); if (!extraFiles().includes(S.emgFile)) S.emgFile = ""; await loadEmg(); }
     } catch (e) { S.err = e.message || String(e); }
+    if (S.M) loadSesData();
     if (S.unread.length) S.err = (S.err ? S.err + " · " : "") + tr("vi_unread") + " " + S.unread.join("; ");
     render();
   }
@@ -299,7 +300,7 @@ export function initVisualise({ host, tr }) {
     return `<div class="phSl"><span>${tr("vi_pick")}</span><div class="row"><button type="button" class="ghost" data-pickdir style="width:auto">${tr("vi_chooseDir")}</button><span class="note">${S.dirName || tr("vi_noDir")}</span></div><input type="file" webkitdirectory directory multiple data-dir hidden></div>
       ${S.sess && !S.iter ? `<p class="note">${tr("vi_c3dOnly")}</p><div class="phCtl"><label class="phSl">${tr("vi_trial")}<select data-vs="trial">${opt(Object.keys(S.sess.raw).sort(), S.trial)}</select></label>
         <button type="button" data-rawview style="width:auto;align-self:flex-end">👁 ${tr("vi_showMarkers")}</button></div>` : ""}
-      ${S.sess && S.iter ? `<div class="phCtl viSelCtl"><label class="phSl">${tr("vi_iter")}<select data-vs="iter">${opt(it, S.iter)}</select></label>
+      ${S.sess && S.iter ? `<div class="phCtl"><label class="phSl">${tr("vi_iter")}<select data-vs="iter">${opt(it, S.iter)}</select></label>
       <label class="phSl">${tr("vi_trial")}<select data-vs="trial">${opt(trials, S.trial)}</select></label>
       <label class="phSl">${tr("vi_cycle")}<select data-vs="cycle"><option value="">${tr("vi_whole")}</option>${(S.cycles || []).map((c) => `<option value="${c.name}"${c.name === S.cycle ? " selected" : ""}>${c.name} (${c.side || "?"}, ${f(c.t0, 2)}–${f(c.t1, 2)} s)</option>`).join("")}</select></label>
       <label class="phSl">${tr("vi_side")}<select data-vs="side"><option value="r"${S.side === "r" ? " selected" : ""}>${tr("vi_right")}</option><option value="l"${S.side === "l" ? " selected" : ""}>${tr("vi_left")}</option></select></label>
@@ -475,55 +476,70 @@ export function initVisualise({ host, tr }) {
       q.v.forEach((v, i) => { if (Number.isFinite(v)) { c.beginPath(); c.arc(X(i), Y(v), 2.5, 0, 7); c.fill(); } }); }
     cv._cmp = true; cv._hits = [{ x0, y0, w, h, cat: true, cats, title: name, ser }];
   }
-  // BioScout session tab = bioscout's session summary page (sessionhtml.js of the Python package, the same
-  // code that writes <session>/summary.html), drawn from the picked folder's own result files. The page
-  // styles body/header/h2 itself, so it lives in a frame next to the host, made once per picked folder.
-  const sumOn = () => S.mode === "session" && !!S.sess && Object.keys(S.sess.iters).length > 0;
-  const sumBox = document.createElement("div"); sumBox.className = "viSesSum"; sumBox.style.display = "none"; host.after(sumBox);
-  let sumFor = null, sumRun = 0, playerOpen = false;
-  const SUMBOOT = `<!doctype html><html><head><meta charset="utf-8"></head><body><p style="font:14px system-ui;padding:40px;color:#888">loading the session summary ...</p>
-<script type="module">
-const P = parent.__bsSessionSummary;
-try {
-  try { localStorage.setItem("bioscout.session.theme", P.dark ? "dark" : "light"); } catch (e) {}
-  await new Promise((ok, no) => { const s = document.createElement("script"); s.src = P.plotly; s.onload = ok; s.onerror = () => no(new Error("Plotly could not be loaded from " + P.plotly)); document.head.appendChild(s); });
-  const { sessionPage } = await import(P.url);
-  await sessionPage(P.data, document.body);
-} catch (e) { document.body.innerHTML = '<p style="font:14px system-ui;padding:40px;color:#b00">session summary could not be built: ' + String(e && e.message || e).replace(/</g, "&lt;") + "</p>"; }
-<\/script></body></html>`;
-  async function syncSummary() {
-    if (!sumOn()) { sumBox.style.display = "none"; if (!S.sess) { sumRun++; sumFor = null; sumBox.innerHTML = ""; delete window.__bsSessionSummary; } return; }
-    sumBox.style.display = "";
-    if (sumFor === S.sess) return;
-    sumFor = S.sess; const run = ++sumRun, sess = S.sess;
-    sumBox.innerHTML = `<p class="note" style="margin-top:14px"></p>`; const st = sumBox.firstChild; st.textContent = tr("vi_sumRead");
+  // BioScout session tab: below the angle / moment plots, the trial's contact forces, muscle dynamics and
+  // ligament dynamics -- the quantities of bioscout's summary page, computed by its own summaryData()
+  // (summaryhtml.js, via summarysrc.js) from the trial's result files and drawn here on the trial's time axis.
+  const SD = { key: "", D: null, err: "", busy: false };
+  const JCOL = ["#e76f51", "#4ab3a6", "#8e7cc3", "#e9c46a", "#48cae4"], MCOL = ["#4ab3a6", "#f4a261", "#e76f51", "#8e7cc3", "#e9c46a", "#48cae4", "#90be6d", "#f28482", "#adb5bd", "#c77dff", "#ff70a6", "#70d6ff"];
+  async function loadSesData() {
+    if (S.mode !== "session" || !S.sess || !S.iter || !S.trial) { SD.key = ""; SD.D = null; return; }
+    const key = `${S.dirName}|${S.iter}|${S.trial}`; if (SD.key === key) return;
+    SD.key = key; SD.D = null; SD.err = ""; SD.busy = true;
     try {
-      const [{ collectSession }, src] = await Promise.all([import("./sessionsummary.js"), import("./summarysrc.js")]);
-      const data = await collectSession(sess.byPath, sess.root, { dirName: S.dirName, onProgress: (i, n, what) => { if (run === sumRun) st.textContent = `${tr("vi_sumRead")} ${i + 1}/${n} · ${what}`; } });
-      if (run !== sumRun) return;
-      if (!data.trials.length) throw new Error(tr("vi_sumEmpty"));
-      const th = document.documentElement.dataset.theme;
-      window.__bsSessionSummary = { data, url: src.SESSION_URL, plotly: src.PLOTLY_URL, dark: th ? th === "dark" : !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) };
-      const fr = document.createElement("iframe"); fr.title = "session summary";
-      fr.style.cssText = "display:block;width:96vw;margin:14px 0 0 calc(50% - 48vw);height:calc(100vh - 16px);border:1px solid var(--line);border-radius:10px;background:var(--card)";
-      sumBox.innerHTML = data.skipped.length ? `<p class="warn">${tr("vi_unread")} ${data.skipped.slice(0, 8).join("; ")}</p>` : ""; sumBox.appendChild(fr); fr.srcdoc = SUMBOOT;
-    } catch (e) { if (run === sumRun) { sumBox.innerHTML = `<p class="warn"></p>`; sumBox.firstChild.textContent = `${tr("vi_sumFail")} ${e.message || e}`; } }
+      const [{ trialFiles }, { summaryModule }] = await Promise.all([import("./sessionsummary.js"), import("./summarysrc.js")]);
+      const [T, mod] = await Promise.all([trialFiles(S.sess.byPath, S.sess.root, S.iter, S.trial), summaryModule()]);
+      if (SD.key !== key) return;
+      SD.D = mod.summaryData(T.files, { mass: T.mass, emgMap: T.emgMap, measuredSide: T.side, emgQuality: T.emgQuality });
+    } catch (e) { if (SD.key === key) SD.err = e.message || String(e); }
+    if (SD.key === key) { SD.busy = false; if (S.M) render(); }
   }
-  // with the summary on, the trial player (animation, plots, crop) and its pickers fold into one line above it
-  function foldPlayer() {
-    if (!sumOn()) return;
-    const main = host.querySelector(".rmMain"), ctl = host.querySelector(".viSelCtl"); if (!main && !ctl) return;
-    const d = document.createElement("details"); d.className = "viPlayer"; d.open = playerOpen;
-    d.style.cssText = "margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:6px 10px";
-    d.innerHTML = `<summary style="cursor:pointer;font-weight:600">${tr("vi_player")}</summary>`;
-    (main || ctl).before(d); if (ctl) d.appendChild(ctl); if (main) d.appendChild(main);
+  const sdSide = () => SD.D && SD.D.sides && SD.D.sides[S.side];
+  const sdMethod = () => { const m = SD.D ? Object.entries(SD.D.methods).filter(([, v]) => v.ok).map(([k]) => k) : []; return m.includes(S.src) ? S.src : m[0] || "so"; };
+  const onM = (y) => (y && SD.D ? interp(S.M.t, SD.D.t, Float64Array.from(y, (v) => (v == null ? NaN : v))) : null);
+  function sesHtml() {
+    if (S.mode !== "session" || !S.sess || !S.iter) return "";
+    if (SD.busy || (!SD.D && !SD.err)) return `<p class="note" style="margin-top:10px">${tr("vi_sumRead")}</p>`;
+    if (SD.err) return `<p class="warn">${tr("vi_sumFail")} ${SD.err.replace(/</g, "&lt;")}</p>`;
+    const sd = sdSide(); if (!sd) return "";
+    const nM = (sd.muscles || []).length, lig = (sd.ligaments || []).length || Object.keys(sd.ligMoments || {}).length;
+    const me = sdMethod(), ml = (SD.D.methods[me] || {}).label || me;
+    return `<h4 style="margin:16px 0 4px">${tr("vi_sJcf")}</h4><canvas class="phCv" id="viCvJcf" style="height:250px"></canvas>
+      ${nM ? `<h4 style="margin:16px 0 4px">${tr("vi_sMus")} <span class="note">(${ml} · ${tr("vi_sMusCols")})</span></h4><canvas class="phCv" id="viCvMus" style="height:${nM * 120 + 20}px"></canvas>` : ""}
+      ${lig ? `<h4 style="margin:16px 0 4px">${tr("vi_sLig")}</h4><canvas class="phCv" id="viCvLig" style="height:${(sd.ligaments || []).length && Object.keys(sd.ligMoments || {}).length ? 440 : 220}px"></canvas>` : ""}`;
   }
-  host.addEventListener("toggle", (e) => {
-    const d = e.target; if (!d.matches || !d.matches("details.viPlayer")) return;
-    playerOpen = d.open; if (d.open) { if (V3 && V3.el.isConnected) V3.resize(); draw(); }
-  }, true);
+  function drawSes() {
+    const sd = sdSide(), M = S.M; if (!sd || !M) return;
+    const fr = Math.round(S.fr), N = M.N, gap = 10;
+    const grid = (cv, rows, cols, fn) => { const [c, W, H] = fit(cv), px = 44, pw = (W - 2 * px - (cols - 1) * gap) / cols, ph = (H - 20 - (rows - 1) * 6) / rows;
+      for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) fn(c, px + k * (pw + gap), 2 + r * (ph + 6), pw, ph, r, k);
+      c.font = "13px system-ui"; c.fillStyle = css("--muted"); c.fillText(`${f(M.t[0], 2)} s`, px, H - 3); const te = `${f(M.t[N - 1], 2)} s`; c.fillText(te, W - px - c.measureText(te).width, H - 3); };
+    // contact force per joint: every solver of the run, dashed = in vivo (measured side)
+    const cJ = host.querySelector("#viCvJcf");
+    if (cJ) { const J = ["hip", "knee", "ankle"], ms = Object.entries(SD.D.methods).filter(([, v]) => v.ok), unit = SD.D.mass ? "BW" : "N";
+      grid(cJ, 1, 3, (c, x, y, w, h, r, k) => { const o = sd.joints[J[k]] || {}, ser = [];
+        ms.forEach(([key, v], i) => { const y2 = o.m && o.m[key] && o.m[key].jcf; if (y2) ser.push({ v: onM(y2), col: JCOL[i % JCOL.length], lw: 2.5, n: `${v.label} (${unit})` }); });
+        const iv = SD.D.invivo && SD.D.invivo.joints[J[k]];
+        if (iv && (!SD.D.invivo.side || SD.D.invivo.side === S.side)) ser.push({ v: interp(M.t, Float64Array.from(iv.t), Float64Array.from(iv.y)), col: css("--ink"), lw: 2, dash: true, n: `${tr("vi_invivo")} (${unit})` });
+        panel(c, x, y, w, h, tr(["vi_hip", "vi_knee", "vi_ankle"][k]), ser.length ? { lab: unit, s: ser } : null, null, fr, null, N); }); }
+    // muscle dynamics: one row per muscle -- activation (+ EMG envelope), normalised fibre length (+ velocity), force
+    const cM = host.querySelector("#viCvMus"), me = sdMethod();
+    if (cM) { const mus = sd.muscles;
+      grid(cM, mus.length, 3, (c, x, y, w, h, r, k) => { const m = mus[r];
+        if (k === 0) { const s1 = []; if (m.act[me]) s1.push({ v: onM(m.act[me]), col: "#4ab3a6", lw: 2, n: tr("vi_sAct") }); if (m.emg) s1.push({ v: onM(m.emg), col: css("--ink"), lw: 1.5, dash: true, n: `EMG ${m.channel || ""}${m.quality ? " (" + m.quality + ")" : ""}` });
+          panel(c, x, y, w, h, m.name, s1.length ? { lab: tr("vi_sAct"), s: s1 } : null, null, fr, null, N); }
+        else if (k === 1) panel(c, x, y, w, h, "", m.nfl ? { lab: "l/l₀", s: [{ v: onM(m.nfl), col: "#e9c46a", lw: 2, n: tr("vi_sNfl") }] } : null, m.vel ? { lab: "l₀/s", s: [{ v: onM(m.vel), col: "#8e7cc3", lw: 1.5, n: tr("vi_sVel") }] } : null, fr, null, N);
+        else { const s1 = []; if (m.force[me]) s1.push({ v: onM(m.force[me]), col: "#e76f51", lw: 2, n: tr("vi_sForce") + " (N)" }); if (m.passive[me]) s1.push({ v: onM(m.passive[me]), col: "#f4a261", lw: 1.5, dash: true, n: tr("vi_sPassive") + " (N)" });
+          panel(c, x, y, w, h, "", s1.length ? { lab: "N", s: s1 } : null, null, fr, null, N); } }); }
+    // ligaments: force and strain of each, then their total moment about the hip DoFs
+    const cL = host.querySelector("#viCvLig");
+    if (cL) { const L = sd.ligaments || [], LM = Object.entries(sd.ligMoments || {}), rows = (L.length ? 1 : 0) + (LM.length ? 1 : 0);
+      grid(cL, rows, Math.max(L.length ? 2 : 0, LM.length), (c, x, y, w, h, r, k) => {
+        if (L.length && r === 0) { if (k > 1) return; const key = k ? "strain" : "force";
+          panel(c, x, y, w, h, k ? tr("vi_sStrain") : tr("vi_sForce") + " (N)", { lab: k ? "" : "N", s: L.filter((l) => l[key]).map((l, i) => ({ v: onM(k ? l[key].map((v) => 100 * v) : l[key]), col: MCOL[i % MCOL.length], lw: 2, n: l.name + (k ? " (%)" : " (N)") })) }, null, fr, null, N); return; }
+        if (!LM[k]) return; panel(c, x, y, w, h, LM[k][0].replace(/_/g, " "), { lab: "N·m", s: [{ v: onM(LM[k][1]), col: "#00897b", lw: 2, n: LM[k][0] + " (N·m)" }] }, null, fr, null, N); }); }
+  }
   function render() {
-    if (S.mode === "compare") { renderCompare(); syncSummary(); return; }
+    if (S.mode === "compare") { renderCompare(); return; }
     const ex = extraFiles(), act = "static_optimisation/StaticOptimization_activation.sto";
     host.innerHTML = `<div class="rmWrap"><div class="rmSide">
       <div class="chips phTabs"><button type="button" class="ghost${S.mode === "session" ? " on" : ""}" data-mode="session">${tr("vi_tSession")}</button><button type="button" class="ghost${S.mode === "single" ? " on" : ""}" data-mode="single">${tr("vi_tSingle")}</button><button type="button" class="ghost${S.mode === "compare" ? " on" : ""}" data-mode="compare">${tr("vi_tCompare")}</button></div>
@@ -537,11 +553,10 @@ try {
         ${S.crop ? `<button type="button" class="ghost" data-creset>${tr("vi_cReset")}</button>` : ""}
         ${S.mode === "session" ? `<button type="button" data-csave>${tr("vi_cSave")}</button>` : ""}<span class="note" data-cmsg></span></div>
       ${S.m3 ? `<div class="vi3d" style="position:relative;height:380px;border-radius:12px;overflow:hidden;margin:6px 0"><div id="vi3dHost" style="position:absolute;inset:0"></div><span class="note" style="position:absolute;left:10px;bottom:6px;pointer-events:none">${tr("vi_3dNote")}${S.m3.noGeo ? " · " + tr("vi_3dNoGeom") : ""}</span></div>` : ""}
-      <div class="viAWrap"><canvas class="phCv viCvA" id="viCvA"></canvas><div class="viViews" id="viViews"><button type="button" class="ghost${S.view === "mom" ? " on" : ""}" data-view="mom">${tr("vi_vMom")}</button><button type="button" class="ghost${S.view === "jrf" ? " on" : ""}" data-view="jrf"${S.M.jrf ? "" : " disabled title=\"" + tr("vi_noJrf") + "\""}>${tr("vi_vJrf")}</button>${S.mode === "session" && hasCeinms() ? `<span style="width:12px"></span><button type="button" class="ghost${S.src === "so" ? " on" : ""}" data-src="so">SO</button><button type="button" class="ghost${S.src === "ceinms" ? " on" : ""}" data-src="ceinms">CEINMS</button>` : ""}</div></div><div class="rmLeg">${legendT()}</div>
+      <div class="viAWrap"><canvas class="phCv viCvA" id="viCvA"></canvas><div class="viViews" id="viViews"><button type="button" class="ghost${S.view === "mom" ? " on" : ""}" data-view="mom">${tr("vi_vMom")}</button><button type="button" class="ghost${S.view === "jrf" ? " on" : ""}" data-view="jrf"${S.M.jrf ? "" : " disabled title=\"" + tr("vi_noJrf") + "\""}>${tr("vi_vJrf")}</button>${S.mode === "session" && hasCeinms() ? `<span style="width:12px"></span><button type="button" class="ghost${S.src === "so" ? " on" : ""}" data-src="so">SO</button><button type="button" class="ghost${S.src === "ceinms" ? " on" : ""}" data-src="ceinms">CEINMS</button>` : ""}</div></div><div class="rmLeg">${legendT()}</div>${sesHtml()}
       <div class="viSelRow"><select data-extra class="viTitleSel"><option value="">${tr("vi_actDefault")}</option>${ex.filter((r) => !r.endsWith(act)).map((r) => `<option value="${r}"${r === S.extra ? " selected" : ""}>${r.replace(/^file:/, "").replace(/^3_iterations\/[^/]+\/[^/]+\//, "").replace(/^2_experimental\/[^/]+\//, "exp / ")}</option>`).join("")}</select>${!S.extra && S.mode === "session" ? `<select data-emg class="viTitleSel" style="margin-left:8px"><option value="">${tr("vi_noEmg")}</option>${ex.filter((r) => r.startsWith(`2_experimental/${S.trial}/`)).sort((a, b) => (/emg/i.test(b) ? 1 : 0) - (/emg/i.test(a) ? 1 : 0)).map((r) => `<option value="${r}"${r === S.emgFile ? " selected" : ""}>${tr("vi_emgVs")} ${r.split("/").pop()}</option>`).join("")}</select>` : ""}</div>
       <canvas class="phCv viCvB" id="viCvB"></canvas>${S.X ? `<div class="rmLeg">${legendA()}</div>` : ""}<div class="rmLeg">${legendJ()}</div>${S.mode === "single" && S.F && S.F.jra ? `<h4 style="margin:14px 0 4px">${tr("vi_jcfTitle")}</h4><canvas class="phCv" id="viCvJ" style="height:max(260px, 32vh)"></canvas>` : ""}</div>` : ""}</div>`;
     const h3 = host.querySelector("#vi3dHost"); if (h3 && V3) { h3.appendChild(V3.el); V3.resize(); }
-    foldPlayer(); syncSummary();
     draw();
   }
   function fit(cv) {
@@ -588,7 +603,7 @@ try {
       for (const a of labs) { c.fillStyle = a.s[0].col; c.fillText(a.lab, tx, y0 + 19); tx += c.measureText(a.lab).width + 14; }
     }
   }
-  function draw() { drawA(); drawB(); drawJ(); draw3d(); }
+  function draw() { drawA(); drawB(); drawJ(); drawSes(); draw3d(); }
   // joint contact forces: |F| of each joint in the JointReaction file vs the implant's measured force (same joint)
   function jcfSeries() {
     const F = S.F, M = S.M, J = F.jra, out = [];
@@ -977,6 +992,7 @@ try {
       geomFiles.length = 0; extras.length = 0; CMP.files = []; CMP.off.clear();
       hide.clear(); hideA.clear();
       Object.assign(S, { crop: null, fr: 0, files: null, sess: null, iter: "", trial: "", cycle: "", M: null, F: null, X: null, E: null, emgFile: "", emgMap: {}, err: "", dirName: "", extra: "" });
+      SD.key = ""; SD.D = null; SD.err = "";
       M3key = ""; tipAt(null, null); render();
     },
   };
