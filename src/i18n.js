@@ -3142,6 +3142,7 @@ const EN = {
   // Lab home, Process and Simulate (2026-10-12)
   "labBack": "‹ Back",
   "labHome": "Home",
+  "vi_clearAll": "Clear",
   "labHomeNote": "Pick what you want to do. Nothing is uploaded unless you connect to the lab engine in Simulate.",
   "doorRecord": "Record",
   "doorRecordNote": "Film a movement with this device and read its joint angles, moments and estimated loads.",
@@ -6642,6 +6643,7 @@ const PT = {
   // Lab home, Process and Simulate (2026-10-12)
   "labBack": "‹ Voltar",
   "labHome": "Início",
+  "vi_clearAll": "Limpar",
   "labHomeNote": "Escolha o que quer fazer. Nada é enviado, a menos que se ligue ao motor do laboratório em Simular.",
   "doorRecord": "Gravar",
   "doorRecordNote": "Filme um movimento com este dispositivo e veja os ângulos articulares, momentos e cargas estimadas.",
@@ -10141,6 +10143,7 @@ const DE = {
   // Lab home, Process and Simulate (2026-10-12)
   "labBack": "‹ Zurück",
   "labHome": "Start",
+  "vi_clearAll": "Leeren",
   "labHomeNote": "Wähle, was du tun möchtest. Nichts wird hochgeladen, außer du verbindest dich unter Simulieren mit der Labor-Engine.",
   "doorRecord": "Aufnehmen",
   "doorRecordNote": "Filme eine Bewegung mit diesem Gerät und lies Gelenkwinkel, Momente und geschätzte Belastungen ab.",

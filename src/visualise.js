@@ -607,8 +607,10 @@ export function initVisualise({ host, tr }) {
   function drawA() {
     const cv = host.querySelector("#viCvA"), M = S.M; if (!cv || !M) return;
     const [c, W, H] = fit(cv), mut = css("--muted"), acc = css("--accent"), mom = "#f4a261", N = M.N, fr = Math.round(S.fr);
-    const fh = Math.round(H * 0.27), px = 44, py = fh + 6, pw = W - 88, ph = H - py - 2;
     const st = M.stick;
+    // the 2D stick figure needs model marker locations; without them the 3D view above shows the model,
+    // so the plots take the whole canvas (only a strip for the Joint moments / reaction buttons)
+    const fh = st ? Math.round(H * 0.27) : 34, px = 44, py = fh + 6, pw = W - 88, ph = H - py - 2;
     if (st) {
       const pv = st.pelvis[0] || st.knee, cx = pv ? pv.x[fr] : 0, sc = (fh - 44) / 1.1, X = (x) => W / 2 + (x - cx) * sc, Y = (y) => fh - 36 - y * sc   /* room for the view buttons below the feet */, P = (p) => (p ? [X(p.x[fr]), Y(p.y[fr])] : null);
       c.strokeStyle = css("--line"); c.lineWidth = 1; c.beginPath(); c.moveTo(0, Y(0)); c.lineTo(W, Y(0)); c.stroke();
@@ -621,7 +623,7 @@ export function initVisualise({ host, tr }) {
       const k = 0.3 / 1000;
       for (const g of M.grf) { const fy = g.fy[fr]; if (!(fy > 20)) continue; const x0 = X(g.px[fr]);
         c.strokeStyle = "#e76f51"; c.lineWidth = 3; c.beginPath(); c.moveTo(x0, Y(0)); c.lineTo(x0 + g.fx[fr] * k * sc, Y(fy * k)); c.stroke(); }
-    } else { c.fillStyle = mut; c.font = "12px system-ui"; c.fillText(tr("vi_noStick"), 10, 20); }
+    }
     const gap = 6, jh = (ph - 2 * gap - 14) / 3, JN = [tr("rm_hip"), tr("rm_knee"), tr("rm_ankle")], hA = hide.has(tr("vi_angle")), hM = hide.has(tr("vi_idMom"));
     const vv = host.querySelector("#viViews"); if (vv) vv.style.top = (cv.getBoundingClientRect().top - vv.parentElement.getBoundingClientRect().top + fh - 30) + "px";   // just under the feet, above the plots
     if (S.view === "jrf" && M.jrf) {
@@ -879,5 +881,14 @@ export function initVisualise({ host, tr }) {
       await refresh();
     },
     leave() { play(false); },
+    /** Clear button: forget every loaded file (session folder, individual files, compare files) and start empty. */
+    clear() {
+      play(false);
+      for (const k of Object.keys(single)) delete single[k];
+      geomFiles.length = 0; extras.length = 0; CMP.files = []; CMP.off.clear();
+      hide.clear(); hideA.clear();
+      Object.assign(S, { crop: null, fr: 0, files: null, sess: null, iter: "", trial: "", cycle: "", M: null, F: null, X: null, E: null, emgFile: "", emgMap: {}, err: "", dirName: "", extra: "" });
+      M3key = ""; tipAt(null, null); render();
+    },
   };
 }

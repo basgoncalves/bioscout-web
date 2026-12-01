@@ -1934,6 +1934,7 @@ try {
     <div class="card">
       <div class="labHead"><b style="font-size:16px" data-i18n="doorVisualise">Visualise</b>
         <span style="display:flex;gap:6px"><button type="button" class="ghost hidden" id="visBackSim" data-i18n="vi_backSim">‹ Simulate</button>
+        <button type="button" class="ghost" id="visClear" data-i18n="vi_clearAll">Clear</button>
         <button type="button" class="ghost labHomeBtn" data-i18n="labHome">Home</button></span></div>
       <div id="visHost"></div>
     </div>
@@ -2329,8 +2330,8 @@ try {
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V2";
-window.BUILD = 193;
-window.BUILD_AT = "2026-12-01 14:31";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 194;
+window.BUILD_AT = "2026-12-01 15:28";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -2560,7 +2561,8 @@ queueMicrotask(() => { physics = initPhysics({ $, tr }); });
 let visualise = null;
 // Loaded on its own: if visualise.js (or anything it imports) ever fails -- e.g. a half-updated cache mixing two builds --
 // only the Visualise screen says so; the rest of the app still starts.
-import("./src/visualise.js").then((mod) => { visualise = mod.initVisualise({ host: $("visHost"), tr }); })
+import("./src/visualise.js").then((mod) => { visualise = mod.initVisualise({ host: $("visHost"), tr });
+  $("visClear").addEventListener("click", () => visualise.clear()); })
   .catch((err) => { console.error("Visualise failed to load", err); const h = $("visHost"); if (h) h.innerHTML = `<p class="warn">${tr("vi_loadFail")} (${String(err && err.message || err)})</p>`; });
 queueMicrotask(() => { biofeedback = initBiofeedback({ $, tr, getLandmarker: async () => ((await loadMediaPipe()) ? makeLandmarker() : null) }); });
 const statusEl = $("status");
