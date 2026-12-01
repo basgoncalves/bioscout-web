@@ -475,6 +475,34 @@ export function initVisualise({ host, tr }) {
       q.v.forEach((v, i) => { if (Number.isFinite(v)) { c.beginPath(); c.arc(X(i), Y(v), 2.5, 0, 7); c.fill(); } }); }
     cv._cmp = true; cv._hits = [{ x0, y0, w, h, cat: true, cats, title: name, ser }];
   }
+  // bioscout's own summary pages (built by the Python bioscout, never re-made here): the session's
+  // summary.html and the picked trial's 3_iterations/<it>/<trial>/summary.html, each in a foldable frame
+  const SUMURL = new Map(), sumOpen = new Set();
+  function sumFiles() {
+    if (S.mode !== "session" || !S.sess) return [];
+    const out = [], ses = sessFile("summary.html");
+    if (ses) out.push({ k: "ses", fl: ses, lab: tr("vi_sumSes") });
+    const tf = S.iter && S.trial && sessFile(`3_iterations/${S.iter}/${S.trial}/summary.html`);
+    if (tf) out.push({ k: "trial", fl: tf, lab: `${tr("vi_sumTrial")} · ${S.iter} / ${S.trial}` });
+    return out;
+  }
+  function summariesHtml() {
+    if (S.mode !== "session" || !S.sess) return "";
+    const L = sumFiles();
+    if (!L.length) return `<p class="note" style="margin-top:12px">${tr("vi_sumNone")}</p>`;
+    return L.map((x) => `<details class="viSum" data-sumk="${x.k}"${sumOpen.has(x.k) ? " open" : ""} style="margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:6px 10px">
+      <summary style="cursor:pointer;font-weight:600">${x.lab}</summary>
+      <iframe data-sumf="${x.k}" title="${x.lab}" style="width:100%;height:88vh;border:0;margin-top:6px;border-radius:8px;background:var(--card)"></iframe></details>`).join("");
+  }
+  function loadSum(k) {
+    const x = sumFiles().find((q) => q.k === k), fr = host.querySelector(`[data-sumf="${k}"]`); if (!x || !fr) return;
+    let u = SUMURL.get(x.fl); if (!u) { u = URL.createObjectURL(x.fl.slice(0, x.fl.size, "text/html")); SUMURL.set(x.fl, u); }
+    if (fr.src !== u) fr.src = u;
+  }
+  host.addEventListener("toggle", (e) => {
+    const d = e.target; if (!d.matches || !d.matches("details.viSum")) return;
+    const k = d.dataset.sumk; if (d.open) { sumOpen.add(k); loadSum(k); } else sumOpen.delete(k);
+  }, true);
   function render() {
     if (S.mode === "compare") { renderCompare(); return; }
     const ex = extraFiles(), act = "static_optimisation/StaticOptimization_activation.sto";
@@ -494,6 +522,8 @@ export function initVisualise({ host, tr }) {
       <div class="viSelRow"><select data-extra class="viTitleSel"><option value="">${tr("vi_actDefault")}</option>${ex.filter((r) => !r.endsWith(act)).map((r) => `<option value="${r}"${r === S.extra ? " selected" : ""}>${r.replace(/^file:/, "").replace(/^3_iterations\/[^/]+\/[^/]+\//, "").replace(/^2_experimental\/[^/]+\//, "exp / ")}</option>`).join("")}</select>${!S.extra && S.mode === "session" ? `<select data-emg class="viTitleSel" style="margin-left:8px"><option value="">${tr("vi_noEmg")}</option>${ex.filter((r) => r.startsWith(`2_experimental/${S.trial}/`)).sort((a, b) => (/emg/i.test(b) ? 1 : 0) - (/emg/i.test(a) ? 1 : 0)).map((r) => `<option value="${r}"${r === S.emgFile ? " selected" : ""}>${tr("vi_emgVs")} ${r.split("/").pop()}</option>`).join("")}</select>` : ""}</div>
       <canvas class="phCv viCvB" id="viCvB"></canvas>${S.X ? `<div class="rmLeg">${legendA()}</div>` : ""}<div class="rmLeg">${legendJ()}</div>${S.mode === "single" && S.F && S.F.jra ? `<h4 style="margin:14px 0 4px">${tr("vi_jcfTitle")}</h4><canvas class="phCv" id="viCvJ" style="height:max(260px, 32vh)"></canvas>` : ""}</div>` : ""}</div>`;
     const h3 = host.querySelector("#vi3dHost"); if (h3 && V3) { h3.appendChild(V3.el); V3.resize(); }
+    host.insertAdjacentHTML("beforeend", summariesHtml());
+    for (const k of sumOpen) loadSum(k);
     draw();
   }
   function fit(cv) {
@@ -929,6 +959,7 @@ export function initVisualise({ host, tr }) {
       geomFiles.length = 0; extras.length = 0; CMP.files = []; CMP.off.clear();
       hide.clear(); hideA.clear();
       Object.assign(S, { crop: null, fr: 0, files: null, sess: null, iter: "", trial: "", cycle: "", M: null, F: null, X: null, E: null, emgFile: "", emgMap: {}, err: "", dirName: "", extra: "" });
+      for (const u of SUMURL.values()) URL.revokeObjectURL(u); SUMURL.clear(); sumOpen.clear();
       M3key = ""; tipAt(null, null); render();
     },
   };
