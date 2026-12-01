@@ -15,7 +15,9 @@ export const SUMMARY_URL =
 
 /** The session summary page (sessionPage(data, root)) and the Plotly it draws with, from the same folder and commit. */
 export const SESSION_URL = SUMMARY_URL.replace(/summaryhtml\.js$/, "sessionhtml.js");
-export const PLOTLY_URL = SUMMARY_URL.replace(/summaryhtml\.js$/, "plotly-2.35.2.min.js");
+// the app's own copy (assets/vendor, cached by the service worker): the 4.6 MB file from the bioscout
+// repo on jsDelivr did not load (2026-12-01: "Plotly could not be loaded from https://cdn.jsdelivr.net/...")
+export const PLOTLY_URL = new URL("../assets/vendor/plotly-2.35.2.min.js", import.meta.url).href;
 
 let mod = null;
 /** -> the summaryhtml.js module ({summaryData, summaryHtml, plotlyInline, METHODS}); cached. */
