@@ -681,6 +681,19 @@ try {
   .glossLink a { color:var(--muted, inherit); }
   /* Analysis (src/analysis.js) */
   .wrap:has(#viewAnalysis:not(.hidden)) { max-width:1200px !important; }
+  /* Visualise on a computer: the whole window, as bioscout's summary.html. From 1400 px the trial's
+     contact force / muscle / ligament plots sit in a second column beside the player and joint plots. */
+  @media (min-width:1100px) {
+    .wrap:has(#viewVisualise:not(.hidden)) { max-width:none !important; width:auto; padding-left:2vw; padding-right:2vw; }
+    :root .wrap:has(#viewVisualise:not(.hidden)) section#viewVisualise { max-width:none; }
+    #viewVisualise .rmWrap { max-width:none; }
+  }
+  @media (min-width:1400px) {
+    #viewVisualise .rmMain:has(> .viSes) { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:20px; align-items:start; }
+    #viewVisualise .rmMain:has(> .viSes) > * { grid-column:1; }
+    #viewVisualise .rmMain > .viSes { grid-column:2; grid-row:1 / span 30; position:sticky; top:8px; max-height:calc(100vh - 16px); overflow:auto; }
+    #viewVisualise .rmMain > .viSes > h4:first-child { margin-top:0 !important; }
+  }
   #viewAnalysis button.anSmall, #viewAnalysis label.anSmall { width:auto; margin:0; padding:7px 12px; font-size:14px; display:inline-flex; align-items:center; cursor:pointer; }
   #viewAnalysis label.anFileBtn { border:1px solid var(--line); border-radius:10px; font-weight:600; }
   #viewAnalysis .anBtns, #viewAnalysis .anSeg, #viewAnalysis .anTabs { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
@@ -1681,6 +1694,7 @@ try {
         <div><label for="devPw" data-i18n="devPwLabel">Password</label>
           <input id="devPw" type="password" autocomplete="off"></div>
         <button type="submit" id="devEnterBtn" data-i18n="devEnter">Enter</button>
+        <button type="button" id="devConsoleBtn" class="ghost" data-i18n="devConsole">Console</button>
       </form>
       <p class="note hidden" id="devWrong" style="margin:6px 0 0" data-i18n="devPwWrong">Wrong password.</p>
       <p class="glossLink"><a href="./glossary/" target="_blank" rel="noopener" data-i18n="doorGlossary">Glossary</a></p>
@@ -2343,8 +2357,8 @@ try {
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V2";
-window.BUILD = 202;
-window.BUILD_AT = "2026-12-01 17:27";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 203;
+window.BUILD_AT = "2026-12-04 20:28";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -8468,6 +8482,11 @@ function enterLab() {
     e.preventDefault();
     if ($("devPw").value === DEV_PASSWORD) location.replace(location.pathname + "#viewLogin");
     else { $("devWrong").classList.remove("hidden"); $("devPw").select(); }
+  };
+  // Console: same password, opens console.html (bioscout commands in Pyodide, data from Google Drive)
+  $("devConsoleBtn").onclick = () => {
+    if ($("devPw").value !== DEV_PASSWORD) { $("devWrong").classList.remove("hidden"); $("devPw").select(); return; }
+    sessionStorage.setItem(DEV_KEY, "1"); location.href = "console.html";
   };
   // Where to land: the engine's link -> Simulate; a reload keeps the screen it was on.
   const want = linked ? "viewSimulate" : ENTRY_VIEW;

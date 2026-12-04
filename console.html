@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BioScout console</title>
+<link rel="icon" href="assets/icons/favicon.ico" sizes="any">
+<script>
+  /* developer-only page: same gate as the app's Developer mode (sessionStorage bioscout.dev.v1) */
+  try { if (sessionStorage.getItem("bioscout.dev.v1") !== "1") location.replace("./"); } catch (e) { /* storage off */ }
+  try { var th = JSON.parse(localStorage.getItem("bioscout.theme.v1") || "{}");
+        if (th.mode === "light" || th.mode === "dark") document.documentElement.dataset.theme = th.mode; } catch (e) { /* */ }
+</script>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1b1e24; --muted:#5f6673; --accent:#2d706c; --line:#d9dde3; color-scheme:light dark; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#111318; --card:#191c22; --ink:#eceef2; --muted:#9aa1ae; --accent:#4fa79e; --line:#2b303a; } }
+  :root[data-theme="dark"] { --bg:#111318; --card:#191c22; --ink:#eceef2; --muted:#9aa1ae; --accent:#4fa79e; --line:#2b303a; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--ink); font:15px system-ui,sans-serif; }
+  body { display:flex; flex-direction:column; padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom); box-sizing:border-box; }
+  header { display:flex; gap:8px; align-items:center; padding:8px 0; flex-wrap:wrap; }
+  header a { color:var(--accent); text-decoration:none; }
+  button { background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:6px 10px; font:inherit; }
+  #out { flex:1; overflow:auto; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px;
+         font:12.5px/1.45 ui-monospace,Menlo,monospace; white-space:pre-wrap; word-break:break-word; margin:0; }
+  #out .cmd { color:var(--accent); } #out .err { color:#d9534f; } #out .dim { color:var(--muted); }
+  form { display:flex; gap:6px; padding:8px 0; }
+  #line { flex:1; min-width:0; background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:8px;
+          padding:10px; font:14px ui-monospace,Menlo,monospace; }
+  #prompt { font:13px ui-monospace,monospace; color:var(--muted); align-self:center; }
+</style>
+</head>
+<body>
+<header>
+  <a href="./#viewLogin">← BioScout</a><b style="flex:1">Console</b>
+  <button type="button" id="btnFiles">Upload files</button><input type="file" id="files" multiple hidden>
+  <button type="button" id="btnHelp">help</button>
+</header>
+<pre id="out"></pre>
+<form id="form" autocomplete="off">
+  <span id="prompt">/drive $</span>
+  <input id="line" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="simulate so model=… ik=… id=…">
+  <button type="submit">Run</button>
+</form>
+<script type="module" src="src/devconsole.js"></script>
+</body>
+</html>
