@@ -146,6 +146,7 @@ function section0(ctx) {
     <summary><input type="checkbox" class="simIncl" data-incl0${session.exportSkip ? "" : " checked"} title="${esc(t("sim_inRunAll"))}" aria-label="${esc(t("sim_inRunAll"))}" onclick="event.stopPropagation()"><b>0 · ${esc(t("sim_tool_c3d"))}</b> ${infoBtn(t("sim_note_c3d"), esc, true)} ${open ? `<span class="simBadge done">${esc(session.name)}</span>` : ""}</summary>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" data-sesspick>${esc(t("sim_pickC3dDir"))}</button><input type="file" webkitdirectory directory multiple data-sessdir hidden>
       <span class="sub">${open ? esc(session.name) : esc(t("sim_noC3dDir"))}</span></div>
+    <p class="note" style="margin:6px 0 0">${esc(t("sim_dirPrivacy"))}</p>
     ${open ? `<p class="sub" style="margin:8px 0 0">${esc(t("sim_c3dSummary", { c3d: session.c3ds.length, exp: (session.exported || []).length, it: session.iteration || "–" }))}</p>
       <div class="simOpts" style="margin-top:6px">
         <label class="simOpt">${esc(t("sim_s0subject"))}<input type="text" data-s0subject value="${esc(top.subject || session.subject || "")}"></label>
