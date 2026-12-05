@@ -906,6 +906,31 @@ try {
   .labDoor b { display:block; font-size:16px; margin:0; }
   .labDoor span { color:var(--muted); font-size:13px; line-height:1.4; }
   .labHead { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  /* Record + Live feedback as one tab: mode switch, Settings button, and a split screen on a wide
+     display -- the picture on the left, the numbers on the right (2026-12-05). */
+  .recBar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 12px; flex-wrap:wrap; }
+  .recMode { display:inline-flex; padding:4px; border-radius:999px; border:1px solid var(--line); background:color-mix(in srgb, var(--ink) 6%, transparent); }
+  .recMode button { width:auto; margin:0; padding:8px 18px; border-radius:999px; border:0; background:transparent; color:var(--muted); font-weight:600; font-size:14px; }
+  .recMode button.on { background:var(--accent); color:#fff; }
+  button.recGear { width:auto; margin:0; padding:8px 14px; display:inline-flex; align-items:center; gap:8px; border-radius:999px; }
+  button.recGear svg { width:18px; height:18px; flex:none; }
+  dialog.recSetDlg { width:min(94vw,600px); max-height:88vh; overflow:auto; }
+  .recSetBody > * { margin-bottom:12px; }
+  .recSetBody:empty::before { content:"\2014"; color:var(--muted); }
+  #bfbSettings > summary { display:none; }
+  body:not(.labMode) #viewBiofeedback .labBackBtn, body:not(.labMode) #viewBiofeedback .labHomeBtn { display:none; }
+  @media (min-width:1000px) {
+    :root[data-layout="desktop"] section#viewRecord:has(#stage.on), :root[data-layout="desktop"] section#viewBiofeedback:has(#bfbLiveWrap:not(.hidden)) { max-width:1180px; }
+    :root[data-layout="desktop"] #viewRecord:not(.hidden):has(#stage.on) { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:22px; align-items:start; }
+    :root[data-layout="desktop"] #viewRecord:has(#stage.on) > * { grid-column:2; min-width:0; }
+    :root[data-layout="desktop"] #viewRecord:has(#stage.on) > .recBar { grid-column:1 / -1; }
+    :root[data-layout="desktop"] #viewRecord:has(#stage.on) > #stage { grid-column:1; grid-row:2 / span 16; position:sticky; top:12px; max-height:calc(100vh - 28px); margin:0 auto; }
+    :root[data-layout="desktop"] #viewRecord:has(#stage.on) > #trainingCard, :root[data-layout="desktop"] #viewRecord:has(#stage.on) > #results,
+    :root[data-layout="desktop"] #viewRecord:has(#stage.on) > #mpResults, :root[data-layout="desktop"] #viewRecord:has(#stage.on) > #shareSetBtn { grid-column:1 / -1; }
+    :root[data-layout="desktop"] #bfbLiveWrap:not(.hidden) { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); column-gap:20px; align-items:start; }
+    :root[data-layout="desktop"] #bfbLiveWrap > * { grid-column:2; min-width:0; }
+    :root[data-layout="desktop"] #bfbLiveWrap > .bfbLive { grid-column:1; grid-row:1 / span 12; position:sticky; top:12px; }
+  }
   .labHead .labHomeBtn { margin:0; width:auto; padding:6px 12px; }
   .labHead button { white-space:nowrap; }   /* "‹ Back", "Step-by-step" stay on one line */
   .labBackBtn { margin:0; width:auto; padding:6px 12px; }
@@ -1685,7 +1710,6 @@ try {
       <div class="labDoor" id="doorSimulate" role="button" tabindex="0"><i class="doorIco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4" r="2"/><path d="M12 6.5v6M7.5 9.5L12 8l4.5 1.5M12 12.5l-3 8M12 12.5l3 8"/><path d="M15.5 15.5l2.8 1.6M18.3 17.1l-.4-1.9M18.3 17.1l-1.9.3" /></svg></i><div><b data-i18n="doorSimulate">Simulate</b><span data-i18n="doorSimulateShort">Scale, IK, ID, static optimisation and muscle forces from a c3d.</span><span class="doorLinks"><a href="https://opensim.stanford.edu/" target="_blank" rel="noopener">OpenSim ↗</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4655131/" target="_blank" rel="noopener">CEINMS ↗</a></span></div></div>
       <button type="button" class="labDoor" id="doorVisualise"><i class="doorIco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></i><div><b data-i18n="doorVisualise">Visualise</b><span data-i18n="doorVisualiseShort">Open a BioScout session or OpenSim results and watch angles, moments and muscles together.</span></div></button>
       <button type="button" class="labDoor" id="doorAnalysis"><i class="doorIco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><rect x="5" y="12" width="3" height="6" rx=".8"/><rect x="10.5" y="8" width="3" height="10" rx=".8"/><rect x="16" y="5" width="3" height="13" rx=".8"/><path d="M4.5 9.5l6-4 5 2 4-4"/></svg></i><div><b data-i18n="doorAnalysis">Analysis</b><span data-i18n="doorAnalysisShort">Reliability, t-tests, ANOVA, regression and SPM on your results.</span></div></button>
-      <button type="button" class="labDoor" id="doorBiofeedback"><i class="doorIco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/><path d="M10 10.5l1.3 1.3L14 9"/></svg></i><div><b data-i18n="doorBiofeedback">BioFeedback</b><span data-i18n="doorBiofeedbackShort">Live angle or sensor feedback with lamps, sound and an Arduino.</span></div></button>
       <button type="button" class="labDoor" id="doorPhysics"><i class="doorIco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M4 19c2.5-9 7-13 9.5-13S18 11 20 19" stroke-dasharray="2.2 2"/><circle cx="13.5" cy="6" r="2.2" fill="currentColor"/><path d="M6 4l1.5 2.5M4 7.5l2.6.4"/></svg></i><div><b data-i18n="doorPhysics">Physics playground</b><span data-i18n="doorPhysicsShort">Interactive mechanics and signal-filtering demos.</span></div></button>
     </div>
     <div class="devBox">
@@ -1721,8 +1745,12 @@ try {
        src/biofeedback.js, sketch in assets/arduino/biofeedback_lamp/. -->
   <section id="viewBiofeedback" class="hidden">
     <div class="card">
-      <div class="labHead"><b style="font-size:16px" data-i18n="doorBiofeedback">BioFeedback</b>
+      <div class="labHead"><b style="font-size:16px" data-i18n="doorRecord">Record</b>
         <button type="button" class="ghost labBackBtn" data-i18n="labBack" aria-label="Back">‹ Back</button><button type="button" class="ghost labHomeBtn" data-i18n="labHome">Home</button></div>
+    <!-- Record and Live feedback are ONE tab: this switch moves between the two views, and
+         everything that is set once lives behind Settings (2026-12-05). -->
+    <div class="recBar"><div class="recMode" role="tablist"><button type="button" data-recmode="record" data-i18n="recModeRecord">Record</button><button type="button" class="on" data-recmode="feedback" data-i18n="recModeFeedback">Live feedback</button></div><button type="button" class="ghost recGear" data-opendlg="bfbSetDlg" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span data-i18n="recSettings">Settings</span></button></div>
+    <dialog id="bfbSetDlg" class="recSetDlg"><div class="lmHead"><b data-i18n="recSettings">Settings</b><button type="button" class="ghost lmX" data-closedlg aria-label="Close">✕</button></div><div class="recSetBody" id="bfbSetBody"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" data-closedlg data-i18n="bfb_done" style="min-width:8em;width:auto">Done</button></div></dialog>
       <p class="note hidden bad" id="bfbNoSerial" data-i18n="bfb_noSerial">This browser cannot talk to USB devices. Use Chrome or Edge on a computer; the lamp is still shown on screen.</p>
 
       <div class="row bfbTop">
@@ -1862,7 +1890,7 @@ try {
       </details>
 
       <h4 data-i18n="bfb_step3">2. Live Feedback</h4>
-      <div class="row bfbRow">
+      <div class="row bfbRow" id="bfbBodyRow">
         <label><span data-i18n="bfb_mass">Body mass (kg)</span><input type="number" id="bfbMass" min="20" max="250" step="0.5" style="width:6em"></label>
         <label><span data-i18n="bfb_height">Height (m)</span><input type="number" id="bfbHeight" min="1" max="2.4" step="0.01" style="width:6em"></label>
       </div>
@@ -1972,11 +2000,15 @@ try {
   </section>
 
   <section id="viewRecord" class="hidden">
+    <!-- Record and Live feedback are ONE tab: this switch moves between the two views, and
+         everything that is set once lives behind Settings (2026-12-05). -->
+    <div class="recBar"><div class="recMode" role="tablist"><button type="button" class="on" data-recmode="record" data-i18n="recModeRecord">Record</button><button type="button" data-recmode="feedback" data-i18n="recModeFeedback">Live feedback</button></div><button type="button" class="ghost recGear" data-opendlg="recSetDlg" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span data-i18n="recSettings">Settings</span></button></div>
+    <dialog id="recSetDlg" class="recSetDlg"><div class="lmHead"><b data-i18n="recSettings">Settings</b><button type="button" class="ghost lmX" data-closedlg aria-label="Close">✕</button></div><div class="recSetBody" id="recSetBody"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" data-closedlg data-i18n="bfb_done" style="min-width:8em;width:auto">Done</button></div></dialog>
     <div class="card hidden" id="labCard">
       <div class="labHead"><b data-i18n="labTitle">Lab demo</b>
         <button type="button" class="ghost labBackBtn" data-i18n="labBack" aria-label="Back">‹ Back</button><button type="button" class="ghost labHomeBtn" data-i18n="labHome">Home</button></div>
       <p class="note" style="margin:4px 0 10px" data-i18n="labNote">Record a movement and read its joint angles, moments and estimated loads. No account, nothing uploaded: it all stays on this device. The numbers are estimates from video, not measurements, and this is not a medical device.</p>
-      <div class="row" style="margin-bottom:11px">
+      <div class="row" id="labBodyRow" style="margin-bottom:11px">
         <div>
           <label for="labHeight" data-i18n="height">Height (m)</label>
           <input id="labHeight" type="number" step="0.01" inputmode="decimal">
@@ -2162,15 +2194,15 @@ try {
         <input type="checkbox" id="useAccel" style="width:auto;margin:0">
         <span data-i18n="useAccel">Accelerometer</span></label>
     </div>
-    <p class="note trainOnly" style="margin:2px 0 0" data-i18n="srcNote">The camera gives
+    <p class="note trainOnly" id="srcNoteP" style="margin:2px 0 0" data-i18n="srcNote">The camera gives
       angles, moments and the floor map. The accelerometer counts reps and tempo only —
       useful when the phone is on you and nothing is filming.</p>
-    <label style="display:flex;align-items:center;gap:8px;margin:10px 0 0;
+    <label id="gestureRow" style="display:flex;align-items:center;gap:8px;margin:10px 0 0;
                   font-size:13.5px;color:var(--ink)">
       <input type="checkbox" id="gestureOn" style="width:auto;margin:0">
       <span data-i18n="gestureToggle">Start and stop with a gesture</span>
     </label>
-    <p class="note" style="margin:2px 0 0" data-i18n="gestureNote">Two quick fists, either hand.
+    <p class="note" id="gestureNoteP" style="margin:2px 0 0" data-i18n="gestureNote">Two quick fists, either hand.
       For when the phone is across the room.</p>
     <button class="ghost" id="stopBtn" data-i18n="closeCamera">Close camera</button>
   </div>
@@ -2357,8 +2389,8 @@ try {
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V2";
-window.BUILD = 204;
-window.BUILD_AT = "2026-12-04 21:16";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 205;
+window.BUILD_AT = "2026-12-05 13:20";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -5950,6 +5982,33 @@ function showView(id, push = true) {
   window.scrollTo(0, 0);
 }
 
+/* Record and Live feedback are one tab (2026-12-05). The switch at the top of both views moves
+ * between them without adding a history entry, so Back still leaves the tab; the Settings dialogs
+ * take the set-once controls. The nodes are MOVED, not copied, so every id and listener still works. */
+function recModeTo(id) {
+  if (currentView === id) return;
+  const pv = prevView;
+  showView(id, false);
+  history.replaceState({ view: id }, "", "#" + id);
+  prevView = pv;
+  if (id === "viewBiofeedback" && biofeedback) biofeedback.open();
+}
+document.addEventListener("click", (e) => {
+  const m = e.target.closest("[data-recmode]");
+  if (m) { recModeTo(m.dataset.recmode === "feedback" ? "viewBiofeedback" : "viewRecord"); return; }
+  const o = e.target.closest("[data-opendlg]");
+  if (o) { $(o.dataset.opendlg).showModal(); return; }
+  const c = e.target.closest("[data-closedlg]");
+  if (c) c.closest("dialog").close();
+});
+for (const id of ["labBodyRow", "loadBtn", "recOpts", "manualBtn", "srcBox", "srcNoteP", "gestureRow", "gestureNoteP"]) {
+  const el = $(id); if (el) $("recSetBody").appendChild(el);
+}
+for (const el of [$("bfbBodyRow"), $("bfbSettings"), document.querySelector("#viewBiofeedback .bfbScale")]) {
+  if (el) $("bfbSetBody").appendChild(el);
+}
+if ($("bfbSettings")) $("bfbSettings").open = true;
+
 window.addEventListener("popstate", (e) => {
   const id = e.state?.view || "viewDash";
   if (id === "viewLogin") { renderLogin(); showView("viewLogin", false); return; }
@@ -8472,7 +8531,6 @@ function enterLab() {
   $("prModeData").onclick = () => setProcessMode(false);
   $("prModeImages").onclick = () => setProcessMode(true);
   $("doorAnalysis").onclick = () => { showView("viewAnalysis"); openAnalysis(); };
-  $("doorBiofeedback").onclick = () => { showView("viewBiofeedback"); biofeedback.open(); };
   $("doorPhysics").onclick = () => { showView("viewPhysics"); physics && physics.open(); };
   $("doorVisualise").onclick = () => { showView("viewVisualise"); visualise && visualise.open(); };
   $("doorSimulate").onclick = (e) => { if (e.target.closest("a")) return; showView("viewSimulate"); openSimulate(); };

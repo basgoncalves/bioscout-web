@@ -59,7 +59,7 @@ npm test                     # every tests/test_*.mjs, nothing to install
   on a secure context, and `localhost` counts as one.
 - **On a phone**, use HTTPS through a tunnel (`npx localtunnel --port 8000` or
   `cloudflared tunnel --url http://localhost:8000`).
-- **Versions.** The plain link opens the **lab demo** (`?lab=1`): Record,
+- **Versions.** The plain link opens the **lab demo** (`?lab=1`): Record (recording and live feedback in one tab),
   Process, Simulate and the [glossary](glossary/). The full app (athletes,
   training log, accounts) is **developer mode**. It opens from the lab home's
   *Developer mode* button (password `DEV_PASSWORD` in `index.html`) or by
