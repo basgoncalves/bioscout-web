@@ -610,17 +610,9 @@ function dayHTML(day, key, reactionLines = "", { plans = [], todayKey = key } = 
       <p class="sub" style="margin:6px 0 0">${esc(tr("planFutureNote"))}</p>
       ${plansBlock}${planBtn}</div>`;
   }
-  /* New session full width; Import and Plan as two smaller half buttons;
-   * Physical assessment under them. Reaction time is reached from inside
-   * training and the assessment, so it has no button of its own here. */
-  const small = 'style="margin:0;padding:7px;font-size:13px"';
-  const btns = `${plansBlock}
-    <button id="newTrainingBtn" style="margin:10px 0 0;width:100%">${esc(tr("newTrainingSession"))}</button>
-    <div class="row" style="margin-top:8px">
-      <button type="button" class="ghost" id="trainImport" ${small}>${esc(tr("import"))}</button>
-      ${key === todayKey ? `<button type="button" class="ghost" id="planAddBtn" ${small}>${esc(tr("planAdd"))}</button>` : ""}
-    </div>
-    <button type="button" class="ghost" id="assessBtn" style="margin:8px 0 0;width:100%">${esc(tr("assess"))}</button>`;
+  /* New session, Import, Plan and Physical assessment are the quick actions
+   * beside the monthly summary now (quickActsHTML); the day only lists its plans. */
+  const btns = plansBlock;
   if (!day) {
     return `<div class="daybox"><div style="font-weight:600">${esc(tr("modeTraining"))}</div>
       ${reactionLines || `<p class="sub" style="margin:6px 0 0">${esc(tr("noTrainingThatDay"))}</p>`}${btns}</div>`;
@@ -1526,6 +1518,26 @@ function weightDayHTML(wts, key, todayKey) {
   </div>`;
 }
 
+/** The quick actions right of the monthly summary: New training session as the
+ *  one bold tile, Import / Plan / Physical assessment as three icon tiles. A
+ *  future day gets none (it can only be planned, from its own box), and Plan is
+ *  offered for today only -- the same rules the buttons had in the day box. */
+function quickActsHTML(key, todayKey) {
+  if (key > todayKey) return "";
+  const ic = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const tile = (id, d, label) => `<button type="button" class="qaTile" ${id}>${ic(d)}<span>${esc(label)}</span></button>`;
+  return `<div class="quickActs">
+    <button type="button" class="qaMain" id="newTrainingBtn"><span class="qaPlus">${ic('<path d="M12 5v14M5 12h14"/>')}</span><span>${
+      esc(tr("newTrainingSession"))}</span>${ic('<path d="M9 6l6 6-6 6"/>')}</button>
+    <div class="qaRow">
+      ${tile('id="trainImport"', '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', tr("import"))}
+      ${key === todayKey ? tile('id="planAddBtn"', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>', tr("planAdd")) : ""}
+      ${tile('id="assessBtn"', '<path d="M9 4h6v3H9zM7 6H5v14h14V6h-2M8 14l2.5 2.5L16 11"/>', tr("assess"))}
+    </div>
+  </div>`;
+}
+
 /**
  * The whole dashboard as one HTML string.
  *
@@ -1577,6 +1589,7 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
     ${weightDayHTML(wts, view.selected, todayKey)}
     <button type="button" class="ghost" id="athSummaryBtn">${esc(tr("asmButton"))}</button>
     </div>
+    ${quickActsHTML(view.selected, todayKey)}
     </div>
     <div class="dashCols"><div class="dashLeft">
     <div id="dayHead">

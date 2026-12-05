@@ -1137,15 +1137,27 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
    * rectangle around the person; only that crop goes to the model, which
    * both speeds it up and stops it locking on to someone else on screen. */
   const isScreen = () => cfg.src === "screen";
+  /* A loaded video file as the source (demos): it plays on a loop in the same <video> the camera
+   * uses, and a stand-in for the stream keeps every `st.stream` check working unchanged. */
+  const isFile = () => cfg.src === "file";
   async function startCam() {
     if (st.stream) return true;
     try {
+      if (isFile()) {
+        if (!st.fileUrl) return false;
+        const v = $("bfbVideo"); v.srcObject = null; v.loop = true; v.muted = true; v.playsInline = true; v.src = st.fileUrl; await v.play();
+        st.stream = { file: true, getTracks: () => [], getVideoTracks: () => [] };
+        $("bfbStage").classList.add("noMirror");
+        st.crop = null; st.picking = false; renderSrc();
+        return true;
+      }
       st.stream = isScreen()
         ? await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30 } }, audio: false })
         : await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: cfg.facing || "user" }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
       const v = $("bfbVideo"); v.srcObject = st.stream; await v.play();
       // Sharing stopped from the browser's own bar: stop here too.
       st.stream.getVideoTracks()[0].addEventListener("ended", () => { stopCam(); $("bfbCamBtn").textContent = camLabel(); });
+      v.loop = false;
       // Mirror only the selfie camera (it is what people expect); a screen or
       // the back camera is shown as it is.
       $("bfbStage").classList.toggle("noMirror", isScreen() || cfg.facing === "environment");
@@ -1155,6 +1167,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
   }
   const isPhone = () => cfg.src === "phone";
   const camLabel = () => (isPhone() ? tr(st.motionStop ? "bfb_motStop" : "bfb_motStart")
+    : isFile() ? tr(st.stream ? "bfb_fileStop" : "bfb_fileStart")
     : tr(st.stream ? (isScreen() ? "bfb_scrStop" : "bfb_camStop") : (isScreen() ? "bfb_scrStart" : "bfb_camStart")));
   /* Phone motion (running): no camera, the accelerometer drives the value,
    * bars, plot and lamps 10 times a second. */
@@ -1497,6 +1510,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
   /* Phones and tablets have no screen capture at all (no getDisplayMedia):
    * the Screen source is not offered there instead of failing on press. */
   if (!MOVES[cfg.move]) cfg.move = "squat";
+  if (cfg.src === "file") cfg.src = "";                 // a file does not survive a reload: choose again
   const canScreen = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
   if (!canScreen) {
     const o = $("bfbSrc").querySelector('option[value="screen"]'); if (o) o.remove();
@@ -1515,9 +1529,10 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     $("bfbAccWrap").classList.toggle("hidden", !isPhone());
     // phone: the accelerometer graph already shows |a|; the lamp meter + 10 s plot would repeat it
     $("bfbPlot").classList.toggle("hidden", isPhone()); $("bfbBars").classList.toggle("hidden", isPhone());
-    $("bfbFlip").classList.toggle("hidden", isScreen() || isPhone());
-    $("bfbUseCam").classList.toggle("on", !!cfg.src && !isPhone()); $("bfbUsePhone").classList.toggle("on", isPhone());
-    $("bfbSrcRow").classList.toggle("hidden", none || isPhone());
+    $("bfbFlip").classList.toggle("hidden", isScreen() || isPhone() || isFile());
+    $("bfbUseCam").classList.toggle("on", !!cfg.src && !isPhone() && !isFile()); $("bfbUsePhone").classList.toggle("on", isPhone());
+    $("bfbSeekRow").classList.toggle("hidden", !(isFile() && st.stream));
+    $("bfbSrcRow").classList.toggle("hidden", none || isPhone() || isFile());
     $("bfbPhPosRow").classList.toggle("hidden", !isPhone()); $("bfbPhPos").value = cfg.phonePos || "pelvis"; $("bfbPhView").value = cfg.phView || "side"; renderCal();
     $("bfbSrc").value = cfg.src === "screen" ? "screen" : "camera";
     $("bfbArea").classList.toggle("hidden", !isScreen() || !st.stream);
@@ -1536,6 +1551,46 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
   }
   $("bfbUseCam").onclick = () => useSource(isScreen() ? "screen" : "camera");
   $("bfbUsePhone").onclick = () => { if (!isPhone()) cfg.metric = "accMag"; useSource("phone"); };   // phone: |a| (g) is the default metric
+  /* Demo with a video: a pop-up takes the live block, a loaded video plays in it on a loop with the
+   * tracking on, and the bar over the picture pauses it and moves back and forth. A paused frame is
+   * still read every tick, so the value, lamps and plot follow wherever the bar is dragged. */
+  const demoHome = document.createComment("bfbLiveWrap");
+  const openDemo = () => {
+    const dlg = $("bfbDemoDlg"); if (dlg.open) return;
+    const lw = $("bfbLiveWrap"); lw.before(demoHome); $("bfbDemoBody").appendChild(lw);
+    dlg.showModal();
+  };
+  $("bfbDemoLink").onclick = (e) => { e.preventDefault(); openDemo(); if (!st.fileUrl) $("bfbFile").click(); else if (!st.stream) { useSource("file"); $("bfbCamBtn").click(); } };
+  $("bfbDemoLoad").onclick = () => $("bfbFile").click();
+  $("bfbDemoDlg").addEventListener("close", () => {
+    if (st.active) $("bfbActivate").click();
+    stopCam(); demoHome.replaceWith($("bfbLiveWrap"));
+    if (isFile()) { cfg.src = ""; save(); fillMetrics(); syncInputs(); }
+    renderSrc();
+  });
+  $("bfbFile").onchange = () => {
+    const f = $("bfbFile").files[0]; $("bfbFile").value = "";
+    if (!f) { if (!st.fileUrl) $("bfbDemoDlg").close(); return; }
+    openDemo(); useSource("file");
+    if (st.fileUrl) URL.revokeObjectURL(st.fileUrl);
+    st.fileUrl = URL.createObjectURL(f);
+    renderSrc();
+    $("bfbCamBtn").click();
+  };
+  $("bfbFile").addEventListener("cancel", () => { if (!st.fileUrl && $("bfbDemoDlg").open) $("bfbDemoDlg").close(); });
+  const clock = (s) => (Number.isFinite(s) ? Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0") : "0:00");
+  let seeking = false;
+  const seekShow = () => {
+    const v = $("bfbVideo"), d = v.duration;
+    if (!seeking && d > 0) $("bfbSeek").value = Math.round((v.currentTime / d) * 1000);
+    $("bfbSeekT").textContent = clock(v.currentTime) + " / " + clock(d);
+    $("bfbPlayPause").textContent = v.paused ? "\u25B6" : "\u275A\u275A";
+  };
+  for (const ev of ["timeupdate", "play", "pause", "loadedmetadata", "seeked"]) $("bfbVideo").addEventListener(ev, seekShow);
+  $("bfbPlayPause").onclick = () => { const v = $("bfbVideo"); if (v.paused) v.play().catch(() => {}); else v.pause(); };
+  $("bfbSeek").addEventListener("pointerdown", () => { seeking = true; });
+  $("bfbSeek").addEventListener("input", () => { const v = $("bfbVideo"); if (v.duration > 0) v.currentTime = ($("bfbSeek").value / 1000) * v.duration; });
+  $("bfbSeek").addEventListener("change", () => { seeking = false; });
   $("bfbPhPos").onchange = () => { cfg.phonePos = $("bfbPhPos").value; save(); renderCal(); };
   $("bfbPhView").onchange = () => { cfg.phView = $("bfbPhView").value; save(); };
   $("bfbPhCal0").onclick = () => calStep(0);
@@ -1581,6 +1636,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
   function stopCam() {
     window.cancelAnimationFrame(st.raf); st.raf = 0; clearTimeout(st.bgT); keepAlive(false);
     if (st.stream) st.stream.getTracks().forEach((t) => t.stop());
+    if (st.stream && st.stream.file) { const v = $("bfbVideo"); v.pause(); v.loop = false; v.removeAttribute("src"); v.load(); }
     st.stream = null;
   }
   let ema = NaN, emaL = NaN, emaR = NaN, on = false, pulseTo = 0, lastLv = 0;
@@ -1876,6 +1932,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
   function frame() {
     nextFrame();
     const v = $("bfbVideo"); if (!st.lm || v.readyState < 2) return;
+    if (st.stream && st.stream.file) seekShow();
     let ts = performance.now(); if (ts <= st.lastTs) ts = st.lastTs + 1; st.lastTs = ts;
     const cv = $("bfbCanvas"), ctx = cv.getContext("2d");
     if (st.picking) {               // choosing the area: show the drag rectangle, no tracking
@@ -1997,6 +2054,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch { /* no audio */ }
     if (isPhone()) { if (st.motionStop) { stopPhone(); renderSrc(); } else await startPhone(); return; }
     if (st.stream) { stopCam(); renderSrc(); return; }
+    if (isFile() && !st.fileUrl) { $("bfbFile").click(); return; }
     $("bfbCamNote").textContent = tr("bfb_loadingModel");
     if (!st.lm) { st.lm = await getLandmarker(); if (!st.lm) { $("bfbCamNote").textContent = tr("bfb_modelFail"); return; } }
     if (!(await startCam())) return;

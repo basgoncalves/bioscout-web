@@ -45,7 +45,7 @@
  * served for ever. The served index.html said 144 and the running app said
  * 136. Deriving the cache name from the build keeps the two in step and
  * guarantees the file differs on every release. */
-const BUILD = 205;
+const BUILD = 213;
 const SHELL_CACHE = "bioscout-shell-b" + BUILD;
 const HEAVY_CACHE = "bioscout-heavy-v1";
 const PIN_CACHE = "bioscout-pin";        // which old build the person chose (one entry), and its files
@@ -147,6 +147,12 @@ self.addEventListener("fetch", (e) => {
   // video: straight to the network. A cached whole-file answer to a Range request
   // leaves the <video> black, and the browser's own media cache does this better.
   if (url.pathname.includes("/media/")) return;
+  /* Local development (python -m http.server on localhost): nothing from any cache. Otherwise an
+   * edited index.html arrives at once (a navigation to "/" is not a cache key) while the modules it
+   * loads still come from the last build's shell cache -- new page, old code, raw i18n keys. */
+  if (location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.hostname === "[::1]") {
+    e.respondWith(fetch(req, { cache: "no-store" })); return;
+  }
   const rel = url.pathname.slice(new URL(self.registration.scope).pathname.length);
   // these always come from the network: the build list, and the worker itself
   if (rel === "builds.json" || rel === "sw.js" || url.searchParams.has("check")) { e.respondWith(fetch(req, { cache: "no-store" }).catch(() => caches.match(req))); return; }
