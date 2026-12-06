@@ -2038,7 +2038,33 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
       ankleDF: { lo: 29.3, hi: 37.2, lo35: 28.8, hi35: 31.9, src: "Lab reference (1 athlete, GPK) · squat · peak", lab: true },
     },
   };
-  function litOf(move = cfg.move, key = cfg.metric) {
+  /* Knee-angle-specific band for squat contact forces (Bas, 2026-12-06): data/norms.json carries one
+   * lab athlete's bodyweight squat (GPK model) as knee angle and hip/knee contact force over the rep.
+   * At a given knee flexion the band runs from the descent to the ascent value (they differ), with a
+   * 0.15 BW margin, so the reference follows the depth instead of being one peak range. */
+  let NORM_JCF = null;
+  fetch("data/norms.json").then((r) => r.json()).then((n) => {
+    const b = n && n.squat && n.squat.bodyweight; if (!b) return;
+    const ang = b.joint_angle.knee.mean.map((x) => Math.abs(x)), top = ang.indexOf(Math.max(...ang));
+    const half = (jcf, i0, i1) => { const p = []; for (let i = i0; i <= i1; i++) p.push([ang[i], jcf[i]]); return p.sort((a, c) => a[0] - c[0]); };
+    NORM_JCF = {};
+    for (const [k, j] of [["kneeJCF", "knee"], ["hipJCF", "hip"]]) {
+      const f = b.joint_contact_force[j]; if (!f) continue;
+      NORM_JCF[k] = { down: half(f.mean, 0, top), up: half(f.mean, top, ang.length - 1), max: ang[top] };
+    }
+  }).catch(() => {});
+  const interpP = (P, x) => { if (!P.length) return NaN; if (x <= P[0][0]) return P[0][1]; for (let i = 1; i < P.length; i++) if (x <= P[i][0]) { const [a0, b0] = P[i - 1], [a1, b1] = P[i]; return b0 + (b1 - b0) * (x - a0) / ((a1 - a0) || 1); } return P[P.length - 1][1]; };
+  function angBand(key, knee) {
+    const N = NORM_JCF && NORM_JCF[key]; if (!N || !Number.isFinite(knee)) return null;
+    const x = Math.min(Math.abs(knee), N.max), a = interpP(N.down, x), b = interpP(N.up, x);
+    if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
+    return { lo: Math.max(0, Math.min(a, b) - 0.15), hi: Math.max(a, b) + 0.15 };
+  }
+  function litOf(move = cfg.move, key = cfg.metric, knee = st.kneeNow) {
+    if (move === "squat" && (key === "kneeJCF" || key === "hipJCF") && loadOf(move) < 20 && NORM_JCF && NORM_JCF[key]) {
+      const b = angBand(key, knee);
+      return { lo: b ? b.lo : NaN, hi: b ? b.hi : NaN, src: tr("bfb_litAngSrc"), angular: true };
+    }
     const r = LIT[move] && LIT[move][key]; if (!r) return null;
     const kg = loadOf(move), body = cfg.mass || 75;
     if (r.bw || r.heavy) {
@@ -2052,7 +2078,10 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
   const litOn = () => !!cfg.litOn && !!litOf();
   let litLast = null;                                                  // { v, ok } of the last counted rep
   function litRep(row) {
-    const r = litOf(); if (!r) return;
+    // angle-specific band: judged at the deepest knee flexion of the rep
+    const kq = [row.kneeFlex_L, row.kneeFlex_R, row.kneeFlexL, row.kneeFlexR, row.kneeFlex].filter(Number.isFinite);
+    const r = litOf(cfg.move, cfg.metric, kq.length ? Math.max(...kq.map(Math.abs)) : st.kneeMax); st.kneeMax = NaN;
+    if (!r || !Number.isFinite(r.lo)) return;
     const mm = METRICS[cfg.metric], vs = mm.pair ? [row[cfg.metric + "_L"], row[cfg.metric + "_R"]] : [row[cfg.metric]];
     const ok = vs.filter(Number.isFinite); if (!ok.length) return;
     const v = ok.reduce((a, b) => (Math.abs(b) > Math.abs(a) ? b : a));
@@ -2073,7 +2102,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     $("bfbLitTip").classList.toggle("hidden", !$("bfbLitNone").textContent);
     const b = $("bfbLitBadge"); b.classList.toggle("hidden", !(r && cfg.litOn));
     if (!r || !cfg.litOn) return;
-    const d = unit() === "BW" ? 1 : 0, f = (x) => x.toFixed(d);
+    const d = unit() === "BW" ? 1 : 0, f = (x) => (Number.isFinite(x) ? x.toFixed(d) : "–");
     b.className = "bfbLitBadge" + (litLast ? (litLast.ok ? " in" : " out") : "");
     b.innerHTML = `<i></i><span>${litLast ? esc(tr(litLast.side === "above" ? "bfb_litAbove" : litLast.side === "below" ? "bfb_litBelow" : "bfb_litIn", { v: f(litLast.v) + " " + unit() })) : esc(tr("bfb_litWait"))}</span>`
       + `<small>${esc(tr("bfb_litRange", { lo: f(r.lo), hi: f(r.hi), u: unit() }))} · ${esc(r.src)}</small>`;
@@ -2204,7 +2233,8 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
     while (hist.length && hist[0].t < now - WIN) hist.shift();
     const LB = litOn() ? litOf() : null;
-    const TT = [...thrs(), ...(LB ? [LB.lo, LB.hi] : [])].filter(Number.isFinite);
+    const angB = LB && LB.angular ? hist.map((h) => angBand(cfg.metric, h.kn)) : null;
+    const TT = [...thrs(), ...(LB ? [LB.lo, LB.hi] : []), ...(angB ? angB.filter(Boolean).flatMap((b) => [b.lo, b.hi]) : [])].filter(Number.isFinite);
     let lo = Math.min(...TT), hi = Math.max(...TT);
     const sameCols = extraCols().filter(([, k]) => METRICS[k].unit === unit()).map(([col]) => col);
     for (const h of hist) for (const x of [h.a, h.b, ...sameCols.map((c) => (h.o ? h.o[c] : NaN))]) if (Number.isFinite(x)) { lo = Math.min(lo, x); hi = Math.max(hi, x); }
@@ -2218,7 +2248,12 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     c.globalAlpha = 1;
     for (const v of [lo + pad, hi - pad]) c.fillText(v.toFixed(unit() === "BW" ? 1 : 0), 2, Y(v) + 4);
     c.fillText("-10 s", PL, H - 3); c.textAlign = "right"; c.fillText("now", W - 6, H - 3); c.textAlign = "left";
-    if (LB) {                                // reference peak range: a grey band across the plot
+    if (angB) {                              // knee-angle-specific band: follows the depth sample by sample
+      c.fillStyle = "rgba(148,163,184,.26)"; c.beginPath(); let started = false; const up = [];
+      hist.forEach((h, i) => { const b = angB[i]; if (!b) return; const x = X(h.t); started ? c.lineTo(x, Y(b.hi)) : c.moveTo(x, Y(b.hi)); started = true; up.push([x, Y(b.lo)]); });
+      for (let i = up.length - 1; i >= 0; i--) c.lineTo(up[i][0], up[i][1]);
+      if (started) { c.closePath(); c.fill(); c.fillStyle = ink; c.fillText(tr("bfb_litBandAng"), PL + 4, 8 * fs + 10); }
+    } else if (LB) {                         // reference peak range: a grey band across the plot
       c.fillStyle = "rgba(148,163,184,.22)"; c.fillRect(PL, Y(LB.hi), W - PL - 6, Math.max(2, Y(LB.lo) - Y(LB.hi)));
       c.fillStyle = ink; c.fillText(tr("bfb_litBand"), PL + 4, Y(LB.hi) - 3);
     }
@@ -2579,6 +2614,9 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     EXT.t = ts / 1000;                      // arm moments use the movement's accelerations
     const val = (k) => METRICS[k].f(w, img, head, ld, bb) - ((cfg.zero && cfg.zero[k]) || 0);
     const o = recordFrame(ts, val, mv, w) || {};
+    { const kn = [val("kneeFlexL"), val("kneeFlexR")].filter(Number.isFinite);           // for the knee-angle band
+      st.kneeNow = kn.length ? Math.max(...kn.map(Math.abs)) : NaN;
+      if (Number.isFinite(st.kneeNow)) st.kneeMax = Number.isFinite(st.kneeMax) ? Math.max(st.kneeMax, st.kneeNow) : st.kneeNow; }
     if (m.ev) return;                       // event metrics update on their own
     const sm = (prev, x) => (Number.isFinite(x) ? (Number.isFinite(prev) ? prev + 0.35 * (x - prev) : x) : NaN);
     let shown;
@@ -2586,7 +2624,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
       emaL = sm(emaL, val(m.pair[0])); emaR = sm(emaR, val(m.pair[1]));
       const tL = trk() === "R" ? NaN : emaL, tR = trk() === "L" ? NaN : emaR;   // the tracked side(s) only
       showBar(tL, "L"); showBar(tR, "R");
-      hist.push({ t: ts, a: tL, b: tR, o });
+      hist.push({ t: ts, a: tL, b: tR, o, kn: st.kneeNow });
       const both = [tL, tR].filter(Number.isFinite); if (!both.length) { plot(ts); return; }
       ema = cfg.dir === "above" ? Math.max(...both) : Math.min(...both);   // either side crossing counts
       shown = [trk() !== "R" ? `L ${Number.isFinite(emaL) ? fmt(emaL) : "–"}` : "", trk() !== "L" ? `R ${Number.isFinite(emaR) ? fmt(emaR) : "–"}` : ""].filter(Boolean).join("  ");
