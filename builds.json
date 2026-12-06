@@ -1,194 +1,464 @@
 [
  {
   "release": "V2",
-  "build": 1,
-  "commit": "edbeca1",
-  "at": "2026-10-14 12:03"
+  "build": 145,
+  "commit": "6b19667",
+  "at": "2026-11-03 09:00"
  },
  {
   "release": "V2",
-  "build": 2,
-  "commit": "609c3a3",
-  "at": "2026-10-14 12:08"
+  "build": 146,
+  "commit": "a6ba8bf",
+  "at": "2026-11-03 09:15"
  },
  {
   "release": "V2",
-  "build": 3,
-  "commit": "24fd7d0",
-  "at": "2026-10-14 12:16"
+  "build": 147,
+  "commit": "2b9e641",
+  "at": "2026-11-03 09:28"
  },
  {
   "release": "V2",
-  "build": 4,
-  "commit": "878149c",
-  "at": "2026-10-14 12:24"
+  "build": 148,
+  "commit": "157a68f",
+  "at": "2026-11-04 11:02"
  },
  {
   "release": "V2",
-  "build": 5,
-  "commit": "d801b6c",
-  "at": "2026-10-14 15:19"
+  "build": 149,
+  "commit": "01dd445",
+  "at": "2026-11-04 18:54"
  },
  {
   "release": "V2",
-  "build": 6,
-  "commit": "8cc7a1f",
-  "at": "2026-10-14 20:23"
+  "build": 150,
+  "commit": "3348559",
+  "at": "2026-11-04 19:15"
  },
  {
   "release": "V2",
-  "build": 7,
-  "commit": "8d4eb65",
-  "at": "2026-10-14 20:49"
+  "build": 151,
+  "commit": "d34ac31",
+  "at": "2026-11-04 19:19"
  },
  {
   "release": "V2",
-  "build": 8,
-  "commit": "299fce9",
-  "at": "2026-10-14 21:37"
+  "build": 152,
+  "commit": "258ea69",
+  "at": "2026-11-04 19:31"
  },
  {
   "release": "V2",
-  "build": 9,
-  "commit": "b4b7590",
-  "at": "2026-10-15 06:44"
+  "build": 153,
+  "commit": "b8f19f6",
+  "at": "2026-11-04 20:11"
  },
  {
   "release": "V2",
-  "build": 10,
-  "commit": "d7d4b4f",
-  "at": "2026-10-15 07:00"
+  "build": 154,
+  "commit": "bbe06ee",
+  "at": "2026-11-04 20:11"
  },
  {
   "release": "V2",
-  "build": 11,
-  "commit": "79ad082",
-  "at": "2026-10-15 08:06"
+  "build": 155,
+  "commit": "f3ea3ce",
+  "at": "2026-11-04 22:33"
  },
  {
   "release": "V2",
-  "build": 12,
-  "commit": "955d949",
-  "at": "2026-10-15 08:40"
+  "build": 156,
+  "commit": "f9f5347",
+  "at": "2026-11-05 10:31"
  },
  {
   "release": "V2",
-  "build": 13,
-  "commit": "2cb1520",
-  "at": "2026-10-15 08:55"
+  "build": 157,
+  "commit": "fcdd32a",
+  "at": "2026-11-05 12:54"
  },
  {
   "release": "V2",
-  "build": 14,
-  "commit": "e1bf664",
-  "at": "2026-10-15 09:40"
+  "build": 158,
+  "commit": "45c767e",
+  "at": "2026-11-05 13:22"
  },
  {
   "release": "V2",
-  "build": 15,
-  "commit": "c058d7f",
-  "at": "2026-10-15 09:57"
+  "build": 159,
+  "commit": "9d361d3",
+  "at": "2026-11-05 13:37"
  },
  {
   "release": "V2",
-  "build": 16,
-  "commit": "768ace5",
-  "at": "2026-10-15 10:58"
+  "build": 160,
+  "commit": "6cea1da",
+  "at": "2026-11-06 13:40"
  },
  {
   "release": "V2",
-  "build": 17,
-  "commit": "6b5a83d",
-  "at": "2026-10-15 11:18"
+  "build": 161,
+  "commit": "2ba6ae0",
+  "at": "2026-11-06 14:22"
  },
  {
   "release": "V2",
-  "build": 18,
-  "commit": "1b438b9",
-  "at": "2026-10-15 12:10"
+  "build": 162,
+  "commit": "0846b3f",
+  "at": "2026-11-06 15:00"
  },
  {
   "release": "V2",
-  "build": 19,
-  "commit": "f51c832",
-  "at": "2026-10-15 13:36"
+  "build": 163,
+  "commit": "f140aee",
+  "at": "2026-11-06 16:01"
  },
  {
   "release": "V2",
-  "build": 20,
-  "commit": "55c877e",
-  "at": "2026-10-15 13:39"
+  "build": 164,
+  "commit": "b9bc3c0",
+  "at": "2026-11-06 16:15"
  },
  {
   "release": "V2",
-  "build": 21,
-  "commit": "918eabc",
-  "at": "2026-10-15 13:53"
+  "build": 165,
+  "commit": "191852e",
+  "at": "2026-11-06 17:34"
  },
  {
   "release": "V2",
-  "build": 22,
-  "commit": "2242e09",
-  "at": "2026-10-15 14:02"
+  "build": 166,
+  "commit": "860bf7d",
+  "at": "2026-11-06 17:39"
  },
  {
   "release": "V2",
-  "build": 23,
-  "commit": "a40b305",
-  "at": "2026-10-15 14:09"
+  "build": 167,
+  "commit": "b5a2a2c",
+  "at": "2026-11-09 13:31"
  },
  {
   "release": "V2",
-  "build": 24,
-  "commit": "dfd1765",
-  "at": "2026-10-15 14:15"
+  "build": 168,
+  "commit": "2b24ac0",
+  "at": "2026-11-09 13:36"
  },
  {
   "release": "V2",
-  "build": 25,
-  "commit": "9949655",
-  "at": "2026-10-15 15:38"
+  "build": 169,
+  "commit": "064b194",
+  "at": "2026-11-09 13:44"
  },
  {
   "release": "V2",
-  "build": 26,
-  "commit": "4e3faae",
-  "at": "2026-10-15 15:51"
+  "build": 170,
+  "commit": "3cf7e08",
+  "at": "2026-11-10 12:44"
  },
  {
   "release": "V2",
-  "build": 27,
-  "commit": "0fc4296",
-  "at": "2026-10-15 16:02"
+  "build": 171,
+  "commit": "cad72b0",
+  "at": "2026-11-10 13:48"
  },
  {
   "release": "V2",
-  "build": 28,
-  "commit": "cb3708b",
-  "at": "2026-10-15 16:19"
+  "build": 172,
+  "commit": "5430dd5",
+  "at": "2026-11-10 16:18"
  },
  {
   "release": "V2",
-  "build": 29,
-  "commit": "81a5ac5",
-  "at": "2026-10-15 16:33"
+  "build": 173,
+  "commit": "9029875",
+  "at": "2026-11-10 17:15"
  },
  {
   "release": "V2",
-  "build": 30,
-  "commit": "364ecdc",
-  "at": "2026-10-15 16:54"
+  "build": 174,
+  "commit": "2773d06",
+  "at": "2026-11-10 17:53"
  },
  {
   "release": "V2",
-  "build": 31,
-  "commit": "c094adf",
-  "at": "2026-10-15 18:42"
+  "build": 175,
+  "commit": "cec6e5d",
+  "at": "2026-11-12 14:14"
  },
  {
   "release": "V2",
-  "build": 45,
-  "commit": "9efb6d9",
-  "at": "2026-10-15 19:25"
+  "build": 176,
+  "commit": "33565e1",
+  "at": "2026-11-17 08:47"
+ },
+ {
+  "release": "V2",
+  "build": 177,
+  "commit": "659943e",
+  "at": "2026-11-17 08:51"
+ },
+ {
+  "release": "V2",
+  "build": 178,
+  "commit": "b225379",
+  "at": "2026-11-17 09:12"
+ },
+ {
+  "release": "V2",
+  "build": 179,
+  "commit": "afaa2d5",
+  "at": "2026-11-19 13:17"
+ },
+ {
+  "release": "V2",
+  "build": 180,
+  "commit": "50ae245",
+  "at": "2026-11-19 13:27"
+ },
+ {
+  "release": "V2",
+  "build": 181,
+  "commit": "348d71a",
+  "at": "2026-11-19 14:37"
+ },
+ {
+  "release": "V2",
+  "build": 182,
+  "commit": "efc4380",
+  "at": "2026-11-19 14:48"
+ },
+ {
+  "release": "V2",
+  "build": 183,
+  "commit": "3ad6bba",
+  "at": "2026-11-23 17:21"
+ },
+ {
+  "release": "V2",
+  "build": 184,
+  "commit": "56bacab",
+  "at": "2026-11-24 08:40"
+ },
+ {
+  "release": "V2",
+  "build": 185,
+  "commit": "a822aad",
+  "at": "2026-11-24 09:01"
+ },
+ {
+  "release": "V2",
+  "build": 186,
+  "commit": "939ccdd",
+  "at": "2026-11-24 09:03"
+ },
+ {
+  "release": "V2",
+  "build": 187,
+  "commit": "bc9c51c",
+  "at": "2026-11-26 11:47"
+ },
+ {
+  "release": "V2",
+  "build": 188,
+  "commit": "6dc3ecc",
+  "at": "2026-11-26 12:47"
+ },
+ {
+  "release": "V2",
+  "build": 190,
+  "commit": "e206762",
+  "at": "2026-11-30 10:43"
+ },
+ {
+  "release": "V2",
+  "build": 191,
+  "commit": "ca403bc",
+  "at": "2026-11-30 10:49"
+ },
+ {
+  "release": "V2",
+  "build": 192,
+  "commit": "b69fecc",
+  "at": "2026-12-01 09:19"
+ },
+ {
+  "release": "V2",
+  "build": 193,
+  "commit": "ebf5cc0",
+  "at": "2026-12-01 14:31"
+ },
+ {
+  "release": "V2",
+  "build": 194,
+  "commit": "450965d",
+  "at": "2026-12-01 15:28"
+ },
+ {
+  "release": "V2",
+  "build": 195,
+  "commit": "7494685",
+  "at": "2026-12-01 16:04"
+ },
+ {
+  "release": "V2",
+  "build": 196,
+  "commit": "fe7d6e5",
+  "at": "2026-12-01 16:11"
+ },
+ {
+  "release": "V2",
+  "build": 197,
+  "commit": "2f37170",
+  "at": "2026-12-01 16:24"
+ },
+ {
+  "release": "V2",
+  "build": 198,
+  "commit": "98387f9",
+  "at": "2026-12-01 16:45"
+ },
+ {
+  "release": "V2",
+  "build": 199,
+  "commit": "9c2c89f",
+  "at": "2026-12-01 16:50"
+ },
+ {
+  "release": "V2",
+  "build": 200,
+  "commit": "7f17bda",
+  "at": "2026-12-01 17:01"
+ },
+ {
+  "release": "V2",
+  "build": 201,
+  "commit": "861b397",
+  "at": "2026-12-01 17:10"
+ },
+ {
+  "release": "V2",
+  "build": 202,
+  "commit": "e142c36",
+  "at": "2026-12-01 17:27"
+ },
+ {
+  "release": "V2",
+  "build": 203,
+  "commit": "092c4e7",
+  "at": "2026-12-04 20:28"
+ },
+ {
+  "release": "V2",
+  "build": 204,
+  "commit": "2865fff",
+  "at": "2026-12-04 21:16"
+ },
+ {
+  "release": "V2",
+  "build": 205,
+  "commit": "741a259",
+  "at": "2026-12-05 18:33"
+ },
+ {
+  "release": "V2",
+  "build": 213,
+  "commit": "5514c48",
+  "at": "2026-12-05 20:07"
+ },
+ {
+  "release": "V2",
+  "build": 216,
+  "commit": "35d8e48",
+  "at": "2026-12-06 07:56"
+ },
+ {
+  "release": "V2",
+  "build": 218,
+  "commit": "356f880",
+  "at": "2026-12-06 08:07"
+ },
+ {
+  "release": "V2",
+  "build": 219,
+  "commit": "5280e41",
+  "at": "2026-12-06 08:13"
+ },
+ {
+  "release": "V2",
+  "build": 220,
+  "commit": "c725283",
+  "at": "2026-12-06 08:18"
+ },
+ {
+  "release": "V2",
+  "build": 223,
+  "commit": "6309c51",
+  "at": "2026-12-06 08:26"
+ },
+ {
+  "release": "V2",
+  "build": 226,
+  "commit": "4ab0883",
+  "at": "2026-12-06 08:34"
+ },
+ {
+  "release": "V2",
+  "build": 229,
+  "commit": "9d9d415",
+  "at": "2026-12-06 08:45"
+ },
+ {
+  "release": "V2",
+  "build": 232,
+  "commit": "eae30bb",
+  "at": "2026-12-06 09:02"
+ },
+ {
+  "release": "V2",
+  "build": 233,
+  "commit": "ad6d40a",
+  "at": "2026-12-06 09:06"
+ },
+ {
+  "release": "V2",
+  "build": 239,
+  "commit": "844774b",
+  "at": "2026-12-06 09:24"
+ },
+ {
+  "release": "V2",
+  "build": 240,
+  "commit": "5c13ea1",
+  "at": "2026-12-06 09:28"
+ },
+ {
+  "release": "V2",
+  "build": 243,
+  "commit": "4238703",
+  "at": "2026-12-06 09:40"
+ },
+ {
+  "release": "V2",
+  "build": 244,
+  "commit": "aab7722",
+  "at": "2026-12-06 10:19"
+ },
+ {
+  "release": "V2",
+  "build": 245,
+  "commit": "b19846d",
+  "at": "2026-12-06 10:31"
+ },
+ {
+  "release": "V2",
+  "build": 246,
+  "commit": "0942769",
+  "at": "2026-12-06 10:46"
+ },
+ {
+  "release": "V2",
+  "build": 247,
+  "commit": "d3ab22e",
+  "at": "2026-12-06 11:01"
  }
 ]

@@ -1075,12 +1075,20 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
     :root[data-layout="desktop"] #viewRecord > #mpResults, :root[data-layout="desktop"] #viewRecord > #shareSetBtn { grid-column:1 / -1; }
     /* Bas, 2026-12-06: on a computer the two-column layout is there from the start, with an
        empty camera screen on the left that starts the camera or opens a video. */
-    :root[data-layout="desktop"] #viewRecord:not(:has(#results > *)) #stage:not(.on) { display:block; aspect-ratio:3/4; width:min(100%, calc((100vh - 40px) * 3 / 4)); }
+    :root[data-layout="desktop"] #viewRecord:not(:has(#results > *)) #stage:not(.on) { display:block; aspect-ratio:auto; width:100%; align-self:stretch; min-height:360px; }
+    /* The live picture: the full column width (it was 0 wide, so the camera ran unseen). */
+    :root[data-layout="desktop"] #viewRecord #stage.on { width:100%; }
     :root[data-layout="desktop"] #viewRecord #stage:not(.on) > :not(#stageIdle) { visibility:hidden; }
     :root[data-layout="desktop"] #viewRecord #stage:not(.on) #stageIdle { display:flex; }
-    :root[data-layout="desktop"] #bfbLiveWrap:not(.hidden) { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); column-gap:20px; align-items:start; }
-    :root[data-layout="desktop"] #bfbLiveWrap > * { grid-column:2; min-width:0; }
-    :root[data-layout="desktop"] #bfbLiveWrap > .bfbLive { grid-column:1; grid-row:1 / span 12; position:sticky; top:12px; }
+    /* Live feedback on a computer: the same two columns as Record, the camera on the left
+       from the start (Bas, 2026-12-06). The live block's own children join the card's grid. */
+    :root[data-layout="desktop"] #viewBiofeedback > .card { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:22px; grid-auto-flow:row dense; align-items:start; }
+    :root[data-layout="desktop"] #viewBiofeedback > .card > * { grid-column:2; min-width:0; }
+    :root[data-layout="desktop"] #viewBiofeedback > .card > .labHead, :root[data-layout="desktop"] #viewBiofeedback > .card > .recBar { grid-column:1 / -1; }
+    :root[data-layout="desktop"] #viewBiofeedback > .card > #bfbLiveWrap:not(.hidden) { display:contents; }
+    :root[data-layout="desktop"] #viewBiofeedback > .card > #bfbLiveWrap > * { grid-column:2; min-width:0; }
+    :root[data-layout="desktop"] #viewBiofeedback > .card > #bfbLiveWrap > .bfbLive { grid-column:1; grid-row:2 / span 40; position:sticky; top:12px; }
+    :root[data-layout="desktop"] #viewBiofeedback:has(#bfbLiveWrap.hidden) #bfbIdle { display:flex; grid-column:1; grid-row:2 / span 40; align-self:stretch; min-height:420px; }
   }
   .labHead .labHomeBtn { margin:0; width:auto; padding:6px 12px; }
   .labHead button { white-space:nowrap; }   /* "‹ Back", "Step-by-step" stay on one line */
@@ -1290,6 +1298,13 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   #stage { position:relative; border-radius:12px; overflow:hidden;
            background:#000; aspect-ratio:3/4; display:none; }
   #stage.on { display:block; }
+  #bfbIdle { display:none; flex-direction:column; align-items:center; justify-content:center; gap:12px; background:#000; border-radius:12px; color:#9aa1ae; padding:20px; }
+  #bfbIdle button { width:auto; min-width:220px; margin:0; }
+  .bfbMoveFold > summary { cursor:pointer; margin:10px 0 4px; }
+  .bfbExtDev h4 { margin:12px 0 6px; }
+  body:not(.labMode) .recNav { display:none !important; }
+  .recNav { display:inline-flex; gap:8px; margin-left:auto; margin-right:8px; }
+  .recNav button { margin:0; width:auto; padding:6px 12px; }
   #stageIdle { display:none; position:absolute; inset:0; flex-direction:column; align-items:center; justify-content:center; gap:12px; color:#9aa1ae; text-align:center; padding:20px; }
   #stageIdle button { width:auto; min-width:220px; margin:0; }
   /* Scoped to the recorder's stage. As a bare `video` rule it reached every
@@ -1448,7 +1463,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   <p class="sub"><span data-i18n="tagline">A physics-informed, AI-powered bio tracker.</span>
     <span class="note" id="build" style="opacity:.6"></span><button type="button" id="buildPick" class="buildPick" aria-label="Choose a build" title="Use an older build">&#9662;</button>
     <a href="#" id="updateLink" class="updateLink" data-i18n="updateLink">Update</a>
-    <select id="buildSel" class="hidden" style="width:auto;padding:3px 6px;font-size:12px;margin:4px 0 0"></select></p>
+    <select id="relSel" class="hidden" aria-label="Version" style="width:auto;padding:3px 6px;font-size:12px;margin:4px 6px 0 0"></select><select id="buildSel" class="hidden" aria-label="Build" style="width:auto;padding:3px 6px;font-size:12px;margin:4px 0 0"></select></p>
 
   <dialog id="termsDlg">
     <h2 style="font-size:16px;margin:0 0 10px" data-i18n="termsTitle">Terms &amp; privacy</h2>
@@ -1912,11 +1927,6 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
     <dialog id="bfbSetDlg" class="recSetDlg"><div class="lmHead"><b data-i18n="recSettings">Settings</b><button type="button" class="ghost lmX" data-closedlg aria-label="Close">✕</button></div><div class="recSetBody" id="bfbSetBody"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" data-closedlg data-i18n="bfb_done" style="min-width:8em;width:auto">Done</button></div></dialog>
       <p class="note hidden bad" id="bfbNoSerial" data-i18n="bfb_noSerial">This browser cannot talk to USB devices. Use Chrome or Edge on a computer; the lamp is still shown on screen.</p>
 
-      <div class="row bfbTop">
-        <button type="button" class="ghost bfbDevBtn" id="bfbDevBtn"><span aria-hidden="true">🔌</span> <span data-i18n="bfb_devices">Connect external device</span></button>
-        <span class="bfbLamp bfbDevDot" id="bfbDevDot" title="Device"></span>
-        <button type="button" id="bfbActivate" data-i18n="bfb_activate">Activate</button>
-      </div>
       <dialog id="bfbDevDlg" class="bfbDevDlg">
         <div class="lmHead"><b data-i18n="bfb_devices">Connect external device</b>
           <button type="button" class="ghost lmX" id="bfbDevClose" aria-label="Close">✕</button></div>
@@ -2000,10 +2010,19 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
         </div>
       </dialog>
 
-      <h4 data-i18n="bfb_step2">1. Movement and metrics</h4>
+      <!-- Bas, 2026-12-06: the movement section folds; the external device sits under it. -->
+      <details class="bfbFold bfbMoveFold" id="bfbMoveFold" open><summary><h4 data-i18n="bfb_step2" style="display:inline">1. Movement and metrics</h4></summary>
       <div id="bfbBody" class="bfbBody"></div>
       <div class="row bfbRow">
         <label><span data-i18n="bfb_movement">Movement</span><select id="bfbMove"></select></label>
+      </div>
+      </details>
+      <div class="bfbExtDev"><h4 data-i18n="bfb_extDev">External device</h4>
+      <div class="row bfbTop">
+        <button type="button" class="ghost bfbDevBtn" id="bfbDevBtn"><span aria-hidden="true">🔌</span> <span data-i18n="bfb_devices">Connect external device</span></button>
+        <span class="bfbLamp bfbDevDot" id="bfbDevDot" title="Device"></span>
+        <button type="button" id="bfbActivate" data-i18n="bfb_activate">Activate</button>
+      </div>
       </div>
       <details class="bfbFold" id="bfbSettings"><summary data-i18n="bfb_settings">Settings</summary>
       <div class="row bfbRow bfbLoadWrap" id="bfbLoadWrap">
@@ -2048,7 +2067,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       </div>
       </details>
 
-      <h4 data-i18n="bfb_step3">2. Live Feedback</h4>
+      <details class="bfbFold bfbMoveFold" id="bfbLiveFold" open><summary><h4 data-i18n="bfb_step3" style="display:inline">2. Live Feedback</h4></summary>
       <label class="bfbBarKg" id="bfbQuickNRow"><span data-i18n="bfb_quickN">Reps listed beside the video</span>
         <select id="bfbQuickN" style="width:auto;margin:0"><option value="" data-i18n="bfb_quickNAuto">Auto (3 on a phone, 8 on a computer)</option><option>3</option><option>5</option><option>8</option><option>12</option></select></label>
       <div class="row bfbRow" id="bfbBodyRow">
@@ -2089,6 +2108,10 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
           <button type="button" class="ghost" data-demo="deadlift" data-i18n="bfb_mv_deadlift">Deadlift</button></div>
         <p class="note" id="bfbDemoEmpty" data-i18n="bfb_demoEmpty" style="margin:18px 0;text-align:center">Press Load video, or drop a video file here.</p>
         <div id="bfbDemoBody"></div></dialog>
+      </details>
+      <div id="bfbIdle"><div style="font-size:42px;opacity:.5">&#x1F3A5;</div>
+        <button type="button" data-stageclick="bfbUseCam" data-i18n="bfb_useCam">Use camera</button>
+        <button type="button" class="ghost" data-stageclick="bfbDemoLink" data-i18n="bfb_demo">Demo</button></div>
       <div id="bfbLiveWrap" class="hidden">
       <div class="bfbLive">
       <div class="bfbStage" id="bfbStage">
@@ -2593,8 +2616,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V2";
-window.BUILD = 247;
-window.BUILD_AT = "2026-12-06 11:05";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 250;
+window.BUILD_AT = "2026-12-06 11:40";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -6265,6 +6288,16 @@ document.addEventListener("click", (e) => {
 });
 // Height, mass and the bar load stay on the Record page, above "Next person" (Bas, 2026-12-06).
 if ($("labNewBtn") && $("loadBtn")) $("labNewBtn").before($("loadBtn"));
+/* Back and Home sit next to Settings in both views (Bas, 2026-12-06). */
+for (const [view, card] of [["viewRecord", "labCard"], ["viewBiofeedback", null]]) {
+  const bar = document.querySelector(`#${view} .recBar`), set = bar && bar.querySelector("[data-opendlg]");
+  const head = card ? document.querySelector(`#${card} .labHead`) : document.querySelector(`#${view} .labHead`);
+  if (!bar || !head) continue;
+  const box = document.createElement("span"); box.className = "recNav";
+  for (const b of head.querySelectorAll(".labBackBtn, .labHomeBtn")) box.appendChild(b);
+  if (set) set.before(box); else bar.appendChild(box);
+  if (!card) head.classList.add("hidden");   // Live feedback's own "Record" title row is then empty
+}
 for (const id of ["recOpts", "manualBtn", "srcBox", "srcNoteP", "gestureRow", "gestureNoteP"]) {
   const el = $(id); if (el) $("recSetBody").appendChild(el);
 }
@@ -13868,15 +13901,23 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
     });
   }
   if (pinnedBuild()) { const p = pinnedBuild(); $("build").textContent += " \u00b7 " + tr("buildPinned", { build: p.build }); }
+  /* Two menus (Bas, 2026-12-06): the version, then a build of that version. */
   $("buildPick").onclick = async () => {
-    const sel = $("buildSel");
-    if (!sel.classList.contains("hidden")) { sel.classList.add("hidden"); return; }
+    const sel = $("buildSel"), rel = $("relSel");
+    if (!sel.classList.contains("hidden")) { sel.classList.add("hidden"); rel.classList.add("hidden"); return; }
     let list = [];
     try { list = await (await fetch("builds.json", { cache: "no-store" })).json(); } catch { /* offline */ }
     const cur = pinnedBuild();
-    sel.innerHTML = `<option value="">${esc(tr("buildLatest"))}</option>` + list.slice().reverse()
-      .map((b) => `<option value="${esc(b.commit)}"${cur && cur.commit === b.commit ? " selected" : ""}>${esc(`${b.release} · build ${b.build}${b.at ? " · " + b.at : ""}`)}</option>`).join("");
-    sel.classList.remove("hidden");
+    const rels = [...new Set(list.map((b) => b.release))].sort().reverse();
+    if (!rels.includes(window.RELEASE)) rels.unshift(window.RELEASE);
+    rel.innerHTML = rels.map((r) => `<option value="${esc(r)}"${(cur ? cur.release : window.RELEASE) === r ? " selected" : ""}>${esc(r)}</option>`).join("");
+    const fill = () => {
+      const r = rel.value;
+      sel.innerHTML = `<option value="">${esc(tr("buildLatest"))}</option>` + list.filter((b) => b.release === r).slice().reverse()
+        .map((b) => `<option value="${esc(b.commit)}"${cur && cur.commit === b.commit ? " selected" : ""}>${esc(`build ${b.build}${b.at ? " · " + b.at : ""}`)}</option>`).join("");
+    };
+    fill(); rel.onchange = fill;
+    sel.classList.remove("hidden"); rel.classList.toggle("hidden", rels.length < 2 && !list.length);
     sel.onchange = async () => {
       const b = list.find((x) => x.commit === sel.value) || null;
       await setPin(b ? { commit: b.commit, build: b.build, release: b.release } : null);

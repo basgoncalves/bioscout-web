@@ -9,19 +9,18 @@
  */
 import { writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-const log = execFileSync("git", ["log", "--format=%h\t%cI\t%s"], { encoding: "utf8" });
-const out = [], seen = new Set();
+/* One pass over the history of sw.js: each commit that set "const BUILD = n" is build n;
+ * the commit message ("V2 build 23: ...") only names the release. */
+const log = execFileSync("git", ["log", "-p", "--format=@@C %h\t%cI\t%s", "--", "sw.js"], { encoding: "utf8", maxBuffer: 1 << 28 });
+const out = [], seen = new Set(); let cur = null;
 for (const line of log.split("\n")) {
-  const [commit, iso, subj] = line.split("\t");
-  const m = /^(V\d+) build (\d+)\b/.exec(subj || "");
-  if (!m) continue;
-  const key = `${m[1]}-${m[2]}`;
-  if (seen.has(key)) continue;           // the newest commit of a build number wins
-  seen.add(key);
-  const d = new Date(iso);
-  const at = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Vienna", dateStyle: "short", timeStyle: "short" }).format(d);
-  out.push({ release: m[1], build: +m[2], commit, at });
+  if (line.startsWith("@@C ")) { cur = line.slice(4).split("\t"); continue; }
+  const b = /^\+const BUILD = (\d+);/.exec(line); if (!b || !cur) continue;
+  const [commit, iso, subj] = cur, m = /^(V\d+)\b/.exec(subj || ""), release = m ? m[1] : "V2";
+  const key = `${release}-${b[1]}`; if (seen.has(key)) continue; seen.add(key);
+  const at = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Vienna", dateStyle: "short", timeStyle: "short" }).format(new Date(iso));
+  out.push({ release, build: +b[1], commit, at });
 }
-out.reverse();
+out.sort((a, b) => a.release.localeCompare(b.release) || a.build - b.build);
 writeFileSync(new URL("../builds.json", import.meta.url), JSON.stringify(out, null, 1) + "\n");
 console.log(`builds.json: ${out.length} builds`);
