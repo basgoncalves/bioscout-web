@@ -322,7 +322,10 @@ export function makeBarTracker() {
       const midX = (ank[0][0] + ank[1][0] + toe[0][0] + toe[1][0]) / 4;
       const fwd = Math.sign((toe[0][0] + toe[1][0]) - (ank[0][0] + ank[1][0])) || 1;   // which way the feet point
       const y = (ay - pt[1]) / scale, x = fwd * (pt[0] - midX) / scale;
-      hist.push([ts / 1000, y]); while (hist.length && hist[0][0] < ts / 1000 - 0.2) hist.shift();
+      hist.push([ts / 1000, y]);
+      // 0.2 s of samples, but never fewer than 3 (a slow phone or a slow video gives < 15 frames/s), and never older than 0.6 s
+      while (hist.length > 3 && hist[0][0] < ts / 1000 - 0.2) hist.shift();
+      while (hist.length && hist[0][0] < ts / 1000 - 0.6) hist.shift();
       let v = NaN;
       if (hist.length >= 3) {
         const n = hist.length, mt = hist.reduce((a, h) => a + h[0], 0) / n, my = hist.reduce((a, h) => a + h[1], 0) / n;
@@ -1901,6 +1904,18 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     b.innerHTML = `<i></i><span>${litLast ? esc(tr(litLast.ok ? "bfb_litIn" : "bfb_litOut", { v: f(litLast.v) + " " + unit() })) : esc(tr("bfb_litWait"))}</span>`
       + `<small>${esc(tr("bfb_litRange", { lo: f(r.lo), hi: f(r.hi), u: unit() }))} · ${esc(r.src)}</small>`;
   }
+  /* Bar weight next to the plot for lifts with a bar: bar power (load × g × bar velocity) and the
+   * joint loads need it. It is the same load as Settings' left/right boxes, split half and half. */
+  function renderBarKg() {
+    const on = !!(MOVES[cfg.move] && MOVES[cfg.move].bar) && cfg.src !== "phone";
+    $("bfbBarKgWrap").classList.toggle("hidden", !on);
+    if (on && document.activeElement !== $("bfbBarKg")) $("bfbBarKg").value = loadOf(cfg.move) || "";
+  }
+  $("bfbBarKg").oninput = () => {
+    const v = +$("bfbBarKg").value; if (!Number.isFinite(v) || v < 0 || v > 400) return;
+    cfg.wt = { ...cfg.wt, [cfg.move]: { L: v / 2, R: v / 2 } }; syncExt(); save();
+    for (const sd of ["L", "R"]) $("bfbLoad" + sd).value = v / 2;
+  };
   $("bfbLitOn").onchange = () => { cfg.litOn = $("bfbLitOn").checked; save(); renderLit(); };
   for (const b of document.querySelectorAll("#bfbPlotMode [data-pm]")) b.onclick = () => { cfg.plotMode = b.dataset.pm; save(); };
   /* Ring view: one ring per threshold that is on, filling as the value moves toward it and turning
@@ -1918,6 +1933,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     c.font = `700 ${Math.min(64, H * 0.24)}px system-ui, sans-serif`;
     const big = Number.isFinite(v) ? v.toFixed(d) + (unit() === DEG ? "°" : "") : "–", by = 22 + Math.min(64, H * 0.24), bw = c.measureText(big).width;
     c.fillText(big, 14, by);
+    if (METRICS[cfg.metric].unit === "W" && !(loadOf(cfg.move) > 0)) { c.font = "13px system-ui, sans-serif"; c.fillStyle = mut; c.fillText(tr("bfb_barKgNeed"), 14, by + 22); }
     if (unit() !== DEG) { c.font = "600 15px system-ui, sans-serif"; c.fillStyle = mut; c.fillText(unit(), 22 + bw, by); }
     let T = thrs().map((t, i) => [t, i]).filter(([t]) => Number.isFinite(t));
     if (!T.length) T = [[METRICS[cfg.metric].max || 100, -1]];
@@ -1938,7 +1954,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     c.textAlign = "left";
   }
   function plot(now) {
-    drawPath(); renderLit();
+    drawPath(); renderLit(); renderBarKg();
     const cv = $("bfbPlot"); if (!cv) return;
     const rings = cfg.plotMode === "rings";
     cv.classList.toggle("rings", rings);
