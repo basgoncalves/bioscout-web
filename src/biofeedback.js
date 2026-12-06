@@ -2568,7 +2568,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     const phoneJump = row.pushG !== undefined;
     const valRows = (phoneJump ? [] : cols).map((k) => {
       const m = METRICS[k];
-      if (!m.pair) return `<tr><td>${esc(short(k))}</td><td colspan="3" class="num">${cell(row[k], u(k))} ${esc(u(k))}</td></tr>`;
+      if (!m.pair) return `<tr data-k="${k}"><td>${esc(short(k))}</td><td colspan="3" class="num">${cell(row[k], u(k))} ${esc(u(k))}</td></tr>`;
       const l = row[k + "_L"], r = row[k + "_R"], bad = asym(l, r);
       const d = Number.isFinite(l) && Number.isFinite(r) && Math.max(Math.abs(l), Math.abs(r)) > 1e-6
         ? ((l - r) / Math.max(Math.abs(l), Math.abs(r)) * 100).toFixed(0) + " %" : "–";
@@ -2576,15 +2576,17 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
         <td class="num">${cell(l, u(k))}</td><td class="num">${cell(r, u(k))}</td><td class="num">${d}</td></tr>`;
     }).join("");
     const repVals = Object.keys(REPCOLS).filter((k) => k in row).map((k) =>
-      `<tr><td>${esc(tr(REPCOLS[k][0]))} <small>(${REPCOLS[k][1]})</small></td><td colspan="3" class="num">${repCell(k, row[k])}</td></tr>`).join("");
+      `<tr data-k="${k}"><td>${esc(tr(REPCOLS[k][0]))} <small>(${REPCOLS[k][1]})</small></td><td colspan="3" class="num">${repCell(k, row[k])}</td></tr>`).join("");
     const evVals = Object.keys(row).filter((k) => METRICS[k] && METRICS[k].ev).map((k) =>
-      `<tr><td>${esc(short(k))} <small>(${esc(u(k))})</small></td><td colspan="3" class="num">${cell(row[k], u(k))}</td></tr>`).join("");
+      `<tr data-k="${k}"><td>${esc(short(k))} <small>(${esc(u(k))})</small></td><td colspan="3" class="num">${cell(row[k], u(k))}</td></tr>`).join("");
     // every variable recorded in this rep, for the line plot's menu
     const vars = [...new Set(Object.keys(smp[0] || {}).filter((c) => !["t", "move", "_c"].includes(c)).map((c) => c.replace(/_[LR]$/, "")))]
       .filter((k) => METRICS[k]);
     const dlg = document.createElement("dialog"); dlg.className = "bfbRep";
-    dlg.innerHTML = `<div class="lmHead"><b>${esc(tr(MOVES[move].label))} · ${esc(tr("bfb_rep"))} ${idx + 1}</b>
-        <button type="button" class="ghost lmX" aria-label="Close">✕</button></div>
+    const nRows = rec.rows[move].length;
+    dlg.innerHTML = `<div class="lmHead"><b>${esc(tr(MOVES[move].label))} · ${esc(tr("bfb_rep"))} ${idx + 1} / ${nRows}</b>
+        <span class="bfbRepNav"><button type="button" class="ghost" data-repnav="-1"${idx ? "" : " disabled"} aria-label="${esc(tr("bfb_repPrev"))}" title="${esc(tr("bfb_repPrev"))}">‹</button><button type="button" class="ghost" data-repnav="1"${idx < nRows - 1 ? "" : " disabled"} aria-label="${esc(tr("bfb_repNext"))}" title="${esc(tr("bfb_repNext"))}">›</button>
+        <button type="button" class="ghost lmX" aria-label="Close">✕</button></span></div>
       <p class="note">t = ${row.t.toFixed(1)} s${row.dur != null ? ` · ${esc(tr("bfb_dur"))} ${row.dur.toFixed(1)}` : ""}${row.hit ? " · ✓" : ""}</p>
       <table class="bfbRepVals"><thead><tr><th></th><th class="num"><i class="swatch" style="background:${SIDE_L}"></i>${esc(tr("leftShort"))}</th>
         <th class="num"><i class="swatch" style="background:${SIDE_R}"></i>${esc(tr("rightShort"))}</th><th class="num">L−R</th></tr></thead>
@@ -2594,9 +2596,28 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
       ${smp.some((x) => Number.isFinite(x.barY)) ? `<div class="note">${esc(tr("bfb_barPath"))}</div><canvas class="bfbPath" width="300" height="300"></canvas>` : ""}
       <div class="row bfbRow"><label><span data-i18n="bfb_repVar">${esc(tr("bfb_repVar"))}</span><select class="bfbRepSel">${vars.map((k) =>
         `<option value="${k}"${k === (vars.includes(cfg.metric) ? cfg.metric : vars[0]) ? " selected" : ""}>${esc(short(k))} (${esc(u(k))})</option>`).join("")}</select></label></div>
+      <div class="row bfbRow"><label><span>${esc(tr("bfb_repCmp"))}</span><select class="bfbRepCmp"><option value="">${esc(tr("bfb_repCmpNone"))}</option>${nRows > 1 ? `<option value="avg">${esc(tr("bfb_repCmpAvg", { n: nRows }))}</option>` : ""}${rec.rows[move].map((_, i) => i === idx ? "" : `<option value="${i}">${esc(tr("bfb_rep"))} ${i + 1}</option>`).join("")}</select></label></div>
       <canvas class="bfbRepPlot" height="220"></canvas>`;
     document.body.appendChild(dlg);
     dlg.querySelector(".lmX").onclick = () => dlg.close();
+    for (const b of dlg.querySelectorAll("[data-repnav]")) b.onclick = () => { const j = idx + +b.dataset.repnav; dlg.close(); openRep(move, j); };
+    dlg.addEventListener("keydown", (e) => { if (e.target.tagName === "SELECT") return;
+      if (e.key === "ArrowLeft" && idx > 0) { dlg.close(); openRep(move, idx - 1); }
+      if (e.key === "ArrowRight" && idx < nRows - 1) { dlg.close(); openRep(move, idx + 1); } });
+    /* Samples of another rep (same selection rule as this one), for the comparison line. */
+    const repSmp = (rw) => (rw.i0 != null ? rec.samples.slice(rw.i0, rw.i1 + 1)
+      : rec.samples.filter((x) => x.t > rw.t - 2.5 && x.t < rw.t + 1 && x.move === move)).filter((x) => x._c);
+    /* A series on 0..100 % of the rep, 101 points (linear interpolation). */
+    const norm = (sm, col) => { const out = new Array(101).fill(NaN); if (sm.length < 2) return out;
+      const t0 = sm[0].t, T = sm[sm.length - 1].t - t0 || 1;
+      for (let p = 0, j = 0; p <= 100; p++) { const t = t0 + T * p / 100; while (j < sm.length - 2 && sm[j + 1].t < t) j++;
+        const a = sm[j], b = sm[j + 1], va = a[col], vb = b[col]; if (!Number.isFinite(va) || !Number.isFinite(vb)) continue;
+        const f = (t - a.t) / ((b.t - a.t) || 1); out[p] = va + (vb - va) * Math.max(0, Math.min(1, f)); }
+      return out; };
+    const cmpSeries = (col) => { const v = dlg.querySelector(".bfbRepCmp")?.value; if (!v) return null;
+      if (v === "avg") { const all = rec.rows[move].map((rw) => norm(repSmp(rw), col));
+        return all[0].map((_, p) => { const xs = all.map((a) => a[p]).filter(Number.isFinite); return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : NaN; }); }
+      return norm(repSmp(rec.rows[move][+v]), col); };
     dlg.addEventListener("close", () => dlg.remove());
     dlg.showModal();
     const css = getComputedStyle(document.documentElement);
@@ -2609,7 +2630,8 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
       const W = cv.clientWidth || 600, H = 220, dpr = window.devicePixelRatio || 1;
       cv.width = W * dpr; cv.height = H * dpr; const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0);
       const ser = METRICS[k].pair ? [[k + "_L", SIDE_L, tr("leftShort")], [k + "_R", SIDE_R, tr("rightShort")]] : [[k, SIDE_R, ""]];
-      const all = smp.flatMap((x) => ser.map(([col]) => x[col])).filter(Number.isFinite);
+      const cmp = ser.map(([col]) => cmpSeries(col));
+      const all = [...smp.flatMap((x) => ser.map(([col]) => x[col])), ...cmp.flatMap((a) => a || [])].filter(Number.isFinite);
       if (!all.length || smp.length < 2) return;
       let lo = Math.min(...all), hi = Math.max(...all);
       if (k === cfg.metric) { lo = Math.min(lo, cfg.thr); hi = Math.max(hi, cfg.thr); }
@@ -2627,11 +2649,28 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
         for (const x of smp) { const v = x[col]; if (!Number.isFinite(v)) { pen = false; continue; } pen ? c.lineTo(X(x.t), Y(v)) : c.moveTo(X(x.t), Y(v)); pen = true; }
         c.stroke();
       }
+      ser.forEach(([, color], si) => { const a = cmp[si]; if (!a) return;
+        c.strokeStyle = color; c.globalAlpha = 0.6; c.lineWidth = 1.8; c.setLineDash([5, 4]); c.beginPath(); let pen = false;
+        a.forEach((v, p) => { if (!Number.isFinite(v)) { pen = false; return; } const x = 40 + (p / 100) * (W - 50); pen ? c.lineTo(x, Y(v)) : c.moveTo(x, Y(v)); pen = true; });
+        c.stroke(); c.setLineDash([]); c.globalAlpha = 1; });
       c.textAlign = "right"; let lx = W - 10;
       for (const [, color, name] of ser.slice().reverse()) if (name) { c.fillStyle = color; c.fillText(name, lx, 12); lx -= c.measureText(name).width + 10; }
       c.textAlign = "left";
     };
     dlg.querySelector(".bfbRepSel").onchange = drawLine;
+    dlg.querySelector(".bfbRepCmp").onchange = () => { drawLine(); fillCmpCol(); };
+    /* Values table: a column for the compared rep (or the mean of all reps). */
+    const fillCmpCol = () => {
+      const v = dlg.querySelector(".bfbRepCmp").value, tb = dlg.querySelector(".bfbRepVals");
+      tb.querySelectorAll(".cmpCell").forEach((e) => e.remove());
+      if (!v) return;
+      const rows = v === "avg" ? rec.rows[move] : [rec.rows[move][+v]];
+      const mean = (k) => { const xs = rows.map((rw) => rw[k]).filter(Number.isFinite); return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : NaN; };
+      const th = document.createElement("th"); th.className = "num cmpCell"; th.textContent = v === "avg" ? tr("bfb_repMean") : tr("bfb_rep") + " " + (+v + 1);
+      tb.querySelector("thead tr").appendChild(th);
+      for (const tr_ of tb.querySelectorAll("tbody tr[data-k]")) { const td = document.createElement("td"); td.className = "num cmpCell";
+        const k = tr_.dataset.k; td.textContent = METRICS[k] ? cell(mean(k), u(k)) : repCell(k, mean(k)); tr_.appendChild(td); }
+    };
     drawLine();
 
     /* bar path */
@@ -2730,13 +2769,18 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
      current movement (newest first). Clicking a row opens the full rep report. */
   function renderQuick() {
     const host = $("bfbQuick"); if (!host) return;
+    /* The menu lives under the movement menu when that host exists (Bas, 2026-12-06). */
+    const selHost = host.closest("dialog") ? null : $("bfbQuickSelHost");   // in the Demo pop-up the menu stays in the box
+    if (selHost && !selHost.querySelector("select")) selHost.innerHTML = `<select aria-label="${esc(tr("bfb_quickCol"))}"></select>`;
+    const selBox = () => (selHost ? selHost.querySelector("select") : host.querySelector("select"));
     const move = rec.rows[cfg.move] ? cfg.move : Object.keys(rec.rows).pop();
     const rows = move ? rec.rows[move] : [];
     if (!rows || !rows.length) {
       host.innerHTML = `<div class="qh"><span>${esc(tr("bfb_quickTitle"))}</span><b>0</b></div>
-        <select aria-label="${esc(tr("bfb_metric"))}">${[...$("bfbMetric").options].map((o) => `<option value="${esc(o.value)}"${o.value === cfg.metric ? " selected" : ""}>${esc(o.textContent)}</option>`).join("")}</select>
+        ${selHost ? "" : `<select aria-label="${esc(tr("bfb_metric"))}"></select>`}
         <p class="note">${esc(tr("bfb_quickEmpty"))}</p>`;
-      host.querySelector("select").onchange = (e) => { $("bfbMetric").value = e.target.value; $("bfbMetric").onchange(); renderQuick(); };
+      selBox().innerHTML = [...$("bfbMetric").options].map((o) => `<option value="${esc(o.value)}"${o.value === cfg.metric ? " selected" : ""}>${esc(o.textContent)}</option>`).join("");
+      selBox().onchange = (e) => { $("bfbMetric").value = e.target.value; $("bfbMetric").onchange(); renderQuick(); };
       return;
     }
     const opts = [...Object.keys(REPCOLS).filter((k) => rows.some((r) => k in r)).map((k) => ["r:" + k, tr(REPCOLS[k][0])]),
@@ -2746,7 +2790,9 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     for (const o of $("bfbMetric").options) if (!opts.some((x) => x[0] === "m:" + o.value)) opts.push(["m:" + o.value, o.textContent]);
     if (rows[0].dur != null) opts.unshift(["dur", tr("bfb_dur")]);
     let pick = (cfg.quick || {})[move];
-    if (!pick || pick.startsWith("m:")) pick = opts.some((o) => o[0] === "m:" + cfg.metric) ? "m:" + cfg.metric : pick;
+    /* A picked value sticks. It used to be replaced by the plot metric whenever it was an "m:" entry,
+     * so the forces and other non-plot columns could never be chosen (Bas, 2026-12-06). */
+    if (!pick) pick = "m:" + cfg.metric;
     if (!opts.some((o) => o[0] === pick)) pick = (opts.find((o) => o[0] === "m:" + cfg.metric.replace(/[LR]$/, "")) || opts.find((o) => o[0].startsWith("m:")) || opts[0] || [""])[0];
     /* The bar metrics are kept per rep under their own names (peak power, peak speed, range,
      * drift), so a bar metric picked in the menu reads the rep value (Bas, 2026-12-06). */
@@ -2766,18 +2812,19 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
      * phone: a table that grows with every rep pushes the picture off the
      * screen, and the rep anyone looks at mid-set is the one just done. The
      * full list is in the tables below and in the export. */
-    const QUICK_N = +cfg.quickN || (window.matchMedia("(min-width: 900px)").matches ? 8 : 3);   // Settings; auto: 3 phone, 8 computer
+    const QUICK_N = +cfg.quickN || (window.matchMedia("(min-width: 900px)").matches ? 4 : 3);   // 4 on a computer, so Live Feedback stays in view   // Settings; auto: 3 phone, 8 computer
     const shown = rows.map((r, i) => [r, i]).reverse().slice(0, QUICK_N);
     const body = shown.map(([r, i]) =>
       `<tr data-move="${move}" data-row="${i}" class="${r.hit ? "hit" : ""}" style="${r.lv > 0 ? `--lv:${LVCOL[r.lv - 1]}` : ""}"><td title="${esc(tr("bfb_repOpen"))}">${i + 1}</td><td title="${esc(tr("bfb_repOpen"))}">${val(r)}</td>
         <td style="width:1%"><button type="button" class="ghost qdel" data-qdel="${i}" data-move="${esc(move)}"
           aria-label="${esc(tr("bfb_repDelete"))}" title="${esc(tr("bfb_repDelete"))}">&times;</button></td></tr>`).join("");
     host.innerHTML = `<div class="qh"><span>${esc(tr(MOVES[move].label))}</span><b>${rows.length}</b></div>
-      <select aria-label="${esc(tr("bfb_quickCol"))}">${opts.map(([v, l]) => `<option value="${v}"${v === menuPick ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>
+      ${selHost ? "" : `<select aria-label="${esc(tr("bfb_quickCol"))}"></select>`}
       <div class="qs"><table><tbody>${body}</tbody></table></div>
       ${rows.length > QUICK_N ? `<p class="note">${esc(tr("bfb_quickMore", { n: rows.length - QUICK_N }))}</p>` : ""}
       <button type="button" class="ghost" id="bfbQuickClear" data-move="${esc(move)}">${esc(tr("bfb_clearReps"))}</button>`;
-    host.querySelector("select").onchange = (e) => {
+    selBox().innerHTML = opts.map(([v, l]) => `<option value="${v}"${v === menuPick ? " selected" : ""}>${esc(l)}</option>`).join("");
+    selBox().onchange = (e) => {
       const v = e.target.value; cfg.quick = { ...(cfg.quick || {}), [move]: v };
       const k = v.startsWith("m:") ? v.slice(2) : "";
       if (k && [...$("bfbMetric").options].some((o) => o.value === k)) { $("bfbMetric").value = k; $("bfbMetric").onchange(); }

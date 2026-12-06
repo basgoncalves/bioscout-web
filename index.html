@@ -604,6 +604,30 @@ try {
   /* No "Source" section (Bas, 2026-12-06): Camera, Accelerometer and Demo are on the empty camera screen;
      the phone-placement rows still show here when the accelerometer is in use. */
   #bfbLiveFold.bfbSrcGone > summary, #bfbLiveFold .bfbUseSrc, #bfbNoSrc { display:none !important; }
+  /* Lamp pop-up: compact, the on/off tick big and first. */
+  dialog.bfbLampDlg { width:min(92vw,440px); padding:14px 16px; }
+  dialog.bfbLampDlg .lmHead b { font-size:15px; }
+  dialog.bfbLampDlg .bfbThrRow { border:0 !important; padding:0 !important; margin:8px 0 4px !important; gap:10px !important; }
+  dialog.bfbLampDlg .bfbThrLbl { display:flex !important; align-items:center; gap:10px; font-size:15px !important; font-weight:600; color:var(--ink); flex:1 1 100%; }
+  dialog.bfbLampDlg .bfbThrLbl input[type=checkbox] { width:22px; height:22px; margin:0; accent-color:var(--accent); flex:none; cursor:pointer; }
+  dialog.bfbLampDlg .bfbThrLbl input[type=color] { width:30px; height:30px; padding:0; border-radius:8px; flex:none; }
+  dialog.bfbLampDlg .bfbThrTxt { max-width:none !important; flex:1 1 100% !important; font-size:14px !important; padding:8px 10px !important; }
+  dialog.bfbLampDlg .bfbThrMeta { margin-left:0 !important; }
+  dialog.bfbLampDlg .row button { min-width:6em !important; padding:8px 16px; }
+  #bfbQuickSelHost select { margin:0; }
+  dialog.bfbRep .bfbRepNav { display:inline-flex; gap:6px; align-items:center; }
+  dialog.bfbRep .bfbRepNav button { width:auto; margin:0; padding:4px 12px; font-size:18px; line-height:1; }
+  dialog.bfbRep .bfbRepNav button[disabled] { opacity:.35; }
+  dialog.bfbRep .cmpCell { color:var(--muted); font-style:italic; }
+  /* Camera views resize from the right edge, the bottom edge or the corner (Bas, 2026-12-06). */
+  .rsz { position:absolute; z-index:6; touch-action:none; }
+  .rsz.e { top:0; right:0; width:10px; height:100%; cursor:ew-resize; }
+  .rsz.s { left:0; bottom:0; height:10px; width:100%; cursor:ns-resize; }
+  .rsz.se { right:0; bottom:0; width:22px; height:22px; cursor:nwse-resize;
+            background:linear-gradient(135deg, transparent 50%, rgba(255,255,255,.55) 50%, rgba(255,255,255,.55) 58%, transparent 58%, transparent 70%, rgba(255,255,255,.55) 70%, rgba(255,255,255,.55) 78%, transparent 78%); }
+  .rsz:hover { background-color:rgba(255,255,255,.08); }
+  .rszOn { aspect-ratio:auto !important; max-height:none !important; }
+  .rszOn video, .rszOn canvas { object-fit:contain; }
   .recLinks { display:flex; flex-wrap:wrap; gap:4px 18px; margin:8px 2px 0; }
   details.repedit summary { cursor:pointer; color:var(--muted); }
   .repset { margin:8px 0 0; }
@@ -2040,7 +2064,9 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       </details>
       <div class="row bfbRow">
         <label><span data-i18n="bfb_movement">Movement</span><select id="bfbMove"></select></label>
-      </div></div>
+      </div>
+      <!-- The value the trial summary lists (and the plot shows): under the movement (Bas, 2026-12-06). -->
+      <div class="row bfbRow"><label><span data-i18n="bfb_quickCol">Value to show</span><span id="bfbQuickSelHost"></span></label></div></div>
       <details class="bfbFold" id="bfbSettings"><summary data-i18n="bfb_settings">Settings</summary>
       <div class="row bfbRow bfbLoadWrap" id="bfbLoadWrap">
         <label><span data-i18n="bfb_loadL">Left load (kg)</span><input type="number" id="bfbLoadL" min="0" max="300" step="0.5"></label>
@@ -2086,7 +2112,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 
       <details class="bfbMoveFold bfbSrcGone" id="bfbLiveFold" open><summary><h4 data-i18n="bfb_step3" style="display:inline">3. Live Feedback</h4></summary>
       <label class="bfbBarKg" id="bfbQuickNRow"><span data-i18n="bfb_quickN">Reps listed beside the video</span>
-        <select id="bfbQuickN" style="width:auto;margin:0"><option value="" data-i18n="bfb_quickNAuto">Auto (3 on a phone, 8 on a computer)</option><option>3</option><option>5</option><option>8</option><option>12</option></select></label>
+        <select id="bfbQuickN" style="width:auto;margin:0"><option value="" data-i18n="bfb_quickNAuto">Auto (3 on a phone, 4 on a computer)</option><option>3</option><option>5</option><option>8</option><option>12</option></select></label>
       <div class="row bfbRow" id="bfbBodyRow">
         <label><span data-i18n="bfb_mass">Body mass (kg)</span><input type="number" id="bfbMass" min="20" max="250" step="0.5" style="width:6em"></label>
         <label><span data-i18n="bfb_height">Height (m)</span><input type="number" id="bfbHeight" min="1" max="2.4" step="0.01" style="width:6em"></label>
@@ -2652,8 +2678,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V2";
-window.BUILD = 259;
-window.BUILD_AT = "2026-12-06 12:25";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 262;
+window.BUILD_AT = "2026-12-06 12:40";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -6365,12 +6391,45 @@ if ($("bfbSettings")) $("bfbSettings").open = true;
     d.addEventListener("toggle", () => { st[id] = d.open; try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* private mode */ } });
   }
 }
+// Resizable camera views: drag the right edge, the bottom edge or the corner. Double-click a
+// handle to go back to the automatic size. Sizes are kept per view (bioscout.stageSize.v1).
+{
+  const KEY = "bioscout.stageSize.v1";
+  let mem = {}; try { mem = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { mem = {}; }
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch { /* private mode */ } };
+  const apply = (el, sz) => {
+    if (!sz) { el.style.width = el.style.height = ""; el.classList.remove("rszOn"); return; }
+    el.classList.add("rszOn"); el.style.setProperty("width", sz.w + "px", "important"); el.style.setProperty("height", sz.h + "px", "important");   // beats the demo pop-up's own height
+  };
+  for (const id of ["stage", "bfbStage"]) {
+    const el = $(id); if (!el) continue;
+    if (getComputedStyle(el).position === "static") el.style.position = "relative";
+    apply(el, mem[id]);
+    for (const dir of ["e", "s", "se"]) {
+      const h = document.createElement("div"); h.className = "rsz " + dir; h.setAttribute("aria-hidden", "true");
+      el.appendChild(h);
+      h.addEventListener("dblclick", (e) => { e.stopPropagation(); delete mem[id]; keep(); apply(el, null); });
+      h.addEventListener("pointerdown", (e) => {
+        e.preventDefault(); e.stopPropagation(); h.setPointerCapture(e.pointerId);
+        const r0 = el.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY;
+        const maxW = (el.parentElement?.getBoundingClientRect().width || window.innerWidth);
+        const move = (ev) => {
+          const w = dir === "s" ? r0.width : Math.max(220, Math.min(maxW, r0.width + ev.clientX - x0));
+          const hh = dir === "e" ? r0.height : Math.max(160, Math.min(window.innerHeight * 1.5, r0.height + ev.clientY - y0));
+          mem[id] = { w: Math.round(w), h: Math.round(hh) }; apply(el, mem[id]);
+        };
+        const up = () => { h.removeEventListener("pointermove", move); h.removeEventListener("pointerup", up); keep(); window.dispatchEvent(new Event("resize")); };
+        h.addEventListener("pointermove", move); h.addEventListener("pointerup", up);
+      });
+    }
+  }
+}
 // Each lamp in the picture's corner opens only its own settings: its threshold row (threshold,
 // colour, text, motor) is MOVED into a small dialog and put back when it closes (Bas, 2026-12-06).
 {
-  const dlg = document.createElement("dialog"); dlg.className = "recSetDlg"; dlg.id = "bfbLampDlg";
+  const dlg = document.createElement("dialog"); dlg.className = "recSetDlg bfbLampDlg"; dlg.id = "bfbLampDlg";
   dlg.innerHTML = `<div class="lmHead"><b data-i18n="bfb_lampSet">${tr("bfb_lampSet")}</b><button type="button" class="ghost lmX" data-closedlg aria-label="Close">✕</button></div><div id="bfbLampBody"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" data-closedlg data-i18n="bfb_done" style="min-width:8em;width:auto">${tr("bfb_done")}</button></div>`;
-  document.body.appendChild(dlg);
+  $("viewBiofeedback").appendChild(dlg);   // inside the view, so the threshold row keeps its styling
   let back = null;
   dlg.addEventListener("close", () => { if (back) { back.ph.replaceWith(back.row); back = null; } });
   const open = (n) => {

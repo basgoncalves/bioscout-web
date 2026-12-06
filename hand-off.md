@@ -88,3 +88,11 @@ git push origin main
   - Clicking the lamps in the picture's corner (`.bfbDots`) opens Settings at the thresholds.
   - Not checked in a browser yet.
 - 254: Two new per-shot jump-shot metrics, `shotRelAng` (release angle) and `shotRelSpd` (release speed, m/s). Both are taken from the shooting wrist's path in the picture, at the fastest rising speed in the 350 ms before the hand's highest point. They are scaled to metres by height (hip-to-ankle = 0.49 × H) and corrected for the video aspect ratio (`makeDetectors(emit, scale)`). They are hand estimates and need a side-on view. Not yet tested on a real shot clip or against a radar or ball-tracking reference.
+- 255–259: The movement menu stays visible when its section is folded, and the body-map hint moved into an (i). The Source section was removed (Camera / Accelerometer / Demo are now on the idle camera screen). Per-shot metrics can be picked in the metric menus. Fold states are kept in `bioscout.folds.v1`.
+- 260:
+  - The trial summary shows the last 4 reps on a computer.
+  - Its "Value to show" menu moved under the Movement menu (`#bfbQuickSelHost`).
+  - The lamp pop-up (`dialog.bfbLampDlg`, now inside `#viewBiofeedback`) is compact, with a large on/off tick.
+  - The rep report has ‹ › buttons, ← → keys, and a "Compare with" menu (another rep, or the average of all reps). The comparison is drawn as a dashed line on 0–100 % of the rep, with a column in the values table.
+  - Open: a jump-shot stick figure with arms and the ball at release. The figure in "Joint loading at key instants" (jointload) is legs only, and the samples store angles, not landmarks.
+- 261: The camera views (`#stage`, `#bfbStage`) can be resized from the right edge, the bottom edge or the corner (`.rsz` handles). Double-click a handle to reset. Sizes are kept in `bioscout.stageSize.v1`.
