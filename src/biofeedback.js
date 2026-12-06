@@ -2170,23 +2170,25 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
       c.fillStyle = "#ffd54a"; c.font = "bold 16px system-ui, sans-serif";
       c.fillText(`${Math.round(sp.ang)}° · ${sp.spd.toFixed(1)} m/s`, Math.max(4, Math.min(W - 130, dirX < 0 ? X(ax) - 125 : X(ax) + 8)), Math.max(18, Y(ay) - 6));
     }
-    c.fillStyle = ink; c.font = "11px system-ui, sans-serif"; c.fillText(tr("bfb_shotPathNote"), 6, H - 6);
+    if (W >= 380) { c.fillStyle = ink; c.font = "11px system-ui, sans-serif"; c.fillText(tr("bfb_shotPathNote"), 6, H - 6); }
   }
   function plot(now) {
     drawPath(); renderLit(); renderBarKg(); renderTrailBtn();
     const cv = $("bfbPlot"); if (!cv) return;
     if (cfg.metric === "shotRelAng" || cfg.metric === "shotRelSpd") {      // rings on the left, the hand path beside them
-      cv.classList.add("rings");
+      cv.classList.add("rings"); cv.classList.add("shot");
       const W = cv.clientWidth || 600, H = cv.clientHeight || 240, dpr = window.devicePixelRatio || 1;
       if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
       const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+      /* Phone (narrow): no ring squeezed beside the path; the path gets the whole box, value in its label. */
+      if (W < 560) { drawShot(c, W, H); return; }
       const half = Math.round(W * 0.5);
       drawRings(cv, c, half, H);
       c.save(); c.translate(half, 0); drawShot(c, W - half, H); c.restore();
       return;
     }
     const rings = cfg.plotMode === "rings";
-    cv.classList.toggle("rings", rings);
+    cv.classList.toggle("rings", rings); cv.classList.remove("shot");
     for (const b of document.querySelectorAll("#bfbPlotMode [data-pm]")) b.setAttribute("aria-pressed", String((cfg.plotMode || "line") === b.dataset.pm));
     if (rings) {
       const W = cv.clientWidth || 600, H = cv.clientHeight || 240, dpr = window.devicePixelRatio || 1;

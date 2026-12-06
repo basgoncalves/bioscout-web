@@ -691,6 +691,7 @@ try {
     .bfbQuick td { padding:2px 6px !important; font-size:14px; } .bfbQuick .note { margin:2px 0 !important; font-size:12px; }
     .bfbQuick #bfbQuickClear { padding:4px 10px; font-size:13px; width:auto; margin:2px 0 0; }
     #viewBiofeedback .bfbPlot.rings, dialog.bfbDemoDlg .bfbPlot.rings { height:120px !important; }
+    #viewBiofeedback .bfbPlot.rings.shot, dialog.bfbDemoDlg .bfbPlot.rings.shot { height:200px !important; }
     .bfbBarRow { margin:2px 0; } .bfbSegSm button { padding:4px 10px; font-size:13px; }
     dialog.bfbDemoDlg .bfbDemoClips button { padding:3px 8px; font-size:12px; }
     #viewBiofeedback .bfbRow { margin:4px 0; } #viewBiofeedback .bfbRow label > span { font-size:12px; margin-bottom:2px; }
@@ -1195,6 +1196,17 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
     :root[data-layout="desktop"] #viewRecord #stage:not(.on) #stageIdle { display:flex; }
     /* "Analyse a video file" is on the camera screen already. */
     :root[data-layout="desktop"] body.labMode #viewRecord:not(:has(#results > *)) #fileBtn { display:none; }
+    /* Bas, 2026-12-06: while a video file or link is tracked, its preview takes the camera
+       screen's place on the left, as the picture does in Live feedback (it sat in the right
+       column, under Record, beside an empty camera box). Same condition as the box above. */
+    :root[data-layout="desktop"] #viewRecord:not(:has(#results > *)):has(> .lmPreview:not(.hidden)) > #stage:not(.on) { display:none; }
+    :root[data-layout="desktop"] #viewRecord:not(:has(#results > *)) > .lmPreview:not(.hidden) {
+      grid-column:1; grid-row:2 / span 16; align-self:stretch; position:sticky; top:12px; margin:0; min-height:360px;
+      max-height:calc(100vh - 28px); display:flex; flex-direction:column; justify-content:center; gap:8px; padding:12px;
+      border-radius:14px; background:var(--stage, #000); box-shadow:inset 0 0 0 1px var(--stageLine, rgba(255,255,255,.1)); overflow:hidden; }
+    :root[data-layout="desktop"] #viewRecord:not(:has(#results > *)) > .lmPreview:not(.hidden) > .note { margin:0 !important; color:var(--stageMuted, #9aa1ae); flex:none; }
+    :root[data-layout="desktop"] #viewRecord:not(:has(#results > *)) > .lmPreview:not(.hidden) > canvas {
+      width:100%; max-width:none; height:auto; min-height:0; flex:0 1 auto; max-height:calc(100vh - 90px); object-fit:contain; background:transparent; }
     /* Live feedback on a computer: the same two columns as Record, the camera on the left
        from the start (Bas, 2026-12-06). The live block's own children join the card's grid. */
     :root[data-layout="desktop"] #viewBiofeedback > .card { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:22px; grid-auto-flow:row dense; align-items:start; }
@@ -1550,6 +1562,222 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .qline { font-size:13px; margin:2px 0 10px; }
   .qsum { margin:8px 0 0; font-size:13px; }
 </style>
+<style id="skin3">
+  /* ==========================================================================
+   * Design refresh (branch design-refresh, Dec 2026). One layer over the rules
+   * above: new surface colours, the Archivo typeface, a header bar, the home
+   * screen with its example jump, and quieter buttons, fields, cards and
+   * dialogs. It only restyles -- no id, class or behaviour is taken away.
+   * The five accent schemes (data-palette) are untouched and colour all of it.
+   * Dark mode is written twice, as everywhere in this file (see applyTheme).
+   * ======================================================================== */
+  @font-face { font-family:"Archivo"; font-style:normal; font-weight:100 900; font-stretch:62% 125%; font-display:swap;
+               src:url("assets/fonts/archivo-latin-wdth-normal.woff2") format("woff2"); }
+  :root {
+    --bg:#edf1ef; --card:#ffffff; --ink:#10221f; --muted:#54676a; --line:#d5dfdb;
+    --stage:#0b1716; --stageInk:#eaf2f0; --stageMuted:#8fa5a1; --stageLine:rgba(255,255,255,.1);
+    --force:#f2b53c; --rec:#e5484d; --onAccent:#fff;
+    --doorBg:var(--accent); --doorInk:#fff; --doorLine:transparent;
+    --soft:color-mix(in srgb, var(--accent) 10%, var(--card));
+    --well:color-mix(in srgb, var(--ink) 4%, var(--card));
+    --shadow:0 1px 2px rgba(16,34,31,.05), 0 12px 28px -18px rgba(16,34,31,.28);
+    --ui:"Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg:#0b1413; --card:#131f1d; --ink:#e8f0ee; --muted:#93a8a4; --line:#24363a;
+            --onAccent:#06201c; --bmBase:#22302e; --bmPart:#41534f;
+            --doorBg:color-mix(in srgb, var(--accent) 20%, var(--card)); --doorInk:var(--ink); --doorLine:color-mix(in srgb, var(--accent) 60%, transparent);
+            --shadow:0 1px 2px rgba(0,0,0,.5), 0 14px 30px -18px rgba(0,0,0,.8); }
+  }
+  :root[data-theme="dark"] { --bg:#0b1413; --card:#131f1d; --ink:#e8f0ee; --muted:#93a8a4; --line:#24363a;
+            --onAccent:#06201c; --bmBase:#22302e; --bmPart:#41534f;
+            --doorBg:color-mix(in srgb, var(--accent) 20%, var(--card)); --doorInk:var(--ink); --doorLine:color-mix(in srgb, var(--accent) 60%, transparent);
+            --shadow:0 1px 2px rgba(0,0,0,.5), 0 14px 30px -18px rgba(0,0,0,.8); }
+
+  body { font-family:var(--ui); -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
+  ::selection { background:color-mix(in srgb, var(--accent) 28%, transparent); }
+  :where(button, a, summary, select, [tabindex]):focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  :where(h1, h2, h3, h4, .labHead > b, .lmHead > b, .repDlgHead > b, .secHead) { font-stretch:110%; letter-spacing:-.012em; }
+  :where(a) { color:var(--accent); text-underline-offset:2px; }
+
+  /* ---- header bar --------------------------------------------------------- */
+  .topBar { display:grid; grid-template-columns:minmax(0,1fr); gap:6px 16px; margin:0 0 16px; padding:0 0 12px;
+            border-bottom:1px solid var(--line); }
+  .topBar .brand { margin:0; }
+  .topBar .brand img { width:38px; height:38px; border-radius:10px; }
+  .topBar .brand h1 { white-space:nowrap; font-size:21px; font-weight:800; font-stretch:118%; letter-spacing:-.02em; line-height:1.1; }
+  .topBar .sub { margin:0; font-size:12.5px; }
+  .topBar .appearance { margin:0; justify-content:flex-start; gap:6px; }
+  .topBar .appearance button.ghost { border-color:transparent; background:transparent; }
+  .topBar .appearance button.ghost:hover { background:var(--well); }
+  .topBar .appearance select { background:transparent; border-color:var(--line); border-radius:8px; }
+  #termsLinkBtn { color:var(--muted); }
+  @media (min-width: 1000px) {
+    .topBar { grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"brand tools" "sub tools"; align-items:center; }
+    .topBar .brand { grid-area:brand; } .topBar .sub { grid-area:sub; padding-left:48px; margin-top:-4px; }
+    .topBar .appearance { grid-area:tools; justify-content:flex-end; padding:5px 8px; border:1px solid var(--line);
+                          border-radius:999px; background:var(--card); box-shadow:var(--shadow); }
+    .topBar #termsLinkBtn { margin-right:4px; }
+  }
+  button.swatch { width:18px; height:18px; }
+  button.swatch.on { box-shadow:0 0 0 2px var(--card), 0 0 0 4px var(--ink); border-color:transparent; }
+
+  /* ---- buttons, fields ---------------------------------------------------- */
+  button { border-radius:12px; color:var(--onAccent); font-stretch:104%;
+           transition:background-color .15s, border-color .15s, color .15s, box-shadow .15s, transform .06s; }
+  button:where(:hover:not(:disabled)) { background-color:color-mix(in srgb, var(--accent) 86%, var(--ink)); }
+  button:where(:active:not(:disabled)) { transform:translateY(1px); }
+  button:where(:disabled) { cursor:not-allowed; }
+  button.ghost { background:var(--card); color:var(--ink); border-color:var(--line); }
+  button.ghost:where(:hover:not(:disabled)) { background:var(--soft); border-color:color-mix(in srgb, var(--accent) 55%, var(--line)); }
+  button.good { color:#fff; }
+  input, select, textarea { border-radius:10px; background:var(--well); transition:border-color .15s, box-shadow .15s; }
+  :where(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), select, textarea):focus {
+    outline:none; border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+  :where(input[type=checkbox], input[type=radio], input[type=range]) { accent-color:var(--accent); }
+  label { font-size:12.5px; }
+
+  /* ---- surfaces ----------------------------------------------------------- */
+  .card, details.secCard, div.secCard { border-radius:16px; }
+  dialog { border-radius:18px; box-shadow:0 30px 80px -20px rgba(0,0,0,.55); }
+  dialog::backdrop { background:rgba(8,18,17,.6); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); }
+  .chip { border-radius:999px; }
+  .chip.on, .recMode button.on { color:var(--onAccent); }
+  .recMode { background:var(--well); padding:3px; }
+  .recMode button { font-stretch:104%; }
+  .recMode button:where(:hover:not(.on)) { color:var(--ink); background:transparent; }
+  .prDrop { border-radius:14px; background:var(--well); }
+  th { font-stretch:104%; }
+  .prTabs button, #viewAnalysis .anTabs button, .phTabs button { border-radius:999px; }
+  .recNav button, .labHead .labBackBtn, .labHead .labHomeBtn, button.recGear, #navBar button { border-radius:999px; font-size:14px; padding:7px 14px; }
+  :root { scrollbar-color:color-mix(in srgb, var(--muted) 45%, transparent) transparent; }
+  /* Folds: one chevron for every section that opens (they were a mix of the browser's marker and typed arrows). */
+  summary { cursor:pointer; }
+  details:not(.iTip) > summary { list-style:none; }
+  details:not(.iTip) > summary::-webkit-details-marker { display:none; }
+  details:not(.iTip) > summary::before, #labCard > .secHead::before, #labCard.fold > .secHead::before {
+    content:""; display:inline-block; width:7px; height:7px; margin:0 11px 3px 3px; border:solid currentColor; border-width:0 2px 2px 0;
+    transform:rotate(-45deg); transition:transform .15s; opacity:.55; vertical-align:middle; font-size:0; }
+  details[open]:not(.iTip) > summary::before, #labCard:not(.fold) > .secHead::before { transform:rotate(45deg); margin-bottom:6px; }
+
+  /* The idle camera box: a dark capture space, readable buttons (the outline
+     buttons were dark text on black), a floor grid instead of the emoji. */
+  #stageIdle, #bfbIdle { background:
+      linear-gradient(to top, rgba(11,23,22,0) 0, var(--stage) 46%),
+      repeating-linear-gradient(90deg, var(--stageLine) 0 1px, transparent 1px 44px),
+      repeating-linear-gradient(0deg, var(--stageLine) 0 1px, transparent 1px 22px), var(--stage);
+    color:var(--stageMuted); border-radius:14px; box-shadow:inset 0 0 0 1px var(--stageLine); }
+  #stageIdle > div:first-child, #bfbIdle > div:first-child { display:none; }
+  #stageIdle button.ghost, #bfbIdle button.ghost { background:rgba(255,255,255,.06); color:var(--stageInk); border-color:rgba(255,255,255,.22); }
+  #stageIdle button.ghost:where(:hover:not(:disabled)), #bfbIdle button.ghost:where(:hover:not(:disabled)) { background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.5); }
+  #stageIdle button.ghost:disabled, #bfbIdle button.ghost:disabled { color:rgba(234,242,240,.45); }
+
+  /* ---- home --------------------------------------------------------------- */
+  /* The address ends in #viewHome, so a page tall enough to scroll opened below its own header. */
+  section[id^="view"] { scroll-margin-top:100000px; }
+  @media (min-width: 760px) {
+    :root[data-layout="desktop"] section#viewHome:not(#viewDash) { max-width:1180px; }
+  }
+  .hero { display:grid; grid-template-columns:minmax(0,1fr); gap:18px; padding:20px 18px 14px; margin:0 0 14px;
+          border-radius:22px; background:var(--stage); color:var(--stageInk); overflow:hidden; border:1px solid var(--stageLine);
+          --hA:#86d9cc; }
+  .heroTitle { margin:0 0 10px; font-size:clamp(26px, 6.4vw, 40px); line-height:1.02; font-weight:800; font-stretch:122%;
+               letter-spacing:-.028em; text-wrap:balance; }
+  .heroLead { margin:0 0 14px; font-size:14.5px; line-height:1.5; color:var(--stageMuted); max-width:44ch; }
+  button.heroCta { width:auto; display:inline-flex; align-items:center; gap:10px; padding:13px 22px 13px 18px; border-radius:999px;
+                   background:#fff; color:#0b1716; font-size:16px; font-weight:700; }
+  button.heroCta:where(:hover:not(:disabled)) { background:color-mix(in srgb, var(--accent) 22%, #fff); }
+  button.heroCta:focus-visible { outline-color:#fff; }
+  .recDot { width:12px; height:12px; border-radius:50%; background:var(--rec); flex:none; }
+  .heroViz { min-width:0; }
+  .heroTasks { display:inline-flex; gap:2px; padding:3px; margin:0 0 6px; border-radius:999px; background:rgba(255,255,255,.07);
+               border:1px solid var(--stageLine); max-width:100%; }
+  .heroTasks button { width:auto; margin:0; padding:7px 16px; border-radius:999px; background:transparent; color:var(--stageMuted);
+                      font-size:14px; font-weight:600; min-height:0; }
+  .heroTasks button:where(:hover:not(.on)) { background:rgba(255,255,255,.08); color:var(--stageInk); }
+  .heroTasks button.on { background:#fff; color:#0b1716; }
+  .heroTasks button:focus-visible { outline-color:#fff; }
+  .heroLeg { display:none; margin-left:2px; padding:1px 7px; border-radius:999px; border:1px solid var(--stageLine); font-size:11px; white-space:nowrap; }
+  .hero.gait .heroLeg { display:inline-block; }
+  .heroRead .hr > span > span { min-width:0; }
+  .heroStrip { height:210px; touch-action:pan-y; cursor:ew-resize; border-radius:12px; outline-offset:4px;
+               -webkit-user-select:none; user-select:none; }
+  .heroStrip:focus-visible { outline:2px solid var(--hA); }
+  .heroStrip svg { display:block; width:100%; height:100%; overflow:visible; }
+  .heroStrip path, .heroStrip line, .heroStrip circle { vector-effect:non-scaling-stroke; }
+  .hGrid line { stroke:var(--stageLine); stroke-width:1; }
+  .hGrid line.hBw { stroke:rgba(255,255,255,.26); stroke-dasharray:2 5; }
+  .hGrid text { fill:var(--stageMuted); font:500 10.5px var(--ui); font-variant-numeric:tabular-nums; }
+  .hFloor { stroke:rgba(255,255,255,.34); stroke-width:1.5; }
+  .hGhosts path, .hGhosts circle { fill:none; stroke:#fff; stroke-opacity:.07; stroke-width:1.5; stroke-linejoin:round; stroke-linecap:round;
+                                   transition:stroke-opacity .3s; }
+  .hGhosts g.on path, .hGhosts g.on circle { stroke-opacity:.36; }
+  .hFig { fill:none; stroke:#fff; stroke-width:3; stroke-linejoin:round; stroke-linecap:round; }
+  .hFig.far { stroke:rgba(255,255,255,.42); stroke-width:2.4; }
+  .hHead { fill:var(--stage); stroke:#fff; stroke-width:3; }
+  .hJoints circle { fill:var(--hA); stroke:var(--stage); stroke-width:1.5; }
+  .hArrow { fill:var(--force); stroke:var(--force); stroke-width:3; stroke-linejoin:round; stroke-linecap:round; }
+  .hCur { stroke:rgba(255,255,255,.3); stroke-width:1; }
+  .hTr { fill:none; stroke-width:2.2; stroke-linejoin:round; stroke-linecap:round; }
+  .hTr.hK { stroke:var(--hA); } .hTr.hF { stroke:var(--force); } .hTr.dim { opacity:.22; stroke-width:1.4; }
+  .hDot { stroke:var(--stage); stroke-width:2; } .hDot.hK { fill:var(--hA); } .hDot.hF { fill:var(--force); }
+  .heroRead { display:grid; grid-template-columns:1fr 1fr; gap:10px 16px; align-items:end; margin-top:10px; padding-top:12px;
+              border-top:1px solid var(--stageLine); }
+  .heroRead .hr > span { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--stageMuted); line-height:1.25; }
+  .heroRead .hr > span::before { content:""; width:8px; height:8px; border-radius:50%; flex:none; background:var(--stageMuted); }
+  .heroRead .hr.k > span::before { background:var(--hA); } .heroRead .hr.f > span::before { background:var(--force); }
+  .heroRead .hr.p > span::before { display:none; }
+  .heroRead b { display:block; font-size:25px; line-height:1.15; font-weight:700; font-stretch:112%; font-variant-numeric:tabular-nums;
+                letter-spacing:-.01em; white-space:nowrap; }
+  .heroRead b small { font-size:12px; font-weight:500; font-stretch:100%; color:var(--stageMuted); letter-spacing:0; }
+  .heroRead .hr.p b { font-size:19px; line-height:1.5; }
+  button.heroPlay { justify-self:end; width:40px; height:40px; padding:0; margin:0; border-radius:50%; display:grid; place-items:center;
+                    background:rgba(255,255,255,.08); color:#fff; border:1px solid rgba(255,255,255,.22); }
+  button.heroPlay:where(:hover:not(:disabled)) { background:rgba(255,255,255,.18); }
+  button.heroPlay svg { width:16px; height:16px; fill:currentColor; }
+  button.heroPlay .pz, button.heroPlay.on .pl { display:none; } button.heroPlay.on .pz { display:block; }
+  .heroNote { margin:8px 0 0; font-size:12px; color:var(--stageMuted); }
+  @container home (max-width: 879.9px) { .heroRead .hr > span { flex-wrap:wrap; } .heroRead .hr > span > span { flex:1 1 calc(100% - 16px); }
+    .hero.gait .heroLeg { margin:1px 0 2px 14px; } .heroRead .hr.p { grid-column:1; }
+    .heroTasks { display:flex; } .heroTasks button { flex:1 1 auto; padding:7px 8px; font-size:13px; } .heroRead b { font-size:22px; } .hero .heroCta { padding:11px 20px 11px 16px; } }
+  /* By the home screen's own width, not the window's: the phone layout keeps a narrow column on a wide window. */
+  #viewHome { container-type:inline-size; container-name:home; }
+  @container home (min-width: 880px) {
+    .hero { grid-template-columns:minmax(300px, 5fr) minmax(0, 8fr); gap:30px; padding:34px 34px 22px 38px; align-items:center; }
+    .heroTitle { font-size:clamp(27px, 3.05vw, 42px); }
+    .heroLead { font-size:16px; margin-bottom:24px; }
+    .heroStrip { height:330px; }
+    .heroRead { grid-template-columns:auto auto 1fr auto; gap:10px 34px; }
+  }
+
+  .labDoors { gap:10px; }
+  .labDoor { border-radius:16px; padding:12px 14px; background:var(--card); border:1px solid var(--line); color:var(--ink);
+             box-shadow:var(--shadow); transition:border-color .15s, background-color .15s, transform .06s; }
+  .labDoor:where(:hover), .labDoor:focus-visible { background:var(--card); border-color:var(--accent); }
+  .labDoor b { font-size:17px; font-weight:700; font-stretch:114%; letter-spacing:-.015em; }
+  #viewHome .labDoor span { font-size:13px; line-height:1.4; margin-top:3px; }
+  .labDoor .doorIco { width:46px; height:46px; border-radius:13px; background:var(--soft); color:var(--accent); }
+  #doorRecord { background:var(--doorBg); border-color:var(--doorLine); color:var(--doorInk); }
+  #doorRecord:where(:hover), #doorRecord:focus-visible { background:color-mix(in srgb, var(--doorBg) 88%, var(--ink)); border-color:var(--doorLine); }
+  #viewHome #doorRecord span { color:color-mix(in srgb, var(--doorInk) 80%, transparent); }
+  #doorRecord .doorIco { background:color-mix(in srgb, var(--doorInk) 14%, transparent); }
+  #doorRecord .doorIco svg { color:var(--doorInk); }
+  @container home (min-width: 520px) {
+    .labDoors { grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; }
+  }
+  @container home (min-width: 760px) {
+    .labDoors { grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px; }
+    .labDoor { flex-direction:column; align-items:flex-start; gap:16px; padding:18px 18px 20px; min-height:158px; }
+    .labDoor b { font-size:19px; }
+  }
+  .homeFoot { display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px; margin:18px 4px 0; font-size:13px; }
+  .homeFoot .glossLink { margin:0; } .homeFoot .glossLink a { color:var(--accent); font-weight:600; }
+  .homeFoot .devBox { margin:0 0 0 auto; text-align:right; }
+  .homeFoot #devModeBtn { width:auto; padding:7px 14px; font-size:13px; border-radius:999px; color:var(--muted); }
+  .homeFoot #devForm { text-align:left; }
+  .homeFoot .devBox:has(#devForm:not(.hidden)) { flex-basis:100%; }
+  @media (prefers-reduced-motion: reduce) { .hGhosts path, .hGhosts circle, button, .labDoor { transition:none; } }
+</style>
 <script data-goatcounter="https://basgoncalves.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -1558,6 +1786,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
     <button class="ghost" id="navBack" aria-label="Back">‹</button>
     <button class="ghost" id="navHome" data-i18n="home">Home</button>
   </div>
+  <header class="topBar">
   <div class="brand">
     <!-- The logo and name reload the page: the quick way to pick up an update
          without hunting for the browser's own reload (hidden in an installed app). -->
@@ -1579,6 +1808,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
     <span class="note" id="build" style="opacity:.6"></span><button type="button" id="buildPick" class="buildPick" aria-label="Choose a build" title="Use an older build">&#9662;</button>
     <a href="#" id="updateLink" class="updateLink" data-i18n="updateLink">Update</a>
     <select id="relSel" class="hidden" aria-label="Version" style="width:auto;padding:3px 6px;font-size:12px;margin:4px 6px 0 0"></select><select id="buildSel" class="hidden" aria-label="Build" style="width:auto;padding:3px 6px;font-size:12px;margin:4px 0 0"></select></p>
+  </header>
 
   <dialog id="termsDlg">
     <h2 style="font-size:16px;margin:0 0 10px" data-i18n="termsTitle">Terms &amp; privacy</h2>
@@ -1987,7 +2217,26 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
        Simulate (OpenSim + CEINMS through the lab engine, src/osimlab.js),
        Analysis (statistics, reliability, SPM: src/analysis.js), BioFeedback. -->
   <section id="viewHome" class="hidden">
-    <p class="note" style="margin:0 4px 12px"><button type="button" class="bfbLink" data-opendlg="dpDlg" data-i18n="dpLink">Data protection</button></p>
+    <!-- Home, design refresh: example movements (simulated, see the script before the module) and the way in to Record. -->
+    <div class="hero gait" id="homeHero">
+      <div class="heroText">
+        <h2 class="heroTitle" data-i18n="heroTitle">A movement lab in your browser.</h2>
+        <p class="heroLead" data-i18n="heroLead">Film a jump, a squat or a run. BioScout estimates joint angles, moments and muscle forces on this device. Nothing is uploaded.</p>
+        <button type="button" class="heroCta" id="heroRecordBtn"><i class="recDot" aria-hidden="true"></i><span data-i18n="heroCta">Record a movement</span></button>
+      </div>
+      <div class="heroViz">
+        <div class="heroTasks" id="heroTasks" role="group"><button type="button" class="on" data-task="walk" aria-pressed="true" data-i18n="heroTaskWalk">Walk</button><button type="button" data-task="run" aria-pressed="false" data-i18n="heroTaskRun">Run</button><button type="button" data-task="squat" aria-pressed="false" data-i18n="heroTaskSquat">Squat</button></div>
+        <div class="heroStrip" id="heroStrip" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" data-i18n-title="heroStripTitle" title="Example movement over time"><svg id="heroSvg" aria-hidden="true"></svg></div>
+        <div class="heroRead">
+          <div class="hr k"><span><span data-i18n="heroKnee">Knee flexion</span><small class="heroLeg" data-i18n="heroRightLeg">right leg</small></span><b id="heroKneeVal">0°</b></div>
+          <div class="hr f"><span><span data-i18n="heroGrf">Vertical ground reaction force</span><small class="heroLeg" data-i18n="heroRightLeg">right leg</small></span><b><span id="heroGrfVal">0.0</span> <small data-i18n="heroBw">× body weight</small></b></div>
+          <div class="hr p"><span data-i18n="heroPhase">Phase</span><b id="heroPhaseVal">Stance</b></div>
+          <button type="button" class="heroPlay" id="heroPlay" data-i18n-title="heroPlay" title="Play the example"><svg class="pl" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z"/></svg><svg class="pz" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg></button>
+        </div>
+        <p class="heroNote" data-i18n="heroNote">Example movements, simulated: not measurements. Drag across the strip to move through time.</p>
+        <span hidden id="heroPhases"><i data-i18n="heroPh0">Standing</i><i data-i18n="heroPhDown">Descent</i><i data-i18n="heroPhBottom">Bottom</i><i data-i18n="heroPhUp">Ascent</i><i data-i18n="heroPhStance">Stance</i><i data-i18n="heroPhSwing">Swing</i></span>
+      </div>
+    </div>
     <dialog id="dpDlg" class="recSetDlg"><div class="lmHead"><b data-i18n="dpTitle">Data protection</b><button type="button" class="ghost lmX" data-closedlg aria-label="Close">✕</button></div>
       <p data-i18n="dpBody1">BioScout runs entirely on your device. Videos are analysed in the browser and are never uploaded.</p>
       <p data-i18n="dpBody2">Your results stay on this device. Nothing is sent anywhere unless you choose to: connecting to the lab engine in Simulate, or signing in to sync in the full app.</p>
@@ -2001,6 +2250,9 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       <button type="button" class="labDoor" id="doorAnalysis"><i class="doorIco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><rect x="5" y="12" width="3" height="6" rx=".8"/><rect x="10.5" y="8" width="3" height="10" rx=".8"/><rect x="16" y="5" width="3" height="13" rx=".8"/><path d="M4.5 9.5l6-4 5 2 4-4"/></svg></i><div><b data-i18n="doorAnalysis">Analysis</b><span data-i18n="doorAnalysisShort">Reliability, t-tests, ANOVA, regression and SPM on your results.</span></div></button>
       <button type="button" class="labDoor" id="doorPhysics"><i class="doorIco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M4 19c2.5-9 7-13 9.5-13S18 11 20 19" stroke-dasharray="2.2 2"/><circle cx="13.5" cy="6" r="2.2" fill="currentColor"/><path d="M6 4l1.5 2.5M4 7.5l2.6.4"/></svg></i><div><b data-i18n="doorPhysics">Physics playground</b><span data-i18n="doorPhysicsShort">Interactive mechanics and signal-filtering demos.</span></div></button>
     </div>
+    <div class="homeFoot">
+      <button type="button" class="bfbLink" data-opendlg="dpDlg" data-i18n="dpLink">Data protection</button>
+      <p class="glossLink"><a href="./glossary/" target="_blank" rel="noopener" data-i18n="doorGlossary">Glossary</a></p>
     <div class="devBox">
       <button type="button" class="ghost" id="devModeBtn" data-i18n="devModeBtn">Developer mode</button>
       <form id="devForm" class="hidden row" style="margin-top:8px;align-items:end">
@@ -2010,7 +2262,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
         <button type="button" id="devConsoleBtn" class="ghost" data-i18n="devConsole">Console</button>
       </form>
       <p class="note hidden" id="devWrong" style="margin:6px 0 0" data-i18n="devPwWrong">Wrong password.</p>
-      <p class="glossLink"><a href="./glossary/" target="_blank" rel="noopener" data-i18n="doorGlossary">Glossary</a></p>
+    </div>
     </div>
   </section>
 
@@ -2758,8 +3010,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V2";
-window.BUILD = 278;
-window.BUILD_AT = "2026-12-06 14:42";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 279;
+window.BUILD_AT = "2026-12-06 17:22";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -2789,6 +3041,298 @@ setTimeout(function () {
     "<a href=\"?fresh=1\" style=\"color:inherit;font-weight:600\">Tap here to reset it</a>, " +
     "or clear this site's data in your browser settings.";
 }, 8000);
+</script>
+<script>
+/* Home: the example movements. A simulated walk, run or squat, with knee flexion
+ * and vertical ground reaction force under it on a time axis. Drag (or arrow
+ * keys) moves through time.
+ *
+ * These are SIMULATIONS, labelled so on the page; nothing here is a measurement.
+ *   Walk, run: hip, knee and ankle angles and the vertical force of each leg are
+ *     typical-shaped curves over the gait cycle (drawn by hand to the textbook
+ *     shapes, not taken from a data set; "hip" is the thigh's angle to the
+ *     vertical, and the ankle is set so the whole foot is down through
+ *     mid-stance). The pelvis is placed so that the lowest foot is on the floor
+ *     and the loaded foot does not slide; the figure then crosses the strip at
+ *     its own speed, so the strip's length sets its duration. They show the
+ *     RIGHT leg's knee angle and force.
+ *   Squat: the figure stays where it is (it does not travel, so it is not
+ *     spread along the time axis); only the traces under it run over time. The
+ *     centre of mass goes down and up on smooth (quintic) paths, the force is
+ *     1 + acceleration / g of that path, and the legs are solved to keep the
+ *     feet flat. The faint figures are the way down, one over the other.
+ * Self-contained: no imports, no storage, no network. Texts come from the
+ * translated elements. */
+(function () {
+  var NS = "http://www.w3.org/2000/svg", G = 9.81, H = 1.75, R2D = 180 / Math.PI, D2R = Math.PI / 180;
+  /* segment lengths as fractions of body height */
+  var LS = 0.246, LT = 0.245, LTR = 0.30, LUA = 0.172, LFA = 0.20, AH = 0.04, FT = 0.125, FH = 0.045;
+  function quintic(T, p0, v0, a0, p1, v1, a1) {
+    var c3 = (20 * (p1 - p0) - (8 * v1 + 12 * v0) * T - (3 * a0 - a1) * T * T) / (2 * T * T * T),
+        c4 = (30 * (p0 - p1) + (14 * v1 + 16 * v0) * T + (3 * a0 - 2 * a1) * T * T) / (2 * T * T * T * T),
+        c5 = (12 * (p1 - p0) - 6 * (v1 + v0) * T - (a0 - a1) * T * T) / (2 * T * T * T * T * T);
+    return function (t) {
+      return [p0 + v0 * t + a0 / 2 * t * t + c3 * t * t * t + c4 * t * t * t * t + c5 * t * t * t * t * t,
+              a0 + 6 * c3 * t + 12 * c4 * t * t + 20 * c5 * t * t * t];
+    };
+  }
+  function cyc(p) {                                  // smooth periodic curve through [% of cycle, value] points
+    var n = p.length, P = function (j) { var m = ((j % n) + n) % n; return [p[m][0] / 100 + Math.floor(j / n), p[m][1]]; };
+    return function (c) {
+      c -= Math.floor(c);
+      var i = 0; while (i < n && p[i][0] / 100 <= c) i++;
+      var a = P(i - 2), b = P(i - 1), d = P(i), e = P(i + 1), w = d[0] - b[0], u = (c - b[0]) / w,
+          m1 = (d[1] - a[1]) / (d[0] - a[0]) * w, m2 = (e[1] - b[1]) / (e[0] - b[0]) * w, u2 = u * u, u3 = u2 * u;
+      return (2 * u3 - 3 * u2 + 1) * b[1] + (u3 - 2 * u2 + u) * m1 + (3 * u2 - 2 * u3) * d[1] + (u3 - u2) * m2;
+    };
+  }
+  function arm(sho, deg, elbDeg) {
+    var ph = deg * D2R, el = ph + elbDeg * D2R, elb = [sho[0] + LUA * Math.sin(ph), sho[1] - LUA * Math.cos(ph)];
+    return { sho: sho, elb: elb, hand: [elb[0] + LFA * Math.sin(el), elb[1] - LFA * Math.cos(el)] };
+  }
+
+  /* ----------------------------------------------------------------- squat */
+  function reach(k) { return LS * Math.cos(0.38 * k) + LT * Math.cos(0.62 * k); }
+  function kneeFor(ext) {                            // knee flexion that makes the leg this long
+    if (ext >= LS + LT) return 0;
+    var lo = 0, hi = 2.6;
+    for (var i = 0; i < 28; i++) { var m = (lo + hi) / 2; if (reach(m) > ext) lo = m; else hi = m; }
+    return (lo + hi) / 2;
+  }
+  var squat = (function () {
+    /* stand, start down, bottom, start up, upright: a bodyweight squat to about 110 degrees of knee flexion */
+    var T0 = 0.3, T1 = 1.5, T2 = 1.8, T3 = 2.9, TT = 3.2, D = -0.38;
+    var dn = quintic(T1 - T0, 0, 0, 0, D, 0, 0), up = quintic(T3 - T2, D, 0, 0, 0, 0, 0);
+    function com(t) { return t <= T0 || t >= T3 ? [0, 0] : t < T1 ? dn(t - T0) : t < T2 ? [D, 0] : up(t - T2); }
+    function pose(t) {                               // feet flat at the origin; the hips go back and down, the arms come forward
+      var c = com(t), k = kneeFor(LS + LT + c[0] / H), ts = 0.38 * k, tt = 0.62 * k, tr = 0.42 * k, F = Math.max(0, 1 + c[1] / G),
+          ank = [0, AH], knee = [LS * Math.sin(ts), AH + LS * Math.cos(ts)], hip = [knee[0] - LT * Math.sin(tt), knee[1] + LT * Math.cos(tt)],
+          sho = [hip[0] + LTR * Math.sin(tr), hip[1] + LTR * Math.cos(tr)];
+      return { legs: [{ hip: hip, knee: knee, ank: ank, heel: [-FH, 0], toe: [FT, 0] }], arms: [arm(sho, 84 * c[0] / D, 6)], hip: hip, sho: sho,
+               head: [sho[0] + 0.108 * Math.sin(0.6 * tr), sho[1] + 0.108 * Math.cos(0.6 * tr)], kneeDeg: k * R2D, F: F,
+               forces: [[FT * 0.6 - FH * 0.4, F]], phase: t <= T0 || t >= T3 ? 0 : t < T1 ? 1 : t < T2 ? 2 : 3 };
+    }
+    /* still figures: the way down, at even steps of time (the way up retraces them) */
+    return { id: "squat", TT: TT, top: 1.12, speed: 0.8, pose: pose, still: [0, 0.3, 0.5, 0.7, 1].map(function (u) { return T0 + (T1 - T0) * u; }) };
+  })();
+
+  /* ------------------------------------------------------------ gait: walk, run */
+  function gait(o) {
+    var hipA = cyc(o.hip), kneeA = cyc(o.knee), ankA = cyc(o.ankle), M = 360, EPS = 0.006;
+    function ramp(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+    function leg(c) {                                // one leg hanging from a hip at the origin
+      var cc = c - Math.floor(c), w = ramp((cc - o.flat[0]) / 0.04) * ramp((o.flat[1] - cc) / 0.05),   // 1 while the whole foot is down
+          th = hipA(c) * D2R, sh = th - kneeA(c) * D2R, fp = (sh + ankA(c) * D2R) * (1 - w), cf = Math.cos(fp), sf = Math.sin(fp),
+          knee = [LT * Math.sin(th), -LT * Math.cos(th)], ank = [knee[0] + LS * Math.sin(sh), knee[1] - LS * Math.cos(sh)];
+      return { hip: [0, 0], knee: knee, ank: ank, toe: [ank[0] + FT * cf + AH * sf, ank[1] + FT * sf - AH * cf],
+               heel: [ank[0] - FH * cf + AH * sf, ank[1] - FH * sf - AH * cf] };
+    }
+    function force(c) { c -= Math.floor(c); return c < o.duty ? Math.max(0, o.force(c / o.duty)) : 0; }
+    function air(c) { return c - Math.floor(c) >= o.duty && c + 0.5 - Math.floor(c + 0.5) >= o.duty; }
+    function touch(l) {                              // where the foot presses: heel, toe or between, by height
+      var m = Math.min(l.heel[1], l.toe[1]), wh = Math.exp(-(l.heel[1] - m) / EPS), wt = Math.exp(-(l.toe[1] - m) / EPS);
+      return [wh / (wh + wt), wt / (wh + wt)];
+    }
+    var py = [], vx = [], i, c, dc = 1 / M;
+    for (i = 0; i < M; i++) {
+      c = i / M; var R = leg(c), L = leg(c + 0.5);
+      py.push(-Math.min(R.heel[1], R.toe[1], L.heel[1], L.toe[1]));
+      var fr = force(c) + 1e-4, fl = force(c + 0.5) + 1e-4, v = 0;
+      if (!air(c)) {                          // the pelvis moves so that the loaded foot stays where it is
+        [[c, fr, R], [c + 0.5, fl, L]].forEach(function (q) {
+          var a = leg(q[0] - dc), b = leg(q[0] + dc), w = touch(q[2]);
+          v -= q[1] / (fr + fl) * (w[0] * (b.heel[0] - a.heel[0]) + w[1] * (b.toe[0] - a.toe[0])) / (2 * dc);
+        });
+        vx.push(v);
+      } else vx.push(NaN);
+    }
+    var sum = 0, n = 0; for (i = 0; i < M; i++) if (vx[i] === vx[i]) { sum += vx[i]; n++; }
+    for (i = 0; i < M; i++) if (vx[i] !== vx[i]) vx[i] = sum / n;          // in the air: the mean speed
+    for (i = 1; i < M; i++) if (air(i / M)) {         // in the air: a ballistic arc between the two contacts
+      var j = i; while (j < M && air(j / M)) j++;
+      var y1 = py[i - 1], y2 = py[j % M];
+      for (var q2 = i; q2 < j; q2++) { var u = (q2 - i + 1) / (j - i + 1); py[q2] = y1 + (y2 - y1) * u + G * o.stride * o.stride / (2 * H) * u * (1 - u) * Math.pow((j - i + 1) / M, 2); }
+      i = j;
+    }
+    var xs = [0]; for (i = 0; i < M; i++) xs.push(xs[i] + (vx[i] + vx[(i + 1) % M]) / 2 * dc);
+    var LEN = xs[M];                                  // stride length (body heights)
+    var dxs = xs.slice(0, M).map(function (x, k) { return x - LEN * k / M; });   // the pelvis's small sway about a steady speed
+    function at(arr, c) { c -= Math.floor(c); var f = c * M, a = Math.floor(f) % M, b = (a + 1) % M, u = f - Math.floor(f); return arr[a] + (arr[b] - arr[a]) * u; }
+    function pose(t) {
+      var c = t / o.stride, c1 = c - Math.floor(c), px = at(dxs, c), pyv = at(py, c);
+      var mk = function (cc) { var l = leg(cc), k2; for (k2 in l) l[k2] = [l[k2][0] + px, l[k2][1] + pyv]; return l; };
+      var R = mk(c), L = mk(c + 0.5), hip = [px, pyv], tr = o.lean * D2R, sho = [hip[0] + LTR * Math.sin(tr), hip[1] + LTR * Math.cos(tr)],
+          sw = function (cc) { return -Math.cos(2 * Math.PI * cc); };
+      var fr = force(c), fl = force(c + 0.5), fs = [], wr = touch(R), wl = touch(L);
+      if (fr > 0.03) fs.push([wr[0] * R.heel[0] + wr[1] * R.toe[0], fr]);
+      if (fl > 0.03) fs.push([wl[0] * L.heel[0] + wl[1] * L.toe[0], fl]);
+      return { legs: [R, L], arms: [arm(sho, o.arm[0] + o.arm[1] * sw(c), o.arm[2] + o.arm[3] * sw(c)), arm(sho, o.arm[0] + o.arm[1] * sw(c + 0.5), o.arm[2] + o.arm[3] * sw(c + 0.5))],
+               hip: hip, sho: sho, head: [sho[0] + 0.108 * Math.sin(0.6 * tr), sho[1] + 0.108 * Math.cos(0.6 * tr)],
+               kneeDeg: kneeA(c), F: fr, forces: fs, phase: c1 < o.duty ? 4 : 5 };
+    }
+    return { id: o.id, gait: true, top: 1.14, stride: o.stride, len: LEN, v: LEN * H / o.stride, speed: o.speed, pose: pose };
+  }
+  var walk = gait({ id: "walk", stride: 1.08, duty: 0.62, flat: [0.08, 0.36], lean: 3, arm: [2, 22, 24, 12], speed: 0.7,
+    force: function (s) { return 1.13 * Math.sin(Math.PI * s) + 0.417 * Math.sin(3 * Math.PI * s); },
+    hip: [[0, 21], [10, 18], [20, 9], [30, -1], [40, -11], [50, -19], [55, -18], [60, -12], [70, 3], [80, 17], [88, 23], [95, 22]],
+    knee: [[0, 4], [6, 10], [14, 19], [22, 16], [30, 10], [40, 5], [46, 8], [52, 18], [60, 40], [67, 58], [73, 64], [80, 55], [87, 33], [93, 12], [97, 4]],
+    ankle: [[0, 0], [5, -5], [12, 3], [20, 8], [30, 11], [40, 13], [48, 12], [54, 4], [60, -14], [64, -20], [70, -10], [78, -2], [86, 2], [94, 1]] });
+  var run = gait({ id: "run", stride: 0.72, duty: 0.32, flat: [0.05, 0.18], lean: 8, arm: [6, 36, 92, 8], speed: 0.4,
+    force: function (s) { return 2.4 * Math.sin(Math.PI * s) + 0.55 * Math.exp(-Math.pow((s - 0.11) / 0.045, 2)); },
+    hip: [[0, 25], [10, 14], [20, -2], [30, -17], [36, -22], [42, -18], [52, -2], [62, 18], [72, 34], [82, 38], [92, 31]],
+    knee: [[0, 14], [6, 28], [14, 40], [20, 38], [28, 24], [34, 18], [40, 30], [50, 65], [60, 92], [67, 98], [75, 85], [85, 50], [93, 20], [97, 13]],
+    ankle: [[0, 5], [4, 2], [12, 18], [17, 24], [24, 14], [30, -14], [34, -22], [40, -18], [50, -8], [65, 0], [80, 5], [92, 6]] });
+  var TASKS = { walk: walk, run: run, squat: squat };
+  if (typeof module !== "undefined" && module.exports) { module.exports = TASKS; return; }
+
+  /* ---------------------------------------------------------------- drawing */
+  var strip = document.getElementById("heroStrip"), svg = document.getElementById("heroSvg");
+  if (!strip || !svg) return;
+  var hero = document.getElementById("homeHero"), task = walk, TT = 1, xFix = 0;
+  var N = 200, samp = [], maxK = 1, maxF = 1;
+  var el = function (n, a) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); return e; };
+  var W = 0, HH = 0, S = 1, floorY = 0, padL = 0, plotW = 1, trTop = 0, trBot = 0, ghosts = [], cur = {}, tNow = 0, raf = 0, playing = false, dragging = false;
+  var X = function (t) { return padL + t / TT * plotW; };
+  function figD(p, x0, far) {
+    var q = function (a) { return (x0 + a[0] * S).toFixed(1) + " " + (floorY - a[1] * S).toFixed(1); }, i = far ? 1 : 0, l = p.legs[i], a = p.arms[i];
+    if (!l) return "";
+    return "M" + q(l.heel) + "L" + q(l.toe) + "L" + q(l.ank) + "Z M" + q(l.ank) + "L" + q(l.knee) + "L" + q(l.hip) +
+           (far ? "" : "L" + q(p.sho)) + "M" + q(a.sho) + "L" + q(a.elb) + "L" + q(a.hand);
+  }
+  function build() {
+    var r = strip.getBoundingClientRect(); if (r.width < 40) return false;
+    W = Math.round(r.width); HH = Math.round(r.height);
+    svg.setAttribute("viewBox", "0 0 " + W + " " + HH); svg.setAttribute("width", W); svg.setAttribute("height", HH);
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var narrow = W < 520, gt = !!task.gait;
+    trBot = HH - 20; trTop = trBot - Math.max(54, HH * 0.2); floorY = trTop - 22;
+    S = (floorY - 10) / (task.top || 1.5); padL = S * (gt ? 0.4 : 0.2) + 6; plotW = W - padL - S * (gt ? 0.42 : 0.34) - 6;
+    TT = gt ? plotW / S * H / task.v : task.TT;       // a walker crosses the strip at its own speed
+    xFix = padL + plotW / 2 - 0.1 * S;                // a movement on the spot is drawn in one place
+    samp = []; maxK = 1; maxF = 1;
+    for (var i = 0; i <= N; i++) { var p = task.pose(i / N * TT); samp.push(p); maxK = Math.max(maxK, p.kneeDeg); maxF = Math.max(maxF, p.F); }
+    var g = el("g", { "class": "hGrid" });
+    for (var s = 0.5; s < TT - 0.05; s += 0.5) {
+      g.appendChild(el("line", { x1: X(s), x2: X(s), y1: trTop - 4, y2: trBot }));
+      var tx = el("text", { x: X(s), y: HH - 5, "text-anchor": "middle" }); tx.textContent = s.toFixed(1) + " s"; g.appendChild(tx);
+    }
+    g.appendChild(el("line", { x1: 0, x2: W, y1: trBot, y2: trBot }));
+    var bwY = trBot - (1 / (maxF * 1.08)) * (trBot - trTop);
+    g.appendChild(el("line", { x1: X(0), x2: X(TT), y1: bwY, y2: bwY, "class": "hBw" }));
+    svg.appendChild(g);
+    svg.appendChild(el("line", { x1: 0, x2: W, y1: floorY + 1, y2: floorY + 1, "class": "hFloor" }));
+    ghosts = [];
+    /* faint figures: for gait a little over three a stride along the strip, so no two fall on the same pose */
+    var n = gt ? Math.max(5, Math.min(narrow ? 9 : 16, Math.round(TT / (task.stride * (narrow ? 0.43 : 0.34))))) : task.still.length,
+        gg = el("g", { "class": "hGhosts" });
+    for (var j = 0; j < n; j++) {
+      var tg = gt ? (j + 0.5) / n * TT : task.still[j], pp = task.pose(tg), x0 = gt ? X(tg) : xFix, grp = el("g", {});
+      grp.appendChild(el("path", { d: figD(pp, x0, true) + figD(pp, x0, false) }));
+      grp.appendChild(el("circle", { cx: x0 + pp.head[0] * S, cy: floorY - pp.head[1] * S, r: 0.052 * S }));
+      gg.appendChild(grp); ghosts.push({ t: tg, g: grp });
+    }
+    svg.appendChild(gg);
+    var dk = "", df = "";
+    for (var i2 = 0; i2 <= N; i2++) {
+      var xx = X(i2 / N * TT).toFixed(1), sp = samp[i2];
+      dk += (i2 ? "L" : "M") + xx + " " + (trBot - sp.kneeDeg / (maxK * 1.08) * (trBot - trTop)).toFixed(1);
+      df += (i2 ? "L" : "M") + xx + " " + (trBot - sp.F / (maxF * 1.08) * (trBot - trTop)).toFixed(1);
+    }
+    svg.appendChild(el("path", { d: df, "class": "hTr hF dim" })); svg.appendChild(el("path", { d: dk, "class": "hTr hK dim" }));
+    var defs = el("defs", {}), cp = el("clipPath", { id: "heroClip" }); cur.clip = el("rect", { x: 0, y: 0, width: 0, height: HH });
+    cp.appendChild(cur.clip); defs.appendChild(cp); svg.appendChild(defs);
+    var lit = el("g", { "clip-path": "url(#heroClip)" });
+    lit.appendChild(el("path", { d: df, "class": "hTr hF" })); lit.appendChild(el("path", { d: dk, "class": "hTr hK" })); svg.appendChild(lit);
+    cur.line = el("line", { y1: gt ? 6 : trTop - 6, y2: trBot, "class": "hCur" }); svg.appendChild(cur.line);
+    cur.arrow = el("path", { "class": "hArrow" }); svg.appendChild(cur.arrow);
+    cur.far = el("path", { "class": "hFig far" }); svg.appendChild(cur.far);
+    cur.fig = el("path", { "class": "hFig" }); svg.appendChild(cur.fig);
+    cur.head = el("circle", { "class": "hHead", r: 0.052 * S }); svg.appendChild(cur.head);
+    cur.joints = el("g", { "class": "hJoints" });
+    for (var q = 0; q < 5; q++) cur.joints.appendChild(el("circle", { r: Math.max(2.4, S * 0.016) }));
+    svg.appendChild(cur.joints);
+    cur.dk = el("circle", { r: 4, "class": "hDot hK" }); cur.df = el("circle", { r: 4, "class": "hDot hF" });
+    svg.appendChild(cur.df); svg.appendChild(cur.dk);
+    return true;
+  }
+  var kneeVal = document.getElementById("heroKneeVal"), grfVal = document.getElementById("heroGrfVal"),
+      phaseVal = document.getElementById("heroPhaseVal"), phases = document.getElementById("heroPhases"), playBtn = document.getElementById("heroPlay");
+  function draw() {
+    if (!cur.fig) return;
+    var t = tNow, p = task.pose(t), xc = X(t), x0 = task.gait ? xc : xFix, d = "";
+    cur.fig.setAttribute("d", figD(p, x0, false)); cur.far.setAttribute("d", figD(p, x0, true));
+    cur.head.setAttribute("cx", x0 + p.head[0] * S); cur.head.setAttribute("cy", floorY - p.head[1] * S);
+    var js = [p.legs[0].ank, p.legs[0].knee, p.hip, p.sho, p.arms[0].elb], cs = cur.joints.childNodes;
+    for (var i = 0; i < 5; i++) { cs[i].setAttribute("cx", x0 + js[i][0] * S); cs[i].setAttribute("cy", floorY - js[i][1] * S); }
+    p.forces.forEach(function (f) {
+      if (f[1] <= 0.03) return;
+      var bx = (x0 + f[0] * S).toFixed(1), top = floorY - f[1] * S * 0.2, hw = Math.min(5, f[1] * S * 0.1);
+      d += "M" + bx + " " + floorY + "V" + (top + hw) + "M" + (bx - hw) + " " + (top + hw + 1) + "L" + bx + " " + top + "L" + (+bx + hw) + " " + (top + hw + 1) + "Z";
+    });
+    cur.arrow.setAttribute("d", d);
+    cur.line.setAttribute("x1", xc); cur.line.setAttribute("x2", xc); cur.clip.setAttribute("width", Math.max(0, xc));
+    var ky = trBot - p.kneeDeg / (maxK * 1.08) * (trBot - trTop), fy = trBot - p.F / (maxF * 1.08) * (trBot - trTop);
+    cur.dk.setAttribute("cx", xc); cur.dk.setAttribute("cy", ky); cur.df.setAttribute("cx", xc); cur.df.setAttribute("cy", fy);
+    for (var g2 = 0; g2 < ghosts.length; g2++) ghosts[g2].g.setAttribute("class", ghosts[g2].t <= t + 1e-6 ? "on" : "");
+    if (kneeVal) kneeVal.textContent = Math.round(p.kneeDeg) + "°";
+    if (grfVal) grfVal.textContent = p.F.toFixed(1);
+    if (phaseVal && phases && phases.children[p.phase]) phaseVal.textContent = phases.children[p.phase].textContent;
+    strip.setAttribute("aria-valuenow", Math.round(t / TT * 100));
+    strip.setAttribute("aria-valuetext", (phaseVal ? phaseVal.textContent : "") + ", " + Math.round(p.kneeDeg) + "°, " + p.F.toFixed(1));
+  }
+  function setT(t) { tNow = Math.max(0, Math.min(TT, t)); draw(); }
+  function stop() { playing = false; if (raf) cancelAnimationFrame(raf); raf = 0; if (playBtn) playBtn.classList.remove("on"); }
+  function play() {
+    stop(); playing = true; if (playBtn) playBtn.classList.add("on");
+    var t0 = performance.now();
+    (function step(now) {
+      if (!playing) return;
+      var t = (now - t0) / 1000 * task.speed; setT(t);
+      if (t >= TT) { stop(); return; }
+      raf = requestAnimationFrame(step);
+    })(t0);
+  }
+  function calm() { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (x) { return false; } }
+  function show() { if (calm()) setT(TT); else play(); }
+  var fromEv = function (e) { var r = strip.getBoundingClientRect(); return (e.clientX - r.left - padL) / plotW * TT; };
+  strip.addEventListener("pointerdown", function (e) { stop(); dragging = true; try { strip.setPointerCapture(e.pointerId); } catch (x) {} setT(fromEv(e)); });
+  strip.addEventListener("pointermove", function (e) { if (dragging || e.pointerType === "mouse") { if (playing) stop(); setT(fromEv(e)); } });
+  ["pointerup", "pointercancel"].forEach(function (n) { strip.addEventListener(n, function () { dragging = false; }); });
+  strip.addEventListener("keydown", function (e) {
+    var st = TT / 50, k = e.key;
+    if (k === "ArrowLeft" || k === "ArrowDown") setT(tNow - st); else if (k === "ArrowRight" || k === "ArrowUp") setT(tNow + st);
+    else if (k === "Home") setT(0); else if (k === "End") setT(TT); else if (k === " " || k === "Enter") { playing ? stop() : play(); } else return;
+    if (k !== " " && k !== "Enter") stop(); e.preventDefault();
+  });
+  if (playBtn) playBtn.addEventListener("click", function () { playing ? stop() : play(); });
+  var picker = document.getElementById("heroTasks");
+  if (picker) picker.addEventListener("click", function (e) {      // Walk / Run / Squat
+    var b = e.target.closest ? e.target.closest("button[data-task]") : null, tk = b && TASKS[b.getAttribute("data-task")];
+    if (!tk || tk === task) return;
+    stop(); task = tk;
+    Array.prototype.forEach.call(picker.querySelectorAll("button[data-task]"), function (x) { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+    if (hero) hero.classList.toggle("gait", !!task.gait);
+    if (build()) { tNow = 0; draw(); show(); }
+  });
+  var cta = document.getElementById("heroRecordBtn");
+  if (cta) cta.addEventListener("click", function () { var d = document.getElementById("doorRecord"); if (d) d.click(); });
+  ["heroStrip", "heroPlay"].forEach(function (id) {               // the translated title is also the accessible name
+    var e = document.getElementById(id); if (!e) return;
+    var sync = function () { if (e.title) e.setAttribute("aria-label", e.title); };
+    sync(); new MutationObserver(sync).observe(e, { attributes: true, attributeFilter: ["title"] });
+  });
+  if (phases) new MutationObserver(draw).observe(phases, { childList: true, characterData: true, subtree: true });
+  var started = false, lastW = 0;
+  function fit() {
+    var r = strip.getBoundingClientRect();
+    if (r.width < 40 || (Math.abs(r.width - lastW) < 1 && cur.fig)) return;
+    lastW = r.width; var frac = started ? tNow / TT : 1;
+    if (!build()) return;
+    tNow = frac * TT; draw();
+    if (!started) { started = true; show(); }        // one play the first time the home screen is seen
+  }
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(strip); else { window.addEventListener("resize", fit); setTimeout(fit, 600); }
+})();
 </script>
 <script type="module">
 // Read before anything else touches the address bar: showView() rewrites the
