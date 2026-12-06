@@ -1678,6 +1678,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
       if (ts) { ts.before(quickHome); lw.querySelector(".bfbLive").after(ts); $("bfbQuick").classList.add("side"); }   // Live Feedback stays under the picture
     }
     dlg.showModal();
+    renderQuick();          // the box draws its own task and metric menus once it is inside the pop-up
   };
   $("bfbDemoLink").onclick = (e) => { e.preventDefault(); openDemo(); if (!st.fileUrl) { /* the demo clips are offered in the pop-up */ } else if (!st.stream) { useSource("file"); $("bfbCamBtn").click(); } };
   $("bfbDemoLoad").onclick = () => $("bfbFile").click();
@@ -1709,6 +1710,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
   $("bfbDemoDlg").addEventListener("close", () => {
     if (st.hr && st.hr.on) hrDemo(false);          // the virtual heart-rate signal belongs to the demo
     if (quickHome.parentNode) { quickHome.replaceWith(document.querySelector(".bfbTrialSec")); $("bfbQuick").classList.remove("side"); }
+    renderQuick();          // back on the page: the menus return under Movement
     if (st.active) $("bfbActivate").click();
     stopCam(); demoHome.replaceWith($("bfbLiveWrap"));
     if (isFile()) { cfg.src = ""; save(); fillMetrics(); syncInputs(); }
