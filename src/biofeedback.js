@@ -551,7 +551,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     port: null, writer: null, reader: null, lm: null, stream: null, raf: 0,
     active: false, lit: null, value: NaN, lastTs: -1,
   };
-  let cfg = { move: "generic", metric: "kneeFlexL", thr: 70, thr1Off: true, dir: "above", hyst: 3, baud: 9600, invert: false, zero: {}, green: "flash", sound: "beep", src: "camera", facing: "user", extra: [], mass: 75, height: 1.75, load: 0, thr2: null, thr3: null, pins: [13, 12, 11, 8, 7] };
+  let cfg = { move: "generic", metric: "kneeFlexL", thr: 70, thr1Off: true, dir: "above", hyst: 3, baud: 9600, invert: false, zero: {}, green: "flash", sound: "beep", src: "camera", facing: "environment", extra: [], mass: 75, height: 1.75, load: 0, thr2: null, thr3: null, pins: [13, 12, 11, 8, 7] };
   try { cfg = { ...cfg, ...JSON.parse(localStorage.getItem(SKEY) || "{}") }; } catch { /* private */ }
   cfg.src = null;                                      // no source until the user picks camera or phone
   /* Load per movement and side: cfg.wt[move] = { L, R } kg. Only movements
@@ -634,6 +634,8 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     $("bfbLoadNote").textContent = MOVES[cfg.move] && MOVES[cfg.move].bar ? tr("bfb_loadBarHint") : "";
     $("bfbDir").value = cfg.dir; $("bfbSound").value = cfg.sound || "beep"; $("bfbHyst").value = cfg.hyst; $("bfbBaud").value = String(cfg.baud);
   }
+  // Back camera by default (Bas, 2026-12-06): a saved front camera from before this is reset once.
+  if (!cfg.facingV2) { cfg.facing = "environment"; cfg.facingV2 = true; save(); }
   $("bfbMove").onchange = () => pickMove($("bfbMove").value);
   /* Feedback type and range. A new range starts around the current threshold. */
   const paintMode = () => {

@@ -696,6 +696,17 @@ try {
     dialog.bfbDemoDlg .bfbDemoClips button { padding:3px 8px; font-size:12px; }
     #viewBiofeedback .bfbRow { margin:4px 0; } #viewBiofeedback .bfbRow label > span { font-size:12px; margin-bottom:2px; }
   }
+  /* About page */
+  #viewAbout { container-type:inline-size; container-name:home; }
+  :root[data-layout="desktop"] section#viewAbout { max-width:1180px; }
+  .abWrap { display:grid; gap:14px; margin-top:14px; }
+  .abSec h2 { font-size:20px; margin:0 0 8px; } .abSec p { line-height:1.55; margin:0 0 10px; }
+  .abLead { border-color:var(--accent); } .abLead .heroCta { margin-top:6px; }
+  .abList { margin:0 0 10px; padding-left:1.3em; line-height:1.6; }
+  .abTbl { width:100%; border-collapse:collapse; font-size:14px; } .abTbl th, .abTbl td { text-align:left; vertical-align:top; padding:8px 10px; border-bottom:1px solid var(--line); }
+  .abTbl thead th { font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .abTbl tbody th { white-space:nowrap; font-weight:700; } .abTbl .abRef { color:var(--muted); font-size:13px; }
+  .aboutLink { font-weight:600; }
   .recLinks { display:flex; flex-wrap:wrap; gap:4px 18px; margin:8px 2px 0; }
   details.repedit summary { cursor:pointer; color:var(--muted); }
   .repset { margin:8px 0 0; }
@@ -1794,7 +1805,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       <img src="assets/icons/logo.png" alt="" width="34" height="34">
       <h1>BioScout Web</h1>
     </a>
-    <a href="#" id="termsLinkBtn" class="note" style="margin-left:auto" data-i18n="termsLink">Terms</a>
+    <a href="#viewAbout" id="aboutLinkBtn" class="note aboutLink" style="margin-left:auto" data-i18n="aboutLink">About</a><a href="#" id="termsLinkBtn" class="note" style="margin-left:14px" data-i18n="termsLink">Terms</a>
   </div>
   <div class="appearance">
     <button type="button" class="ghost layoutToggle" id="layoutToggle"></button>
@@ -2216,7 +2227,10 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   <!-- Lab demo home: Record (the recorder), Process (files, src/process.js),
        Simulate (OpenSim + CEINMS through the lab engine, src/osimlab.js),
        Analysis (statistics, reliability, SPM: src/analysis.js), BioFeedback. -->
-  <section id="viewHome" class="hidden">
+  <!-- About (Bas, 2026-12-06): the example-movement hero, then what BioScout gives, aimed at Live
+       feedback, how its outputs reach OpenSim, and how it is tested against OpenSim. -->
+  <section id="viewAbout" class="hidden">
+    <div class="recBar"><span class="recNav" style="margin-left:auto"><button type="button" class="ghost labBackBtn" data-i18n="labBack">‹ Back</button><button type="button" class="ghost labHomeBtn" data-i18n="labHome">Home</button></span></div>
     <!-- Home, design refresh: example movements (simulated, see the script before the module) and the way in to Record. -->
     <div class="hero gait" id="homeHero">
       <div class="heroText">
@@ -2237,6 +2251,38 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
         <span hidden id="heroPhases"><i data-i18n="heroPh0">Standing</i><i data-i18n="heroPhDown">Descent</i><i data-i18n="heroPhBottom">Bottom</i><i data-i18n="heroPhUp">Ascent</i><i data-i18n="heroPhStance">Stance</i><i data-i18n="heroPhSwing">Swing</i></span>
       </div>
     </div>
+    <div class="abWrap">
+      <section class="secCard abSec abLead">
+        <h2 data-i18n="ab_lfT">Feedback while you move</h2>
+        <p data-i18n="ab_lfP1">Live feedback reads the camera (or a phone strapped to the body) and turns one number into a lamp, a sound or a buzz while the athlete moves: knee angle in a squat, trunk lean in a deadlift, release angle in a jump shot, the load on the knee in a run.</p>
+        <ul class="abList"><li data-i18n="ab_lfL1">Up to three thresholds, or a range that shows green when the value is inside it.</li>
+          <li data-i18n="ab_lfL2">Left, right or both sides; every rep or shot listed with its values.</li>
+          <li data-i18n="ab_lfL3">An Arduino lamp, motor or LCD over USB, for feedback the athlete can see without a screen.</li>
+          <li data-i18n="ab_lfL4">Everything runs on this device. Nothing is uploaded.</li></ul>
+        <button type="button" class="heroCta" data-abgo="feedback"><span data-i18n="ab_lfGo">Open Live feedback</span></button>
+      </section>
+      <section class="secCard abSec">
+        <h2 data-i18n="ab_outT">What the numbers mean</h2>
+        <p class="note" data-i18n="ab_outP">Estimates from video, scaled to the person's height and mass. The ranges are the published values BioScout compares against (peak ±1 SD unless noted); they are context, not targets.</p>
+        <div class="tableScroll"><table class="abTbl"><thead><tr><th data-i18n="ab_cOut">Output</th><th data-i18n="ab_cMean">What it tells you</th><th data-i18n="ab_cRef">Reference</th></tr></thead><tbody><tr><th data-i18n="ab_ang">ang</th><td data-i18n="ab_angM">ang</td><td class="abRef" data-i18n-html="ab_angR">ang</td></tr><tr><th data-i18n="ab_mom">mom</th><td data-i18n="ab_momM">mom</td><td class="abRef" data-i18n-html="ab_momR">mom</td></tr><tr><th data-i18n="ab_jcf">jcf</th><td data-i18n="ab_jcfM">jcf</td><td class="abRef" data-i18n-html="ab_jcfR">jcf</td></tr><tr><th data-i18n="ab_mus">mus</th><td data-i18n="ab_musM">mus</td><td class="abRef" data-i18n-html="ab_musR">mus</td></tr><tr><th data-i18n="ab_jump">jump</th><td data-i18n="ab_jumpM">jump</td><td class="abRef" data-i18n-html="ab_jumpR">jump</td></tr><tr><th data-i18n="ab_shot">shot</th><td data-i18n="ab_shotM">shot</td><td class="abRef" data-i18n-html="ab_shotR">shot</td></tr><tr><th data-i18n="ab_bar">bar</th><td data-i18n="ab_barM">bar</td><td class="abRef" data-i18n-html="ab_barR">bar</td></tr><tr><th data-i18n="ab_gait">gait</th><td data-i18n="ab_gaitM">gait</td><td class="abRef" data-i18n-html="ab_gaitR">gait</td></tr></tbody></table></div>
+        <p class="note"><a href="metrics.html" data-i18n="ab_metricsLink">How each value is calculated</a> · <a href="limitations.html" data-i18n="ab_limLink">Limitations</a></p>
+      </section>
+      <section class="secCard abSec">
+        <h2 data-i18n="ab_osT">From the phone to OpenSim</h2>
+        <p data-i18n="ab_osP1">A recording can be saved as one bioscout trial: markers (marker_experimental.trc), estimated ground reaction forces (grf.mot), the video, and the app's joint angles and planar inverse dynamics. It drops straight into a session of the Python bioscout pipeline.</p>
+        <ol class="abList"><li data-i18n="ab_osL1">Record or analyse a video, then save the trial.</li>
+          <li data-i18n="ab_osL2">Run scale, inverse kinematics, inverse dynamics, static optimisation and joint reaction in OpenSim (or bioscout's own engine).</li>
+          <li data-i18n="ab_osL3">Compare the full simulation with what Live feedback showed in the moment.</li></ol>
+        <p class="note"><a href="formats.html" data-i18n="ab_fmtLink">File formats</a></p>
+      </section>
+      <section class="secCard abSec">
+        <h2 data-i18n="ab_valT">Tested against OpenSim</h2>
+        <p data-i18n="ab_valP1">The app is checked the way it is used: a clip goes through BioScout's own analysis, and the reps, the movement it recognises and the joint angles are compared with marker-based OpenSim inverse kinematics of the same trial. Force estimates are checked against instrumented-implant data (OrthoLoad) and full OpenSim simulations.</p>
+        <p class="note" data-i18n="ab_valP2">Results are published here as the comparisons are completed.</p>
+      </section>
+    </div>
+  </section>
+  <section id="viewHome" class="hidden">
     <dialog id="dpDlg" class="recSetDlg"><div class="lmHead"><b data-i18n="dpTitle">Data protection</b><button type="button" class="ghost lmX" data-closedlg aria-label="Close">✕</button></div>
       <p data-i18n="dpBody1">BioScout runs entirely on your device. Videos are analysed in the browser and are never uploaded.</p>
       <p data-i18n="dpBody2">Your results stay on this device. Nothing is sent anywhere unless you choose to: connecting to the lab engine in Simulate, or signing in to sync in the full app.</p>
@@ -3010,8 +3056,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V2";
-window.BUILD = 279;
-window.BUILD_AT = "2026-12-06 17:22";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 280;
+window.BUILD_AT = "2026-12-06 18:35";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -3779,7 +3825,7 @@ async function setAvatar(name) {
     $("avatar").value = "";
   } finally { avatarBusy = false; }
 }
-let facing = "user";
+let facing = "environment";   // the back camera first (Bas, 2026-12-06); Flip camera switches
 let frames = [];          // { t_ms, lm } per detected frame
 
 /* The ball, for racket strokes only (src/balltrack.js). Each frame of the
@@ -6895,10 +6941,10 @@ $("mealShotFile").onchange = (e) => {
  * gets stored. The login screen writes to it rather than replacing it, so
  * there is still exactly one source of truth for the athlete.
  */
-const VIEWS = ["viewLogin", "viewDash", "viewReaction", "viewFriends", "viewCycle", "viewRecord", "viewAssess", "viewSession", "viewFeed", "viewChat", "viewSummary", "viewSessionEnd",
+const VIEWS = ["viewLogin", "viewAbout", "viewDash", "viewReaction", "viewFriends", "viewCycle", "viewRecord", "viewAssess", "viewSession", "viewFeed", "viewChat", "viewSummary", "viewSessionEnd",
                "viewHome", "viewProcess", "viewSimulate", "viewVisualise", "viewAnalysis", "viewBiofeedback", "viewPhysics"];
 /* The lab demo's screens: a home with three doors, and what they open. */
-const LAB_VIEWS = ["viewHome", "viewRecord", "viewProcess", "viewSimulate", "viewVisualise", "viewAnalysis", "viewBiofeedback", "viewPhysics"];
+const LAB_VIEWS = ["viewHome", "viewAbout", "viewRecord", "viewProcess", "viewSimulate", "viewVisualise", "viewAnalysis", "viewBiofeedback", "viewPhysics"];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -7200,6 +7246,10 @@ $("brandReload").onclick = async (e) => {
   location.reload();
 };
 $("termsLinkBtn").onclick = (e) => { e.preventDefault(); $("termsDlg").showModal(); };
+$("aboutLinkBtn").onclick = (e) => { e.preventDefault(); showView("viewAbout"); window.dispatchEvent(new Event("resize")); };
+for (const b of document.querySelectorAll("[data-abgo]")) b.onclick = () => {
+  showView("viewBiofeedback"); if (biofeedback) biofeedback.open();
+};
 $("termsAgreeBtn").onclick = () => { acceptTerms(); $("termsDlg").close(); };
 
 $("settingsBtn").onclick = () => $("settingsDlg").showModal();

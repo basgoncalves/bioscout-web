@@ -126,3 +126,9 @@ A visual redesign layered over build 278. The build number was NOT bumped: bump 
 - **Picker trimmed (~17:30, at Bas's request).** Walk / Run / Squat, walk first; the jump is gone (code and its keys). The squat no longer slides along the time axis: the figure stays in one place, with faint figures of the way down drawn over each other, and only the traces run over time (`still` and `xFix` in the script). This edit was patched into the page as it stood at 17:22, which already carried another session's build-279 changes (`.bfbPlot.rings.shot`, `window.BUILD = 279`); those were left as they were.
 - **Record: tracking preview on the left (~17:35).** On a computer, while a video file or link is tracked, `.lmPreview` takes the camera box's place in the left column and the idle box is hidden until tracking ends (CSS only, next to the Record layout rules in the main stylesheet; no script change). Checked with a stand-in preview in headless Chrome, not with a real tracked video. The phone layout is unchanged. Build number not bumped.
 - To drop it all: `git checkout main` after `git restore index.html src/i18n.js sw.js` and removing `assets/fonts/`.
+- 280: Back camera by default. New **About** page (`#viewAbout`, header link `#aboutLinkBtn`): the example-movement hero moved there from Home, followed by:
+  - Live feedback as the lead section, with a button that opens it (`data-abgo`).
+  - An outputs table with reference ranges taken from the LIT table.
+  - The route to OpenSim (trial export, then the Python pipeline).
+  - A "Tested against OpenSim" section, which has no results yet: run `tests/vision_model` and publish the numbers there.
+  - Keys `ab_*` and `aboutLink`. Not checked in a browser.
