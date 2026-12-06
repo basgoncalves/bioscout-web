@@ -2199,7 +2199,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       <aside id="bfbQuick" class="bfbQuick" aria-label="Trials"></aside></div>
       <div class="secCard bfbFeedSec"><h4 data-i18n="bfb_liveSec" style="margin:0 0 8px">Live Feedback</h4>
       <div id="bfbBars"></div>
-      <div class="bfbPlotBar"><div class="bfbSegSm" id="bfbPlotMode" role="group" aria-label="Plot style"><button type="button" data-pm="line" aria-pressed="true" data-i18n="bfb_pmLine">Line</button><button type="button" data-pm="rings" aria-pressed="false" data-i18n="bfb_pmRings">Rings</button></div>
+      <div class="bfbPlotBar"><div class="bfbSegSm" id="bfbPlotMode" role="group" aria-label="Plot style"><button type="button" data-pm="line" aria-pressed="true" data-i18n="bfb_pmLine">Line</button><button type="button" data-pm="rings" aria-pressed="false" data-i18n="bfb_pmRings">Rings</button></div><div class="bfbSegSm" id="bfbSideSel" role="group" aria-label="Side"><button type="button" data-ts="L" data-i18n="leftShort">L</button><button type="button" data-ts="both" data-i18n="bfb_both">Both</button><button type="button" data-ts="R" data-i18n="rightShort">R</button></div>
         <label class="bfbBarKg hidden" id="bfbBarKgWrap"><span data-i18n="bfb_barKg">Bar weight (kg)</span><input type="number" id="bfbBarKg" min="0" max="400" step="0.5" inputmode="decimal"></label>
       </div>
       <div class="bfbLitBadge hidden" id="bfbLitBadge"></div>
@@ -2692,8 +2692,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V2";
-window.BUILD = 267;
-window.BUILD_AT = "2026-12-06 12:45";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 268;
+window.BUILD_AT = "2026-12-06 12:50";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.

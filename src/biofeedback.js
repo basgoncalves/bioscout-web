@@ -1884,7 +1884,8 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
   const pct = (x) => Math.max(0, Math.min(100, ((x - barMin()) / (barMax() - barMin())) * 100));
   /* One bar per side (L, R) for paired metrics, one bar otherwise. */
   function buildBars() {
-    const m = METRICS[cfg.metric], sides = m.pair ? ["L", "R"] : [""];
+    const m = METRICS[cfg.metric], sides = m.pair ? ["L", "R"].filter((sd) => trk() === "both" || trk() === sd) : [""];
+    paintSide();
     $("bfbBars").innerHTML = sides.map((sd) => `<div class="bfbBarRow"><span class="bfbSide">${sd}</span>
       <div class="bfbBar"><div class="bfbBarFill" data-side="${sd}"></div>${[0, 1, 2].map((i) => `<div class="bfbBarThr" data-lv="${i}" style="background:${LVCOL[i]}"></div>`).join("")}</div>
       <span class="bfbBarVal" data-side="${sd}">–</span></div>`).join("");
@@ -2024,6 +2025,15 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
   };
   $("bfbLitOn").onchange = () => { cfg.litOn = $("bfbLitOn").checked; save(); renderLit(); };
   for (const b of document.querySelectorAll("#bfbPlotMode [data-pm]")) b.onclick = () => { cfg.plotMode = b.dataset.pm; save(); };
+  /* Track the left side, the right side or both (Bas, 2026-12-06): only the tracked side(s) light the
+   * lamps, get a bar, a line and a ring. Paired (L/R) metrics only. */
+  function trk() { return cfg.trackSide || "both"; }   // a declaration: buildBars() runs before this line
+  function paintSide() {
+    const pair = !!(METRICS[cfg.metric] && METRICS[cfg.metric].pair);
+    $("bfbSideSel").classList.toggle("hidden", !pair);
+    for (const b of document.querySelectorAll("#bfbSideSel [data-ts]")) b.setAttribute("aria-pressed", String(trk() === b.dataset.ts));
+  }
+  for (const b of document.querySelectorAll("#bfbSideSel [data-ts]")) b.onclick = () => { cfg.trackSide = b.dataset.ts; save(); buildBars(); paintSide(); };
   /* Ring view: one ring per threshold that is on, filling as the value moves toward it and turning
    * the lamp colour once it is passed; with no threshold, one ring up to the metric's range.
    * The big number is the current value (the side further from rest for left/right metrics). */
@@ -2031,7 +2041,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
   function drawRings(cv, c, W, H) {
     const css = getComputedStyle(document.documentElement);
     const ink = css.getPropertyValue("--ink").trim() || "#eee", mut = css.getPropertyValue("--muted").trim() || "#999";
-    const acc = css.getPropertyValue("--accent").trim() || "#4fb3a0", trk = css.getPropertyValue("--line").trim() || "#333";
+    const acc = css.getPropertyValue("--accent").trim() || "#4fb3a0", trk_ = css.getPropertyValue("--line").trim() || "#333";
     const h = hist[hist.length - 1] || {}, vs = [h.a, h.b].filter(Number.isFinite);
     const v = vs.length ? vs.reduce((a, b) => (cfg.dir === "below" ? Math.min(a, b) : Math.max(a, b))) : NaN;
     const d = unit() === "BW" || unit() === "m/s" ? (unit() === "m/s" ? 2 : 1) : 0;
@@ -2045,27 +2055,25 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     c.fillText(big, 14, by);
     if (METRICS[cfg.metric].unit === "W" && !(loadOf(cfg.move) > 0)) { c.font = "12px system-ui, sans-serif"; c.fillStyle = mut; c.fillText(tr("bfb_barKgNeed"), 14, Math.min(H - 6, by + 20)); }
     if (unit() !== DEG) { c.font = "600 15px system-ui, sans-serif"; c.fillStyle = mut; c.fillText(unit(), 20 + bw, by); }
-    /* No threshold on: one ring to the best value of this session for this movement and metric
-     * (the largest, or the smallest for "below"). Empty until there is one; a new best fills it. */
-    const bk = cfg.move + "/" + cfg.metric;
-    if (Number.isFinite(v) && v > 0) {
-      const b0 = ringBest[bk]; if (!Number.isFinite(b0) || (cfg.dir === "below" ? v < b0 : v > b0)) ringBest[bk] = v;
-    }
-    let T = thrs().map((t, i) => [t, i]).filter(([t]) => Number.isFinite(t));
-    if (!T.length) T = [[ringBest[bk] ?? NaN, -1]];
-    const n = T.length, gap = 14, aw = W - L - 14;
+    /* One ring per tracked side (Bas, 2026-12-06). The ring fills with the value over the bar's range
+     * and takes the colour of the highest lamp reached (the accent below every threshold); each
+     * threshold is a tick in its lamp's colour. */
+    const rings = METRICS[cfg.metric].pair ? [["L", h.a], ["R", h.b]].filter(([sd]) => trk() === "both" || trk() === sd) : [["", h.a]];
+    const TT = thrs().map((t, i) => [t, i]).filter(([t]) => Number.isFinite(t));
+    const n = rings.length, gap = 18, aw = W - L - 14;
     const R = Math.max(16, Math.min((aw - gap * (n - 1)) / n / 2, (H - 34) / 2));
-    const y = 8 + R, x0 = L + aw / 2 - (n * 2 * R + (n - 1) * gap) / 2 + R;
-    T.forEach(([t, i], k) => {
-      const x = x0 + k * (2 * R + gap);
-      const frac = Number.isFinite(v) && Number.isFinite(t) && t ? Math.max(0, Math.min(1, cfg.dir === "below" ? t / Math.max(v, 1e-6) : v / t)) : 0;
-      const hit = frac >= 1, lw = Math.max(6, R * 0.17);
-      c.lineWidth = lw; c.lineCap = "round"; c.strokeStyle = trk; c.beginPath(); c.arc(x, y, R - lw / 2, 0, 7); c.stroke();
-      c.strokeStyle = hit && i >= 0 ? LVCOL[i] : acc; c.beginPath(); c.arc(x, y, R - lw / 2, -Math.PI / 2, -Math.PI / 2 + frac * 2 * Math.PI); c.stroke();
-      c.fillStyle = ink; c.textAlign = "center"; c.font = `700 ${Math.max(12, R * 0.42)}px system-ui, sans-serif`;
-      c.fillText(Number.isFinite(t) ? t.toFixed(d) + (unit() === DEG ? "°" : "") : "–", x, y + R * 0.15);
-      c.font = "12px system-ui, sans-serif"; c.fillStyle = mut;
-      c.fillText(i >= 0 ? tr("bfb_ringLamp", { n: i + 1 }) : tr("bfb_ringBest"), x, y + R + 18);
+    const y = 8 + R, x0 = L + aw / 2 - (n * 2 * R + (n - 1) * gap) / 2 + R, A0 = -Math.PI / 2;
+    rings.forEach(([sd, val], k) => {
+      const x = x0 + k * (2 * R + gap), lw = Math.max(7, R * 0.18), rr = R - lw / 2;
+      const frac = Number.isFinite(val) ? pct(val) / 100 : 0, lv = Number.isFinite(val) ? levelNow(val) : 0;
+      c.lineWidth = lw; c.lineCap = "round"; c.strokeStyle = trk_; c.beginPath(); c.arc(x, y, rr, 0, 7); c.stroke();
+      c.strokeStyle = lv > 0 ? LVCOL[lv - 1] : acc; c.beginPath(); c.arc(x, y, rr, A0, A0 + Math.max(0.001, frac) * 2 * Math.PI); c.stroke();
+      c.lineCap = "butt";
+      for (const [t, i] of TT) { const a = A0 + (pct(t) / 100) * 2 * Math.PI; c.strokeStyle = LVCOL[i]; c.lineWidth = 3;
+        c.beginPath(); c.moveTo(x + Math.cos(a) * (rr - lw * 0.9), y + Math.sin(a) * (rr - lw * 0.9)); c.lineTo(x + Math.cos(a) * (rr + lw * 0.9), y + Math.sin(a) * (rr + lw * 0.9)); c.stroke(); }
+      c.fillStyle = lv > 0 ? LVCOL[lv - 1] : ink; c.textAlign = "center"; c.font = `700 ${Math.max(12, R * 0.42)}px system-ui, sans-serif`;
+      c.fillText(Number.isFinite(val) ? val.toFixed(d) + (unit() === DEG ? "°" : "") : "–", x, y + R * 0.15);
+      if (sd) { c.font = "600 13px system-ui, sans-serif"; c.fillStyle = sd === "L" ? SIDE_L : SIDE_R; c.fillText(sd === "L" ? tr("leftShort") : tr("rightShort"), x, y + R + 18); }
     });
     c.textAlign = "left";
   }
@@ -2429,11 +2437,12 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     let shown;
     if (m.pair) {
       emaL = sm(emaL, val(m.pair[0])); emaR = sm(emaR, val(m.pair[1]));
-      showBar(emaL, "L"); showBar(emaR, "R");
-      hist.push({ t: ts, a: emaL, b: emaR, o });
-      const both = [emaL, emaR].filter(Number.isFinite); if (!both.length) { plot(ts); return; }
+      const tL = trk() === "R" ? NaN : emaL, tR = trk() === "L" ? NaN : emaR;   // the tracked side(s) only
+      showBar(tL, "L"); showBar(tR, "R");
+      hist.push({ t: ts, a: tL, b: tR, o });
+      const both = [tL, tR].filter(Number.isFinite); if (!both.length) { plot(ts); return; }
       ema = cfg.dir === "above" ? Math.max(...both) : Math.min(...both);   // either side crossing counts
-      shown = `L ${Number.isFinite(emaL) ? fmt(emaL) : "–"}  R ${Number.isFinite(emaR) ? fmt(emaR) : "–"}`;
+      shown = [trk() !== "R" ? `L ${Number.isFinite(emaL) ? fmt(emaL) : "–"}` : "", trk() !== "L" ? `R ${Number.isFinite(emaR) ? fmt(emaR) : "–"}` : ""].filter(Boolean).join("  ");
     } else {
       ema = sm(ema, val(cfg.metric));
       if (!Number.isFinite(ema)) { plot(ts); return; }
