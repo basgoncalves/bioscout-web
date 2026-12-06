@@ -588,8 +588,18 @@ try {
   #viewBiofeedback > .card { background:none; border:0; box-shadow:none; padding:0; }
   #viewBiofeedback > .card > details.dpBox { display:none; }   /* the height/mass card carries it */
   #labCard > .labHead { display:none; }                        /* no "Lab demo" title, no (i) */
+  #labCard > .secHead { margin:0 0 10px; }
   body.labMode #bfbBodyRow { display:none; }                   /* height and mass: the card above */
   body.labMode button.ghost.recLink { width:auto; margin:0; padding:0; min-height:0; background:none; border:0; box-shadow:none; color:var(--accent); font-size:13px; text-decoration:underline; }
+  /* Live feedback: Source menu above the picture; trial summary and plots below it (Bas, 2026-12-06). */
+  .bfbLive { grid-template-columns:minmax(0,1fr) !important; }
+  .bfbLive > .bfbSrcTop { margin:0 0 8px; align-items:end; }
+  .bfbLive > .secCard { margin:10px 0 0; }
+  .bfbTrialSec .bfbQuick { position:static; width:auto; max-height:none; border:0; padding:0; background:none; }
+  .bfbTrialSec .bfbQuick .qh span { display:none; }
+  .bfbDots { pointer-events:auto; cursor:pointer; padding:4px; border-radius:999px; }
+  .bfbDots:hover { background:rgba(0,0,0,.35); }
+  :root[data-layout="desktop"] #viewBiofeedback > .card > #bfbLiveWrap > .bfbLive { position:static !important; }
   .recLinks { display:flex; flex-wrap:wrap; gap:4px 18px; margin:8px 2px 0; }
   details.repedit summary { cursor:pointer; color:var(--muted); }
   .repset { margin:8px 0 0; }
@@ -2021,7 +2031,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       </dialog>
 
       <!-- Bas, 2026-12-06: the movement section folds; the external device sits under it. -->
-      <details class="bfbFold bfbMoveFold secCard" id="bfbMoveFold" open><summary><h4 data-i18n="bfb_step2" style="display:inline">1. Movement and metrics</h4></summary>
+      <details class="bfbFold bfbMoveFold secCard" id="bfbMoveFold" open><summary><h4 data-i18n="bfb_step2" style="display:inline">2. Movement and metrics</h4></summary>
       <div id="bfbBody" class="bfbBody"></div>
       <div class="row bfbRow">
         <label><span data-i18n="bfb_movement">Movement</span><select id="bfbMove"></select></label>
@@ -2070,7 +2080,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       </div>
       </details>
 
-      <details class="bfbFold bfbMoveFold secCard" id="bfbLiveFold" open><summary><h4 data-i18n="bfb_step3" style="display:inline">2. Live Feedback</h4></summary>
+      <details class="bfbFold bfbMoveFold secCard" id="bfbLiveFold" open><summary><h4 data-i18n="bfb_step3" style="display:inline">3. Live Feedback</h4></summary>
       <label class="bfbBarKg" id="bfbQuickNRow"><span data-i18n="bfb_quickN">Reps listed beside the video</span>
         <select id="bfbQuickN" style="width:auto;margin:0"><option value="" data-i18n="bfb_quickNAuto">Auto (3 on a phone, 8 on a computer)</option><option>3</option><option>5</option><option>8</option><option>12</option></select></label>
       <div class="row bfbRow" id="bfbBodyRow">
@@ -2079,7 +2089,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       </div>
       <div class="row bfbRow bfbUseSrc">
         <button type="button" class="ghost" id="bfbUseCam" data-i18n="bfb_useCam">Use camera</button>
-        <button type="button" class="ghost" id="bfbUsePhone" data-i18n="bfb_usePhone">Use phone accelerometer</button>
+        <span class="hasTip" style="display:flex;gap:6px;align-items:center"><button type="button" class="ghost" id="bfbUsePhone" data-i18n="bfb_usePhone">Accelerometer</button><details class="iTip"><summary aria-label="More information" title="More information">i</summary><div class="iTipBody" data-i18n="bfb_accTip">Open this page on your phone, strap the phone to the body part shown in "Phone worn on" (waist, thigh or shank), calibrate it standing still, then press Start. The phone measures steps, impacts and jumps; no camera is needed.</div></details></span>
         <input type="file" id="bfbFile" accept="video/*" hidden>
       </div>
       <div class="row bfbRow hidden" id="bfbPhPosRow"><label><span data-i18n="bfb_phPos">Phone worn on</span><select id="bfbPhPos"><option value="pelvis" data-i18n="bfb_phPos_pelvis">Pelvis / waist</option><option value="trunk" data-i18n="bfb_phPos_trunk">Chest / trunk</option><option value="thigh" data-i18n="bfb_phPos_thigh">Thigh</option><option value="shank" data-i18n="bfb_phPos_shank">Shank</option><option value="upperArm" data-i18n="bfb_phPos_upperArm">Upper arm</option><option value="wrist" data-i18n="bfb_phPos_wrist">Wrist / hand</option></select></label>
@@ -2112,7 +2122,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
         <p class="note" id="bfbDemoEmpty" data-i18n="bfb_demoEmpty" style="margin:18px 0;text-align:center">Press Load video, or drop a video file here.</p>
         <div id="bfbDemoBody"></div></dialog>
       </details>
-      <details class="bfbFold bfbMoveFold bfbExtDev secCard" id="bfbExtFold" open><summary><h4 data-i18n="bfb_step4" style="display:inline">3. External device</h4></summary>
+      <details class="bfbFold bfbMoveFold bfbExtDev secCard" id="bfbExtFold" open><summary><h4 data-i18n="bfb_step4" style="display:inline">4. External device</h4></summary>
       <div class="row bfbTop">
         <button type="button" class="ghost bfbDevBtn" id="bfbDevBtn"><span aria-hidden="true">🔌</span> <span data-i18n="bfb_devices">Connect external device</span></button>
         <span class="bfbLamp bfbDevDot" id="bfbDevDot" title="Device"></span>
@@ -2124,6 +2134,11 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
         <button type="button" class="ghost" data-stageclick="bfbDemoLink" data-i18n="bfb_demo">Demo</button></div>
       <div id="bfbLiveWrap" class="hidden">
       <div class="bfbLive">
+      <div class="row bfbRow bfbSrcTop" id="bfbSrcRow">
+        <label><span data-i18n="bfb_src">Source</span><select id="bfbSrc"><option value="camera" data-i18n="bfb_srcCam">Camera</option><option value="screen" data-i18n="bfb_srcScr">Screen (video, call)</option></select></label>
+        <button type="button" class="ghost hidden" id="bfbArea" data-i18n="bfb_area">Select area</button>
+        <button type="button" class="ghost hidden" id="bfbAreaClear" data-i18n="bfb_areaClear">Whole screen</button>
+      </div>
       <div class="bfbStage" id="bfbStage">
         <video id="bfbVideo" playsinline muted></video>
         <canvas id="bfbMotCv" class="bfbMotCv"></canvas>
@@ -2133,15 +2148,11 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
         <div class="bfbCamBar"><button type="button" class="bfbCamCtl" id="bfbCamBtn" data-i18n="bfb_camStart">Start camera</button><button type="button" class="bfbCamCtl" id="bfbFlip" data-i18n="bfb_flip">Flip camera</button><button type="button" class="bfbCamCtl" id="bfbTrailBtn">Path: off</button><button type="button" class="bfbCamCtl" id="bfbZero" data-i18n="bfb_zero">Zero (neutral posture)</button><button type="button" class="bfbCamCtl" id="bfbZeroReset" data-i18n="bfb_zeroReset">Clear zero</button></div>
         <div class="bfbGuide hidden" id="bfbGuide"><b id="bfbGuideTxt"></b><div class="bfbGuideBar"><i id="bfbGuideFill"></i></div></div>
         <div class="bfbLampMsg" id="bfbLampMsg" aria-live="polite"></div>
-        <div class="bfbHud"><span id="bfbValue">–</span><span class="bfbDots"><span id="bfbLamp" class="bfbLamp sm l1" title="Yellow"></span><span id="bfbLamp2" class="bfbLamp sm l2" title="Orange"></span><span id="bfbLamp3" class="bfbLamp sm l3" title="Red"></span></span></div>
+        <div class="bfbHud"><span id="bfbValue">–</span><span class="bfbDots" role="button" tabindex="0" data-i18n-title="bfb_lampSet" title="Lamp settings"><span id="bfbLamp" class="bfbLamp sm l1" title="Yellow"></span><span id="bfbLamp2" class="bfbLamp sm l2" title="Orange"></span><span id="bfbLamp3" class="bfbLamp sm l3" title="Red"></span></span></div>
       </div>
-      <aside id="bfbQuick" class="bfbQuick" aria-label="Trials"></aside>
-      <!-- Camera errors show right under the picture, not at the bottom of the right column. -->
-      <p class="note" id="bfbCamNote" style="grid-column:1 / -1;margin:4px 2px 0"></p>
-      </div>
-      <div id="bfbAccWrap" class="hidden"><p class="note" style="margin:10px 0 2px"><b data-i18n="bfb_jmpTitle">Jumps (from flight time)</b></p><div id="bfbJumps"></div>
-      <p class="note" style="margin:10px 0 2px" data-i18n="bfb_accTitle">Accelerometer (g)</p>
-      <canvas id="bfbAccCv" class="bfbPlot" style="height:170px" aria-label="Accelerometer"></canvas></div>
+      <div class="secCard bfbTrialSec"><h4 data-i18n="bfb_trialSum" style="margin:0 0 8px">Trial summary</h4>
+      <aside id="bfbQuick" class="bfbQuick" aria-label="Trials"></aside></div>
+      <div class="secCard bfbFeedSec"><h4 data-i18n="bfb_liveSec" style="margin:0 0 8px">Live Feedback</h4>
       <div id="bfbBars"></div>
       <div class="bfbPlotBar"><div class="bfbSegSm" id="bfbPlotMode" role="group" aria-label="Plot style"><button type="button" data-pm="line" aria-pressed="true" data-i18n="bfb_pmLine">Line</button><button type="button" data-pm="rings" aria-pressed="false" data-i18n="bfb_pmRings">Rings</button></div>
         <label class="bfbBarKg hidden" id="bfbBarKgWrap"><span data-i18n="bfb_barKg">Bar weight (kg)</span><input type="number" id="bfbBarKg" min="0" max="400" step="0.5" inputmode="decimal"></label>
@@ -2162,12 +2173,14 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       <div id="bfbAnWrap" class="hidden"><p class="note" style="margin:10px 0 2px" data-i18n="bfb_anTitle">Live inputs (A0–A5)</p>
       <canvas id="bfbAnCv2" class="bfbPlot" style="height:110px" aria-label="Arduino inputs"></canvas>
       <div class="row bfbRow bfbAnPick bfbAnPickRow" id="bfbAnPick2"></div></div>
-      <p class="note" id="bfbHint"></p>
-      <div class="row bfbRow" id="bfbSrcRow">
-        <label><span data-i18n="bfb_src">Source</span><select id="bfbSrc"><option value="camera" data-i18n="bfb_srcCam">Camera</option><option value="screen" data-i18n="bfb_srcScr">Screen (video, call)</option></select></label>
-        <button type="button" class="ghost hidden" id="bfbArea" data-i18n="bfb_area">Select area</button>
-        <button type="button" class="ghost hidden" id="bfbAreaClear" data-i18n="bfb_areaClear">Whole screen</button>
       </div>
+      <!-- Camera errors show right under the picture, not at the bottom of the right column. -->
+      <p class="note" id="bfbCamNote" style="grid-column:1 / -1;margin:4px 2px 0"></p>
+      </div>
+      <div id="bfbAccWrap" class="hidden"><p class="note" style="margin:10px 0 2px"><b data-i18n="bfb_jmpTitle">Jumps (from flight time)</b></p><div id="bfbJumps"></div>
+      <p class="note" style="margin:10px 0 2px" data-i18n="bfb_accTitle">Accelerometer (g)</p>
+      <canvas id="bfbAccCv" class="bfbPlot" style="height:170px" aria-label="Accelerometer"></canvas></div>
+      <p class="note" id="bfbHint"></p>
       </div>
       <p class="note" id="bfbZeroNote"></p>
       <div class="row bfbRow">
@@ -2229,6 +2242,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       <div class="labHead"><b data-i18n="labTitle">Lab demo</b>
         <button type="button" class="ghost labBackBtn" data-i18n="labBack" aria-label="Back">‹ Back</button><button type="button" class="ghost labHomeBtn" data-i18n="labHome">Home</button></div>
       <p class="note" style="margin:4px 0 10px" data-i18n="labNote">Record a movement and read its joint angles, moments and estimated loads. No account, nothing uploaded: it all stays on this device. The numbers are estimates from video, not measurements, and this is not a medical device.</p>
+      <h4 class="secHead" data-i18n="sec_personal">1. Personal details</h4>
       <div class="row" id="labBodyRow" style="margin-bottom:11px">
         <div>
           <label for="labHeight" data-i18n="height">Height (m)</label>
@@ -2252,7 +2266,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
     </div>
     <div class="card hidden" id="assessBanner"></div>
     <!-- Lab demo: the same "1. Movement and metrics" card as Live feedback (body map + movement menu). -->
-    <details class="bfbMoveFold secCard trainOnly hidden" id="recMoveCard" open><summary><h4 data-i18n="bfb_step2" style="display:inline">1. Movement and metrics</h4></summary>
+    <details class="bfbMoveFold secCard trainOnly hidden" id="recMoveCard" open><summary><h4 data-i18n="bfb_step2" style="display:inline">2. Movement and metrics</h4></summary>
       <div id="recBody" class="bfbBody"></div>
     </details>
     <div class="card trainOnly" id="setup">
@@ -2633,8 +2647,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V2";
-window.BUILD = 251;
-window.BUILD_AT = "2026-12-06 11:50";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 253;
+window.BUILD_AT = "2026-12-06 11:55";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -6273,7 +6287,10 @@ function placeLabCard(id) {
   if (id === "viewBiofeedback") {
     const bar = document.querySelector("#viewBiofeedback > .card > .recBar");
     if (bar && lab.parentNode !== bar.parentNode) bar.after(lab);
-  } else if (id === "viewRecord" && lab.parentNode !== $("viewRecord")) $("recSetDlg").after(lab);
+  } else if (id === "viewRecord") {
+    const mv = $("recMoveCard");                     // always directly above "2. Movement and metrics"
+    if (mv && lab.nextElementSibling !== mv) mv.before(lab);
+  }
 }
 function showView(id, push = true) {
   if (LAB && !LAB_VIEWS.includes(id)) id = "viewHome";   // the lab demo: home + its three doors
@@ -6332,6 +6349,12 @@ for (const el of [$("bfbBodyRow"), $("bfbQuickNRow"), $("bfbSettings"), document
   if (el) $("bfbSetBody").appendChild(el);
 }
 if ($("bfbSettings")) $("bfbSettings").open = true;
+// The lamps in the picture's corner open their own settings (thresholds, colours, motor).
+for (const ev of ["click", "keydown"]) document.querySelector("#bfbStage .bfbDots")?.addEventListener(ev, (e) => {
+  if (ev === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+  e.preventDefault(); $("bfbSetDlg").showModal();
+  const t = $("bfbThr"); if (t) t.closest(".bfbThrRow, div")?.scrollIntoView({ block: "center" });
+});
 
 window.addEventListener("popstate", (e) => {
   const id = e.state?.view || "viewDash";
@@ -8854,6 +8877,7 @@ function enterLab() {
   $("recMoveCard").appendChild($("activityRow"));
   $("startBtn").dataset.i18n = "recModeRecord"; $("startBtn").textContent = tr("recModeRecord");
   renderRecBody();
+  placeLabCard(currentView);
   for (const [from, to, bfb] of [["labHeight", "height", "bfbHeight"], ["labMass", "mass", "bfbMass"]]) {
     $(from).addEventListener("change", () => {
       if ($(bfb)) { $(bfb).value = $(from).value; $(bfb).dispatchEvent(new Event("change")); }

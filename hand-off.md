@@ -78,3 +78,12 @@ git push origin main
 - **Live feedback:** the outer card is flattened. Each block is a `.secCard`: 1. Movement and metrics, 2. Live Feedback, and **3. External device** (`#bfbExtFold`, foldable, new key `bfb_step4`). Its own Data protection is hidden because the shared card carries it. In lab mode, `#bfbBodyRow` is hidden and height/mass come from the shared card (biofeedback.js sync + `enterLab` listener).
 - `#bfbCamNote` (camera errors, loading hints) now sits right under the live picture inside `.bfbLive`, rather than at the bottom of the right column.
 - Not checked visually in a browser yet.
+
+## Builds 252–253 (2026-12-06)
+- 252: "1. Personal details" title (key `sec_personal`) on the shared card. In Record it is always placed above the movement card (`placeLabCard`). Sections renumbered. The status line now reads just "Ready".
+- 253 (Live feedback):
+  - The Source menu (`#bfbSrcRow`) sits above the picture.
+  - Under the picture are two `.secCard`s: "Trial summary" (`#bfbQuick`, key `bfb_trialSum`) and "Live Feedback" (bars, plot, reference band, bar path, Arduino inputs; key `bfb_liveSec`).
+  - Section 2 is renamed "2. Source". Its buttons now read "Camera" and "Accelerometer", the latter with an (i) (`bfb_accTip`).
+  - Clicking the lamps in the picture's corner (`.bfbDots`) opens Settings at the thresholds.
+  - Not checked in a browser yet.
