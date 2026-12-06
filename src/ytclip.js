@@ -77,7 +77,6 @@ export async function openYouTubeClip({ t, onClip, onFile = null, url = "", pare
   wrap.className = "ytWrap";
   wrap.innerHTML = `<div class="ytBox">
     <b>${t("ytTitle")}</b>
-    <p class="note" style="margin:4px 0 0">${t("ytNote")}</p>
     <div class="ytRow"><input type="url" data-url placeholder="https://www.youtube.com/watch?v=…" style="flex:1;min-width:220px">
       <button type="button" data-load>${t("ytLoad")}</button></div>
     <div class="ytPlayer" data-stage><div data-host></div></div>

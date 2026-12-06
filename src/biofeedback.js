@@ -2138,17 +2138,14 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
   }
   /* Release angle / speed: the last shot's hand path and the release direction, instead of a
    * line or rings (Bas, 2026-12-06). */
-  function drawShot(cv) {
-    const W = cv.clientWidth || 600, H = cv.clientHeight || 240, dpr = window.devicePixelRatio || 1;
-    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-    const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  function drawShot(c, W, H) {
     const ink = getComputedStyle(document.documentElement).getPropertyValue("--muted").trim() || "#999";
     c.font = "13px system-ui, sans-serif"; c.fillStyle = ink;
     const sp = st.shotPath;
     if (!sp || !sp.pts || sp.pts.length < 2) { c.textAlign = "center"; c.fillText(tr("bfb_shotWait"), W / 2, H / 2); c.textAlign = "left"; return; }
-    const flip = sp.pts[sp.pts.length - 1][0] < sp.pts[0][0] ? -1 : 1;         // the shot always goes to the right
+    const flip = $("bfbStage").classList.contains("noMirror") ? 1 : -1;        // as on screen: a shot to the left is drawn to the left
     const pts = sp.pts.map(([x, y]) => [x * flip, y]);
-    const vx = Math.abs(sp.vx), vy = sp.vy, rel = sp.rel ? [sp.rel[0] * flip, sp.rel[1]] : pts[pts.length - 1];
+    const vx = sp.vx * flip, vy = sp.vy, dirX = vx < 0 ? -1 : 1, rel = sp.rel ? [sp.rel[0] * flip, sp.rel[1]] : pts[pts.length - 1];
     const L = 0.12 * (sp.spd || 5);                                           // arrow: 0.12 s of flight
     const ext = [...pts, [rel[0] + vx / (sp.spd || 1) * L, rel[1] + vy / (sp.spd || 1) * L]];
     const xs = ext.map((p) => p[0]), ys = ext.map((p) => p[1]);
@@ -2158,20 +2155,29 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     c.strokeStyle = SIDE_R; c.lineWidth = 2.5; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(X(x), Y(y)) : c.moveTo(X(x), Y(y)))); c.stroke();
     if (sp.rel && Number.isFinite(vy)) {
       const ax = rel[0] + vx / sp.spd * L, ay = rel[1] + vy / sp.spd * L;
-      c.setLineDash([5, 4]); c.strokeStyle = ink; c.lineWidth = 1; c.beginPath(); c.moveTo(X(rel[0]), Y(rel[1])); c.lineTo(X(rel[0]) + 70, Y(rel[1])); c.stroke(); c.setLineDash([]);
+      c.setLineDash([5, 4]); c.strokeStyle = ink; c.lineWidth = 1; c.beginPath(); c.moveTo(X(rel[0]), Y(rel[1])); c.lineTo(X(rel[0]) + 70 * dirX, Y(rel[1])); c.stroke(); c.setLineDash([]);
       c.strokeStyle = "#ffd54a"; c.fillStyle = "#ffd54a"; c.lineWidth = 3; c.beginPath(); c.moveTo(X(rel[0]), Y(rel[1])); c.lineTo(X(ax), Y(ay)); c.stroke();
       const a = Math.atan2(-(Y(ay) - Y(rel[1])), X(ax) - X(rel[0]));
       c.beginPath(); c.moveTo(X(ax), Y(ay)); c.lineTo(X(ax) - 10 * Math.cos(a - 0.4), Y(ay) + 10 * Math.sin(a - 0.4)); c.lineTo(X(ax) - 10 * Math.cos(a + 0.4), Y(ay) + 10 * Math.sin(a + 0.4)); c.fill();
       c.beginPath(); c.arc(X(rel[0]), Y(rel[1]), 6, 0, 2 * Math.PI); c.fillStyle = "#e8a33a"; c.fill();   // the ball at release
       c.fillStyle = "#ffd54a"; c.font = "bold 16px system-ui, sans-serif";
-      c.fillText(`${Math.round(sp.ang)}° · ${sp.spd.toFixed(1)} m/s`, Math.min(W - 150, X(ax) + 8), Math.max(18, Y(ay) - 6));
+      c.fillText(`${Math.round(sp.ang)}° · ${sp.spd.toFixed(1)} m/s`, Math.max(4, Math.min(W - 130, dirX < 0 ? X(ax) - 125 : X(ax) + 8)), Math.max(18, Y(ay) - 6));
     }
     c.fillStyle = ink; c.font = "11px system-ui, sans-serif"; c.fillText(tr("bfb_shotPathNote"), 6, H - 6);
   }
   function plot(now) {
     drawPath(); renderLit(); renderBarKg(); renderTrailBtn();
     const cv = $("bfbPlot"); if (!cv) return;
-    if (cfg.metric === "shotRelAng" || cfg.metric === "shotRelSpd") { cv.classList.remove("rings"); drawShot(cv); return; }
+    if (cfg.metric === "shotRelAng" || cfg.metric === "shotRelSpd") {      // rings on the left, the hand path beside them
+      cv.classList.add("rings");
+      const W = cv.clientWidth || 600, H = cv.clientHeight || 240, dpr = window.devicePixelRatio || 1;
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+      const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+      const half = Math.round(W * 0.5);
+      drawRings(cv, c, half, H);
+      c.save(); c.translate(half, 0); drawShot(c, W - half, H); c.restore();
+      return;
+    }
     const rings = cfg.plotMode === "rings";
     cv.classList.toggle("rings", rings);
     for (const b of document.querySelectorAll("#bfbPlotMode [data-pm]")) b.setAttribute("aria-pressed", String((cfg.plotMode || "line") === b.dataset.pm));
