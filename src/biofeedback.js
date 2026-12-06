@@ -1928,6 +1928,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     const raw = LIT[cfg.move] && LIT[cfg.move][cfg.metric];
     $("bfbLitNone").textContent = r ? "" : raw ? tr("bfb_litLoad", { bw: raw.bw ? tr("bfb_litLoadBw") : "", heavy: raw.heavy ? Math.round(0.75 * (cfg.mass || 75)) : "–" })
       : tr("bfb_litNone", { list: litList() });
+    $("bfbLitTip").classList.toggle("hidden", !$("bfbLitNone").textContent);
     const b = $("bfbLitBadge"); b.classList.toggle("hidden", !(r && cfg.litOn));
     if (!r || !cfg.litOn) return;
     const d = unit() === "BW" ? 1 : 0, f = (x) => x.toFixed(d);
