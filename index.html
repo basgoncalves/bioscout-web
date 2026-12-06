@@ -678,6 +678,23 @@ try {
   @media (max-width:560px) { .bfbScCmp { grid-template-columns:1fr 1fr; } .bfbScCmp table { grid-column:1 / -1; } }
   details.bfbAnFold { margin:10px 0 2px; } details.bfbAnFold > summary { cursor:pointer; margin:0 0 4px; }
   #bfbHrDemoOpt { display:none; } dialog.bfbDemoDlg #bfbHrDemoOpt { display:flex; }
+  /* Phone (Bas, 2026-12-06): low drop-downs and tight boxes, so the picture, the trial summary and the
+     live value fit in one view. */
+  @media (max-width:700px) {
+    #viewBiofeedback select, dialog.bfbDemoDlg select, #recMoveCard select { padding:5px 8px !important; font-size:14px !important; min-height:0 !important; }
+    #viewBiofeedback .secCard, dialog.bfbDemoDlg .secCard { padding:8px 10px; margin-bottom:8px; }
+    #viewBiofeedback .secCard > h4, dialog.bfbDemoDlg .secCard > h4 { margin:0 0 4px !important; font-size:14px; }
+    .bfbQuick .qTask { display:flex; align-items:center; gap:8px; margin:0 0 4px; } .bfbQuick .qTask span { margin:0; flex:none; font-size:12px; }
+    .bfbQuick .qh { display:inline-block; margin:0 8px 0 0; } .bfbQuick .qh b { font-size:16px; }
+    .bfbQuick .qSelRow { display:inline-flex; width:calc(100% - 3em); vertical-align:middle; }
+    #bfbPlotPick { margin:3px 0 2px; } #bfbPlotPick label { display:inline; }
+    .bfbQuick td { padding:2px 6px !important; font-size:14px; } .bfbQuick .note { margin:2px 0 !important; font-size:12px; }
+    .bfbQuick #bfbQuickClear { padding:4px 10px; font-size:13px; width:auto; margin:2px 0 0; }
+    #viewBiofeedback .bfbPlot.rings, dialog.bfbDemoDlg .bfbPlot.rings { height:120px !important; }
+    .bfbBarRow { margin:2px 0; } .bfbSegSm button { padding:4px 10px; font-size:13px; }
+    dialog.bfbDemoDlg .bfbDemoClips button { padding:3px 8px; font-size:12px; }
+    #viewBiofeedback .bfbRow { margin:4px 0; } #viewBiofeedback .bfbRow label > span { font-size:12px; margin-bottom:2px; }
+  }
   .recLinks { display:flex; flex-wrap:wrap; gap:4px 18px; margin:8px 2px 0; }
   details.repedit summary { cursor:pointer; color:var(--muted); }
   .repset { margin:8px 0 0; }
@@ -2741,8 +2758,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V2";
-window.BUILD = 277;
-window.BUILD_AT = "2026-12-06 14:07";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 278;
+window.BUILD_AT = "2026-12-06 14:42";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
