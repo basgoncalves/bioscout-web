@@ -1067,12 +1067,17 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   @media (min-width:1000px) {
     /* Recording and live feedback use the whole width on a computer screen. */
     :root[data-layout="desktop"] section#viewRecord, :root[data-layout="desktop"] section#viewBiofeedback { max-width:none; }
-    :root[data-layout="desktop"] #viewRecord:not(.hidden):has(#stage.on) { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:22px; align-items:start; }
-    :root[data-layout="desktop"] #viewRecord:has(#stage.on) > * { grid-column:2; min-width:0; }
-    :root[data-layout="desktop"] #viewRecord:has(#stage.on) > .recBar { grid-column:1 / -1; }
-    :root[data-layout="desktop"] #viewRecord:has(#stage.on) > #stage { grid-column:1; grid-row:2 / span 16; position:sticky; top:12px; max-height:calc(100vh - 28px); margin:0 auto; }
-    :root[data-layout="desktop"] #viewRecord:has(#stage.on) > #trainingCard, :root[data-layout="desktop"] #viewRecord:has(#stage.on) > #results,
-    :root[data-layout="desktop"] #viewRecord:has(#stage.on) > #mpResults, :root[data-layout="desktop"] #viewRecord:has(#stage.on) > #shareSetBtn { grid-column:1 / -1; }
+    :root[data-layout="desktop"] #viewRecord:not(.hidden):is(:has(#stage.on), :not(:has(#results > *))) { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:22px; align-items:start; }
+    :root[data-layout="desktop"] #viewRecord > * { grid-column:2; min-width:0; }
+    :root[data-layout="desktop"] #viewRecord > .recBar { grid-column:1 / -1; }
+    :root[data-layout="desktop"] #viewRecord > #stage { grid-column:1; grid-row:2 / span 16; position:sticky; top:12px; max-height:calc(100vh - 28px); margin:0 auto; }
+    :root[data-layout="desktop"] #viewRecord > #trainingCard, :root[data-layout="desktop"] #viewRecord > #results,
+    :root[data-layout="desktop"] #viewRecord > #mpResults, :root[data-layout="desktop"] #viewRecord > #shareSetBtn { grid-column:1 / -1; }
+    /* Bas, 2026-12-06: on a computer the two-column layout is there from the start, with an
+       empty camera screen on the left that starts the camera or opens a video. */
+    :root[data-layout="desktop"] #viewRecord:not(:has(#results > *)) #stage:not(.on) { display:block; aspect-ratio:3/4; width:min(100%, calc((100vh - 40px) * 3 / 4)); }
+    :root[data-layout="desktop"] #viewRecord #stage:not(.on) > :not(#stageIdle) { visibility:hidden; }
+    :root[data-layout="desktop"] #viewRecord #stage:not(.on) #stageIdle { display:flex; }
     :root[data-layout="desktop"] #bfbLiveWrap:not(.hidden) { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); column-gap:20px; align-items:start; }
     :root[data-layout="desktop"] #bfbLiveWrap > * { grid-column:2; min-width:0; }
     :root[data-layout="desktop"] #bfbLiveWrap > .bfbLive { grid-column:1; grid-row:1 / span 12; position:sticky; top:12px; }
@@ -1285,6 +1290,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   #stage { position:relative; border-radius:12px; overflow:hidden;
            background:#000; aspect-ratio:3/4; display:none; }
   #stage.on { display:block; }
+  #stageIdle { display:none; position:absolute; inset:0; flex-direction:column; align-items:center; justify-content:center; gap:12px; color:#9aa1ae; text-align:center; padding:20px; }
+  #stageIdle button { width:auto; min-width:220px; margin:0; }
   /* Scoped to the recorder's stage. As a bare `video` rule it reached every
    * video on the page: the trim dialog's preview was stretched absolutely over
    * its own dialog -- mirrored -- hiding the title, both sliders and all three
@@ -2330,6 +2337,9 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
        athlete is looking. -->
   <div class="card hidden" id="protoBanner"></div>
   <div id="stage">
+    <div id="stageIdle"><div style="font-size:42px;opacity:.5">&#x1F3A5;</div>
+      <button type="button" data-stageclick="startBtn" data-i18n="startCamera">Start camera</button>
+      <button type="button" class="ghost" data-stageclick="fileBtn" data-i18n="analyseFile">Analyse a video file</button></div>
     <video id="video" playsinline muted></video>
     <canvas class="overlay" id="overlay"></canvas>
     <canvas class="overlay" id="avatarCanvas"></canvas>
@@ -2583,8 +2593,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V2";
-window.BUILD = 246;
-window.BUILD_AT = "2026-12-06 10:50";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 247;
+window.BUILD_AT = "2026-12-06 11:05";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -6244,6 +6254,8 @@ function recModeTo(id) {
   if (id === "viewBiofeedback" && biofeedback) biofeedback.open();
 }
 document.addEventListener("click", (e) => {
+  const sc = e.target.closest("[data-stageclick]");
+  if (sc) { const b = $(sc.dataset.stageclick); if (b && !b.disabled) b.click(); return; }
   const m = e.target.closest("[data-recmode]");
   if (m) { recModeTo(m.dataset.recmode === "feedback" ? "viewBiofeedback" : "viewRecord"); return; }
   const o = e.target.closest("[data-opendlg]");
