@@ -20,6 +20,7 @@ import { bodyMapHTML, REGIONS } from "./bodymap.js";
 import { loadForceModel, predictForces } from "./forces.js";
 import { saveFiles } from "./savefiles.js";
 import { jointLoadSVG } from "./jointload.js";
+import { openYouTubeClip } from "./ytclip.js";
 
 const L = { sh: [11, 12], el: [13, 14], wr: [15, 16], hip: [23, 24], kn: [25, 26], an: [27, 28] };
 const side = (s) => (s === "R" ? 1 : 0);
@@ -1627,6 +1628,16 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
       loadDemoFile(f);
     } catch (err) { console.warn("demo clip", k, err); } finally { b.disabled = false; }
   };
+  /* Jump shot from YouTube (Bas, 2026-12-06): the official YouTube player plays the clip on this page and
+   * the tab is recorded (ytclip.js, the same as Record's "From URL"); nothing is downloaded or kept.
+   * Set DEMO_SHOT_YT to the link to prefill it; empty, the URL box opens empty. */
+  const DEMO_SHOT_YT = "";
+  { const b = $("bfbDemoYt");
+    if (b) b.onclick = () => openYouTubeClip({
+      t: (k, v) => esc(tr(k, v)), url: DEMO_SHOT_YT,
+      onFile: () => $("bfbFile").click(),
+      onClip: (file) => { pickMove("shot"); loadDemoFile(file); },
+    }); }
   /* The jump-shot clip (assets/demo/shot.mp4) is offered only once it is in the repo. */
   { const b = document.querySelector('#bfbDemoDlg [data-demo="shot"]');
     if (b) fetch("assets/demo/shot.mp4", { method: "HEAD" }).then((r) => { if (r.ok) b.classList.remove("hidden"); }).catch(() => {}); }
