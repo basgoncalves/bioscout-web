@@ -396,9 +396,9 @@ export function makeDetectors(emit, scale = () => ({ height: 1.75, aspect: 16 / 
   const peak = (k, a, b) => buf.reduce((m, f) => (f.ts >= a && f.ts <= b && f[k] > m ? f[k] : m), -Infinity);
   return function step(ts, img, w) {
     const kn = avg(knee(w, 0), knee(w, 1)), hp = avg(hipF(w, 0), hipF(w, 1)), ak = avg(ankD(w, 0), ankD(w, 1));
+    const ay = (img[27].y + img[28].y) / 2, hy = (img[23].y + img[24].y) / 2;
     buf.push({ ts, knee: kn, hip: hp, ank: ak, hx: [img[15].x, img[16].x], hy: [img[15].y, img[16].y], hipY: hy, gnd });
     while (buf.length && buf[0].ts < ts - 4000) buf.shift();
-    const ay = (img[27].y + img[28].y) / 2, hy = (img[23].y + img[24].y) / 2;
     // ---- jump ----
     if (!air) {
       const leg = Math.abs(ay - hy);
