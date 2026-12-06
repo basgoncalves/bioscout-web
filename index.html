@@ -618,6 +618,8 @@ try {
   .bfbQuick .qTask { display:block; margin:0 0 10px; } .bfbQuick .qTask span { display:block; font-size:13px; color:var(--muted); margin-bottom:4px; }
   .bfbQuick .qTask select { width:100%; margin:0; }
   dialog.bfbDemoDlg #bfbQuick.side .qTask span { font-size:16px !important; }
+  #bfbPlotPick { margin:6px 0 4px; } #bfbPlotPick label { font-size:12px !important; margin:0 0 2px; }
+  #bfbPlotPick select { font-size:13px !important; padding:5px 8px !important; min-height:0; width:auto; max-width:100%; margin:0 0 4px !important; }
   .qSelRow { display:flex; gap:8px; align-items:center; }
   .qSelRow select { flex:1 1 0; min-width:0; margin:0 !important; }
   .qSelRow select.qSub { flex:0 1 40%; }
@@ -2690,8 +2692,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V2";
-window.BUILD = 266;
-window.BUILD_AT = "2026-12-06 12:31";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 267;
+window.BUILD_AT = "2026-12-06 12:45";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -6409,9 +6411,12 @@ if ($("bfbSettings")) $("bfbSettings").open = true;
   const KEY = "bioscout.stageSize.v1";
   let mem = {}; try { mem = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { mem = {}; }
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch { /* private mode */ } };
+  /* The two-column grid the picture sits in: the Demo pop-up, Live feedback's card, or Record. */
+  const gridOf = (el) => (el.closest("dialog") ? el.closest("#bfbLiveWrap") : el.closest("#viewBiofeedback > .card") || el.closest("#viewRecord"));
   const apply = (el, sz) => {
-    if (!sz) { el.style.width = el.style.height = ""; el.classList.remove("rszOn"); return; }
-    el.classList.add("rszOn"); el.style.setProperty("width", sz.w + "px", "important"); el.style.setProperty("height", sz.h + "px", "important");   // beats the demo pop-up's own height
+    if (!sz) { el.style.width = el.style.height = ""; el.classList.remove("rszOn"); const g = gridOf(el); if (g) g.style.removeProperty("grid-template-columns"); return; }
+    el.classList.add("rszOn"); el.style.setProperty("width", sz.w + "px", "important");
+    const g = gridOf(el); if (g) g.style.setProperty("grid-template-columns", `${sz.w}px minmax(320px,1fr)`, "important");   // the right panel follows el.style.setProperty("height", sz.h + "px", "important");   // beats the demo pop-up's own height
   };
   for (const id of ["stage", "bfbStage"]) {
     const el = $(id); if (!el) continue;

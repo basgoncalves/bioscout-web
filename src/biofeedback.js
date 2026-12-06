@@ -436,16 +436,20 @@ export function makeDetectors(emit, scale = () => ({ height: 1.75, aspect: 16 / 
           const dt = (fr[j].ts - fr[i].ts) / 1000;
           const vx = (fr[j].hx[s] - fr[i].hx[s]) * (sc.aspect || 16 / 9) * k / dt, vy = -(fr[j].hy[s] - fr[i].hy[s]) * k / dt;
           const sp = Math.hypot(vx, vy);
-          if (vy > 0 && Number.isFinite(sp) && (!bs || sp > bs.sp)) bs = { sp, ang: Math.atan2(vy, Math.abs(vx)) * 180 / Math.PI };
+          if (vy > 0 && Number.isFinite(sp) && (!bs || sp > bs.sp)) bs = { sp, ang: Math.atan2(vy, Math.abs(vx)) * 180 / Math.PI, f: fr[i], vx, vy };
         }
-        r.relSpd = bs ? bs.sp : NaN; r.relAng = bs ? bs.ang : NaN; }
+        r.relSpd = bs ? bs.sp : NaN; r.relAng = bs ? bs.ang : NaN;
+        /* The hand's path around the shot, in metres (x right, y up), for the shot plot. */
+        const P = (f) => [f.hx[s] * (sc.aspect || 16 / 9) * k, -f.hy[s] * k];
+        r.path = Number.isFinite(k) ? { pts: buf.filter((f) => f.ts >= r.ts - 900 && f.ts <= r.ts + 100).map(P),
+          rel: bs ? P(bs.f) : null, vx: bs ? bs.vx : NaN, vy: bs ? bs.vy : NaN, ang: r.relAng, spd: r.relSpd } : null; }
       pend.push({ at: r.ts + 700, fn: () => {
         const j = jumps.filter((x) => x.t0 > r.ts - 1000 && x.t0 < r.ts + 300).pop();
         const dip = peak("knee", r.ts - 1500, r.ts);
         if (!j && !(dip > 20)) return;      // a shot has a leg drive: a dip or a jump, not just a raised hand
         emit({ shotElbow: r.elb, shotShoulder: r.sh, shotTrunk: r.tr,
                shotKnee: peak("knee", r.ts - 1500, r.ts), shotJump: j ? j.h : 0,
-               shotRelAng: r.relAng, shotRelSpd: r.relSpd });
+               shotRelAng: r.relAng, shotRelSpd: r.relSpd, _shotPath: r.path });
       } });
     }
     for (let i = pend.length - 1; i >= 0; i--) if (ts >= pend[i].at) { pend[i].fn(); pend.splice(i, 1); }
@@ -1617,7 +1621,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
      * in the page; they go back when the demo closes. */
     if (window.matchMedia("(min-width: 860px)").matches) {
       const ts = document.querySelector(".bfbTrialSec"), fs = document.querySelector(".bfbFeedSec");
-      if (ts && fs) { ts.before(quickHome); lw.querySelector(".bfbLive").after(ts, fs); $("bfbQuick").classList.add("side"); }
+      if (ts) { ts.before(quickHome); lw.querySelector(".bfbLive").after(ts); $("bfbQuick").classList.add("side"); }   // Live Feedback stays under the picture
     }
     dlg.showModal();
   };
@@ -1648,7 +1652,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
   { const b = document.querySelector('#bfbDemoDlg [data-demo="shot"]');
     if (b) fetch("assets/demo/shot.mp4", { method: "HEAD" }).then((r) => { if (r.ok) b.classList.remove("hidden"); }).catch(() => {}); }
   $("bfbDemoDlg").addEventListener("close", () => {
-    if (quickHome.parentNode) { quickHome.replaceWith(document.querySelector(".bfbTrialSec"), document.querySelector(".bfbFeedSec")); $("bfbQuick").classList.remove("side"); }
+    if (quickHome.parentNode) { quickHome.replaceWith(document.querySelector(".bfbTrialSec")); $("bfbQuick").classList.remove("side"); }
     if (st.active) $("bfbActivate").click();
     stopCam(); demoHome.replaceWith($("bfbLiveWrap"));
     if (isFile()) { cfg.src = ""; save(); fillMetrics(); syncInputs(); }
@@ -2065,9 +2069,42 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     });
     c.textAlign = "left";
   }
+  /* Release angle / speed: the last shot's hand path and the release direction, instead of a
+   * line or rings (Bas, 2026-12-06). */
+  function drawShot(cv) {
+    const W = cv.clientWidth || 600, H = cv.clientHeight || 240, dpr = window.devicePixelRatio || 1;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    const ink = getComputedStyle(document.documentElement).getPropertyValue("--muted").trim() || "#999";
+    c.font = "13px system-ui, sans-serif"; c.fillStyle = ink;
+    const sp = st.shotPath;
+    if (!sp || !sp.pts || sp.pts.length < 2) { c.textAlign = "center"; c.fillText(tr("bfb_shotWait"), W / 2, H / 2); c.textAlign = "left"; return; }
+    const flip = sp.pts[sp.pts.length - 1][0] < sp.pts[0][0] ? -1 : 1;         // the shot always goes to the right
+    const pts = sp.pts.map(([x, y]) => [x * flip, y]);
+    const vx = Math.abs(sp.vx), vy = sp.vy, rel = sp.rel ? [sp.rel[0] * flip, sp.rel[1]] : pts[pts.length - 1];
+    const L = 0.12 * (sp.spd || 5);                                           // arrow: 0.12 s of flight
+    const ext = [...pts, [rel[0] + vx / (sp.spd || 1) * L, rel[1] + vy / (sp.spd || 1) * L]];
+    const xs = ext.map((p) => p[0]), ys = ext.map((p) => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const sc = Math.min((W - 60) / ((x1 - x0) || 1), (H - 50) / ((y1 - y0) || 1));
+    const X = (x) => 30 + (x - x0) * sc + ((W - 60) - (x1 - x0) * sc) / 2, Y = (y) => H - 25 - (y - y0) * sc;
+    c.strokeStyle = SIDE_R; c.lineWidth = 2.5; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(X(x), Y(y)) : c.moveTo(X(x), Y(y)))); c.stroke();
+    if (sp.rel && Number.isFinite(vy)) {
+      const ax = rel[0] + vx / sp.spd * L, ay = rel[1] + vy / sp.spd * L;
+      c.setLineDash([5, 4]); c.strokeStyle = ink; c.lineWidth = 1; c.beginPath(); c.moveTo(X(rel[0]), Y(rel[1])); c.lineTo(X(rel[0]) + 70, Y(rel[1])); c.stroke(); c.setLineDash([]);
+      c.strokeStyle = "#ffd54a"; c.fillStyle = "#ffd54a"; c.lineWidth = 3; c.beginPath(); c.moveTo(X(rel[0]), Y(rel[1])); c.lineTo(X(ax), Y(ay)); c.stroke();
+      const a = Math.atan2(-(Y(ay) - Y(rel[1])), X(ax) - X(rel[0]));
+      c.beginPath(); c.moveTo(X(ax), Y(ay)); c.lineTo(X(ax) - 10 * Math.cos(a - 0.4), Y(ay) + 10 * Math.sin(a - 0.4)); c.lineTo(X(ax) - 10 * Math.cos(a + 0.4), Y(ay) + 10 * Math.sin(a + 0.4)); c.fill();
+      c.beginPath(); c.arc(X(rel[0]), Y(rel[1]), 6, 0, 2 * Math.PI); c.fillStyle = "#e8a33a"; c.fill();   // the ball at release
+      c.fillStyle = "#ffd54a"; c.font = "bold 16px system-ui, sans-serif";
+      c.fillText(`${Math.round(sp.ang)}° · ${sp.spd.toFixed(1)} m/s`, Math.min(W - 150, X(ax) + 8), Math.max(18, Y(ay) - 6));
+    }
+    c.fillStyle = ink; c.font = "11px system-ui, sans-serif"; c.fillText(tr("bfb_shotPathNote"), 6, H - 6);
+  }
   function plot(now) {
     drawPath(); renderLit(); renderBarKg(); renderTrailBtn();
     const cv = $("bfbPlot"); if (!cv) return;
+    if (cfg.metric === "shotRelAng" || cfg.metric === "shotRelSpd") { cv.classList.remove("rings"); drawShot(cv); return; }
     const rings = cfg.plotMode === "rings";
     cv.classList.toggle("rings", rings);
     for (const b of document.querySelectorAll("#bfbPlotMode [data-pm]")) b.setAttribute("aria-pressed", String((cfg.plotMode || "line") === b.dataset.pm));
@@ -2132,6 +2169,8 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
   /* An event (one jump / one shot) arrived: show it, log it, flash the lamp. */
   const detScale = () => { const v = $("bfbVideo"); return { height: cfg.height || 1.75, aspect: v && v.videoWidth && v.videoHeight ? v.videoWidth / v.videoHeight : 16 / 9 }; };
   const detect = makeDetectors((vals) => {
+    if (vals._shotPath) { st.shotPath = vals._shotPath; }
+    const { _shotPath, ...vals2 } = vals; vals = vals2;
     recordEvent(vals);
     const m = METRICS[cfg.metric]; if (!m.ev || !(cfg.metric in vals)) return;
     const v = vals[cfg.metric]; if (!Number.isFinite(v)) return;
@@ -2795,6 +2834,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
      current movement (newest first). Clicking a row opens the full rep report. */
   function renderQuick() {
     const host = $("bfbQuick"); if (!host) return;
+    { const pp = $("bfbPlotPick"); if (pp && host.contains(pp)) host.after(pp); }   // keep it out of the rewrite below
     /* The menu lives under the movement menu when that host exists (Bas, 2026-12-06). */
     const selHost = host.closest("dialog") ? null : $("bfbQuickSelHost");   // in the Demo pop-up the menu stays in the box
     const SELROW = `<span class="qSelRow"><select class="qMain" aria-label="${esc(tr("bfb_quickCol"))}"></select><select class="qSub hidden" aria-label="${esc(tr("bfb_quickCol"))}"></select><span class="secInfo qInfo hidden" tabindex="0" role="button" aria-label="Info">i<span class="secInfoTip qInfoTip" role="tooltip"></span></span></span>`;
@@ -2823,6 +2863,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
       main.onchange = () => { const v = main.value; if (members[v]) { showSub(v, members[v][0][0]); apply(members[v][0][0]); } else apply(v); };
       sub.onchange = () => apply(sub.value);
       updInfo();
+      const pp = $("bfbPlotPick"); if (pp) row.after(pp);   // secondary metric: a small menu right under the main one
     };
     /* Demo pop-up: a task menu above the metric menu, so a clip can be re-read as another task
      * (and the effect of the wrong task shown). It drives the same setting as the page's menu. */
