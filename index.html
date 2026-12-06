@@ -796,7 +796,14 @@ try {
     border-radius:999px; background:rgba(0,0,0,.55); color:#fff; font-size:12px; font-variant-numeric:tabular-nums; }
   .bfbSeek button { width:28px !important; min-height:0 !important; height:24px; margin:0 !important; padding:0 !important; border:0 !important; background:transparent !important; color:#fff !important; font-size:12px !important; flex:none; }
   .bfbSeek input[type=range] { flex:1; min-width:0; margin:0; padding:0; accent-color:var(--accent); }
-  dialog.bfbDemoDlg, :root[data-layout="desktop"] dialog.bfbDemoDlg { width:min(96vw,1120px); max-width:96vw; max-height:94vh; }
+  /* The demo pop-up sets its own size and split, whatever the page layout (phone / desktop) is:
+     picture left, value bars and plot right, as soon as the window is wide enough. */
+  dialog.recSetDlg.bfbDemoDlg, :root[data-layout="desktop"] dialog.recSetDlg.bfbDemoDlg { width:min(96vw,1120px); max-width:96vw; max-height:94vh; }
+  @media (min-width:860px) {
+    dialog.bfbDemoDlg #bfbLiveWrap:not(.hidden) { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); column-gap:20px; align-items:start; }
+    dialog.bfbDemoDlg #bfbLiveWrap > * { grid-column:2; min-width:0; }
+    dialog.bfbDemoDlg #bfbLiveWrap > .bfbLive { grid-column:1; grid-row:1 / span 12; position:static; }
+  }
   dialog.recSetDlg .lmHead { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
   dialog.recSetDlg .lmHead button { width:auto; margin:0; }
   dialog.recSetDlg .lmX { padding:4px 10px; }
@@ -871,6 +878,11 @@ try {
   .bfbBarFill { height:100%; width:0; background:var(--accent); border-radius:6px; transition:width .08s linear; }
   .bfbBarFill.hit { background:#ffd54a; }
   .bfbBarThr { position:absolute; top:-4px; width:2px; height:20px; background:#ffd54a; }
+  /* Bar path: square-ish card, one cm scale on both axes (squat, deadlift). */
+  .bfbPathWrap { margin:6px 0; background:var(--card); border:1px solid var(--line, #333); border-radius:8px; padding:8px 10px 6px; }
+  .bfbPathHead { display:flex; justify-content:space-between; align-items:baseline; font-size:12.5px; color:var(--muted); }
+  .bfbPathHead b { color:var(--ink); font-size:13px; }
+  .bfbPathCv { width:100%; height:300px; display:block; }
   .bfbPlot { width:100%; height:140px; display:block; margin:6px 0; background:var(--card); border:1px solid var(--line, #333); border-radius:8px; }
   #bfbValue { font-size:24px !important; }
   .bfbLog { max-height:160px; overflow:auto; font-size:12px; }
@@ -1952,6 +1964,7 @@ try {
       <dialog id="bfbDemoDlg" class="recSetDlg bfbDemoDlg"><div class="lmHead"><b data-i18n="bfb_demoTitle">Demo</b>
         <span style="display:flex;gap:8px;align-items:center"><button type="button" class="ghost" id="bfbDemoLoad" data-i18n="bfb_demoLoad" style="width:auto;margin:0;padding:6px 12px;font-size:13px">Load video</button>
         <button type="button" class="ghost lmX" data-closedlg aria-label="Close">✕</button></span></div>
+        <p class="note" id="bfbDemoEmpty" data-i18n="bfb_demoEmpty" style="margin:18px 0;text-align:center">Press Load video, or drop a video file here.</p>
         <div id="bfbDemoBody"></div></dialog>
       <div id="bfbLiveWrap" class="hidden">
       <div class="bfbLive">
@@ -1973,6 +1986,8 @@ try {
       <canvas id="bfbAccCv" class="bfbPlot" style="height:170px" aria-label="Accelerometer"></canvas></div>
       <div id="bfbBars"></div>
       <canvas id="bfbPlot" class="bfbPlot" aria-label="Live plot"></canvas>
+      <div id="bfbPathWrap" class="bfbPathWrap hidden"><div class="bfbPathHead"><b data-i18n="bfb_path">Bar path</b><span id="bfbPathN"></span></div>
+        <canvas id="bfbPathCv" class="bfbPathCv" aria-label="Bar path, all reps overlaid"></canvas></div>
       <div class="row bfbRow" id="bfbMetricRow" style="margin:2px 0 0">
         <label><span data-i18n="bfb_metric">Metric</span><select id="bfbMetric"></select></label>
       </div>
@@ -2429,8 +2444,8 @@ try {
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V2";
-window.BUILD = 213;
-window.BUILD_AT = "2026-12-05 19:55";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 216;
+window.BUILD_AT = "2026-12-06 08:00";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.

@@ -250,8 +250,8 @@ export const MOVES = {
   slsquat:{ label: "bfb_mv_slsquat", wt: true, metrics: ["kneeFlex", "valgus", "hipFlex", "ankleDF", "trunkLean", "kneeJCF", "hipJCF", "ankleJCF", "quadsF", "glutesF", "hamsF", "calvesF"], def: "kneeFlex", thr: 60, dir: "above" },
   sj:     { label: "bfb_mv_sj",     metrics: ["jumpHeight", "flightTime", "cmKnee", "cmHip", "cmAnkle", "landKnee", "kneeFlex", "hipFlex", "ankleDF", "trunkLean", "kneeJCF", "hipJCF", "ankleJCF", "quadsF", "glutesF", "hamsF", "calvesF"], def: "kneeFlex", thr: 90, dir: "above" },
   cmj:    { label: "bfb_mv_cmj",    metrics: ["jumpHeight", "flightTime", "cmKnee", "cmHip", "cmAnkle", "landKnee", "kneeFlex", "hipFlex", "ankleDF", "trunkLean", "kneeJCF", "hipJCF", "ankleJCF", "quadsF", "glutesF", "hamsF", "calvesF"], def: "kneeFlex", thr: 90, dir: "above" },
-  run:    { label: "bfb_mv_run",    metrics: ["kneeFlex", "hipFlex", "ankleDF", "trunkLean", "runCadence", "runImpact", "runStepTime"], def: "kneeFlex", thr: 90, dir: "above" },
-  walk:   { label: "bfb_mv_walk",   metrics: ["kneeFlex", "hipFlex", "ankleDF", "trunkLean", "runCadence", "runImpact", "runStepTime"], def: "kneeFlex", thr: 60, dir: "above" },
+  run:    { label: "bfb_mv_run",    metrics: ["kneeFlex", "hipFlex", "ankleDF", "trunkLean", "runCadence", "runImpact", "runStepTime", "kneeJCF", "hipJCF", "ankleJCF", "quadsF", "glutesF", "hamsF", "calvesF"], def: "kneeFlex", thr: 90, dir: "above" },
+  walk:   { label: "bfb_mv_walk",   metrics: ["kneeFlex", "hipFlex", "ankleDF", "trunkLean", "runCadence", "runImpact", "runStepTime", "kneeJCF", "hipJCF", "ankleJCF", "quadsF", "glutesF", "hamsF", "calvesF"], def: "kneeFlex", thr: 60, dir: "above" },
   shot:   { label: "bfb_mv_shot",   metrics: ["shotElbow", "shotShoulder", "shotKnee", "shotTrunk", "shotJump", "elbowFlex", "shAbd", "kneeFlex", "trunkLean"], def: "elbowFlex", thr: 20, dir: "below" },
   kick:   { label: "bfb_mv_kick",   metrics: ["hipFlex", "kneeFlex", "trunkLean", "ankleDF", "kneeJCF", "hipJCF", "ankleJCF", "quadsF", "glutesF", "hamsF", "calvesF"], def: "hipFlex", thr: 60, dir: "above" },
   padel:  { label: "bfb_mv_padel", metrics: ["shAbd", "elbowFlex", "trunkLean", "kneeFlex", "hipFlex"], def: "shAbd", thr: 90, dir: "above" },
@@ -299,9 +299,9 @@ const HYST = { spm: 3, g: 0.15, raw: 10, "°": 3, BW: 0.3, cm: 2, ms: 30, "m/s":
  * shrink the ruler. Position from the image, velocity from a short
  * least-squares slope (less jittery than frame differences). */
 export function makeBarTracker() {
-  let pxPerM = NaN; const hist = [];
+  let pxPerM = NaN, tall = 0; const hist = [];
   return {
-    reset() { pxPerM = NaN; hist.length = 0; },
+    reset() { pxPerM = NaN; tall = 0; hist.length = 0; },
     step(ts, img, W, H, where, heightM, kneeFlexDeg, loadKg) {
       const P = (p) => [p.x * W, p.y * H];
       const [, ny] = P(img[0]), ank = [P(img[27]), P(img[28])], toe = [P(img[31]), P(img[32])];
@@ -310,12 +310,16 @@ export function makeBarTracker() {
         const s = (ay - ny) / (0.89 * heightM);
         pxPerM = Number.isFinite(pxPerM) ? pxPerM + 0.05 * (s - pxPerM) : s;
       }
-      if (!Number.isFinite(pxPerM)) return null;
+      /* Until a clearly straight-kneed frame comes (some people and some videos never read
+       * below 15° of knee flexion), the tallest nose-to-ankle span seen so far stands in. */
+      if (ay > ny && kneeFlexDeg < 35) tall = Math.max(tall, ay - ny);
+      const scale = Number.isFinite(pxPerM) ? pxPerM : tall > 0 ? tall / (0.89 * heightM) : NaN;
+      if (!Number.isFinite(scale)) return null;
       const pt = where === "hands" ? [(img[15].x + img[16].x) / 2 * W, (img[15].y + img[16].y) / 2 * H]
                                    : [(img[11].x + img[12].x) / 2 * W, (img[11].y + img[12].y) / 2 * H];
       const midX = (ank[0][0] + ank[1][0] + toe[0][0] + toe[1][0]) / 4;
       const fwd = Math.sign((toe[0][0] + toe[1][0]) - (ank[0][0] + ank[1][0])) || 1;   // which way the feet point
-      const y = (ay - pt[1]) / pxPerM, x = fwd * (pt[0] - midX) / pxPerM;
+      const y = (ay - pt[1]) / scale, x = fwd * (pt[0] - midX) / scale;
       hist.push([ts / 1000, y]); while (hist.length && hist[0][0] < ts / 1000 - 0.2) hist.shift();
       let v = NaN;
       if (hist.length >= 3) {
@@ -528,7 +532,8 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     const mv = MOVES[cfg.move] || MOVES.free;
     // Only time-varying metrics drive the lamp and the plot; per-jump / per-shot
     // values (jump height, release angles...) go to the table, one row each.
-    const live = cfg.src === "phone" ? PHONE_KEYS : mv.metrics.filter((k) => !METRICS[k].ev);
+    // impact (g) needs the accelerometer; cadence and step time also come from the picture (camStep)
+    const live = cfg.src === "phone" ? PHONE_KEYS : mv.metrics.filter((k) => !METRICS[k].ev && k !== "runImpact");
     if (!live.includes(cfg.metric)) cfg.metric = cfg.src === "phone" ? "accMag" : live.includes(mv.def) ? mv.def : live[0];
     $("bfbMetric").innerHTML = live.map((k) => `<option value="${k}">${tr(METRICS[k].label)}</option>`).join("");
     $("bfbMetric").value = cfg.metric;
@@ -1532,6 +1537,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     $("bfbFlip").classList.toggle("hidden", isScreen() || isPhone() || isFile());
     $("bfbUseCam").classList.toggle("on", !!cfg.src && !isPhone() && !isFile()); $("bfbUsePhone").classList.toggle("on", isPhone());
     $("bfbSeekRow").classList.toggle("hidden", !(isFile() && st.stream));
+    $("bfbDemoEmpty").classList.toggle("hidden", isFile());
     $("bfbSrcRow").classList.toggle("hidden", none || isPhone() || isFile());
     $("bfbPhPosRow").classList.toggle("hidden", !isPhone()); $("bfbPhPos").value = cfg.phonePos || "pelvis"; $("bfbPhView").value = cfg.phView || "side"; renderCal();
     $("bfbSrc").value = cfg.src === "screen" ? "screen" : "camera";
@@ -1568,16 +1574,23 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     if (isFile()) { cfg.src = ""; save(); fillMetrics(); syncInputs(); }
     renderSrc();
   });
-  $("bfbFile").onchange = () => {
-    const f = $("bfbFile").files[0]; $("bfbFile").value = "";
-    if (!f) { if (!st.fileUrl) $("bfbDemoDlg").close(); return; }
+  const loadDemoFile = (f) => {
+    if (!f) return;
     openDemo(); useSource("file");
     if (st.fileUrl) URL.revokeObjectURL(st.fileUrl);
     st.fileUrl = URL.createObjectURL(f);
     renderSrc();
     $("bfbCamBtn").click();
   };
-  $("bfbFile").addEventListener("cancel", () => { if (!st.fileUrl && $("bfbDemoDlg").open) $("bfbDemoDlg").close(); });
+  $("bfbFile").onchange = () => { const f = $("bfbFile").files[0]; $("bfbFile").value = ""; loadDemoFile(f); };
+  /* A video can also be dropped on the pop-up: some embedded browsers (an editor's preview pane)
+   * never open a file picker. */
+  $("bfbDemoDlg").addEventListener("dragover", (e) => { e.preventDefault(); });
+  $("bfbDemoDlg").addEventListener("drop", (e) => {
+    e.preventDefault();
+    const f = [...(e.dataTransfer ? e.dataTransfer.files : [])].find((x) => /^video\//.test(x.type) || /\.(mp4|mov|webm|m4v|avi|mkv)$/i.test(x.name));
+    loadDemoFile(f);
+  });
   const clock = (s) => (Number.isFinite(s) ? Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0") : "0:00");
   let seeking = false;
   const seekShow = () => {
@@ -1642,6 +1655,61 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
   let ema = NaN, emaL = NaN, emaR = NaN, on = false, pulseTo = 0, lastLv = 0;
   const loadEst = makeLoadEstimator();
   const barT = makeBarTracker(), barTrail = [];
+  /* Bar path card (squat, deadlift): the bar in the sagittal plane, x = ahead of mid-foot, y = height,
+   * both in cm on one scale so the shape is true. Every finished rep stays as a dotted line, the
+   * newest brightest; the rep in progress is the thick line. bp.cur holds the last 8 s of the bar;
+   * when a rep is counted, its part of bp.cur (from the rep's start) becomes a finished rep. */
+  const bp = { move: null, reps: [], cur: [] };
+  const bpReset = () => { bp.reps = []; bp.cur = []; };
+  function bpPush(ts, bb) {
+    if (bp.move !== cfg.move) { bp.move = cfg.move; bpReset(); }
+    if (!bb || !Number.isFinite(bb.x) || !Number.isFinite(bb.y)) return;
+    if (bp.cur.length && ts < bp.cur[bp.cur.length - 1][0]) bp.cur = [];   // video looped or dragged back
+    bp.cur.push([ts, bb.x, bb.y]); while (bp.cur[0][0] < ts - 8000) bp.cur.shift();
+  }
+  function bpRep(startTs) {
+    const pts = bp.cur.filter((p) => p[0] >= startTs - 200);
+    if (pts.length > 4) { bp.reps.push(pts.map((p) => [p[1], p[2]])); if (bp.reps.length > 12) bp.reps.shift(); }
+    bp.cur = bp.cur.slice(-1);
+  }
+  function drawPath() {
+    const wrap = $("bfbPathWrap"), show = !!(MOVES[cfg.move] && MOVES[cfg.move].bar) && !isPhone();
+    wrap.classList.toggle("hidden", !show); if (!show) return;
+    const cv = $("bfbPathCv"), W = cv.clientWidth || 300, H = cv.clientHeight || 300, dpr = window.devicePixelRatio || 1;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    const css = getComputedStyle(document.documentElement), ink = css.getPropertyValue("--muted").trim() || "#999", acc = css.getPropertyValue("--accent").trim() || "#4fb3a0";
+    const cur = bp.cur.map((p) => [p[1], p[2]]), all = [...bp.reps.flat(), ...cur];
+    $("bfbPathN").textContent = bp.reps.length ? tr("bfb_pathReps", { n: bp.reps.length }) : "";
+    c.font = "11px system-ui, sans-serif"; c.fillStyle = ink;
+    if (!all.length) { c.textAlign = "center"; c.fillText(tr("bfb_pathWait"), W / 2, H / 2); c.textAlign = "left"; return; }
+    let x0 = Math.min(-15, ...all.map((p) => p[0])), x1 = Math.max(15, ...all.map((p) => p[0]));
+    let y0 = Math.min(...all.map((p) => p[1])), y1 = Math.max(...all.map((p) => p[1]));
+    y0 -= 5; y1 += 5; if (y1 - y0 < 30) { const m = (y0 + y1) / 2; y0 = m - 15; y1 = m + 15; }
+    const L = 30, R = 8, T = 10, B = 20, pw = W - L - R, ph = H - T - B;
+    const k = Math.min(pw / (x1 - x0), ph / (y1 - y0));                     // one scale for both axes
+    const ox = L + (pw - k * (x1 - x0)) / 2 - k * x0, oy = T + (ph - k * (y1 - y0)) / 2 + k * y1;
+    const X = (x) => ox + k * x, Y = (y) => oy - k * y;
+    c.strokeStyle = ink; c.globalAlpha = 0.25; c.lineWidth = 1;
+    const step = (y1 - y0) > 120 ? 20 : 10;
+    for (let v = Math.ceil(y0 / step) * step; v <= y1; v += step) { c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(W - R, Y(v)); c.stroke(); }
+    c.globalAlpha = 1;
+    for (let v = Math.ceil(y0 / step) * step; v <= y1; v += step * 2) c.fillText(String(v), 2, Y(v) + 4);
+    c.setLineDash([3, 4]); c.globalAlpha = 0.6; c.beginPath(); c.moveTo(X(0), T); c.lineTo(X(0), H - B); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
+    c.textAlign = "center"; c.fillText(tr("bfb_pathMid"), X(0), H - 6); c.textAlign = "left";
+    c.fillText("cm", 2, T + 2);
+    bp.reps.forEach((r, i) => {
+      const age = bp.reps.length - 1 - i;
+      c.strokeStyle = acc; c.globalAlpha = Math.max(0.25, 0.85 - age * 0.12); c.lineWidth = age ? 1.5 : 2;
+      c.setLineDash([4, 4]); c.beginPath(); r.forEach((p, j) => (j ? c.lineTo(X(p[0]), Y(p[1])) : c.moveTo(X(p[0]), Y(p[1])))); c.stroke();
+    });
+    c.setLineDash([]); c.globalAlpha = 1;
+    if (cur.length > 1) {
+      c.strokeStyle = "#ffd54a"; c.lineWidth = 4; c.lineJoin = c.lineCap = "round";
+      c.beginPath(); cur.forEach((p, j) => (j ? c.lineTo(X(p[0]), Y(p[1])) : c.moveTo(X(p[0]), Y(p[1])))); c.stroke();
+    }
+    if (cur.length) { const p = cur[cur.length - 1]; c.fillStyle = "#ffd54a"; c.beginPath(); c.arc(X(p[0]), Y(p[1]), 6, 0, 7); c.fill(); }
+  }
   const unit = () => METRICS[cfg.metric].unit;
   const fmt = (v) => (unit() === "m/s" ? v.toFixed(2) : unit() === "cm" || unit() === "BW" ? v.toFixed(1) : v.toFixed(0)) + (unit() === DEG ? "°" : " " + unit());
   const meets = (v) => (cfg.dir === "above" ? v > cfg.thr : v < cfg.thr);
@@ -1782,6 +1850,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
            title="${esc(tr("bfb_plotRemove"))}">${esc(short(k))} &times;</button>`).join("")}</div>`;
   }
   function plot(now) {
+    drawPath();
     const cv = $("bfbPlot"); if (!cv) return;
     const W = cv.clientWidth || 600, H = cv.clientHeight || 140, dpr = window.devicePixelRatio || 1;
     if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
@@ -1929,6 +1998,36 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     }
     return out;
   }
+  /* Cadence and step time from the picture (camera, screen or a loaded video), for run and walk.
+   * The height difference between the two ankles repeats once per stride. Its period is read from
+   * the autocorrelation of the last 3.5 s (resampled to 30 Hz, lags 0.4-1.6 s), and a step is half
+   * a stride. Counting sign changes was tried first and dropped: in a side view the pose model
+   * swaps the legs for a few frames now and then, and every swap counted as a step. Nothing is
+   * shown below 1.8 s of signal or when the signal is not periodic (r < 0.3). Impact (g) stays
+   * with the accelerometer: a picture cannot give it. */
+  const cs = { buf: [], at: 0 };
+  function camStep(ts, w) {
+    const d = w[27].y - w[28].y; if (!Number.isFinite(d)) return;
+    if (cs.buf.length && ts < cs.buf[cs.buf.length - 1][0]) { cs.buf.length = 0; cs.at = 0; }   // the video looped or was dragged back
+    cs.buf.push([ts, d]); while (cs.buf[0][0] < ts - 3500) cs.buf.shift();
+    const t0 = cs.buf[0][0];
+    if (ts - cs.at < 250 || ts - t0 < 1800) return;
+    cs.at = ts;
+    const y = []; let k = 0, mean = 0;
+    for (let t = t0; t <= ts; t += 1000 / 30) {
+      while (k < cs.buf.length - 2 && cs.buf[k + 1][0] < t) k++;
+      const [ta, a] = cs.buf[k], [tb, b] = cs.buf[k + 1], v = tb > ta ? a + (b - a) * Math.min(1, Math.max(0, (t - ta) / (tb - ta))) : a;
+      y.push(v); mean += v;
+    }
+    mean /= y.length; for (let i = 0; i < y.length; i++) y[i] -= mean;
+    const corr = (lag) => { let ab = 0, aa = 0, bb = 0; for (let i = 0; i + lag < y.length; i++) { ab += y[i] * y[i + lag]; aa += y[i] * y[i]; bb += y[i + lag] * y[i + lag]; } return ab / Math.sqrt(aa * bb + 1e-9); };
+    let best = 0, lag = 0;
+    for (let l = 12; l <= 48 && l < y.length / 2; l++) { const r = corr(l); if (r > best) { best = r; lag = l; } }
+    if (!lag || best < 0.3) { PH_LIVE.stepTime = PH_LIVE.cadence = NaN; return; }
+    const r0 = corr(lag - 1), r1 = corr(lag + 1), den = r0 - 2 * best + r1;
+    const fine = lag + (den < 0 ? 0.5 * (r0 - r1) / den : 0);                 // parabola through the peak
+    PH_LIVE.stepTime = (fine / 30) * 1000 / 2; PH_LIVE.cadence = 60000 / PH_LIVE.stepTime;
+  }
   function frame() {
     nextFrame();
     const v = $("bfbVideo"); if (!st.lm || v.readyState < 2) return;
@@ -1988,6 +2087,8 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
       }
     }
     detect(ts, img, w);
+    // a loaded video is timed by its own clock, so a slow computer or slowed playback cannot stretch the steps
+    if (cfg.move === "run" || cfg.move === "walk") camStep(st.stream && st.stream.file ? v.currentTime * 1000 : ts, w);
     ASPECT = (S.w / S.h) || ASPECT;
     // "Zero" removes camera tilt / posture offset, per side for paired metrics.
     let ld = null;
@@ -2002,6 +2103,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     let bb = null;
     if (mv.bar) {
       bb = barT.step(ts, img, S.w, S.h, mv.bar, cfg.height || 1.75, Math.max(knee(w, 0), knee(w, 1)), loadOf(cfg.move));
+      bpPush(ts, bb);
       if (bb) {   // the bar on the video: a dot, and its path over the last 3 s
         barTrail.push([ts, bb.raw]); while (barTrail.length && barTrail[0][0] < ts - 3000) barTrail.shift();
         ctx.strokeStyle = "rgba(255,213,74,.9)"; ctx.lineWidth = 3; ctx.beginPath();
@@ -2149,7 +2251,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
       if (Math.abs(x - c.b) < 0.3 * c.peak) c.quiet++; else c.quiet = 0;
       if (c.quiet >= 3 || ts - c.start > 15000) {
         const dur = (ts - c.start) / 1000; c.inC = false;
-        if (dur > 0.4 && dur < 15) addCycleRow(mv, c, dur, (c.start - rec.t0) / 1000);
+        if (dur > 0.4 && dur < 15) { addCycleRow(mv, c, dur, (c.start - rec.t0) / 1000); if (mv.bar) bpRep(c.start); }
       }
     }
     return o;
@@ -2435,6 +2537,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
       /* A jump owns its row, so clearing the movement's reps must drop the
        * jumps whose rows live there -- otherwise they reappear on the next
        * render. jumpMove() is what decides where a jump's row goes. */
+      if (move === cfg.move) bpReset();
       const mine = rec.jumps.filter((j) => jumpMove(j) === move);
       for (const j of mine) jumpRowOut(j);
       rec.jumps = rec.jumps.filter((j) => !mine.includes(j));
@@ -2492,7 +2595,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
   $("bfbClear").onclick = () => {
     if (st.stream) stopCam();
     stopPhone();
-    rec.t0 = null; rec.samples = []; rec.rows = {}; rec.cyc = null; rec.acc = []; rec.steps = []; rec.jumps = []; renderJumps();
+    rec.t0 = null; rec.samples = []; rec.rows = {}; rec.cyc = null; rec.acc = []; rec.steps = []; rec.jumps = []; renderJumps(); bpReset();
     cfg.src = null; save();
     for (const id of ["bfbCamNote", "bfbSaveNote", "bfbPhCalNote"]) if ($(id)) $(id).textContent = "";
     if ($("bfbValue")) $("bfbValue").textContent = "–";
