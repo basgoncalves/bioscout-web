@@ -710,7 +710,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
       + (region
         ? `<div class="bfbChips"><b>${esc(tr("bm_" + region))}</b> ${mv.map((k) =>
             `<button type="button" class="ghost bmEx${k === cfg.move ? " on" : ""}" data-bfbmove="${k}">${esc(tr(MOVES[k].label))}</button>`).join("")}</div>`
-        : `<p class="note" style="margin:6px 0 0">${esc(tr("bfb_bodyHint"))}</p>`);
+        : "");
   }
   function pickMove(k) {
     cfg.move = k; const mv = MOVES[k];

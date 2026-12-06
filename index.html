@@ -600,6 +600,10 @@ try {
   .bfbDots { pointer-events:auto; cursor:pointer; padding:4px; border-radius:999px; }
   .bfbDots:hover { background:rgba(0,0,0,.35); }
   :root[data-layout="desktop"] #viewBiofeedback > .card > #bfbLiveWrap > .bfbLive { position:static !important; }
+  .bfbMoveFold > summary .secInfo { vertical-align:middle; }
+  /* No "Source" section (Bas, 2026-12-06): Camera, Accelerometer and Demo are on the empty camera screen;
+     the phone-placement rows still show here when the accelerometer is in use. */
+  #bfbLiveFold.bfbSrcGone > summary, #bfbLiveFold .bfbUseSrc, #bfbNoSrc { display:none !important; }
   .recLinks { display:flex; flex-wrap:wrap; gap:4px 18px; margin:8px 2px 0; }
   details.repedit summary { cursor:pointer; color:var(--muted); }
   .repset { margin:8px 0 0; }
@@ -2031,12 +2035,12 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       </dialog>
 
       <!-- Bas, 2026-12-06: the movement section folds; the external device sits under it. -->
-      <details class="bfbFold bfbMoveFold secCard" id="bfbMoveFold" open><summary><h4 data-i18n="bfb_step2" style="display:inline">2. Movement and metrics</h4></summary>
+      <div class="secCard"><details class="bfbMoveFold" id="bfbMoveFold" open><summary><h4 data-i18n="bfb_step2" style="display:inline">2. Movement and metrics</h4> <span class="secInfo" tabindex="0" role="button" aria-label="Info">i<span class="secInfoTip" role="tooltip" data-i18n="bfb_bodyHint">Tap a muscle group to see the movements that train it, sports included. The muscles the chosen movement works are tinted.</span></span></summary>
       <div id="bfbBody" class="bfbBody"></div>
+      </details>
       <div class="row bfbRow">
         <label><span data-i18n="bfb_movement">Movement</span><select id="bfbMove"></select></label>
-      </div>
-      </details>
+      </div></div>
       <details class="bfbFold" id="bfbSettings"><summary data-i18n="bfb_settings">Settings</summary>
       <div class="row bfbRow bfbLoadWrap" id="bfbLoadWrap">
         <label><span data-i18n="bfb_loadL">Left load (kg)</span><input type="number" id="bfbLoadL" min="0" max="300" step="0.5"></label>
@@ -2080,7 +2084,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       </div>
       </details>
 
-      <details class="bfbFold bfbMoveFold secCard" id="bfbLiveFold" open><summary><h4 data-i18n="bfb_step3" style="display:inline">3. Live Feedback</h4></summary>
+      <details class="bfbMoveFold bfbSrcGone" id="bfbLiveFold" open><summary><h4 data-i18n="bfb_step3" style="display:inline">3. Live Feedback</h4></summary>
       <label class="bfbBarKg" id="bfbQuickNRow"><span data-i18n="bfb_quickN">Reps listed beside the video</span>
         <select id="bfbQuickN" style="width:auto;margin:0"><option value="" data-i18n="bfb_quickNAuto">Auto (3 on a phone, 8 on a computer)</option><option>3</option><option>5</option><option>8</option><option>12</option></select></label>
       <div class="row bfbRow" id="bfbBodyRow">
@@ -2131,6 +2135,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       </details>
       <div id="bfbIdle"><div style="font-size:42px;opacity:.5">&#x1F3A5;</div>
         <button type="button" data-stageclick="bfbUseCam" data-i18n="bfb_useCam">Use camera</button>
+        <button type="button" class="ghost" data-stageclick="bfbUsePhone" data-i18n="bfb_usePhone">Accelerometer</button>
         <button type="button" class="ghost" data-stageclick="bfbDemoLink" data-i18n="bfb_demo">Demo</button></div>
       <div id="bfbLiveWrap" class="hidden">
       <div class="bfbLive">
@@ -2266,9 +2271,9 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
     </div>
     <div class="card hidden" id="assessBanner"></div>
     <!-- Lab demo: the same "1. Movement and metrics" card as Live feedback (body map + movement menu). -->
-    <details class="bfbMoveFold secCard trainOnly hidden" id="recMoveCard" open><summary><h4 data-i18n="bfb_step2" style="display:inline">2. Movement and metrics</h4></summary>
+    <div class="secCard trainOnly hidden" id="recMoveCard"><details class="bfbMoveFold" open><summary><h4 data-i18n="bfb_step2" style="display:inline">2. Movement and metrics</h4> <span class="secInfo" tabindex="0" role="button" aria-label="Info">i<span class="secInfoTip" role="tooltip" data-i18n="bfb_bodyHint">Tap a muscle group to see the movements that train it, sports included. The muscles the chosen movement works are tinted.</span></span></summary>
       <div id="recBody" class="bfbBody"></div>
-    </details>
+    </details></div>
     <div class="card trainOnly" id="setup">
     <!-- Strength sessions only: pick the exercise by body part (bodymap.js). -->
     <div id="bodyMapBox" class="trainOnly hidden" style="margin-bottom:12px"></div>
@@ -2647,8 +2652,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V2";
-window.BUILD = 254;
-window.BUILD_AT = "2026-12-06 12:00";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 256;
+window.BUILD_AT = "2026-12-06 12:10";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -6321,6 +6326,7 @@ function recModeTo(id) {
   if (id === "viewBiofeedback" && biofeedback) biofeedback.open();
 }
 document.addEventListener("click", (e) => {
+  if (e.target.closest("summary .secInfo")) { e.preventDefault(); return; }   // the (i) must not fold its section
   const sc = e.target.closest("[data-stageclick]");
   if (sc) { const b = $(sc.dataset.stageclick); if (b && !b.disabled) b.click(); return; }
   const m = e.target.closest("[data-recmode]");
@@ -7269,7 +7275,7 @@ function renderRecBody() {
     + (recRegion
       ? `<div class="bfbChips"><b>${esc(tr("bm_" + recRegion))}</b> ${mv.map((k) =>
           `<button type="button" class="ghost bmEx${k === act.value ? " on" : ""}" data-recmove="${k}">${esc(opts.get(k))}</button>`).join("")}</div>`
-      : `<p class="note" style="margin:6px 0 0">${esc(tr("bfb_bodyHint"))}</p>`);
+      : "");
 }
 $("recBody").addEventListener("click", (e) => {
   const b = e.target.closest("[data-recmove]");
