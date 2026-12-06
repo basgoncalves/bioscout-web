@@ -583,6 +583,14 @@ try {
   details.bfbFold { border:1px solid var(--line, #333); border-radius:10px; padding:6px 10px; margin:8px 0; }
   details.bfbFold > summary { cursor:pointer; font-weight:600; color:var(--muted); padding:4px 0; }
   details.bfbFold[open] > summary { margin-bottom:6px; }
+  /* Record and Live feedback share one right-hand column (Bas, 2026-12-06): every block of it is a card. */
+  details.secCard, div.secCard { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin:0 0 12px; box-shadow:var(--shadow); }
+  #viewBiofeedback > .card { background:none; border:0; box-shadow:none; padding:0; }
+  #viewBiofeedback > .card > details.dpBox { display:none; }   /* the height/mass card carries it */
+  #labCard > .labHead { display:none; }                        /* no "Lab demo" title, no (i) */
+  body.labMode #bfbBodyRow { display:none; }                   /* height and mass: the card above */
+  body.labMode button.ghost.recLink { width:auto; margin:0; padding:0; min-height:0; background:none; border:0; box-shadow:none; color:var(--accent); font-size:13px; text-decoration:underline; }
+  .recLinks { display:flex; flex-wrap:wrap; gap:4px 18px; margin:8px 2px 0; }
   details.repedit summary { cursor:pointer; color:var(--muted); }
   .repset { margin:8px 0 0; }
   .infoDot { display:inline-flex; align-items:center; justify-content:center;
@@ -1080,6 +1088,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
     :root[data-layout="desktop"] #viewRecord #stage.on { width:100%; }
     :root[data-layout="desktop"] #viewRecord #stage:not(.on) > :not(#stageIdle) { visibility:hidden; }
     :root[data-layout="desktop"] #viewRecord #stage:not(.on) #stageIdle { display:flex; }
+    /* "Analyse a video file" is on the camera screen already. */
+    :root[data-layout="desktop"] body.labMode #viewRecord:not(:has(#results > *)) #fileBtn { display:none; }
     /* Live feedback on a computer: the same two columns as Record, the camera on the left
        from the start (Bas, 2026-12-06). The live block's own children join the card's grid. */
     :root[data-layout="desktop"] #viewBiofeedback > .card { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:22px; grid-auto-flow:row dense; align-items:start; }
@@ -1301,7 +1311,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   #bfbIdle { display:none; flex-direction:column; align-items:center; justify-content:center; gap:12px; background:#000; border-radius:12px; color:#9aa1ae; padding:20px; }
   #bfbIdle button { width:auto; min-width:220px; margin:0; }
   .bfbMoveFold > summary { cursor:pointer; margin:10px 0 4px; }
-  .bfbExtDev h4 { margin:12px 0 6px; }
+  .bfbExtDev h4 { margin:0; }
   body:not(.labMode) .recNav { display:none !important; }
   .recNav { display:inline-flex; gap:8px; margin-left:auto; margin-right:8px; }
   .recNav button { margin:0; width:auto; padding:6px 12px; }
@@ -2011,19 +2021,12 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       </dialog>
 
       <!-- Bas, 2026-12-06: the movement section folds; the external device sits under it. -->
-      <details class="bfbFold bfbMoveFold" id="bfbMoveFold" open><summary><h4 data-i18n="bfb_step2" style="display:inline">1. Movement and metrics</h4></summary>
+      <details class="bfbFold bfbMoveFold secCard" id="bfbMoveFold" open><summary><h4 data-i18n="bfb_step2" style="display:inline">1. Movement and metrics</h4></summary>
       <div id="bfbBody" class="bfbBody"></div>
       <div class="row bfbRow">
         <label><span data-i18n="bfb_movement">Movement</span><select id="bfbMove"></select></label>
       </div>
       </details>
-      <div class="bfbExtDev"><h4 data-i18n="bfb_extDev">External device</h4>
-      <div class="row bfbTop">
-        <button type="button" class="ghost bfbDevBtn" id="bfbDevBtn"><span aria-hidden="true">🔌</span> <span data-i18n="bfb_devices">Connect external device</span></button>
-        <span class="bfbLamp bfbDevDot" id="bfbDevDot" title="Device"></span>
-        <button type="button" id="bfbActivate" data-i18n="bfb_activate">Activate</button>
-      </div>
-      </div>
       <details class="bfbFold" id="bfbSettings"><summary data-i18n="bfb_settings">Settings</summary>
       <div class="row bfbRow bfbLoadWrap" id="bfbLoadWrap">
         <label><span data-i18n="bfb_loadL">Left load (kg)</span><input type="number" id="bfbLoadL" min="0" max="300" step="0.5"></label>
@@ -2067,7 +2070,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       </div>
       </details>
 
-      <details class="bfbFold bfbMoveFold" id="bfbLiveFold" open><summary><h4 data-i18n="bfb_step3" style="display:inline">2. Live Feedback</h4></summary>
+      <details class="bfbFold bfbMoveFold secCard" id="bfbLiveFold" open><summary><h4 data-i18n="bfb_step3" style="display:inline">2. Live Feedback</h4></summary>
       <label class="bfbBarKg" id="bfbQuickNRow"><span data-i18n="bfb_quickN">Reps listed beside the video</span>
         <select id="bfbQuickN" style="width:auto;margin:0"><option value="" data-i18n="bfb_quickNAuto">Auto (3 on a phone, 8 on a computer)</option><option>3</option><option>5</option><option>8</option><option>12</option></select></label>
       <div class="row bfbRow" id="bfbBodyRow">
@@ -2109,6 +2112,13 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
         <p class="note" id="bfbDemoEmpty" data-i18n="bfb_demoEmpty" style="margin:18px 0;text-align:center">Press Load video, or drop a video file here.</p>
         <div id="bfbDemoBody"></div></dialog>
       </details>
+      <details class="bfbFold bfbMoveFold bfbExtDev secCard" id="bfbExtFold" open><summary><h4 data-i18n="bfb_step4" style="display:inline">3. External device</h4></summary>
+      <div class="row bfbTop">
+        <button type="button" class="ghost bfbDevBtn" id="bfbDevBtn"><span aria-hidden="true">🔌</span> <span data-i18n="bfb_devices">Connect external device</span></button>
+        <span class="bfbLamp bfbDevDot" id="bfbDevDot" title="Device"></span>
+        <button type="button" id="bfbActivate" data-i18n="bfb_activate">Activate</button>
+      </div>
+      </details>
       <div id="bfbIdle"><div style="font-size:42px;opacity:.5">&#x1F3A5;</div>
         <button type="button" data-stageclick="bfbUseCam" data-i18n="bfb_useCam">Use camera</button>
         <button type="button" class="ghost" data-stageclick="bfbDemoLink" data-i18n="bfb_demo">Demo</button></div>
@@ -2126,6 +2136,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
         <div class="bfbHud"><span id="bfbValue">–</span><span class="bfbDots"><span id="bfbLamp" class="bfbLamp sm l1" title="Yellow"></span><span id="bfbLamp2" class="bfbLamp sm l2" title="Orange"></span><span id="bfbLamp3" class="bfbLamp sm l3" title="Red"></span></span></div>
       </div>
       <aside id="bfbQuick" class="bfbQuick" aria-label="Trials"></aside>
+      <!-- Camera errors show right under the picture, not at the bottom of the right column. -->
+      <p class="note" id="bfbCamNote" style="grid-column:1 / -1;margin:4px 2px 0"></p>
       </div>
       <div id="bfbAccWrap" class="hidden"><p class="note" style="margin:10px 0 2px"><b data-i18n="bfb_jmpTitle">Jumps (from flight time)</b></p><div id="bfbJumps"></div>
       <p class="note" style="margin:10px 0 2px" data-i18n="bfb_accTitle">Accelerometer (g)</p>
@@ -2151,7 +2163,6 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       <canvas id="bfbAnCv2" class="bfbPlot" style="height:110px" aria-label="Arduino inputs"></canvas>
       <div class="row bfbRow bfbAnPick bfbAnPickRow" id="bfbAnPick2"></div></div>
       <p class="note" id="bfbHint"></p>
-      <p class="note" id="bfbCamNote"></p>
       <div class="row bfbRow" id="bfbSrcRow">
         <label><span data-i18n="bfb_src">Source</span><select id="bfbSrc"><option value="camera" data-i18n="bfb_srcCam">Camera</option><option value="screen" data-i18n="bfb_srcScr">Screen (video, call)</option></select></label>
         <button type="button" class="ghost hidden" id="bfbArea" data-i18n="bfb_area">Select area</button>
@@ -2240,6 +2251,10 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       </div>
     </div>
     <div class="card hidden" id="assessBanner"></div>
+    <!-- Lab demo: the same "1. Movement and metrics" card as Live feedback (body map + movement menu). -->
+    <details class="bfbMoveFold secCard trainOnly hidden" id="recMoveCard" open><summary><h4 data-i18n="bfb_step2" style="display:inline">1. Movement and metrics</h4></summary>
+      <div id="recBody" class="bfbBody"></div>
+    </details>
     <div class="card trainOnly" id="setup">
     <!-- Strength sessions only: pick the exercise by body part (bodymap.js). -->
     <div id="bodyMapBox" class="trainOnly hidden" style="margin-bottom:12px"></div>
@@ -2307,9 +2322,11 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
     <button type="button" class="ghost trainOnly" id="loadBtn" style="margin-bottom:11px">
       <span id="loadSummary" data-i18n="addLoadBtn">Add load</span></button>
     <button id="startBtn" disabled data-i18n="startCamera">Start camera</button>
-    <button class="ghost trainOnly" id="fileBtn" data-i18n="analyseFile">Analyse a video file</button>
-    <button class="ghost trainOnly hidden" id="ytBtn" data-i18n="ytButton">From URL</button>
-    <button class="ghost trainOnly hidden" id="screenRecBtn" data-i18n="srRecordScreen">Record the screen</button>
+    <div class="recLinks">
+    <button class="ghost trainOnly recLink" id="fileBtn" data-i18n="analyseFile">Analyse a video file</button>
+    <button class="ghost trainOnly hidden recLink" id="ytBtn" data-i18n="ytButton">From URL</button>
+    <button class="ghost trainOnly hidden recLink" id="screenRecBtn" data-i18n="srRecordScreen">Screen record</button>
+    </div>
     <!-- The tick boxes sit under the buttons they modify: with them in
          between, the four ways to get a recording read as four unrelated
          controls. -->
@@ -2616,8 +2633,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V2";
-window.BUILD = 250;
-window.BUILD_AT = "2026-12-06 11:40";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 251;
+window.BUILD_AT = "2026-12-06 11:50";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -2742,7 +2759,7 @@ import { buildLabTrial, nextTrialName, saveTrialToSession } from "./src/labtrial
 import { saveFiles } from "./src/savefiles.js";
 import { ballFor } from "./src/ballmodel.js";
 import { S as labSession } from "./src/simsession.js";
-import { bodyMapHTML, regionsFor } from "./src/bodymap.js";
+import { bodyMapHTML, regionsFor, REC_REGION_ACTIVITIES, recRegionsFor } from "./src/bodymap.js";
 import { RTP_REGIONS, rtpPanelHTML, recentTest, INJURY } from "./src/rtp.js";
 import { DEFAULT_SYMPTOMS, collectCycle, phaseModel, cycleStarts,
          dayOfCycle } from "./src/cycle.js";
@@ -6249,6 +6266,15 @@ function goBack() {
   if (to === "viewDash") renderDash();
 }
 let currentView = null;
+/* Record and Live feedback share the height/mass card at the top of their right-hand column:
+ * the node is moved, so its ids and listeners keep working (Bas, 2026-12-06). */
+function placeLabCard(id) {
+  const lab = $("labCard"); if (!lab) return;
+  if (id === "viewBiofeedback") {
+    const bar = document.querySelector("#viewBiofeedback > .card > .recBar");
+    if (bar && lab.parentNode !== bar.parentNode) bar.after(lab);
+  } else if (id === "viewRecord" && lab.parentNode !== $("viewRecord")) $("recSetDlg").after(lab);
+}
 function showView(id, push = true) {
   if (LAB && !LAB_VIEWS.includes(id)) id = "viewHome";   // the lab demo: home + its three doors
   if (currentView && currentView !== id) prevView = currentView;
@@ -6260,6 +6286,7 @@ function showView(id, push = true) {
   if (id !== "viewVisualise" && visualise) visualise.leave();
   if (id !== "viewRecord" && assessStep) exitAssessMode();
   for (const v of VIEWS) $(v).classList.toggle("hidden", v !== id);
+  placeLabCard(id);
   $("navBar").classList.toggle("hidden", id === "viewLogin" || id === "viewDash");
   if (push && history.state?.view !== id) history.pushState({ view: id }, "", "#" + id);
   window.scrollTo(0, 0);
@@ -7205,7 +7232,32 @@ function renderBodyMap() {
     };
   });
 }
-$("activity").addEventListener("change", () => { if (!$("bodyMapBox").classList.contains("hidden")) renderBodyMap(); });
+$("activity").addEventListener("change", () => { if (!$("bodyMapBox").classList.contains("hidden")) renderBodyMap(); renderRecBody(); });
+
+/* Lab Record: the Live-feedback body map with the recorder's movements (Bas, 2026-12-06). */
+let recRegion = null;
+function renderRecBody() {
+  const host = $("recBody"); if (!host) return;
+  const act = $("activity");
+  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const opts = new Map([...act.options].filter((o) => !o.hidden && !o.disabled).map((o) => [o.value, o.textContent]));
+  const mv = recRegion ? (REC_REGION_ACTIVITIES[recRegion] || []).filter((k) => opts.has(k)) : [];
+  host.innerHTML = bodyMapHTML(tr, { selected: recRegion, trained: recRegionsFor(act.value), regions: Object.keys(REC_REGION_ACTIVITIES), list: false })
+    + (recRegion
+      ? `<div class="bfbChips"><b>${esc(tr("bm_" + recRegion))}</b> ${mv.map((k) =>
+          `<button type="button" class="ghost bmEx${k === act.value ? " on" : ""}" data-recmove="${k}">${esc(opts.get(k))}</button>`).join("")}</div>`
+      : `<p class="note" style="margin:6px 0 0">${esc(tr("bfb_bodyHint"))}</p>`);
+}
+$("recBody").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-recmove]");
+  if (b) { $("activity").value = b.dataset.recmove; $("activity").dispatchEvent(new Event("change")); return; }
+  const g = e.target.closest("[data-region]");
+  if (g) { recRegion = g.dataset.region === recRegion ? null : g.dataset.region; renderRecBody(); }
+});
+$("recBody").addEventListener("keydown", (e) => {
+  const g = e.target.closest("[data-region]");
+  if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); g.dispatchEvent(new window.MouseEvent("click", { bubbles: true })); }
+});
 
 /* Return to play. The choice of injury and phase is kept per athlete
  * (bioscout.rtp.v1) so the next session opens where the last one left off,
@@ -8797,8 +8849,14 @@ function enterLab() {
   else startTraining(null);
   $("labHeight").value = $("height").value;
   $("labMass").value = $("mass").value;
-  for (const [from, to] of [["labHeight", "height"], ["labMass", "mass"]]) {
+  // Record: the movement card (body map + menu) and a plain "Record" button.
+  $("recMoveCard").classList.remove("hidden");
+  $("recMoveCard").appendChild($("activityRow"));
+  $("startBtn").dataset.i18n = "recModeRecord"; $("startBtn").textContent = tr("recModeRecord");
+  renderRecBody();
+  for (const [from, to, bfb] of [["labHeight", "height", "bfbHeight"], ["labMass", "mass", "bfbMass"]]) {
     $(from).addEventListener("change", () => {
+      if ($(bfb)) { $(bfb).value = $(from).value; $(bfb).dispatchEvent(new Event("change")); }
       $(to).value = $(from).value;
       $(to).dispatchEvent(new Event("input", { bubbles: true }));
       $(to).dispatchEvent(new Event("change", { bubbles: true }));

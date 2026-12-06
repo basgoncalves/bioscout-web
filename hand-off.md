@@ -70,3 +70,11 @@ git push origin main
 ## Testing notes
 - Local server: `python serve.py` (no-cache), or `python -m http.server 8765` (port 8000 is blocked on Bas's PC). On localhost the service worker bypasses its caches.
 - Known failing tests that were already failing before this work: `test_dom_ids` (viDragCss), `test_wiring` (5 known problems), `test_sessionsummary`. Use `window.matchMedia` (not bare `matchMedia`) to keep the wiring test quiet.
+
+## Build 251 (2026-12-06, ~11:50) — one right-hand column for Record and Live feedback
+- **Shared top cards.** `#labCard` (height, mass, load, Next person, Data protection) is moved by `placeLabCard(id)` (called from `showView`) to the top of whichever view is showing. Its "Lab demo" title and (i) are hidden (`#labCard > .labHead`).
+- **Record gets "1. Movement and metrics"** (`#recMoveCard`, a `details.secCard`): body map (`renderRecBody`, `REC_REGION_ACTIVITIES`/`recRegionsFor` in `src/bodymap.js`, sports included) plus the `#activity` menu (moved in by `enterLab`).
+- **Record button:** in lab mode `#startBtn` reads "Record" (key `recModeRecord`). Analyse a video file / From URL / Screen record are small links (`.recLinks`, `button.recLink`). On a computer, Analyse is hidden there because the camera screen on the left has it. `srRecordScreen` is now "Screen record".
+- **Live feedback:** the outer card is flattened. Each block is a `.secCard`: 1. Movement and metrics, 2. Live Feedback, and **3. External device** (`#bfbExtFold`, foldable, new key `bfb_step4`). Its own Data protection is hidden because the shared card carries it. In lab mode, `#bfbBodyRow` is hidden and height/mass come from the shared card (biofeedback.js sync + `enterLab` listener).
+- `#bfbCamNote` (camera errors, loading hints) now sits right under the live picture inside `.bfbLive`, rather than at the bottom of the right column.
+- Not checked visually in a browser yet.

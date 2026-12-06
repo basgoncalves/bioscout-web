@@ -586,6 +586,11 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
       $("bfbThr" + i).value = on ? t : cfg.thr; $("bfbThrN" + i).value = on ? t : "";
     }
     renderPick();
+    if (document.body.classList.contains("labMode")) {       // height and mass sit in the card above (shared with Record)
+      const lm = +($("labMass") || {}).value, lh = +($("labHeight") || {}).value;
+      if (lm >= 20 && lm <= 250) cfg.mass = lm;
+      if (lh >= 1 && lh <= 2.4) cfg.height = lh;
+    }
     $("bfbMass").value = cfg.mass ?? 75; $("bfbHeight").value = cfg.height ?? 1.75; const wx = wtOf(cfg.move);
     for (const sd of ["L", "R"]) if (document.activeElement !== $("bfbLoad" + sd)) $("bfbLoad" + sd).value = wx[sd];
     syncExt();

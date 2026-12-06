@@ -28,6 +28,23 @@ export const REGION_EXERCISES = {
 };
 export const REGIONS = Object.keys(REGION_EXERCISES);
 
+/** Record (lab) page: the same body map as Live feedback, with the recorder's own movement
+ *  names (sports included). Values are the options of the #activity menu. */
+export const REC_REGION_ACTIVITIES = {
+  neck: ["neck"],
+  shoulders: ["ohpress", "raise", "pushup", "dip", "pullup", "jumpshot", "stroke"],
+  chest: ["pushup", "dip"],
+  back: ["deadlift", "pullup", "row", "stroke"],
+  biceps: ["curl", "pullup", "row"],
+  triceps: ["pushup", "dip", "ohpress", "jumpshot"],
+  core: ["plank", "sideplank", "deadlift", "bridge", "kick", "stroke"],
+  glutes: ["squat", "slsquat", "lunge", "deadlift", "bridge", "kickback", "sj", "cmj", "run", "walk", "jumpshot", "kick", "sidestep"],
+  quads: ["squat", "slsquat", "lunge", "wallsit", "sj", "cmj", "run", "walk", "jumpshot", "kick", "sidestep"],
+  hamstrings: ["deadlift", "bridge", "kickback", "sj", "cmj", "run", "walk", "kick", "sidestep"],
+  calves: ["heelraise", "sj", "cmj", "run", "walk", "jumpshot", "sidestep"],
+};
+export const recRegionsFor = (activity) => REGIONS.filter((r) => (REC_REGION_ACTIVITIES[r] || []).includes(activity));
+
 /** The groups a movement trains (inverse of REGION_EXERCISES). */
 export function regionsFor(activity) {
   return REGIONS.filter((r) => REGION_EXERCISES[r].includes(activity));
