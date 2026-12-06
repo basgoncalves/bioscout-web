@@ -821,6 +821,23 @@ try {
     dialog.bfbDemoDlg .bfbPlotBar, dialog.bfbDemoDlg .bfbPathOpt, dialog.bfbDemoDlg .bfbBarKg { font-size:15px; }
     dialog.bfbDemoDlg .bfbSegSm button { font-size:15px; padding:7px 16px; }
     dialog.bfbDemoDlg .bfbLitBadge { font-size:16px; } dialog.bfbDemoDlg .bfbLitBadge small { font-size:13px; }
+    /* Twice the phone size on a computer: right-hand column text, the rep list (now on the right). */
+    dialog.bfbDemoDlg #bfbLiveWrap > :not(.bfbLive), dialog.bfbDemoDlg #bfbLiveWrap > :not(.bfbLive) label,
+    dialog.bfbDemoDlg #bfbLiveWrap > :not(.bfbLive) .note, dialog.bfbDemoDlg #bfbLiveWrap > :not(.bfbLive) select { font-size:22px !important; }
+    dialog.bfbDemoDlg #bfbBars { font-size:26px !important; } dialog.bfbDemoDlg .bfbBar { height:18px; }
+    dialog.bfbDemoDlg .bfbSegSm button { font-size:22px !important; padding:8px 20px; }
+    dialog.bfbDemoDlg .bfbBarKg input { font-size:22px; width:5em; }
+    dialog.bfbDemoDlg .bfbPathOpt input, dialog.bfbDemoDlg #bfbBars input { width:22px; height:22px; }
+    dialog.bfbDemoDlg .bfbLitBadge { font-size:24px !important; } dialog.bfbDemoDlg .bfbLitBadge small { font-size:18px !important; }
+    dialog.bfbDemoDlg .bfbLitBadge i { width:22px; height:22px; }
+    dialog.bfbDemoDlg #bfbQuick.side { font-size:24px !important; margin:8px 0; }
+    dialog.bfbDemoDlg #bfbQuick.side td { font-size:24px; padding:4px 8px; }
+    dialog.bfbDemoDlg #bfbQuick.side .qh b { font-size:30px; }
+    dialog.bfbDemoDlg #bfbQuick.side select { font-size:22px !important; max-width:none; }
+    dialog.bfbDemoDlg #bfbQuick.side button.qdel { font-size:18px; padding:2px 10px; }
+    dialog.bfbDemoDlg #bfbQuick.side .note, dialog.bfbDemoDlg #bfbQuick.side #bfbQuickClear { font-size:18px !important; }
+    dialog.bfbDemoDlg .bfbPlot { height:340px !important; } dialog.bfbDemoDlg .bfbPlot.rings { height:420px !important; }
+    dialog.bfbDemoDlg .bfbStage { height:min(80vh, 50vw) !important; }
     dialog.bfbDemoDlg .bfbStage { aspect-ratio:auto; height:min(74vh, 56vw); }
     dialog.bfbDemoDlg .bfbQuick { font-size:13px; }
     dialog.bfbDemoDlg .bfbPlot { height:200px; } dialog.bfbDemoDlg .bfbPlot.rings { height:300px; }
@@ -2021,7 +2038,7 @@ try {
         <canvas id="bfbSrcCv" class="hidden"></canvas>
         <canvas id="bfbCanvas"></canvas>
         <div class="bfbSeek hidden" id="bfbSeekRow"><button type="button" id="bfbPlayPause" aria-label="Play / pause">❚❚</button><input type="range" id="bfbSeek" min="0" max="1000" value="0" aria-label="Position"><span id="bfbSeekT">0:00 / 0:00</span></div>
-        <div class="bfbCamBar"><button type="button" class="bfbCamCtl" id="bfbCamBtn" data-i18n="bfb_camStart">Start camera</button><button type="button" class="bfbCamCtl" id="bfbFlip" data-i18n="bfb_flip">Flip camera</button><button type="button" class="bfbCamCtl" id="bfbZero" data-i18n="bfb_zero">Zero (neutral posture)</button><button type="button" class="bfbCamCtl" id="bfbZeroReset" data-i18n="bfb_zeroReset">Clear zero</button></div>
+        <div class="bfbCamBar"><button type="button" class="bfbCamCtl" id="bfbCamBtn" data-i18n="bfb_camStart">Start camera</button><button type="button" class="bfbCamCtl" id="bfbFlip" data-i18n="bfb_flip">Flip camera</button><button type="button" class="bfbCamCtl" id="bfbTrailBtn">Path: off</button><button type="button" class="bfbCamCtl" id="bfbZero" data-i18n="bfb_zero">Zero (neutral posture)</button><button type="button" class="bfbCamCtl" id="bfbZeroReset" data-i18n="bfb_zeroReset">Clear zero</button></div>
         <div class="bfbGuide hidden" id="bfbGuide"><b id="bfbGuideTxt"></b><div class="bfbGuideBar"><i id="bfbGuideFill"></i></div></div>
         <div class="bfbLampMsg" id="bfbLampMsg" aria-live="polite"></div>
         <div class="bfbHud"><span id="bfbValue">–</span><span class="bfbDots"><span id="bfbLamp" class="bfbLamp sm l1" title="Yellow"></span><span id="bfbLamp2" class="bfbLamp sm l2" title="Orange"></span><span id="bfbLamp3" class="bfbLamp sm l3" title="Red"></span></span></div>
@@ -2496,8 +2513,8 @@ try {
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V2";
-window.BUILD = 226;
-window.BUILD_AT = "2026-12-06 09:15";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 229;
+window.BUILD_AT = "2026-12-06 09:40";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.

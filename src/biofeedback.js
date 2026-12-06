@@ -1566,14 +1566,19 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
    * tracking on, and the bar over the picture pauses it and moves back and forth. A paused frame is
    * still read every tick, so the value, lamps and plot follow wherever the bar is dragged. */
   const demoHome = document.createComment("bfbLiveWrap");
+  const quickHome = document.createComment("bfbQuick");
   const openDemo = () => {
     const dlg = $("bfbDemoDlg"); if (dlg.open) return;
     const lw = $("bfbLiveWrap"); lw.before(demoHome); $("bfbDemoBody").appendChild(lw);
+    /* Computer screen: the rep list (movement, column picker, reps) goes to the right-hand
+     * column, under the reference light and above the plot. It goes back when the demo closes. */
+    if (matchMedia("(min-width: 1000px)").matches) { $("bfbQuick").before(quickHome); $("bfbLitBadge").after($("bfbQuick")); $("bfbQuick").classList.add("side"); }
     dlg.showModal();
   };
   $("bfbDemoLink").onclick = (e) => { e.preventDefault(); openDemo(); if (!st.fileUrl) $("bfbFile").click(); else if (!st.stream) { useSource("file"); $("bfbCamBtn").click(); } };
   $("bfbDemoLoad").onclick = () => $("bfbFile").click();
   $("bfbDemoDlg").addEventListener("close", () => {
+    if (quickHome.parentNode) { quickHome.replaceWith($("bfbQuick")); $("bfbQuick").classList.remove("side"); }
     if (st.active) $("bfbActivate").click();
     stopCam(); demoHome.replaceWith($("bfbLiveWrap"));
     if (isFile()) { cfg.src = ""; save(); fillMetrics(); syncInputs(); }
@@ -1909,7 +1914,8 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     const mm = METRICS[cfg.metric], vs = mm.pair ? [row[cfg.metric + "_L"], row[cfg.metric + "_R"]] : [row[cfg.metric]];
     const ok = vs.filter(Number.isFinite); if (!ok.length) return;
     const v = ok.reduce((a, b) => (Math.abs(b) > Math.abs(a) ? b : a));
-    litLast = { v, ok: ok.every((x) => x >= r.lo && x <= r.hi), n: (litLast ? litLast.n : 0) + 1 };
+    const hiSide = ok.some((x) => x > r.hi), loSide = ok.some((x) => x < r.lo);
+    litLast = { v, ok: !hiSide && !loSide, side: hiSide ? "above" : loSide ? "below" : "in", n: (litLast ? litLast.n : 0) + 1 };
     row.lit = litLast.ok;
   }
   let litKey = "";
@@ -1926,7 +1932,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     if (!r || !cfg.litOn) return;
     const d = unit() === "BW" ? 1 : 0, f = (x) => x.toFixed(d);
     b.className = "bfbLitBadge" + (litLast ? (litLast.ok ? " in" : " out") : "");
-    b.innerHTML = `<i></i><span>${litLast ? esc(tr(litLast.ok ? "bfb_litIn" : "bfb_litOut", { v: f(litLast.v) + " " + unit() })) : esc(tr("bfb_litWait"))}</span>`
+    b.innerHTML = `<i></i><span>${litLast ? esc(tr(litLast.side === "above" ? "bfb_litAbove" : litLast.side === "below" ? "bfb_litBelow" : "bfb_litIn", { v: f(litLast.v) + " " + unit() })) : esc(tr("bfb_litWait"))}</span>`
       + `<small>${esc(tr("bfb_litRange", { lo: f(r.lo), hi: f(r.hi), u: unit() }))} · ${esc(r.src)}</small>`;
   }
   /* Bar weight next to the plot for lifts with a bar: bar power (load × g × bar velocity) and the
@@ -1986,7 +1992,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     c.textAlign = "left";
   }
   function plot(now) {
-    drawPath(); renderLit(); renderBarKg();
+    drawPath(); renderLit(); renderBarKg(); renderTrailBtn();
     const cv = $("bfbPlot"); if (!cv) return;
     const rings = cfg.plotMode === "rings";
     cv.classList.toggle("rings", rings);
@@ -2010,7 +2016,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     const pad = Math.max(unit() === "BW" ? 0.3 : 5, (hi - lo) * 0.15); lo -= pad; hi += pad;
     const css = getComputedStyle(document.documentElement);
     const ink = css.getPropertyValue("--muted").trim() || "#999", acc = css.getPropertyValue("--accent").trim() || "#4fb3a0";
-    const fs = W >= 600 ? 1.55 : 1, PL = Math.round(34 * fs);           // larger type on a wide (computer) plot
+    const fs = cv.closest("#bfbDemoDlg") && matchMedia("(min-width: 1000px)").matches ? 2 : W >= 600 ? 1.4 : 1, PL = Math.round(34 * fs);           // larger type on a wide (computer) plot
     const X = (t) => PL + ((t - (now - WIN)) / WIN) * (W - PL - 6), Y = (v) => 8 * fs + (1 - (v - lo) / (hi - lo)) * (H - 22 * fs);
     c.font = `${Math.round(11 * fs)}px system-ui, sans-serif`; c.fillStyle = ink; c.strokeStyle = ink; c.globalAlpha = 0.35; c.lineWidth = 1;
     for (const v of [lo + pad, (lo + hi) / 2, hi - pad]) { c.beginPath(); c.moveTo(PL, Y(v)); c.lineTo(W - 6, Y(v)); c.stroke(); }
@@ -2180,6 +2186,42 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     const fine = lag + (den < 0 ? 0.5 * (r0 - r1) / den : 0);                 // parabola through the peak
     PH_LIVE.stepTime = (fine / 30) * 1000 / 2; PH_LIVE.cadence = 60000 / PH_LIVE.stepTime;
   }
+  /* Path drawn on the video, chosen with the "Path" button: off, bar (lifts with a bar only),
+   * pelvis (mid-hips), head (nose) or centre of mass. The centre of mass is an image-plane
+   * estimate from segment midpoints weighted by typical segment masses (head 8%, trunk 50%,
+   * arms 10%, thighs 20%, shanks and feet 12%); it is a guide, not a force-plate COM. */
+  const TRAILS = ["off", "bar", "pelvis", "head", "com"];
+  const trailOk = (k) => k !== "bar" || !!(MOVES[cfg.move] && MOVES[cfg.move].bar);
+  const trailNow = () => { const k = cfg.trail ?? (MOVES[cfg.move] && MOVES[cfg.move].bar ? "bar" : "off"); return trailOk(k) ? k : "off"; };
+  function trailPt(k, img, S, bb) {
+    const P = (i) => [img[i].x * S.w, img[i].y * S.h], mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    if (k === "bar") return bb ? bb.raw : null;
+    if (k === "head") return P(0);
+    const hip = mid(P(23), P(24));
+    if (k === "pelvis") return hip;
+    const sh = mid(P(11), P(12)), knee = mid(P(25), P(26)), ank = mid(P(27), P(28)), wr = mid(P(15), P(16));
+    const parts = [[P(0), 0.08], [mid(sh, hip), 0.5], [mid(sh, wr), 0.1], [mid(hip, knee), 0.2], [mid(knee, ank), 0.12]];
+    return [parts.reduce((a, [p, m]) => a + p[0] * m, 0), parts.reduce((a, [p, m]) => a + p[1] * m, 0)];
+  }
+  function drawTrail(ctx, ts, img, S, bb) {
+    const k = trailNow();
+    if (k !== st.trailK) { st.trailK = k; barTrail.length = 0; }
+    if (k === "off") return;
+    const p = trailPt(k, img, S, bb); if (!p || !Number.isFinite(p[0])) return;
+    barTrail.push([ts, p]); while (barTrail.length && (barTrail[0][0] < ts - 3000 || barTrail[0][0] > ts)) barTrail.shift();
+    ctx.strokeStyle = "rgba(255,213,74,.9)"; ctx.lineWidth = 3; ctx.beginPath();
+    barTrail.forEach(([, q], i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]))); ctx.stroke();
+    ctx.fillStyle = "#ffd54a"; ctx.beginPath(); ctx.arc(p[0], p[1], 9, 0, 7); ctx.fill();
+  }
+  function renderTrailBtn() {
+    const k = trailNow();
+    $("bfbTrailBtn").textContent = tr("bfb_trail", { what: tr("bfb_trail_" + k) });
+  }
+  $("bfbTrailBtn").onclick = () => {
+    let i = TRAILS.indexOf(trailNow());
+    do { i = (i + 1) % TRAILS.length; } while (!trailOk(TRAILS[i]));
+    cfg.trail = TRAILS[i]; save(); renderTrailBtn();
+  };
   function frame() {
     nextFrame();
     const v = $("bfbVideo"); if (!st.lm || v.readyState < 2) return;
@@ -2256,13 +2298,9 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     if (mv.bar) {
       bb = barT.step(ts, img, S.w, S.h, mv.bar, cfg.height || 1.75, Math.max(knee(w, 0), knee(w, 1)), loadOf(cfg.move));
       bpPush(ts, bb);
-      if (bb) {   // the bar on the video: a dot, and its path over the last 3 s
-        barTrail.push([ts, bb.raw]); while (barTrail.length && barTrail[0][0] < ts - 3000) barTrail.shift();
-        ctx.strokeStyle = "rgba(255,213,74,.9)"; ctx.lineWidth = 3; ctx.beginPath();
-        barTrail.forEach(([, p], i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke();
-        ctx.fillStyle = "#ffd54a"; ctx.beginPath(); ctx.arc(bb.raw[0], bb.raw[1], 9, 0, 7); ctx.fill();
-      } else $("bfbCamNote").textContent = tr("bfb_barScale");
+      if (!bb) $("bfbCamNote").textContent = tr("bfb_barScale");
     }
+    drawTrail(ctx, ts, img, S, bb);
     EXT.t = ts / 1000;                      // arm moments use the movement's accelerations
     const val = (k) => METRICS[k].f(w, img, head, ld, bb) - ((cfg.zero && cfg.zero[k]) || 0);
     const o = recordFrame(ts, val, mv, w) || {};
