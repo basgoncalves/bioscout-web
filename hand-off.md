@@ -87,3 +87,4 @@ git push origin main
   - Section 2 is renamed "2. Source". Its buttons now read "Camera" and "Accelerometer", the latter with an (i) (`bfb_accTip`).
   - Clicking the lamps in the picture's corner (`.bfbDots`) opens Settings at the thresholds.
   - Not checked in a browser yet.
+- 254: Two new per-shot jump-shot metrics, `shotRelAng` (release angle) and `shotRelSpd` (release speed, m/s). Both are taken from the shooting wrist's path in the picture, at the fastest rising speed in the 350 ms before the hand's highest point. They are scaled to metres by height (hip-to-ankle = 0.49 × H) and corrected for the video aspect ratio (`makeDetectors(emit, scale)`). They are hand estimates and need a side-on view. Not yet tested on a real shot clip or against a radar or ball-tracking reference.

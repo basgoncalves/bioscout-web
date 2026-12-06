@@ -208,6 +208,9 @@ export const METRICS = {
   shotKnee:  { label: "bfb_m_shotKnee",  unit: DEG, ev: true },
   shotTrunk: { label: "bfb_m_shotTrunk", unit: DEG, ev: true },
   shotJump:  { label: "bfb_m_shotJump",  unit: "cm", ev: true, max: 80 },
+  // release estimates from the shooting hand's path in the picture (side-on view, scaled by height)
+  shotRelAng:{ label: "bfb_m_shotRelAng", unit: DEG, ev: true, max: 90 },
+  shotRelSpd:{ label: "bfb_m_shotRelSpd", unit: "m/s", ev: true, max: 12 },
 };
 
 for (const [k, lab] of [["hipJCF"], ["kneeJCF"], ["ankleJCF"], ["quadsF"], ["glutesF"], ["hamsF"], ["calvesF"]]) {
@@ -252,7 +255,7 @@ export const MOVES = {
   cmj:    { label: "bfb_mv_cmj",    metrics: ["jumpHeight", "flightTime", "cmKnee", "cmHip", "cmAnkle", "landKnee", "kneeFlex", "hipFlex", "ankleDF", "trunkLean", "kneeJCF", "hipJCF", "ankleJCF", "quadsF", "glutesF", "hamsF", "calvesF"], def: "kneeFlex", thr: 90, dir: "above" },
   run:    { label: "bfb_mv_run",    metrics: ["kneeFlex", "hipFlex", "ankleDF", "trunkLean", "runCadence", "runImpact", "runStepTime", "kneeJCF", "hipJCF", "ankleJCF", "quadsF", "glutesF", "hamsF", "calvesF"], def: "kneeFlex", thr: 90, dir: "above" },
   walk:   { label: "bfb_mv_walk",   metrics: ["kneeFlex", "hipFlex", "ankleDF", "trunkLean", "runCadence", "runImpact", "runStepTime", "kneeJCF", "hipJCF", "ankleJCF", "quadsF", "glutesF", "hamsF", "calvesF"], def: "kneeFlex", thr: 60, dir: "above" },
-  shot:   { label: "bfb_mv_shot",   metrics: ["shotElbow", "shotShoulder", "shotKnee", "shotTrunk", "shotJump", "elbowFlex", "shAbd", "kneeFlex", "trunkLean"], def: "elbowFlex", thr: 20, dir: "below" },
+  shot:   { label: "bfb_mv_shot",   metrics: ["shotElbow", "shotShoulder", "shotKnee", "shotTrunk", "shotJump", "shotRelAng", "shotRelSpd", "elbowFlex", "shAbd", "kneeFlex", "trunkLean"], def: "elbowFlex", thr: 20, dir: "below" },
   kick:   { label: "bfb_mv_kick",   metrics: ["hipFlex", "kneeFlex", "trunkLean", "ankleDF", "kneeJCF", "hipJCF", "ankleJCF", "quadsF", "glutesF", "hamsF", "calvesF"], def: "hipFlex", thr: 60, dir: "above" },
   padel:  { label: "bfb_mv_padel", metrics: ["shAbd", "elbowFlex", "trunkLean", "kneeFlex", "hipFlex"], def: "shAbd", thr: 90, dir: "above" },
   tennis: { label: "bfb_mv_tennis", metrics: ["shAbd", "elbowFlex", "trunkLean", "kneeFlex", "hipFlex"], def: "shAbd", thr: 90, dir: "above" },
@@ -376,7 +379,9 @@ export const regionsOfMove = (mv) => REGIONS.filter((r) => (REGION_MOVES[r] || [
  * h = g t^2 / 8 -- the same flight-time estimate the recorder's jump table
  * uses, and with the same caveat: it overestimates if the knees tuck.
  * Shot release = shooting wrist at its highest while above the nose. */
-export function makeDetectors(emit) {
+/* scale() -> { height (m), aspect (video width / height) }: turns the picture's normalised
+ * coordinates into metres. The hip-to-ankle height is taken as 0.49 x body height. */
+export function makeDetectors(emit, scale = () => ({ height: 1.75, aspect: 16 / 9 })) {
   const buf = [];                       // {ts, knee, hip, ank}
   const jumps = [];                     // finished jumps {t0, t1, h}
   const pend = [];                      // {at, fn} finalisers due later
@@ -385,7 +390,7 @@ export function makeDetectors(emit) {
   const peak = (k, a, b) => buf.reduce((m, f) => (f.ts >= a && f.ts <= b && f[k] > m ? f[k] : m), -Infinity);
   return function step(ts, img, w) {
     const kn = avg(knee(w, 0), knee(w, 1)), hp = avg(hipF(w, 0), hipF(w, 1)), ak = avg(ankD(w, 0), ankD(w, 1));
-    buf.push({ ts, knee: kn, hip: hp, ank: ak });
+    buf.push({ ts, knee: kn, hip: hp, ank: ak, hx: [img[15].x, img[16].x], hy: [img[15].y, img[16].y] });
     while (buf.length && buf[0].ts < ts - 4000) buf.shift();
     const ay = (img[27].y + img[28].y) / 2, hy = (img[23].y + img[24].y) / 2;
     // ---- jump ----
@@ -420,12 +425,26 @@ export function makeDetectors(emit) {
     }
     if (best && (wy > best.y + 0.08 * Lg || wy > img[0].y)) {
       const r = best; best = null; lastShot = r.ts;
+      /* Release speed and angle: the fastest the shooting hand moved in the 350 ms up to its highest
+       * point (the ball leaves the hand while it is still rising), over ~70 ms differences. */
+      { const sc = scale(), k = Number.isFinite(Lg) && Lg > 0 ? (0.49 * (sc.height || 1.75)) / Lg : NaN;
+        const fr = buf.filter((f) => f.ts >= r.ts - 350 && f.ts <= r.ts);
+        let bs = null;
+        for (let i = 0; i < fr.length; i++) {
+          const j = fr.findIndex((f) => f.ts >= fr[i].ts + 70); if (j < 0) break;
+          const dt = (fr[j].ts - fr[i].ts) / 1000;
+          const vx = (fr[j].hx[s] - fr[i].hx[s]) * (sc.aspect || 16 / 9) * k / dt, vy = -(fr[j].hy[s] - fr[i].hy[s]) * k / dt;
+          const sp = Math.hypot(vx, vy);
+          if (vy > 0 && Number.isFinite(sp) && (!bs || sp > bs.sp)) bs = { sp, ang: Math.atan2(vy, Math.abs(vx)) * 180 / Math.PI };
+        }
+        r.relSpd = bs ? bs.sp : NaN; r.relAng = bs ? bs.ang : NaN; }
       pend.push({ at: r.ts + 700, fn: () => {
         const j = jumps.filter((x) => x.t0 > r.ts - 1000 && x.t0 < r.ts + 300).pop();
         const dip = peak("knee", r.ts - 1500, r.ts);
         if (!j && !(dip > 20)) return;      // a shot has a leg drive: a dip or a jump, not just a raised hand
         emit({ shotElbow: r.elb, shotShoulder: r.sh, shotTrunk: r.tr,
-               shotKnee: peak("knee", r.ts - 1500, r.ts), shotJump: j ? j.h : 0 });
+               shotKnee: peak("knee", r.ts - 1500, r.ts), shotJump: j ? j.h : 0,
+               shotRelAng: r.relAng, shotRelSpd: r.relSpd });
       } });
     }
     for (let i = pend.length - 1; i >= 0; i--) if (ts >= pend[i].at) { pend[i].fn(); pend.splice(i, 1); }
@@ -2088,6 +2107,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     c.textAlign = "left";
   }
   /* An event (one jump / one shot) arrived: show it, log it, flash the lamp. */
+  const detScale = () => { const v = $("bfbVideo"); return { height: cfg.height || 1.75, aspect: v && v.videoWidth && v.videoHeight ? v.videoWidth / v.videoHeight : 16 / 9 }; };
   const detect = makeDetectors((vals) => {
     recordEvent(vals);
     const m = METRICS[cfg.metric]; if (!m.ev || !(cfg.metric in vals)) return;
@@ -2106,7 +2126,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
       clearTimeout(pulseTo);
       pulseTo = setTimeout(() => { showDots(0); if (st.active) sendLevel(0, true); }, PULSE_MS);
     }
-  });
+  }, detScale);
   /* "Scale to me": a guided capture -> personal segment lengths (bodyscale.js).
    * Bones keep the camera's direction, take the person's length, so angles
    * stay as they were and lever arms (moments) become the person's own. */
