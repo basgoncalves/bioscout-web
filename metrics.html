@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c4a48">
+<title>Metrics — BioScout Web</title>
+<link rel="icon" href="assets/icons/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+<style>
+  :root {
+    --bg:#f6f7f9; --card:#fff; --ink:#14161a; --muted:#5d626e;
+    --line:#e2e5ea; --accent:#2d706c; --warn:#b4540f; --good:#1d7a45;
+    --shadow:0 1px 3px rgba(0,0,0,.07), 0 6px 20px rgba(0,0,0,.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#111318; --card:#191c22; --ink:#eceef2; --muted:#9aa1ae;
+            --line:#2a2e37; --accent:#4fa79e; --warn:#e08a4a; --good:#4fbd7d;
+            --shadow:0 1px 3px rgba(0,0,0,.4); }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  .wrap { max-width:640px; margin:0 auto; padding:20px 14px 48px; }
+  h1 { font-size:21px; margin:0 0 2px; letter-spacing:-.01em; }
+  h2 { font-size:16px; margin:0 0 8px; }
+  .sub { color:var(--muted); font-size:13px; margin:0 0 18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px;
+          padding:14px 16px; margin-bottom:12px; box-shadow:var(--shadow); }
+  .note { color:var(--muted); font-size:13px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; margin:6px 0 4px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line);
+           vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:12.5px; }
+  tr:last-child td { border-bottom:0; }
+  code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px;
+         background:rgba(127,127,127,.14); padding:1px 5px; border-radius:5px; }
+  a { color:var(--accent); }
+  ul { margin:6px 0 0; padding-left:20px; }
+  li { margin-bottom:4px; }
+  .back { display:inline-block; margin-bottom:14px; font-size:13.5px;
+          text-decoration:none; color:var(--accent); }
+</style>
+<script data-goatcounter="https://basgoncalves.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <h1>How each metric is calculated</h1>
+  <p class="sub">BioScout Web · what every plot on the results page shows and where it comes from · <a href="./">back to the app</a> · <a href="limitations.html">limitations</a></p>
+
+  <div class="card" id="angle">
+    <h2>Joint angles</h2>
+    <p>Measured from the landmarks the pose model finds in each video frame, then fitted to the OpenSim model (inverse kinematics).
+    Flexion is positive at every joint. Ankle: dorsiflexion positive. Shoulder: upper arm from the trunk in the plane the camera sees,
+    negative behind it when filmed side-on. The <code>.mot</code> export is clipped to the model's joint ranges.</p>
+    <p class="note">Hip, knee and ankle flexion are sagittal angles: they are only valid filmed from the side. Filmed from the front
+    or back, the ankle cannot be measured and is left out of the export rather than written as zero.</p>
+  </div>
+
+  <div class="card" id="vel">
+    <h2>Joint angular velocity</h2>
+    <p>The rate of change of the angle, differentiated from the filtered angle curve. Positive while the joint bends,
+    negative while it straightens. Its time resolution is set by the frame rate (30 fps: about 33 ms).</p>
+  </div>
+
+  <div class="card" id="moment">
+    <h2>Joint moments</h2>
+    <p>Inverse dynamics on the scaled model: the measured motion, the segment masses and inertias scaled to your height and
+    body mass, and the ground reaction force (below). Reported in N·m; the app also shows them per kg of body mass where useful.</p>
+    <p class="note">Any load you add (bar, dumbbells) enters only if you enter it; the camera cannot see it.</p>
+  </div>
+
+  <div class="card" id="power">
+    <h2>Joint power</h2>
+    <p>Moment × angular velocity. Positive: the muscles shorten and do work (concentric). Negative: they lengthen under load
+    and absorb it (eccentric).</p>
+  </div>
+
+  <div class="card" id="grf">
+    <h2>Ground reaction force</h2>
+    <p>Estimated from the acceleration of the whole-body centre of mass (Newton's second law: F = m·(a + g)), split between the
+    feet by which foot is on the ground. It is the app's own estimate, not a force-plate measurement.</p>
+  </div>
+
+  <div class="card" id="muscle">
+    <h2>Muscle forces</h2>
+    <p>Predicted by a neural-network surrogate of OpenSim static optimisation from the joint angles and their derivatives.
+    The model's own within-trial R² is shown in the (i) next to "Muscle and joint forces". The force-time integral (N·s) is
+    ∫|F|dt over the rep — not work, which would need fibre velocities.</p>
+  </div>
+
+  <div class="card" id="jrf">
+    <h2>Joint contact forces</h2>
+    <p>The force between the joint surfaces: the sum of the muscle forces crossing the joint and the inter-segmental force, from the
+    same surrogate. Reported in body weights (× BW). Reference columns are values from other studies, not measurements of you.</p>
+  </div>
+
+  <div class="card" id="contrib">
+    <h2>Muscle contributions to contact force</h2>
+    <p>How much of a joint's contact force each muscle group adds, from that muscle's force and its line of action at the joint.</p>
+  </div>
+
+  <div class="card" id="contribmom">
+    <h2>Muscle contributions to joint moment</h2>
+    <p>Each muscle's force × its moment arm about the joint, from the model's moment-arm tables. Summed, they approach the
+    inverse-dynamics moment.</p>
+  </div>
+
+  <p class="note">For what can make any of these wrong, see <a href="limitations.html">Limitations</a>.</p>
+</div>
+</body>
+</html>

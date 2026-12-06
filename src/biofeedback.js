@@ -267,6 +267,9 @@ export const MOVES = {
   row:    { label: "bfb_mv_row", wt: true, metrics: ["elbowFlex", "elbMom", "shMom", "trunkLean", "hipFlex"], def: "elbowFlex", thr: 90, dir: "above" },
   raise:  { label: "bfb_mv_raise", wt: true, metrics: ["shAbd", "shMom", "elbMom"], def: "shAbd", thr: 90, dir: "above" },
   bridge: { label: "bfb_mv_bridge", wt: true, metrics: ["hipFlex", "kneeFlex", "kneeJCF", "hipJCF", "ankleJCF", "quadsF", "glutesF", "hamsF", "calvesF"], def: "hipFlex", thr: 15, dir: "below" },
+  /* Glute kick back (Bas, 2026-12-06): on all fours or standing, the working hip goes from flexed
+   * to extended; a rep is the hip passing 10° of flexion on its way back. */
+  kickback: { label: "bfb_mv_kickback", wt: true, metrics: ["hipFlex", "kneeFlex", "trunkLean", "glutesF", "hamsF", "hipJCF", "kneeJCF", "quadsF", "calvesF"], def: "hipFlex", thr: 10, dir: "below" },
   plank:  { label: "bfb_mv_plank",  metrics: ["hipFlex", "neckFlex"], def: "hipFlex", thr: 15, dir: "above" },
   heelraise:{ label: "bfb_mv_heelraise", wt: true, metrics: ["ankleDF", "kneeFlex", "kneeJCF", "hipJCF", "ankleJCF", "quadsF", "glutesF", "hamsF", "calvesF"], def: "ankleDF", thr: -15, dir: "below" },
   neck:   { label: "bfb_mv_neck",   metrics: ["neckFlex", "headNod", "neckTilt", "headTurn", "trunkLean"], def: "neckFlex", thr: 20, dir: "above" },
@@ -317,7 +320,16 @@ export function makeBarTracker() {
       if (ay > ny && kneeFlexDeg < 35) tall = Math.max(tall, ay - ny);
       const scale = Number.isFinite(pxPerM) ? pxPerM : tall > 0 ? tall / (0.89 * heightM) : NaN;
       if (!Number.isFinite(scale)) return null;
-      const pt = where === "hands" ? [(img[15].x + img[16].x) / 2 * W, (img[15].y + img[16].y) / 2 * H]
+      /* The bar sits in the grip, across the palm below the knuckle line, not at the wrist
+       * (Bas, 2026-12-06). Each hand: 30% wrist, 70% mid-knuckles (index + pinky landmarks);
+       * the wrist alone where the hand points are missing or unsure. */
+      const grip = (w, p, i) => {
+        const a = img[w], b = img[p], c = img[i];
+        const ok = b && c && (b.visibility ?? 1) > 0.3 && (c.visibility ?? 1) > 0.3;
+        return ok ? [0.3 * a.x + 0.35 * (b.x + c.x), 0.3 * a.y + 0.35 * (b.y + c.y)] : [a.x, a.y];
+      };
+      const gl = grip(15, 17, 19), gr = grip(16, 18, 20);
+      const pt = where === "hands" ? [(gl[0] + gr[0]) / 2 * W, (gl[1] + gr[1]) / 2 * H]
                                    : [(img[11].x + img[12].x) / 2 * W, (img[11].y + img[12].y) / 2 * H];
       const midX = (ank[0][0] + ank[1][0] + toe[0][0] + toe[1][0]) / 4;
       const fwd = Math.sign((toe[0][0] + toe[1][0]) - (ank[0][0] + ank[1][0])) || 1;   // which way the feet point
@@ -351,9 +363,9 @@ export const REGION_MOVES = {
   biceps: ["curl", "pullup", "row"],
   triceps: ["pushup", "dip", "ohpress", "shot"],
   core: ["plank", "deadlift", "bridge", "hinge", "padel", "tennis", "kick"],
-  glutes: ["stand", "squat", "deadlift", "snatch", "clean", "slsquat", "sj", "cmj", "run", "walk", "shot", "kick", "lunge", "bridge", "hinge"],
+  glutes: ["stand", "squat", "deadlift", "snatch", "clean", "slsquat", "sj", "cmj", "run", "walk", "shot", "kick", "lunge", "bridge", "kickback", "hinge"],
   quads: ["stand", "squat", "snatch", "clean", "slsquat", "sj", "cmj", "run", "walk", "shot", "kick", "lunge"],
-  hamstrings: ["stand", "deadlift", "snatch", "clean", "hinge", "bridge", "cmj", "sj", "run", "walk", "kick"],
+  hamstrings: ["stand", "deadlift", "snatch", "clean", "hinge", "bridge", "kickback", "cmj", "sj", "run", "walk", "kick"],
   calves: ["stand", "heelraise", "sj", "cmj", "run", "walk", "shot"],
 };
 export const regionsOfMove = (mv) => REGIONS.filter((r) => (REGION_MOVES[r] || []).includes(mv));

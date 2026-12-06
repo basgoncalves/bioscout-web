@@ -933,6 +933,7 @@ try {
   .bfbPlot.rings { height:150px; }
   /* Rep report window: dark unless switched to light; video left, the rep's plots right. */
   .hasTip { display:flex; align-items:center; gap:8px; }
+.metricsLink { font-size:13px; font-weight:400; margin-left:4px; }
 details.iTip { display:inline-block; position:relative; font-size:13px; font-weight:400; }
 details.iTip > summary { list-style:none; cursor:pointer; width:20px; height:20px; border-radius:50%;
   border:1.5px solid var(--muted); color:var(--muted); font:italic 700 12px/17px Georgia, serif; text-align:center; }
@@ -2573,8 +2574,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V2";
-window.BUILD = 240;
-window.BUILD_AT = "2026-12-06 09:55";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 243;
+window.BUILD_AT = "2026-12-06 10:10";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -11560,11 +11561,9 @@ function metricPlot(rep, res, metric) {
   const body = series.length
     ? curveChart(rep, res.activity, series, bands, { unit: meta.unit, zero: meta.zero })
     : `<p class="note">${tr("jmNoneTicked")}</p>`;
-  const tipHtml = (meta.note ? `<p class="note">${tr(meta.note)}</p>` : "") + viewNote(res);
-  return `<h2 class="hasTip">${tr(meta.title)}${infoTip(tipHtml)}</h2>
+  return `<h2 class="hasTip">${tr(meta.title)}<a class="metricsLink" href="metrics.html#${mkey}" target="_blank" rel="noopener">${tr("metricsLink")}</a></h2>
     <div class="jmpick" role="group" aria-label="${tr(meta.title)}">${ticks}</div>
     ${body}
-    ${peaks.length ? `<p class="jmpeaks">${peaks.join(" · ")}</p>` : ""}
     ${extra}
     ${refs ? refNote(refCond) : ""}
     ${mkey === "moment" ? momentNotes(rep, res) : ""}
@@ -12755,8 +12754,7 @@ function qualitySummary(c) {
   if (!c || !(c.clean + c.acceptable + c.poor)) return "";
   return `<p class="qsum">${["clean", "acceptable", "poor"].map((g) =>
       `<span style="white-space:nowrap"><i class="qdot q-${g}" style="margin:0 5px 0 0"></i>${
-        c[g]} ${tr(Q_GRADE[g])}</span>`).join(" &nbsp;·&nbsp; ")}</p>
-    <p class="note" style="margin-top:2px">${tr("qExplain")}</p>`;
+        c[g]} ${tr(Q_GRADE[g])}</span>`).join(" &nbsp;·&nbsp; ")}</p>`;
 }
 
 /* ---- taking a rep out ----------------------------------------------------
@@ -13394,8 +13392,20 @@ function render(res, fps) {
          <td>${ms("elbow_flex_max_deg", 0)}°</td><td>${ms("arm_flex_range_deg", 0)}°</td>
          <td>${ms("pelvis_travel_m")}</td></tr>`);
 
+  /* Everything that explains the table sits behind an (i) on the title (Bas, 2026-12-06). */
+  const trialNotes = [
+    qCounts && (qCounts.clean + qCounts.acceptable + qCounts.poor) ? `<p class="note">${tr("qExplain")}</p>` : "",
+    camFixNote(res),
+    res.sidesMeasured === false && ACTIVITIES[res.activity]?.columns?.some((c) => /_l$/.test(c))
+      ? `<p class="note">${tr("sidesMirroredNote")}</p>`
+      : res.sidesMeasured ? `<p class="note">${tr("sidesMeasuredNote")}</p>` : "",
+    suspect.length ? `<p class="note banner">${tr("heightsDisagree", { n: suspect.length, total: n })}</p>` : "",
+    mismatched.length ? `<p class="note banner">${tr(res.activity === "sj" ? "hadCountermovement" : "noCountermovement",
+      { n: mismatched.length, total: n })}</p>` : "",
+    viewNote(res),
+  ].join("");
   el.innerHTML = `
-    <h1 style="font-size:19px;margin-bottom:2px">${n} × ${tr(res.activity)}</h1>
+    <h1 class="hasTip" style="font-size:19px;margin-bottom:2px">${n} × ${tr(res.activity)}${infoTip(trialNotes)}</h1>
     <p class="sub" style="margin-bottom:12px">${fps.toFixed(0)} fps ·
       ${(res.coverage * 100).toFixed(0)}% ${tr("trackedWord")} ·
       ${res.pxPerM.toFixed(0)} px/m ·
@@ -13413,15 +13423,6 @@ function render(res, fps) {
     ${isStroke ? strokePanel(res) : ""}
     ${isFoot ? kickPanel(res) : ""}
     ${runPanel}
-    ${camFixNote(res)}
-    ${res.sidesMeasured === false && ACTIVITIES[res.activity]?.columns?.some((c) => /_l$/.test(c))
-      ? `<p class="note">${tr("sidesMirroredNote")}</p>`
-      : res.sidesMeasured ? `<p class="note">${tr("sidesMeasuredNote")}</p>` : ""}
-    ${suspect.length ? `<p class="note banner">${
-      tr("heightsDisagree", { n: suspect.length, total: n })}</p>` : ""}
-    ${mismatched.length ? `<p class="note banner">${
-      tr(res.activity === "sj" ? "hadCountermovement" : "noCountermovement",
-        { n: mismatched.length, total: n })}</p>` : ""}
     <div class="tabs" id="repTabs" style="margin-top:14px"></div>
     <!-- Order, as the athlete reads it (Bas, 2026-09-19): the reps, then where
          the load pointed (polar dials), then one time-varying plot they choose
