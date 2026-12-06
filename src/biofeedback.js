@@ -2709,6 +2709,11 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     let pick = (cfg.quick || {})[move];
     if (!pick || pick.startsWith("m:")) pick = opts.some((o) => o[0] === "m:" + cfg.metric) ? "m:" + cfg.metric : pick;
     if (!opts.some((o) => o[0] === pick)) pick = (opts.find((o) => o[0] === "m:" + cfg.metric.replace(/[LR]$/, "")) || opts.find((o) => o[0].startsWith("m:")) || opts[0] || [""])[0];
+    /* The bar metrics are kept per rep under their own names (peak power, peak speed, range,
+     * drift), so a bar metric picked in the menu reads the rep value (Bas, 2026-12-06). */
+    const BAR_REP = { barPow: "barPpk", barVel: "barVpk", barY: "barRange", barX: "barDrift" };
+    const menuPick = pick;
+    if (pick.startsWith("m:") && BAR_REP[pick.slice(2)] && REPCOLS[BAR_REP[pick.slice(2)]]) pick = "r:" + BAR_REP[pick.slice(2)];
     const val = (r) => {
       if (pick === "dur") return r.dur != null ? r.dur.toFixed(1) + " s" : "–";
       const k = pick.slice(2);
@@ -2729,7 +2734,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
         <td style="width:1%"><button type="button" class="ghost qdel" data-qdel="${i}" data-move="${esc(move)}"
           aria-label="${esc(tr("bfb_repDelete"))}" title="${esc(tr("bfb_repDelete"))}">&times;</button></td></tr>`).join("");
     host.innerHTML = `<div class="qh"><span>${esc(tr(MOVES[move].label))}</span><b>${rows.length}</b></div>
-      <select aria-label="${esc(tr("bfb_quickCol"))}">${opts.map(([v, l]) => `<option value="${v}"${v === pick ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>
+      <select aria-label="${esc(tr("bfb_quickCol"))}">${opts.map(([v, l]) => `<option value="${v}"${v === menuPick ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>
       <div class="qs"><table><tbody>${body}</tbody></table></div>
       ${rows.length > QUICK_N ? `<p class="note">${esc(tr("bfb_quickMore", { n: rows.length - QUICK_N }))}</p>` : ""}
       <button type="button" class="ghost" id="bfbQuickClear" data-move="${esc(move)}">${esc(tr("bfb_clearReps"))}</button>`;
