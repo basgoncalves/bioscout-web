@@ -1921,6 +1921,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
   /* Ring view: one ring per threshold that is on, filling as the value moves toward it and turning
    * the lamp colour once it is passed; with no threshold, one ring up to the metric's range.
    * The big number is the current value (the side further from rest for left/right metrics). */
+  const ringBest = {};
   function drawRings(cv, c, W, H) {
     const css = getComputedStyle(document.documentElement);
     const ink = css.getPropertyValue("--ink").trim() || "#eee", mut = css.getPropertyValue("--muted").trim() || "#999";
@@ -1935,21 +1936,27 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     c.fillText(big, 14, by);
     if (METRICS[cfg.metric].unit === "W" && !(loadOf(cfg.move) > 0)) { c.font = "13px system-ui, sans-serif"; c.fillStyle = mut; c.fillText(tr("bfb_barKgNeed"), 14, by + 22); }
     if (unit() !== DEG) { c.font = "600 15px system-ui, sans-serif"; c.fillStyle = mut; c.fillText(unit(), 22 + bw, by); }
+    /* No threshold on: one ring to the best value of this session for this movement and metric
+     * (the largest, or the smallest for "below"). Empty until there is one; a new best fills it. */
+    const bk = cfg.move + "/" + cfg.metric;
+    if (Number.isFinite(v) && (cfg.dir === "below" ? v > 0 : v > 0)) {
+      const b0 = ringBest[bk]; if (!Number.isFinite(b0) || (cfg.dir === "below" ? v < b0 : v > b0)) ringBest[bk] = v;
+    }
     let T = thrs().map((t, i) => [t, i]).filter(([t]) => Number.isFinite(t));
-    if (!T.length) T = [[METRICS[cfg.metric].max || 100, -1]];
+    if (!T.length) T = [[ringBest[bk] ?? NaN, -1]];
     const top = 22 + Math.min(64, H * 0.24) + 26, n = T.length, gap = 18;
     const R = Math.max(18, Math.min((W - 28 - gap * (n - 1)) / n / 2, (H - top - 30) / 2));
     const y = top + R, x0 = W / 2 - (n * 2 * R + (n - 1) * gap) / 2 + R;
     T.forEach(([t, i], k) => {
       const x = x0 + k * (2 * R + gap);
-      const frac = Number.isFinite(v) && t ? Math.max(0, Math.min(1, cfg.dir === "below" ? t / Math.max(v, 1e-6) : v / t)) : 0;
+      const frac = Number.isFinite(v) && Number.isFinite(t) && t ? Math.max(0, Math.min(1, cfg.dir === "below" ? t / Math.max(v, 1e-6) : v / t)) : 0;
       const hit = frac >= 1, lw = Math.max(6, R * 0.17);
       c.lineWidth = lw; c.lineCap = "round"; c.strokeStyle = trk; c.beginPath(); c.arc(x, y, R - lw / 2, 0, 7); c.stroke();
       c.strokeStyle = hit && i >= 0 ? LVCOL[i] : acc; c.beginPath(); c.arc(x, y, R - lw / 2, -Math.PI / 2, -Math.PI / 2 + frac * 2 * Math.PI); c.stroke();
       c.fillStyle = ink; c.textAlign = "center"; c.font = `700 ${Math.max(12, R * 0.42)}px system-ui, sans-serif`;
-      c.fillText(t.toFixed(d) + (unit() === DEG ? "°" : ""), x, y + R * 0.15);
+      c.fillText(Number.isFinite(t) ? t.toFixed(d) + (unit() === DEG ? "°" : "") : "–", x, y + R * 0.15);
       c.font = "12px system-ui, sans-serif"; c.fillStyle = mut;
-      c.fillText(i >= 0 ? tr("bfb_ringLamp", { n: i + 1 }) : tr("bfb_ringMax"), x, y + R + 18);
+      c.fillText(i >= 0 ? tr("bfb_ringLamp", { n: i + 1 }) : tr("bfb_ringBest"), x, y + R + 18);
     });
     c.textAlign = "left";
   }
@@ -2658,6 +2665,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
        * jumps whose rows live there -- otherwise they reappear on the next
        * render. jumpMove() is what decides where a jump's row goes. */
       if (move === cfg.move) bpReset();
+      for (const k of Object.keys(ringBest)) if (k.startsWith(move + "/")) delete ringBest[k];
       const mine = rec.jumps.filter((j) => jumpMove(j) === move);
       for (const j of mine) jumpRowOut(j);
       rec.jumps = rec.jumps.filter((j) => !mine.includes(j));
@@ -2716,6 +2724,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     if (st.stream) stopCam();
     stopPhone();
     rec.t0 = null; rec.samples = []; rec.rows = {}; rec.cyc = null; rec.acc = []; rec.steps = []; rec.jumps = []; renderJumps(); bpReset();
+    for (const k of Object.keys(ringBest)) delete ringBest[k];
     cfg.src = null; save();
     for (const id of ["bfbCamNote", "bfbSaveNote", "bfbPhCalNote"]) if ($(id)) $(id).textContent = "";
     if ($("bfbValue")) $("bfbValue").textContent = "–";
