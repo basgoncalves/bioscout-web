@@ -1692,7 +1692,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     const css = getComputedStyle(document.documentElement), ink = css.getPropertyValue("--muted").trim() || "#999", acc = css.getPropertyValue("--accent").trim() || "#4fb3a0";
     const cur = bp.cur.map((p) => [p[1], p[2]]), all = [...bp.reps.flat(), ...cur];
     $("bfbPathN").textContent = bp.reps.length ? tr("bfb_pathReps", { n: bp.reps.length }) : "";
-    c.font = "11px system-ui, sans-serif"; c.fillStyle = ink;
+    c.font = `${W >= 500 ? 15 : 11}px system-ui, sans-serif`; c.fillStyle = ink;
     if (!all.length) { c.textAlign = "center"; c.fillText(tr("bfb_pathWait"), W / 2, H / 2); c.textAlign = "left"; return; }
     let x0 = Math.min(-15, ...all.map((p) => p[0])), x1 = Math.max(15, ...all.map((p) => p[0]));
     let y0 = Math.min(...all.map((p) => p[1])), y1 = Math.max(...all.map((p) => p[1]));
@@ -1861,17 +1861,31 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
            title="${esc(tr("bfb_plotRemove"))}">${esc(short(k))} &times;</button>`).join("")}</div>`;
   }
   /* ---------- reference band and ring view ----------
-   * LIT: peak range per movement and metric, only where a published (or lab) curve with a spread
-   * exists. Taken from the Python bioscout's literature_curves.csv and data/norms.json:
-   *  - walking knee contact force: Richards 2018, peak of the mean -1 SD .. +1 SD curves;
-   *  - running hip contact force: Giarmatzis 2015, peak of the mean curve from 6 to 12 km/h;
-   *  - squat joint angles: one lab athlete (Athlete03, GPK model), peak of the lower .. upper curves,
-   *    bodyweight or 35 kg depending on the load set here. Not literature: labelled "lab reference".
+   * LIT: peak range per movement and metric. Contact and muscle forces come from review 3b
+   * (_private/review/3b_..., forces.json): for each, the healthy / baseline condition of every study
+   * that reports a mean and SD in body weights, pooled as an n-weighted mean with a pooled SD that
+   * includes the spread between studies; the band is mean ± 1 SD. All are model estimates except the
+   * implant data for walking hip force. Squat angles are one lab athlete (GPK), labelled as such.
+   * `load` picks a band by the bar load relative to body mass: "bw" below 20 kg, "heavy" from
+   * 0.75 × body mass up; in between there is no published band and none is shown.
    * Each counted rep's peak is compared with the range: green inside, red outside. */
   const LIT = {
-    walk: { kneeJCF: { lo: 1.92, hi: 2.48, src: "Richards 2018 · normal walking · peak ±1 SD" } },
-    run: { hipJCF: { lo: 6.42, hi: 8.98, src: "Giarmatzis 2015 · running 6–12 km/h · peak" } },
+    walk: {
+      kneeJCF: { lo: 1.92, hi: 2.48, src: "Richards 2018 · normal walking · peak ±1 SD" },
+      hipJCF: { lo: 2.38, hi: 3.0, src: "Implant data, Bergmann 2001 and 2016, and Altai 2024 · walking · range of peaks" },
+    },
+    run: {
+      hipJCF: { lo: 6.75, hi: 10.07, src: "5 studies, n = 111 (Altai 2024, Thomas 2020, Mei 2019, Rubio 2023) · peak ±1 SD" },
+      kneeJCF: { lo: 8.99, hi: 12.3, src: "6 studies, n = 141 (Altai 2024, Thomas 2020, Willy 2016, Mei 2019, Rubio 2023) · peak ±1 SD" },
+      ankleJCF: { lo: 8.24, hi: 13.19, src: "5 studies, n = 111 (Altai 2024, Thomas 2020, Mei 2019, Rubio 2023) · peak ±1 SD" },
+      quadsF: { lo: 6.68, hi: 9.41, src: "Jacobson 2022, n = 45 · quadriceps peak ±1 SD" },
+      calvesF: { lo: 4.1, hi: 6.58, src: "Kulmala 2013, Quan 2026, n = 54 · Achilles tendon force peak ±1 SD" },
+    },
     squat: {
+      kneeJCF: { bw: [2.21, 2.99, "Glitsch 2022, n = 13 · bodyweight deep squat · peak ±1 SD"],
+                 heavy: [16.4, 22.6, "Purzel 2025, n = 29 · back squat at 70% 1RM · peak ±1 SD"] },
+      hipJCF: { heavy: [10.62, 16.78, "Purzel 2025, n = 29 · back squat at 70% 1RM · peak ±1 SD"] },
+      ankleJCF: { heavy: [8.52, 12.36, "Purzel 2025, n = 29 · back squat at 70% 1RM · peak ±1 SD"] },
       kneeFlex: { lo: 129.3, hi: 132.4, lo35: 120.2, hi35: 131.6, src: "Lab reference (1 athlete, GPK) · squat · peak", lab: true },
       hipFlex: { lo: 90.3, hi: 97.2, lo35: 93.5, hi35: 100.5, src: "Lab reference (1 athlete, GPK) · squat · peak", lab: true },
       ankleDF: { lo: 29.3, hi: 37.2, lo35: 28.8, hi35: 31.9, src: "Lab reference (1 athlete, GPK) · squat · peak", lab: true },
@@ -1879,7 +1893,12 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
   };
   function litOf(move = cfg.move, key = cfg.metric) {
     const r = LIT[move] && LIT[move][key]; if (!r) return null;
-    const heavy = loadOf(move) >= 20 && Number.isFinite(r.lo35);
+    const kg = loadOf(move), body = cfg.mass || 75;
+    if (r.bw || r.heavy) {
+      const b = kg < 20 ? r.bw : kg >= 0.75 * body ? r.heavy : null;
+      return b ? { lo: b[0], hi: b[1], src: b[2] } : null;
+    }
+    const heavy = kg >= 20 && Number.isFinite(r.lo35);
     return { lo: heavy ? r.lo35 : r.lo, hi: heavy ? r.hi35 : r.hi, src: r.src + (heavy ? " · 35 kg" : r.lo35 ? " · bodyweight" : ""), lab: !!r.lab };
   }
   const litList = () => Object.entries(LIT).flatMap(([mv, ks]) => Object.keys(ks).map((k) => tr(MOVES[mv].label) + " · " + short(k))).join(", ");
@@ -1900,7 +1919,9 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     /* Always offered, so it can be found; greyed out, with the reason, where no band exists. */
     $("bfbLitOpt").classList.remove("hidden"); $("bfbLitOn").checked = !!cfg.litOn && !!r; $("bfbLitOn").disabled = !r;
     $("bfbLitOpt").classList.toggle("off", !r);
-    $("bfbLitNone").textContent = r ? "" : tr("bfb_litNone", { list: litList() });
+    const raw = LIT[cfg.move] && LIT[cfg.move][cfg.metric];
+    $("bfbLitNone").textContent = r ? "" : raw ? tr("bfb_litLoad", { bw: raw.bw ? tr("bfb_litLoadBw") : "", heavy: raw.heavy ? Math.round(0.75 * (cfg.mass || 75)) : "–" })
+      : tr("bfb_litNone", { list: litList() });
     const b = $("bfbLitBadge"); b.classList.toggle("hidden", !(r && cfg.litOn));
     if (!r || !cfg.litOn) return;
     const d = unit() === "BW" ? 1 : 0, f = (x) => x.toFixed(d);
@@ -1989,18 +2010,19 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     const pad = Math.max(unit() === "BW" ? 0.3 : 5, (hi - lo) * 0.15); lo -= pad; hi += pad;
     const css = getComputedStyle(document.documentElement);
     const ink = css.getPropertyValue("--muted").trim() || "#999", acc = css.getPropertyValue("--accent").trim() || "#4fb3a0";
-    const X = (t) => 34 + ((t - (now - WIN)) / WIN) * (W - 40), Y = (v) => 8 + (1 - (v - lo) / (hi - lo)) * (H - 22);
-    c.font = "11px system-ui, sans-serif"; c.fillStyle = ink; c.strokeStyle = ink; c.globalAlpha = 0.35; c.lineWidth = 1;
-    for (const v of [lo + pad, (lo + hi) / 2, hi - pad]) { c.beginPath(); c.moveTo(34, Y(v)); c.lineTo(W - 6, Y(v)); c.stroke(); }
+    const fs = W >= 600 ? 1.55 : 1, PL = Math.round(34 * fs);           // larger type on a wide (computer) plot
+    const X = (t) => PL + ((t - (now - WIN)) / WIN) * (W - PL - 6), Y = (v) => 8 * fs + (1 - (v - lo) / (hi - lo)) * (H - 22 * fs);
+    c.font = `${Math.round(11 * fs)}px system-ui, sans-serif`; c.fillStyle = ink; c.strokeStyle = ink; c.globalAlpha = 0.35; c.lineWidth = 1;
+    for (const v of [lo + pad, (lo + hi) / 2, hi - pad]) { c.beginPath(); c.moveTo(PL, Y(v)); c.lineTo(W - 6, Y(v)); c.stroke(); }
     c.globalAlpha = 1;
     for (const v of [lo + pad, hi - pad]) c.fillText(v.toFixed(unit() === "BW" ? 1 : 0), 2, Y(v) + 4);
-    c.fillText("-10 s", 34, H - 2); c.fillText("now", W - 28, H - 2);
+    c.fillText("-10 s", PL, H - 3); c.textAlign = "right"; c.fillText("now", W - 6, H - 3); c.textAlign = "left";
     if (LB) {                                // reference peak range: a grey band across the plot
-      c.fillStyle = "rgba(148,163,184,.22)"; c.fillRect(34, Y(LB.hi), W - 40, Math.max(2, Y(LB.lo) - Y(LB.hi)));
-      c.fillStyle = ink; c.fillText(tr("bfb_litBand"), 38, Y(LB.hi) - 3);
+      c.fillStyle = "rgba(148,163,184,.22)"; c.fillRect(PL, Y(LB.hi), W - PL - 6, Math.max(2, Y(LB.lo) - Y(LB.hi)));
+      c.fillStyle = ink; c.fillText(tr("bfb_litBand"), PL + 4, Y(LB.hi) - 3);
     }
     c.setLineDash([6, 4]); c.lineWidth = 1.5;
-    thrs().forEach((t, i) => { if (!Number.isFinite(t)) return; c.strokeStyle = LVCOL[i]; c.beginPath(); c.moveTo(34, Y(t)); c.lineTo(W - 6, Y(t)); c.stroke(); });
+    thrs().forEach((t, i) => { if (!Number.isFinite(t)) return; c.strokeStyle = LVCOL[i]; c.beginPath(); c.moveTo(PL, Y(t)); c.lineTo(W - 6, Y(t)); c.stroke(); });
     c.setLineDash([]);
     const line = (get, col, dash) => {
       c.strokeStyle = col; c.lineWidth = 2; c.setLineDash(dash || []); c.beginPath(); let pen = false;
@@ -2024,7 +2046,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
       legend.push([(same ? "" : "~") + short(k) + (sd ? " " + sd : ""), color]);
     });
     c.textAlign = "right"; let lx = W - 6;
-    for (const [txt, col] of legend.reverse()) { c.fillStyle = col; c.fillText(txt, lx, 14); lx -= c.measureText(txt).width + 10; }
+    for (const [txt, col] of legend.reverse()) { c.fillStyle = col; c.fillText(txt, lx, Math.round(14 * fs)); lx -= c.measureText(txt).width + 10; }
     c.textAlign = "left";
   }
   /* An event (one jump / one shot) arrived: show it, log it, flash the lamp. */

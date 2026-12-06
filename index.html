@@ -799,11 +799,28 @@ try {
   /* The demo pop-up sets its own size and split, whatever the page layout (phone / desktop) is:
      picture left, value bars and plot right, as soon as the window is wide enough. */
   dialog.recSetDlg.bfbDemoDlg, :root[data-layout="desktop"] dialog.recSetDlg.bfbDemoDlg { width:min(96vw,1120px); max-width:96vw; max-height:94vh; }
+  /* Computer screen: the Settings dialogs are drawn 30% larger (zoom scales every label and box). */
+  @media (min-width:1000px) {
+    dialog.recSetDlg:not(.bfbDemoDlg), :root[data-layout="desktop"] dialog.recSetDlg:not(.bfbDemoDlg) { width:min(70vw, 660px); zoom:1.3; max-height:72vh; }
+  }
   /* Computer screen: the demo fills the window, the video gets the larger share. */
   @media (min-width:1000px) {
     dialog.recSetDlg.bfbDemoDlg, :root[data-layout="desktop"] dialog.recSetDlg.bfbDemoDlg { width:min(97vw,1900px); max-width:97vw; height:94vh; max-height:94vh; }
     dialog.bfbDemoDlg #bfbLiveWrap:not(.hidden) { grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr) !important; }
-    dialog.bfbDemoDlg .bfbLive { grid-template-columns:minmax(0,1fr) 170px; }
+    /* Computer: the rep list sits under the video, wide, in larger type. */
+    dialog.bfbDemoDlg .bfbLive { grid-template-columns:minmax(0,1fr); }
+    dialog.bfbDemoDlg .bfbQuick { font-size:16px !important; padding:8px 12px; }
+    dialog.bfbDemoDlg .bfbQuick .qh b { font-size:22px; }
+    dialog.bfbDemoDlg .bfbQuick select { font-size:15px; padding:5px 8px; max-width:360px; }
+    dialog.bfbDemoDlg .bfbQuick .qs { max-height:none; columns:2; column-gap:24px; }
+    dialog.bfbDemoDlg .bfbQuick table { break-inside:auto; }
+    dialog.bfbDemoDlg .bfbQuick #bfbQuickClear { width:auto; padding:6px 14px; font-size:14px; }
+    dialog.bfbDemoDlg .bfbStage { height:min(62vh, 50vw) !important; }
+    dialog.bfbDemoDlg #bfbLiveWrap { font-size:16px; }
+    dialog.bfbDemoDlg .bfbPlot { height:260px !important; } dialog.bfbDemoDlg .bfbPlot.rings { height:340px !important; }
+    dialog.bfbDemoDlg .bfbPlotBar, dialog.bfbDemoDlg .bfbPathOpt, dialog.bfbDemoDlg .bfbBarKg { font-size:15px; }
+    dialog.bfbDemoDlg .bfbSegSm button { font-size:15px; padding:7px 16px; }
+    dialog.bfbDemoDlg .bfbLitBadge { font-size:16px; } dialog.bfbDemoDlg .bfbLitBadge small { font-size:13px; }
     dialog.bfbDemoDlg .bfbStage { aspect-ratio:auto; height:min(74vh, 56vw); }
     dialog.bfbDemoDlg .bfbQuick { font-size:13px; }
     dialog.bfbDemoDlg .bfbPlot { height:200px; } dialog.bfbDemoDlg .bfbPlot.rings { height:300px; }
@@ -2479,8 +2496,8 @@ try {
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V2";
-window.BUILD = 223;
-window.BUILD_AT = "2026-12-06 08:50";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 226;
+window.BUILD_AT = "2026-12-06 09:15";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
