@@ -26,6 +26,27 @@ const TKEY = "bioscout.terms.v5";
 export const LANGUAGES = { en: "English", pt: "Português", de: "Deutsch" };
 
 const EN = {
+  // Home: the example movements (design refresh)
+  "heroTitle": "A movement lab in your browser.",
+  "heroLead": "Film a jump, a squat or a run. BioScout estimates joint angles, moments and muscle forces on this device. Nothing is uploaded.",
+  "heroCta": "Record a movement",
+  "heroNote": "Example movements, simulated: not measurements. Drag across the strip to move through time.",
+  "heroStripTitle": "Example movement over time",
+  "heroPlay": "Play the example",
+  "heroTaskSquat": "Squat",
+  "heroTaskWalk": "Walk",
+  "heroTaskRun": "Run",
+  "heroKnee": "Knee flexion",
+  "heroGrf": "Vertical ground reaction force",
+  "heroRightLeg": "right leg",
+  "heroBw": "× body weight",
+  "heroPhase": "Phase",
+  "heroPh0": "Standing",
+  "heroPhDown": "Descent",
+  "heroPhBottom": "Bottom",
+  "heroPhUp": "Ascent",
+  "heroPhStance": "Stance",
+  "heroPhSwing": "Swing",
   an_fileFilter: "Only files matching (applies to files and folders)",
   an_noFileMatch: "No file matches {f}.",
   // Analysis (src/analysis.js)
@@ -3662,6 +3683,27 @@ const EN = {
 };
 
 const PT = {
+  // Home: the example movements (design refresh)
+  "heroTitle": "Um laboratório de movimento no seu navegador.",
+  "heroLead": "Filme um salto, um agachamento ou uma corrida. O BioScout estima ângulos articulares, momentos e forças musculares neste dispositivo. Nada é enviado.",
+  "heroCta": "Gravar um movimento",
+  "heroNote": "Movimentos de exemplo, simulados: não são medições. Arraste sobre a faixa para percorrer o tempo.",
+  "heroStripTitle": "Movimento de exemplo ao longo do tempo",
+  "heroPlay": "Reproduzir o exemplo",
+  "heroTaskSquat": "Agachamento",
+  "heroTaskWalk": "Marcha",
+  "heroTaskRun": "Corrida",
+  "heroKnee": "Flexão do joelho",
+  "heroGrf": "Força vertical de reação do solo",
+  "heroRightLeg": "perna direita",
+  "heroBw": "× peso corporal",
+  "heroPhase": "Fase",
+  "heroPh0": "Em pé",
+  "heroPhDown": "Descida",
+  "heroPhBottom": "Posição baixa",
+  "heroPhUp": "Subida",
+  "heroPhStance": "Apoio",
+  "heroPhSwing": "Balanço",
   an_fileFilter: "Só ficheiros que correspondem (ficheiros e pastas)",
   an_noFileMatch: "Nenhum ficheiro corresponde a {f}.",
   // Analysis (src/analysis.js)
@@ -7295,6 +7337,27 @@ const PT = {
 };
 
 const DE = {
+  // Home: the example movements (design refresh)
+  "heroTitle": "Ein Bewegungslabor im Browser.",
+  "heroLead": "Filmen Sie einen Sprung, eine Kniebeuge oder einen Lauf. BioScout schätzt Gelenkwinkel, Momente und Muskelkräfte auf diesem Gerät. Nichts wird hochgeladen.",
+  "heroCta": "Bewegung aufnehmen",
+  "heroNote": "Beispielbewegungen, simuliert: keine Messungen. Über den Streifen ziehen, um durch die Zeit zu gehen.",
+  "heroStripTitle": "Beispielbewegung über die Zeit",
+  "heroPlay": "Beispiel abspielen",
+  "heroTaskSquat": "Kniebeuge",
+  "heroTaskWalk": "Gehen",
+  "heroTaskRun": "Laufen",
+  "heroKnee": "Kniebeugung",
+  "heroGrf": "Vertikale Bodenreaktionskraft",
+  "heroRightLeg": "rechtes Bein",
+  "heroBw": "× Körpergewicht",
+  "heroPhase": "Phase",
+  "heroPh0": "Stand",
+  "heroPhDown": "Absenken",
+  "heroPhBottom": "Tiefpunkt",
+  "heroPhUp": "Aufrichten",
+  "heroPhStance": "Standphase",
+  "heroPhSwing": "Schwungphase",
   an_fileFilter: "Nur passende Dateien (für Dateien und Ordner)",
   an_noFileMatch: "Keine Datei passt zu {f}.",
   // Analysis (src/analysis.js)
