@@ -811,7 +811,7 @@ try {
     dialog.bfbDemoDlg .bfbLive { grid-template-columns:minmax(0,1fr); }
     dialog.bfbDemoDlg .bfbQuick { font-size:16px !important; padding:8px 12px; }
     dialog.bfbDemoDlg .bfbQuick .qh b { font-size:22px; }
-    dialog.bfbDemoDlg .bfbQuick select { font-size:15px; padding:5px 8px; max-width:360px; }
+    dialog.bfbDemoDlg .bfbQuick select { font-size:17px; padding:10px 12px; }
     dialog.bfbDemoDlg .bfbQuick .qs { max-height:none; columns:2; column-gap:24px; }
     dialog.bfbDemoDlg .bfbQuick table { break-inside:auto; }
     dialog.bfbDemoDlg .bfbQuick #bfbQuickClear { width:auto; padding:6px 14px; font-size:14px; }
@@ -1006,7 +1006,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .bfbQuick { border:1px solid var(--line, #333); border-radius:10px; padding:4px; font-size:11px; font-variant-numeric:tabular-nums; }
   .bfbQuick .qh { display:flex; justify-content:space-between; align-items:baseline; gap:4px; }
   .bfbQuick .qh b { font-size:16px; }
-  .bfbQuick select { width:100%; font-size:11px; padding:2px 3px; margin:4px 0; }
+  .bfbQuick select { width:100%; font-size:17px; padding:12px 14px; margin:6px 0; border-radius:12px; }
   .bfbQuick .qs { max-height:220px; overflow-y:auto; }
   .bfbQuick table { width:100%; border-collapse:collapse; }
   /* Rep rows about 2/3 as tall as before, slightly smaller text, compact delete button. */
@@ -2104,7 +2104,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       <label class="bfbPathOpt hidden" id="bfbPathOpt"><input type="checkbox" id="bfbPathOn"> <span data-i18n="bfb_pathShow">Show bar path (all reps overlaid)</span></label>
       <div id="bfbPathWrap" class="bfbPathWrap hidden"><div class="bfbPathHead"><b data-i18n="bfb_path">Bar path</b><span id="bfbPathN"></span></div>
         <canvas id="bfbPathCv" class="bfbPathCv" aria-label="Bar path, all reps overlaid"></canvas></div>
-      <div class="row bfbRow" id="bfbMetricRow" style="margin:2px 0 0">
+      <!-- Hidden: the menu above the rep table now picks the metric for both (Bas, 2026-12-06). -->
+      <div class="row bfbRow hidden" id="bfbMetricRow" style="margin:2px 0 0">
         <label><span data-i18n="bfb_metric">Metric</span><select id="bfbMetric"></select></label>
       </div>
       <div id="bfbPlotPick" class="bfbChips"></div>
@@ -2574,8 +2575,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V2";
-window.BUILD = 243;
-window.BUILD_AT = "2026-12-06 10:10";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 244;
+window.BUILD_AT = "2026-12-06 10:20";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.

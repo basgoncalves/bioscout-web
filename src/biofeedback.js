@@ -2694,19 +2694,28 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     const move = rec.rows[cfg.move] ? cfg.move : Object.keys(rec.rows).pop();
     const rows = move ? rec.rows[move] : [];
     if (!rows || !rows.length) {
-      host.innerHTML = `<div class="qh"><span>${esc(tr("bfb_quickTitle"))}</span><b>0</b></div><p class="note">${esc(tr("bfb_quickEmpty"))}</p>`;
+      host.innerHTML = `<div class="qh"><span>${esc(tr("bfb_quickTitle"))}</span><b>0</b></div>
+        <select aria-label="${esc(tr("bfb_metric"))}">${[...$("bfbMetric").options].map((o) => `<option value="${esc(o.value)}"${o.value === cfg.metric ? " selected" : ""}>${esc(o.textContent)}</option>`).join("")}</select>
+        <p class="note">${esc(tr("bfb_quickEmpty"))}</p>`;
+      host.querySelector("select").onchange = (e) => { $("bfbMetric").value = e.target.value; $("bfbMetric").onchange(); renderQuick(); };
       return;
     }
     const opts = [...Object.keys(REPCOLS).filter((k) => rows.some((r) => k in r)).map((k) => ["r:" + k, tr(REPCOLS[k][0])]),
                   ...columns(move).map((k) => ["m:" + k, short(k)])];
+    /* One menu for the table and the plot (Bas, 2026-12-06): every live metric is offered here,
+     * and picking one also drives the plot; rep-only columns change the table alone. */
+    for (const o of $("bfbMetric").options) if (!opts.some((x) => x[0] === "m:" + o.value)) opts.push(["m:" + o.value, o.textContent]);
     if (rows[0].dur != null) opts.unshift(["dur", tr("bfb_dur")]);
     let pick = (cfg.quick || {})[move];
+    if (!pick || pick.startsWith("m:")) pick = opts.some((o) => o[0] === "m:" + cfg.metric) ? "m:" + cfg.metric : pick;
     if (!opts.some((o) => o[0] === pick)) pick = (opts.find((o) => o[0] === "m:" + cfg.metric.replace(/[LR]$/, "")) || opts.find((o) => o[0].startsWith("m:")) || opts[0] || [""])[0];
     const val = (r) => {
       if (pick === "dur") return r.dur != null ? r.dur.toFixed(1) + " s" : "–";
       const k = pick.slice(2);
       if (pick.startsWith("r:")) return repCell(k, r[k]) + " " + REPCOLS[k][1];
+      if (!METRICS[k]) return "–";
       const u = METRICS[k].unit;
+      if (!METRICS[k].pair && !(k in r)) return "–";
       return METRICS[k].pair ? `${cell(r[k + "_L"], u)} / ${cell(r[k + "_R"], u)}` : cell(r[k], u) + " " + u;
     };
     /* Only the last four, newest first. This sits beside the live camera on a
@@ -2724,7 +2733,12 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
       <div class="qs"><table><tbody>${body}</tbody></table></div>
       ${rows.length > QUICK_N ? `<p class="note">${esc(tr("bfb_quickMore", { n: rows.length - QUICK_N }))}</p>` : ""}
       <button type="button" class="ghost" id="bfbQuickClear" data-move="${esc(move)}">${esc(tr("bfb_clearReps"))}</button>`;
-    host.querySelector("select").onchange = (e) => { cfg.quick = { ...(cfg.quick || {}), [move]: e.target.value }; save(); renderQuick(); };
+    host.querySelector("select").onchange = (e) => {
+      const v = e.target.value; cfg.quick = { ...(cfg.quick || {}), [move]: v };
+      const k = v.startsWith("m:") ? v.slice(2) : "";
+      if (k && [...$("bfbMetric").options].some((o) => o.value === k)) { $("bfbMetric").value = k; $("bfbMetric").onchange(); }
+      save(); renderQuick();
+    };
   }
   $("bfbQuickN").value = cfg.quickN ? String(cfg.quickN) : "";
   $("bfbQuickN").onchange = () => { cfg.quickN = +$("bfbQuickN").value || 0; save(); renderQuick(); };
