@@ -4,6 +4,7 @@ Hand-off notes from the chat with Claude on 6 Dec 2026 (builds 232 → 250).
 Nothing from builds 232–250 had been committed when this file was written. Bas commits and pushes himself.
 
 ## Working rules (from Bas)
+- **Version 3 lives on the `v3.0.0` branch and must NOT be merged into `main`** until Bas removes that rule from the Project instructions himself (asked 2026-12-06). Never give merge commands for it before then.
 - Never commit or push. Give Bas bash commands in chat (paths as `C:/...`), and leave out any Co-Authored-By line.
 - Commit messages start with the version and build, e.g. `git commit --no-verify -m "V2 build 250: ..."`.
 - Every user-visible string needs a key in `src/i18n.js` in en, pt and de.
@@ -134,3 +135,7 @@ A visual redesign layered over build 278. The build number was NOT bumped: bump 
   - Keys `ab_*` and `aboutLink`. Not checked in a browser.
 - `_private/opensim_validation/` (2026-12-06): OpenSim vs pyosim vs BioScout Web on a copy of OrthoLoad H1 Walking_01; see its README. OpenSim SO/JRA still needs running in msk311.
 - 281: For squats, the knee and hip JCF reference band follows the knee angle (`NORM_JCF` and `angBand` from data/norms.json, Athlete03 GPK bodyweight squat; descent-to-ascent value at the current knee flexion ±0.15 BW). Reps are judged at their deepest knee flexion. Other tasks keep the constant peak band.
+
+## Version 3 (branch `v3.0.0`, opened 2026-12-06 21:05 from main at V2 build 281)
+- `window.RELEASE = "V3"`, build count restarted at 1 (`tools/bump_build.mjs`: a new release restarts the count), `sw.js` BUILD = 1, README header and `package.json` version 3.0.0. Commit messages on this branch start `V3 build N: ...`.
+- Direction from Bas: the hero with the example movements moved to the About page (he likes it, but it was too much for the front page). For V3 the front page should already be the camera / 3D viewer, with the whole app designed around it. Layout not decided yet.

@@ -4,7 +4,7 @@
 
 <h1 align="center">BioScout Web</h1>
 
-<p align="center">V2 &nbsp;·&nbsp; <em>runs entirely in your browser — nothing to install, no server</em></p>
+<p align="center">V3 (3.0.0, in development on the <code>v3.0.0</code> branch) &nbsp;·&nbsp; <em>runs entirely in your browser — nothing to install, no server</em></p>
 
 <p align="center"><strong>Movement tracking and musculoskeletal modelling in a web page.</strong></p>
 

@@ -460,5 +460,155 @@
   "build": 247,
   "commit": "d3ab22e",
   "at": "2026-12-06 11:01"
+ },
+ {
+  "release": "V2",
+  "build": 250,
+  "commit": "0f41874",
+  "at": "2026-12-06 11:11"
+ },
+ {
+  "release": "V2",
+  "build": 251,
+  "commit": "635d4f8",
+  "at": "2026-12-06 11:37"
+ },
+ {
+  "release": "V2",
+  "build": 253,
+  "commit": "044d3ec",
+  "at": "2026-12-06 11:47"
+ },
+ {
+  "release": "V2",
+  "build": 254,
+  "commit": "e3a4b8e",
+  "at": "2026-12-06 11:50"
+ },
+ {
+  "release": "V2",
+  "build": 256,
+  "commit": "ccee8d1",
+  "at": "2026-12-06 11:52"
+ },
+ {
+  "release": "V2",
+  "build": 259,
+  "commit": "73c4d49",
+  "at": "2026-12-06 11:55"
+ },
+ {
+  "release": "V2",
+  "build": 262,
+  "commit": "4eeaf43",
+  "at": "2026-12-06 12:06"
+ },
+ {
+  "release": "V2",
+  "build": 263,
+  "commit": "9c77a22",
+  "at": "2026-12-06 12:09"
+ },
+ {
+  "release": "V2",
+  "build": 264,
+  "commit": "73167f3",
+  "at": "2026-12-06 12:20"
+ },
+ {
+  "release": "V2",
+  "build": 265,
+  "commit": "a74285e",
+  "at": "2026-12-06 12:21"
+ },
+ {
+  "release": "V2",
+  "build": 266,
+  "commit": "544fbe8",
+  "at": "2026-12-06 12:31"
+ },
+ {
+  "release": "V2",
+  "build": 267,
+  "commit": "9b597b2",
+  "at": "2026-12-06 12:40"
+ },
+ {
+  "release": "V2",
+  "build": 268,
+  "commit": "a546594",
+  "at": "2026-12-06 12:43"
+ },
+ {
+  "release": "V2",
+  "build": 269,
+  "commit": "0911817",
+  "at": "2026-12-06 12:47"
+ },
+ {
+  "release": "V2",
+  "build": 270,
+  "commit": "8516158",
+  "at": "2026-12-06 12:50"
+ },
+ {
+  "release": "V2",
+  "build": 271,
+  "commit": "3e75321",
+  "at": "2026-12-06 12:55"
+ },
+ {
+  "release": "V2",
+  "build": 272,
+  "commit": "1ccdacb",
+  "at": "2026-12-06 13:08"
+ },
+ {
+  "release": "V2",
+  "build": 274,
+  "commit": "3975e75",
+  "at": "2026-12-06 13:16"
+ },
+ {
+  "release": "V2",
+  "build": 275,
+  "commit": "fd47d4a",
+  "at": "2026-12-06 13:39"
+ },
+ {
+  "release": "V2",
+  "build": 276,
+  "commit": "88880a9",
+  "at": "2026-12-06 13:45"
+ },
+ {
+  "release": "V2",
+  "build": 277,
+  "commit": "c7f3394",
+  "at": "2026-12-06 14:07"
+ },
+ {
+  "release": "V2",
+  "build": 278,
+  "commit": "5ae069a",
+  "at": "2026-12-06 15:20"
+ },
+ {
+  "release": "V2",
+  "build": 279,
+  "commit": "3dfc645",
+  "at": "2026-12-06 18:08"
+ },
+ {
+  "release": "V2",
+  "build": 280,
+  "commit": "adabcc7",
+  "at": "2026-12-06 18:24"
+ },
+ {
+  "release": "V2",
+  "build": 281,
+  "commit": "1e96af6",
+  "at": "2026-12-06 20:56"
  }
 ]
