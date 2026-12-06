@@ -1788,6 +1788,51 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .homeFoot #devForm { text-align:left; }
   .homeFoot .devBox:has(#devForm:not(.hidden)) { flex-basis:100%; }
   @media (prefers-reduced-motion: reduce) { .hGhosts path, .hGhosts circle, button, .labDoor { transition:none; } }
+  /* ==========================================================================
+   * V3 (branch v3.0.0): the front page is the "3D environment" -- the one area
+   * that shows the camera, the frames of a video being tracked, or a 3D view
+   * of a model -- with the tools as a menu beside it (Bas, 2026-12-06). In the
+   * lab the old home with its doors is no longer shown: Home opens Record.
+   * ======================================================================== */
+  .v3Menu { display:none; }
+  body.labMode .v3Menu { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; margin:0 0 12px; }
+  .v3Menu > button { display:flex; align-items:center; gap:9px; width:100%; margin:0; padding:10px 12px; min-height:46px; text-align:left;
+                     background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:12px; font-size:14.5px;
+                     font-weight:600; line-height:1.2; box-shadow:var(--shadow); }
+  .v3Menu > button:where(:hover:not(:disabled)), .v3Menu > button:focus-visible { background:var(--soft); border-color:var(--accent); }
+  .v3Menu > button svg { flex:none; width:20px; height:20px; color:var(--accent); }
+  @media (max-width: 480px) { .v3Menu > button { padding:9px 8px; gap:6px; font-size:13px; } .v3Menu > button svg { width:17px; height:17px; } }
+  .v3Menu > .homeFoot { grid-column:1 / -1; margin:2px 2px 0; }
+  body.labMode #viewRecord .labHomeBtn { display:none; }           /* this screen is home */
+  /* The stage first, then the menu, then the settings -- on a phone by order; in the two columns of a
+     computer the same order puts the menu at the top of the right-hand column. */
+  body.labMode #viewRecord:not(.hidden) { display:flex; flex-direction:column; }
+  body.labMode #viewRecord > * { min-width:0; }
+  body.labMode #viewRecord > .recBar { order:-4; }
+  body.labMode #viewRecord > #stage, body.labMode #viewRecord > .lmPreview { order:-3; }
+  body.labMode #viewRecord > .v3Menu { order:-2; }
+  body.labMode #viewRecord > #cancelAnalysis, body.labMode #viewRecord > #restPill { align-self:flex-start; }
+  :root:not([data-layout="desktop"]) body.labMode #viewRecord > #stage, :root:not([data-layout="desktop"]) body.labMode #viewRecord > .lmPreview { margin-bottom:12px; }
+  /* A video being tracked takes the stage's place on a phone too. */
+  :root:not([data-layout="desktop"]) #viewRecord:has(> .lmPreview:not(.hidden)) > #stage:not(.on) { display:none; }
+  :root:not([data-layout="desktop"]) #viewRecord > .lmPreview:not(.hidden) canvas { max-width:none; }
+  /* Camera | 3D model, on the stage itself. */
+  #envSwitch { position:absolute; left:10px; top:10px; z-index:7; display:inline-flex; gap:2px; padding:3px; border-radius:999px;
+               background:rgba(11,23,22,.72); border:1px solid rgba(255,255,255,.16); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+               visibility:visible !important; }
+  body:not(.labMode) #envSwitch { display:none; }
+  #envSwitch button { width:auto; margin:0; min-height:0; padding:6px 14px; border-radius:999px; background:transparent; color:#b9c8c5;
+                      font-size:13px; font-weight:600; line-height:1.2; }
+  #envSwitch button:where(:hover:not(.on)) { background:rgba(255,255,255,.1); color:#fff; }
+  #envSwitch button.on { background:#fff; color:#0b1716; }
+  #env3d { position:absolute; inset:0; z-index:5; display:none; background:var(--stage, #0b1716); }
+  #env3d::after { content:""; position:absolute; inset:0; border-radius:inherit; box-shadow:inset 0 0 0 1px var(--stageLine, rgba(255,255,255,.1)); pointer-events:none; }
+  #env3dMsg { position:absolute; left:12px; right:12px; bottom:10px; z-index:1; margin:0; font-size:12px; color:#8fa5a1; text-align:center; pointer-events:none; }
+  #viewRecord #stage.env3d { display:block; }                      /* shown with the camera off, too */
+  #viewRecord #stage.env3d:not(.on) { aspect-ratio:4/3; width:100%; max-height:74vh; }
+  #viewRecord #stage.env3d > :not(#env3d):not(#envSwitch):not(.rsz) { visibility:hidden !important; }
+  #viewRecord #stage.env3d > #env3d { display:block; visibility:visible !important; }
+  #viewRecord #stage.env3d > #stageIdle { display:none !important; }
 </style>
 <script data-goatcounter="https://basgoncalves.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -2673,6 +2718,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
         <div class="status" id="labTrialStatus"></div>
       </div>
     </div>
+    <!-- V3: the tools, beside the stage (they were the doors of the lab home). -->
+    <nav class="v3Menu" id="v3Menu"><button type="button" data-door="doorProcess"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16h18"/><path d="M6.5 15.5l3.5-5 3 2.5 3.5-6.5 3 3.5"/><path d="M6.5 19v-1.5M10 19v-2.5M13 19v-1.5M16.5 19v-3"/></svg><span data-i18n="doorProcess">Process</span></button><button type="button" data-door="doorSimulate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4" r="2"/><path d="M12 6.5v6M7.5 9.5L12 8l4.5 1.5M12 12.5l-3 8M12 12.5l3 8"/><path d="M15.5 15.5l2.8 1.6M18.3 17.1l-.4-1.9M18.3 17.1l-1.9.3" /></svg><span data-i18n="doorSimulate">Simulate</span></button><button type="button" data-door="doorVisualise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span data-i18n="doorVisualise">Visualise</span></button><button type="button" data-door="doorAnalysis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><rect x="5" y="12" width="3" height="6" rx=".8"/><rect x="10.5" y="8" width="3" height="10" rx=".8"/><rect x="16" y="5" width="3" height="13" rx=".8"/><path d="M4.5 9.5l6-4 5 2 4-4"/></svg><span data-i18n="doorAnalysis">Analysis</span></button><button type="button" data-door="doorPhysics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M4 19c2.5-9 7-13 9.5-13S18 11 20 19" stroke-dasharray="2.2 2"/><circle cx="13.5" cy="6" r="2.2" fill="currentColor"/><path d="M6 4l1.5 2.5M4 7.5l2.6.4"/></svg><span data-i18n="doorPhysics">Physics playground</span></button><button type="button" data-door="aboutLinkBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".7" fill="currentColor"/></svg><span data-i18n="aboutLink">About</span></button></nav>
     <div class="card hidden" id="assessBanner"></div>
     <!-- Lab demo: the same "1. Movement and metrics" card as Live feedback (body map + movement menu). -->
     <div class="secCard trainOnly hidden" id="recMoveCard"><details class="bfbMoveFold" id="recMoveFold" open><summary><h4 data-i18n="bfb_step2" style="display:inline">2. Movement and metrics</h4> <span class="secInfo" tabindex="0" role="button" aria-label="Info">i<span class="secInfoTip" role="tooltip" data-i18n="bfb_bodyHint">Tap a muscle group to see the movements that train it, sports included. The muscles the chosen movement works are tinted.</span></span></summary>
@@ -2800,6 +2847,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
        athlete is looking. -->
   <div class="card hidden" id="protoBanner"></div>
   <div id="stage">
+    <div id="envSwitch" role="group"><button type="button" class="on" data-env="cam" aria-pressed="true" data-i18n="env_cam">Camera</button><button type="button" data-env="3d" aria-pressed="false" data-i18n="env_3d">3D model</button></div>
+    <div id="env3d"><p id="env3dMsg"></p></div>
     <div id="stageIdle"><div style="font-size:42px;opacity:.5">&#x1F3A5;</div>
       <button type="button" data-stageclick="startBtn" data-i18n="startCamera">Start camera</button>
       <button type="button" class="ghost" data-stageclick="fileBtn" data-i18n="analyseFile">Analyse a video file</button></div>
@@ -3056,8 +3105,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V3";
-window.BUILD = 1;
-window.BUILD_AT = "2026-12-06 21:05";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 2;
+window.BUILD_AT = "2026-12-06 21:18";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -6994,7 +7043,7 @@ function placeLabCard(id) {
   }
 }
 function showView(id, push = true) {
-  if (LAB && !LAB_VIEWS.includes(id)) id = "viewHome";   // the lab demo: home + its three doors
+  if (LAB && (id === "viewHome" || !LAB_VIEWS.includes(id))) id = "viewRecord";   // V3: the lab's front page is the stage (Record); the home with its doors is not shown
   if (currentView && currentView !== id) prevView = currentView;
   currentView = id;
   document.documentElement.classList.remove("booting");
@@ -9700,7 +9749,8 @@ function enterLab() {
   };
   // Where to land: the engine's link -> Simulate; a reload keeps the screen it was on.
   const want = linked ? "viewSimulate" : ENTRY_VIEW;
-  const land = LAB_VIEWS.includes(want) ? want : "viewHome";
+  const land = LAB_VIEWS.includes(want) && want !== "viewHome" ? want : "viewRecord";   // V3: no separate home
+  if ($("v3Menu")) $("v3Menu").appendChild(document.querySelector(".homeFoot"));   // Data protection, Glossary, Developer mode: under the menu
   history.replaceState({ view: land }, "", "#" + land);
   showView(land, false);
   if (land === "viewProcess") openProcess();
@@ -9709,6 +9759,45 @@ function enterLab() {
   if (land === "viewPhysics") queueMicrotask(() => physics && physics.open());
   if (land === "viewVisualise") queueMicrotask(() => visualise && visualise.open());
 }
+
+/* ---- V3: the 3D environment (branch v3.0.0, Bas 2026-12-06) -----------------------------------
+ * The stage on the front page shows the camera, the frames of a video being tracked, or -- with
+ * the switch in its corner -- a 3D view of a model. The model view is src/osim3d.js (the viewer
+ * Visualise uses) with the bundled generic model, standing: bones as lines, muscle paths, markers.
+ * It is loaded only when 3D is first chosen (three.js is ~750 kB). It does not follow the camera
+ * yet; that, and showing a take's own motion, are the next steps. */
+const env3d = { on: false, viewer: null, loading: null };
+function envMsg(key) { const m = $("env3dMsg"); if (!m) return; m.dataset.i18n = key; m.textContent = tr(key); }
+async function env3dLoad() {
+  const lib = await import("./src/osim3d.js");
+  const r = await fetch(new URL("./data/opensim/models/GPK_v4_016.osim", location.href));
+  if (!r.ok) throw new Error("model " + r.status);
+  const model = lib.parseOsim3d(await r.text());
+  const v = new lib.Viewer3d();
+  v.r.setClearColor(0x0b1716);
+  $("env3d").prepend(v.el);
+  v.setModel(model, {}); v.resize(); v.setPose({}, false, [], null);
+  if (window.ResizeObserver) new ResizeObserver(() => { if (env3d.on) v.resize(); }).observe($("env3d"));
+  return v;
+}
+function setEnv(mode) {
+  const stage = $("stage"), sw = $("envSwitch"); if (!stage || !sw) return;
+  env3d.on = mode === "3d";
+  stage.classList.toggle("env3d", env3d.on);
+  for (const b of sw.querySelectorAll("button")) { const on = b.dataset.env === mode; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); }
+  if (!env3d.on) return;
+  if (env3d.viewer) { env3d.viewer.resize(); return; }
+  if (!env3d.loading) {
+    envMsg("env_loading");
+    env3d.loading = env3dLoad().then((v) => { env3d.viewer = v; envMsg("env_hint"); if (env3d.on) v.resize(); })
+      .catch((err) => { console.warn("3D environment:", err); env3d.loading = null; envMsg("env_failed"); });
+  }
+}
+if ($("envSwitch")) $("envSwitch").addEventListener("click", (e) => { const b = e.target.closest("button[data-env]"); if (b) { e.stopPropagation(); setEnv(b.dataset.env); } });
+if ($("v3Menu")) $("v3Menu").addEventListener("click", (e) => {      // the tools, beside the stage: each opens what its door on the old home opened
+  const b = e.target.closest("button[data-door]"); if (!b) return;
+  const d = $(b.dataset.door); if (d) d.click();
+});
 
 if (LAB) {
   enterLab();

@@ -26,6 +26,12 @@ const TKEY = "bioscout.terms.v5";
 export const LANGUAGES = { en: "English", pt: "Português", de: "Deutsch" };
 
 const EN = {
+  // V3: the 3D environment
+  "env_cam": "Camera",
+  "env_3d": "3D model",
+  "env_loading": "Loading the 3D model…",
+  "env_hint": "Drag to rotate, Shift-drag to move, scroll to zoom.",
+  "env_failed": "The 3D model could not be loaded.",
   // Home: the example movements (design refresh)
   "heroTitle": "A movement lab in your browser.",
   "heroLead": "Film a jump, a squat or a run. BioScout estimates joint angles, moments and muscle forces on this device. Nothing is uploaded.",
@@ -3733,6 +3739,12 @@ const EN = {
 };
 
 const PT = {
+  // V3: the 3D environment
+  "env_cam": "Câmara",
+  "env_3d": "Modelo 3D",
+  "env_loading": "A carregar o modelo 3D…",
+  "env_hint": "Arraste para rodar, Shift e arraste para mover, roda do rato para aproximar.",
+  "env_failed": "Não foi possível carregar o modelo 3D.",
   // Home: the example movements (design refresh)
   "heroTitle": "Um laboratório de movimento no seu navegador.",
   "heroLead": "Filme um salto, um agachamento ou uma corrida. O BioScout estima ângulos articulares, momentos e forças musculares neste dispositivo. Nada é enviado.",
@@ -7437,6 +7449,12 @@ const PT = {
 };
 
 const DE = {
+  // V3: the 3D environment
+  "env_cam": "Kamera",
+  "env_3d": "3D-Modell",
+  "env_loading": "3D-Modell wird geladen…",
+  "env_hint": "Ziehen dreht, Umschalt-Ziehen verschiebt, Mausrad zoomt.",
+  "env_failed": "Das 3D-Modell konnte nicht geladen werden.",
   // Home: the example movements (design refresh)
   "heroTitle": "Ein Bewegungslabor im Browser.",
   "heroLead": "Filmen Sie einen Sprung, eine Kniebeuge oder einen Lauf. BioScout schätzt Gelenkwinkel, Momente und Muskelkräfte auf diesem Gerät. Nichts wird hochgeladen.",
