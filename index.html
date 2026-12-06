@@ -2701,8 +2701,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V2";
-window.BUILD = 270;
-window.BUILD_AT = "2026-12-06 12:52";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 271;
+window.BUILD_AT = "2026-12-06 12:54";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -6427,7 +6427,8 @@ if ($("bfbSettings")) $("bfbSettings").open = true;
   const apply = (el, sz) => {
     if (!sz) { el.style.width = el.style.height = ""; el.classList.remove("rszOn"); const g = gridOf(el); if (g) g.style.removeProperty("grid-template-columns"); return; }
     el.classList.add("rszOn"); el.style.setProperty("width", sz.w + "px", "important");
-    const g = gridOf(el); if (g) g.style.setProperty("grid-template-columns", `${sz.w}px minmax(320px,1fr)`, "important");   // the right panel follows el.style.setProperty("height", sz.h + "px", "important");   // beats the demo pop-up's own height
+    el.style.setProperty("height", sz.h + "px", "important");   // beats the demo pop-up's own height
+    const g = gridOf(el); if (g) g.style.setProperty("grid-template-columns", `${sz.w}px minmax(320px,1fr)`, "important");   // the right panel follows
   };
   for (const id of ["stage", "bfbStage"]) {
     const el = $(id); if (!el) continue;
