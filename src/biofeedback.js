@@ -1587,8 +1587,19 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     if (window.matchMedia("(min-width: 1000px)").matches) { $("bfbQuick").before(quickHome); $("bfbLitBadge").after($("bfbQuick")); $("bfbQuick").classList.add("side"); }
     dlg.showModal();
   };
-  $("bfbDemoLink").onclick = (e) => { e.preventDefault(); openDemo(); if (!st.fileUrl) $("bfbFile").click(); else if (!st.stream) { useSource("file"); $("bfbCamBtn").click(); } };
+  $("bfbDemoLink").onclick = (e) => { e.preventDefault(); openDemo(); if (!st.fileUrl) { /* the demo clips are offered in the pop-up */ } else if (!st.stream) { useSource("file"); $("bfbCamBtn").click(); } };
   $("bfbDemoLoad").onclick = () => $("bfbFile").click();
+  /* Demo clips shipped with the app (assets/demo): walking and deadlift are free Mixkit clips
+   * (Mixkit licence), running and squat are Bas's own. Picking one also picks its movement. */
+  for (const b of document.querySelectorAll("#bfbDemoDlg [data-demo]")) b.onclick = async () => {
+    const k = b.dataset.demo; b.disabled = true;
+    try {
+      const r = await fetch("assets/demo/" + k + ".mp4"); if (!r.ok) throw new Error(r.status);
+      const f = new File([await r.blob()], k + ".mp4", { type: "video/mp4" });
+      if (MOVES[k]) pickMove(k);
+      loadDemoFile(f);
+    } catch (err) { console.warn("demo clip", k, err); } finally { b.disabled = false; }
+  };
   $("bfbDemoDlg").addEventListener("close", () => {
     if (quickHome.parentNode) { quickHome.replaceWith($("bfbQuick")); $("bfbQuick").classList.remove("side"); }
     if (st.active) $("bfbActivate").click();

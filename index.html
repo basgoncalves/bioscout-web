@@ -931,6 +931,8 @@ try {
   .bfbSegSm button { width:auto; min-height:0; margin:0; padding:5px 12px; border:0; border-radius:0; background:transparent; color:var(--muted); font-size:13px; font-weight:600; }
   .bfbSegSm button[aria-pressed="true"] { background:var(--accent); color:#fff; }
   .bfbPlot.rings { height:150px; }
+  .bfbDemoClips { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:10px 0 0; font-size:13px; color:var(--muted); }
+  .bfbDemoClips button { width:auto; margin:0; padding:6px 12px; font-size:13px; }
   /* Rep report window: dark unless switched to light; video left, the rep's plots right. */
   .hasTip { display:flex; align-items:center; gap:8px; }
 .metricsLink { font-size:13px; font-weight:400; margin-left:4px; }
@@ -2072,6 +2074,12 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       <dialog id="bfbDemoDlg" class="recSetDlg bfbDemoDlg"><div class="lmHead"><b data-i18n="bfb_demoTitle">Demo</b>
         <span style="display:flex;gap:8px;align-items:center"><button type="button" class="ghost" id="bfbDemoLoad" data-i18n="bfb_demoLoad" style="width:auto;margin:0;padding:6px 12px;font-size:13px">Load video</button>
         <button type="button" class="ghost lmX" data-closedlg aria-label="Close">✕</button></span></div>
+        <!-- Built-in demo clips (Bas, 2026-12-06): fetched only when tapped, never precached. -->
+        <div class="bfbDemoClips"><span data-i18n="bfb_demoClips">Try a demo:</span>
+          <button type="button" class="ghost" data-demo="walk" data-i18n="bfb_mv_walk">Walking</button>
+          <button type="button" class="ghost" data-demo="run" data-i18n="bfb_mv_run">Running</button>
+          <button type="button" class="ghost" data-demo="squat" data-i18n="bfb_mv_squat">Squat</button>
+          <button type="button" class="ghost" data-demo="deadlift" data-i18n="bfb_mv_deadlift">Deadlift</button></div>
         <p class="note" id="bfbDemoEmpty" data-i18n="bfb_demoEmpty" style="margin:18px 0;text-align:center">Press Load video, or drop a video file here.</p>
         <div id="bfbDemoBody"></div></dialog>
       <div id="bfbLiveWrap" class="hidden">
@@ -2575,8 +2583,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V2";
-window.BUILD = 245;
-window.BUILD_AT = "2026-12-06 10:25";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 246;
+window.BUILD_AT = "2026-12-06 10:50";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
