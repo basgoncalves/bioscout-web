@@ -2410,6 +2410,9 @@ try {
   <!-- Rep report: a rep's plots (with their metric menus), the load dials and the muscle panel in
        one large window, with the clip beside them. The sections are moved in while it is open and
        moved back when it closes, so every menu and id keeps working. Dark by default. -->
+  <dialog id="jcfDlg" class="repDlg"><div class="repDlgHead"><b data-i18n="jcfPolarTitle">Joint loading at key instants</b>
+    <button type="button" class="ghost" onclick="this.closest('dialog').close()" aria-label="Close">✕</button></div>
+    <div id="jcfDlgBody"></div></dialog>
   <dialog id="repDlg" class="repDlg"><div class="repDlgHead"><b id="repDlgTitle" data-i18n="repReport">Rep report</b>
     <span style="display:flex;gap:8px"><button type="button" class="ghost" id="repDlgTheme" data-i18n="repReportLight">Light</button>
     <button type="button" class="ghost lmX" data-closedlg aria-label="Close">✕</button></span></div>
@@ -2539,8 +2542,8 @@ try {
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V2";
-window.BUILD = 232;
-window.BUILD_AT = "2026-12-06 10:30";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 233;
+window.BUILD_AT = "2026-12-06 09:10";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -2944,6 +2947,15 @@ function openRepReport(redraw, label) {
   if (file) { if (v._f !== file) { if (v.src) URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(file); v._f = file; } v.play().catch(() => {}); }
   dlg.showModal(); redraw();                            // redrawn at the window's width
 }
+function openJcfDlg() {
+  const dlg = $("jcfDlg"), n = $("loadBox"); if (!n) return;
+  if (!dlg._wired) { dlg._wired = true; dlg.addEventListener("close", () => {
+    const h = $("loadHold"); if (h && $("loadBox")) h.appendChild($("loadBox")); }); }
+  $("jcfDlgBody").appendChild(n); dlg.showModal();
+  const t = $("repTabs"), k = t ? [...t.children].findIndex((x) => x.getAttribute("aria-selected") === "true") : 0;
+  if (selectRep) selectRep(Math.max(0, k));
+}
+document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#jcfBtn")) openJcfDlg(); });
 // selectRep: set by render(), so the export can page through reps
 let shownItems = [];    // reps currently on screen, plus the mean if there is one
 
@@ -13347,7 +13359,10 @@ function render(res, fps) {
          the variable on, then the muscle panel. The dials come first because
          they are the summary -- a whole rep in one picture -- and the curve is
          what you open when the summary raises a question. -->
-    <div id="loadBox" class="jmplot hidden"></div>
+    <!-- Bas, 2026-12-06: the polar dials made the page too long; the line plot
+         sits under the reps and the dials open in their own window. -->
+    <div id="loadHold" class="hidden"><div id="loadBox" class="jmplot hidden"></div></div>
+    <button type="button" class="ghost" id="jcfBtn" style="margin:8px 0">${tr("jcfPolarBtn")}</button>
     <div id="chartBox"></div>
     ${res.detection ? `<p class="note" style="border-left:3px solid var(--good);
         padding-left:11px;color:var(--good)">${tr("detectedAs", {
