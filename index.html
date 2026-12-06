@@ -615,6 +615,9 @@ try {
   dialog.bfbLampDlg .bfbThrMeta { margin-left:0 !important; }
   dialog.bfbLampDlg .row button { min-width:6em !important; padding:8px 16px; }
   #bfbQuickSelHost select { margin:0; }
+  .bfbQuick .qTask { display:block; margin:0 0 10px; } .bfbQuick .qTask span { display:block; font-size:13px; color:var(--muted); margin-bottom:4px; }
+  .bfbQuick .qTask select { width:100%; margin:0; }
+  dialog.bfbDemoDlg #bfbQuick.side .qTask span { font-size:16px !important; }
   .qSelRow { display:flex; gap:8px; align-items:center; }
   .qSelRow select { flex:1 1 0; min-width:0; margin:0 !important; }
   .qSelRow select.qSub { flex:0 1 40%; }
@@ -2687,8 +2690,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V2";
-window.BUILD = 265;
-window.BUILD_AT = "2026-12-06 12:55";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 266;
+window.BUILD_AT = "2026-12-06 12:31";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.

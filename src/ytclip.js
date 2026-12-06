@@ -71,7 +71,7 @@ const CSS = `
 let cssAdded = false;
 
 /** t(key) translates (HTML-escaped); onClip(file, crop|null) analyses the recording. */
-export async function openYouTubeClip({ t, onClip, onFile = null, url = "" }) {
+export async function openYouTubeClip({ t, onClip, onFile = null, url = "", parent = null }) {
   if (!cssAdded) { const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st); cssAdded = true; }
   const wrap = document.createElement("div");
   wrap.className = "ytWrap";
@@ -95,7 +95,8 @@ export async function openYouTubeClip({ t, onClip, onFile = null, url = "" }) {
       <button type="button" class="ghost" data-close>${t("srClose")}</button>
       <span class="sub" data-msg></span>
     </div></div>`;
-  document.body.appendChild(wrap);
+  // From inside an open modal <dialog> (the Demo), the window must live in that dialog to be above it.
+  (parent || document.body).appendChild(wrap);
   const $ = (s) => wrap.querySelector(s);
   const msg = (s) => { $("[data-msg]").textContent = s || ""; };
   let player = null, busy = false, stopRec = null;

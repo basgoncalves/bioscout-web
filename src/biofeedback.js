@@ -1640,7 +1640,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
   const DEMO_SHOT_YT = "";
   { const b = $("bfbDemoYt");
     if (b) b.onclick = () => openYouTubeClip({
-      t: (k, v) => esc(tr(k, v)), url: DEMO_SHOT_YT,
+      t: (k, v) => esc(tr(k, v)), url: DEMO_SHOT_YT, parent: $("bfbDemoDlg").open ? $("bfbDemoDlg") : null,
       onFile: () => $("bfbFile").click(),
       onClip: (file) => { pickMove("shot"); loadDemoFile(file); },
     }); }
@@ -2300,7 +2300,13 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
   function frame() {
     nextFrame();
     const v = $("bfbVideo"); if (!st.lm || v.readyState < 2) return;
-    if (st.stream && st.stream.file) seekShow();
+    if (st.stream && st.stream.file) {
+      seekShow();
+      /* Paused on the same frame: nothing new to read. Re-reading it gave jittering values, plot
+       * lines and even counted reps while nothing moved (Bas, 2026-12-06). A scrub is one new frame. */
+      if (v.paused && v.currentTime === st.lastVt) return;
+      st.lastVt = v.currentTime;
+    } else st.lastVt = NaN;
     let ts = performance.now(); if (ts <= st.lastTs) ts = st.lastTs + 1; st.lastTs = ts;
     const cv = $("bfbCanvas"), ctx = cv.getContext("2d");
     if (st.picking) {               // choosing the area: show the drag rectangle, no tracking
@@ -2818,14 +2824,22 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
       sub.onchange = () => apply(sub.value);
       updInfo();
     };
-    const move = rec.rows[cfg.move] ? cfg.move : Object.keys(rec.rows).pop();
-    const rows = move ? rec.rows[move] : [];
+    /* Demo pop-up: a task menu above the metric menu, so a clip can be re-read as another task
+     * (and the effect of the wrong task shown). It drives the same setting as the page's menu. */
+    const inDemo = !!host.closest("dialog");
+    const TASKSEL = inDemo ? `<label class="qTask"><span>${esc(tr("bfb_movement"))}</span><select class="qTaskSel">${[...$("bfbMove").options].map((o) =>
+      `<option value="${esc(o.value)}"${o.value === cfg.move ? " selected" : ""}>${esc(o.textContent)}</option>`).join("")}</select></label>` : "";
+    const wireTask = () => { const t = host.querySelector(".qTaskSel"); if (t) t.onchange = () => { pickMove(t.value); renderQuick(); }; };
+    /* In the demo the list follows the chosen task, so a re-read starts its own list. */
+    const move = inDemo ? cfg.move : (rec.rows[cfg.move] ? cfg.move : Object.keys(rec.rows).pop());
+    const rows = (move && rec.rows[move]) || [];
     if (!rows || !rows.length) {
-      host.innerHTML = `<div class="qh"><span>${esc(tr("bfb_quickTitle"))}</span><b>0</b></div>
+      host.innerHTML = `${TASKSEL}<div class="qh"><span>${esc(tr("bfb_quickTitle"))}</span><b>0</b></div>
         ${selHost ? "" : SELROW}
         <p class="note">${esc(tr("bfb_quickEmpty"))}</p>`;
       fillSel([...$("bfbMetric").options].map((o) => [o.value, o.textContent]), cfg.metric,
         (v) => { $("bfbMetric").value = v; $("bfbMetric").onchange(); renderQuick(); });
+      wireTask();
       return;
     }
     const opts = [...Object.keys(REPCOLS).filter((k) => rows.some((r) => k in r)).map((k) => ["r:" + k, tr(REPCOLS[k][0])]),
@@ -2863,7 +2877,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
       `<tr data-move="${move}" data-row="${i}" class="${r.hit ? "hit" : ""}" style="${r.lv > 0 ? `--lv:${LVCOL[r.lv - 1]}` : ""}"><td title="${esc(tr("bfb_repOpen"))}">${i + 1}</td><td title="${esc(tr("bfb_repOpen"))}">${val(r)}</td>
         <td style="width:1%"><button type="button" class="ghost qdel" data-qdel="${i}" data-move="${esc(move)}"
           aria-label="${esc(tr("bfb_repDelete"))}" title="${esc(tr("bfb_repDelete"))}">&times;</button></td></tr>`).join("");
-    host.innerHTML = `<div class="qh"><span>${esc(tr(MOVES[move].label))}</span><b>${rows.length}</b></div>
+    host.innerHTML = `${TASKSEL}<div class="qh"><span>${esc(tr(MOVES[move].label))}</span><b>${rows.length}</b></div>
       ${selHost ? "" : SELROW}
       <div class="qs"><table><tbody>${body}</tbody></table></div>
       ${rows.length > QUICK_N ? `<p class="note">${esc(tr("bfb_quickMore", { n: rows.length - QUICK_N }))}</p>` : ""}
@@ -2874,6 +2888,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
       if (k && [...$("bfbMetric").options].some((o) => o.value === k)) { $("bfbMetric").value = k; $("bfbMetric").onchange(); }
       save(); renderQuick();
     });
+    wireTask();
   }
   /* The movement / metric notes (bfbHint) show behind an (i) beside the metric menu. */
   function updInfo() {
