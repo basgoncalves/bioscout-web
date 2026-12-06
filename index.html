@@ -141,7 +141,7 @@ try {
      selected day's sections scroll on the right. The DOM order is the phone
      order, so nothing moves on a phone. */
   @media (min-width: 760px) {
-    :root[data-layout="desktop"] .wrap { max-width:1200px; padding:20px 28px 48px; }
+    :root[data-layout="desktop"] .wrap { max-width:min(1680px, 96vw); padding:20px 28px 48px; }
     :root[data-layout="desktop"] .dashCols { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr);
                                              gap:28px; align-items:start; }
     :root[data-layout="desktop"] .dashLeft { position:sticky; top:12px; }
@@ -799,6 +799,15 @@ try {
   /* The demo pop-up sets its own size and split, whatever the page layout (phone / desktop) is:
      picture left, value bars and plot right, as soon as the window is wide enough. */
   dialog.recSetDlg.bfbDemoDlg, :root[data-layout="desktop"] dialog.recSetDlg.bfbDemoDlg { width:min(96vw,1120px); max-width:96vw; max-height:94vh; }
+  /* Computer screen: the demo fills the window, the video gets the larger share. */
+  @media (min-width:1000px) {
+    dialog.recSetDlg.bfbDemoDlg, :root[data-layout="desktop"] dialog.recSetDlg.bfbDemoDlg { width:min(97vw,1900px); max-width:97vw; height:94vh; max-height:94vh; }
+    dialog.bfbDemoDlg #bfbLiveWrap:not(.hidden) { grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr) !important; }
+    dialog.bfbDemoDlg .bfbLive { grid-template-columns:minmax(0,1fr) 170px; }
+    dialog.bfbDemoDlg .bfbStage { aspect-ratio:auto; height:min(74vh, 56vw); }
+    dialog.bfbDemoDlg .bfbQuick { font-size:13px; }
+    dialog.bfbDemoDlg .bfbPlot { height:200px; } dialog.bfbDemoDlg .bfbPlot.rings { height:300px; }
+  }
   @media (min-width:860px) {
     dialog.bfbDemoDlg #bfbLiveWrap:not(.hidden) { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); column-gap:20px; align-items:start; }
     dialog.bfbDemoDlg #bfbLiveWrap > * { grid-column:2; min-width:0; }
@@ -888,6 +897,7 @@ try {
   .bfbSegSm button { width:auto; min-height:0; margin:0; padding:5px 12px; border:0; border-radius:0; background:transparent; color:var(--muted); font-size:13px; font-weight:600; }
   .bfbSegSm button[aria-pressed="true"] { background:var(--accent); color:#fff; }
   .bfbPlot.rings { height:250px; }
+  .bfbPathOpt.off { opacity:.55; cursor:default; } .bfbPathOpt small { color:var(--muted); font-size:11.5px; }
   .bfbBarKg { display:flex; align-items:center; gap:8px; font-size:13.5px; margin:0; }
   .bfbBarKg input { width:5.5em; margin:0; padding:5px 8px; }
   /* Reference compare: the light is green when the last rep's peak was inside the band, red outside. */
@@ -927,6 +937,9 @@ try {
   .bfbQuick select { width:100%; font-size:11px; padding:2px 3px; margin:4px 0; }
   .bfbQuick .qs { max-height:220px; overflow-y:auto; }
   .bfbQuick table { width:100%; border-collapse:collapse; }
+  /* Rep rows about 2/3 as tall as before, slightly smaller text, compact delete button. */
+  #bfbQuick button.qdel { width:auto; min-height:0; margin:0; padding:1px 7px; font-size:12px; line-height:1.3; border-radius:6px; }
+  #bfbQuick td { font-size:.92em; line-height:1.25; }
   .bfbQuick td { padding:2px 3px; border-top:1px solid color-mix(in srgb, currentColor 12%, transparent); }
   .bfbQuick td:last-child { text-align:right; }
   .bfbQuick tr { cursor:pointer; }
@@ -978,7 +991,8 @@ try {
   #bfbSettings > summary { display:none; }
   body:not(.labMode) #viewBiofeedback .labBackBtn, body:not(.labMode) #viewBiofeedback .labHomeBtn { display:none; }
   @media (min-width:1000px) {
-    :root[data-layout="desktop"] section#viewRecord:has(#stage.on), :root[data-layout="desktop"] section#viewBiofeedback:has(#bfbLiveWrap:not(.hidden)) { max-width:1180px; }
+    /* Recording and live feedback use the whole width on a computer screen. */
+    :root[data-layout="desktop"] section#viewRecord, :root[data-layout="desktop"] section#viewBiofeedback { max-width:none; }
     :root[data-layout="desktop"] #viewRecord:not(.hidden):has(#stage.on) { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:22px; align-items:start; }
     :root[data-layout="desktop"] #viewRecord:has(#stage.on) > * { grid-column:2; min-width:0; }
     :root[data-layout="desktop"] #viewRecord:has(#stage.on) > .recBar { grid-column:1 / -1; }
@@ -1948,6 +1962,8 @@ try {
       </details>
 
       <h4 data-i18n="bfb_step3">2. Live Feedback</h4>
+      <label class="bfbBarKg" id="bfbQuickNRow"><span data-i18n="bfb_quickN">Reps listed beside the video</span>
+        <select id="bfbQuickN" style="width:auto;margin:0"><option value="" data-i18n="bfb_quickNAuto">Auto (3 on a phone, 8 on a computer)</option><option>3</option><option>5</option><option>8</option><option>12</option></select></label>
       <div class="row bfbRow" id="bfbBodyRow">
         <label><span data-i18n="bfb_mass">Body mass (kg)</span><input type="number" id="bfbMass" min="20" max="250" step="0.5" style="width:6em"></label>
         <label><span data-i18n="bfb_height">Height (m)</span><input type="number" id="bfbHeight" min="1" max="2.4" step="0.01" style="width:6em"></label>
@@ -2001,7 +2017,7 @@ try {
       <div id="bfbBars"></div>
       <div class="bfbPlotBar"><div class="bfbSegSm" id="bfbPlotMode" role="group" aria-label="Plot style"><button type="button" data-pm="line" aria-pressed="true" data-i18n="bfb_pmLine">Line</button><button type="button" data-pm="rings" aria-pressed="false" data-i18n="bfb_pmRings">Rings</button></div>
         <label class="bfbBarKg hidden" id="bfbBarKgWrap"><span data-i18n="bfb_barKg">Bar weight (kg)</span><input type="number" id="bfbBarKg" min="0" max="400" step="0.5" inputmode="decimal"></label>
-        <label class="bfbPathOpt hidden" id="bfbLitOpt"><input type="checkbox" id="bfbLitOn"> <span data-i18n="bfb_litShow">Compare with reference band</span></label></div>
+        <label class="bfbPathOpt hidden" id="bfbLitOpt"><input type="checkbox" id="bfbLitOn"> <span data-i18n="bfb_litShow">Compare with reference band</span> <small id="bfbLitNone"></small></label></div>
       <div class="bfbLitBadge hidden" id="bfbLitBadge"></div>
       <canvas id="bfbPlot" class="bfbPlot" aria-label="Live plot"></canvas>
       <label class="bfbPathOpt hidden" id="bfbPathOpt"><input type="checkbox" id="bfbPathOn"> <span data-i18n="bfb_pathShow">Show bar path (all reps overlaid)</span></label>
@@ -2463,8 +2479,8 @@ try {
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V2";
-window.BUILD = 220;
-window.BUILD_AT = "2026-12-06 08:25";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 223;
+window.BUILD_AT = "2026-12-06 08:50";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -6078,7 +6094,7 @@ document.addEventListener("click", (e) => {
 for (const id of ["labBodyRow", "loadBtn", "recOpts", "manualBtn", "srcBox", "srcNoteP", "gestureRow", "gestureNoteP"]) {
   const el = $(id); if (el) $("recSetBody").appendChild(el);
 }
-for (const el of [$("bfbBodyRow"), $("bfbSettings"), document.querySelector("#viewBiofeedback .bfbScale")]) {
+for (const el of [$("bfbBodyRow"), $("bfbQuickNRow"), $("bfbSettings"), document.querySelector("#viewBiofeedback .bfbScale")]) {
   if (el) $("bfbSetBody").appendChild(el);
 }
 if ($("bfbSettings")) $("bfbSettings").open = true;

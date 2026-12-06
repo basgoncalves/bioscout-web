@@ -1882,6 +1882,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     const heavy = loadOf(move) >= 20 && Number.isFinite(r.lo35);
     return { lo: heavy ? r.lo35 : r.lo, hi: heavy ? r.hi35 : r.hi, src: r.src + (heavy ? " · 35 kg" : r.lo35 ? " · bodyweight" : ""), lab: !!r.lab };
   }
+  const litList = () => Object.entries(LIT).flatMap(([mv, ks]) => Object.keys(ks).map((k) => tr(MOVES[mv].label) + " · " + short(k))).join(", ");
   const litOn = () => !!cfg.litOn && !!litOf();
   let litLast = null;                                                  // { v, ok } of the last counted rep
   function litRep(row) {
@@ -1896,7 +1897,10 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
   function renderLit() {
     if (litKey !== cfg.move + "/" + cfg.metric) { litKey = cfg.move + "/" + cfg.metric; litLast = null; }
     const r = litOf();
-    $("bfbLitOpt").classList.toggle("hidden", !r); $("bfbLitOn").checked = !!cfg.litOn;
+    /* Always offered, so it can be found; greyed out, with the reason, where no band exists. */
+    $("bfbLitOpt").classList.remove("hidden"); $("bfbLitOn").checked = !!cfg.litOn && !!r; $("bfbLitOn").disabled = !r;
+    $("bfbLitOpt").classList.toggle("off", !r);
+    $("bfbLitNone").textContent = r ? "" : tr("bfb_litNone", { list: litList() });
     const b = $("bfbLitBadge"); b.classList.toggle("hidden", !(r && cfg.litOn));
     if (!r || !cfg.litOn) return;
     const d = unit() === "BW" ? 1 : 0, f = (x) => x.toFixed(d);
@@ -2633,7 +2637,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
      * phone: a table that grows with every rep pushes the picture off the
      * screen, and the rep anyone looks at mid-set is the one just done. The
      * full list is in the tables below and in the export. */
-    const QUICK_N = 4;
+    const QUICK_N = +cfg.quickN || (matchMedia("(min-width: 900px)").matches ? 8 : 3);   // Settings; auto: 3 phone, 8 computer
     const shown = rows.map((r, i) => [r, i]).reverse().slice(0, QUICK_N);
     const body = shown.map(([r, i]) =>
       `<tr data-move="${move}" data-row="${i}" class="${r.hit ? "hit" : ""}" style="${r.lv > 0 ? `--lv:${LVCOL[r.lv - 1]}` : ""}"><td title="${esc(tr("bfb_repOpen"))}">${i + 1}</td><td title="${esc(tr("bfb_repOpen"))}">${val(r)}</td>
@@ -2646,6 +2650,8 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
       <button type="button" class="ghost" id="bfbQuickClear" data-move="${esc(move)}">${esc(tr("bfb_clearReps"))}</button>`;
     host.querySelector("select").onchange = (e) => { cfg.quick = { ...(cfg.quick || {}), [move]: e.target.value }; save(); renderQuick(); };
   }
+  $("bfbQuickN").value = cfg.quickN ? String(cfg.quickN) : "";
+  $("bfbQuickN").onchange = () => { cfg.quickN = +$("bfbQuickN").value || 0; save(); renderQuick(); };
   $("bfbQuick").addEventListener("click", (e) => {
     /* Delete one rep. A miscounted rep is common -- a shuffle between sets
      * reads as a cycle -- and it should cost one tap, not a lost trial. */
