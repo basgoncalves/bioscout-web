@@ -214,6 +214,9 @@ export const METRICS = {
   // release estimates from the shooting hand's path in the picture (side-on view, scaled by height)
   shotRelAng:{ label: "bfb_m_shotRelAng", unit: DEG, ev: true, max: 90 },
   shotRelSpd:{ label: "bfb_m_shotRelSpd", unit: "m/s", ev: true, max: 12 },
+  // heights above the ankles at release: the shooting hand (ball) and the hip centre (stand-in for the centre of mass)
+  shotRelHtBall:{ label: "bfb_m_shotRelHtBall", unit: "cm", ev: true, max: 350 },
+  shotRelHtCom: { label: "bfb_m_shotRelHtCom",  unit: "cm", ev: true, max: 200 },
 };
 
 for (const [k, lab] of [["hipJCF"], ["kneeJCF"], ["ankleJCF"], ["quadsF"], ["glutesF"], ["hamsF"], ["calvesF"]]) {
@@ -258,7 +261,7 @@ export const MOVES = {
   cmj:    { label: "bfb_mv_cmj",    metrics: ["jumpHeight", "flightTime", "cmKnee", "cmHip", "cmAnkle", "landKnee", "kneeFlex", "hipFlex", "ankleDF", "trunkLean", "kneeJCF", "hipJCF", "ankleJCF", "quadsF", "glutesF", "hamsF", "calvesF"], def: "kneeFlex", thr: 90, dir: "above" },
   run:    { label: "bfb_mv_run",    metrics: ["kneeFlex", "hipFlex", "ankleDF", "trunkLean", "runCadence", "runImpact", "runStepTime", "kneeJCF", "hipJCF", "ankleJCF", "quadsF", "glutesF", "hamsF", "calvesF"], def: "kneeFlex", thr: 90, dir: "above" },
   walk:   { label: "bfb_mv_walk",   metrics: ["kneeFlex", "hipFlex", "ankleDF", "trunkLean", "runCadence", "runImpact", "runStepTime", "kneeJCF", "hipJCF", "ankleJCF", "quadsF", "glutesF", "hamsF", "calvesF"], def: "kneeFlex", thr: 60, dir: "above" },
-  shot:   { label: "bfb_mv_shot",   metrics: ["shotElbow", "shotShoulder", "shotKnee", "shotTrunk", "shotJump", "shotRelAng", "shotRelSpd", "elbowFlex", "shAbd", "kneeFlex", "trunkLean"], def: "elbowFlex", thr: 20, dir: "below" },
+  shot:   { label: "bfb_mv_shot",   metrics: ["shotElbow", "shotShoulder", "shotKnee", "shotTrunk", "shotJump", "shotRelAng", "shotRelSpd", "shotRelHtBall", "shotRelHtCom", "quadsF", "glutesF", "hamsF", "calvesF", "elbowFlex", "shAbd", "kneeFlex", "trunkLean"], def: "elbowFlex", thr: 20, dir: "below" },
   kick:   { label: "bfb_mv_kick",   metrics: ["hipFlex", "kneeFlex", "trunkLean", "ankleDF", "kneeJCF", "hipJCF", "ankleJCF", "quadsF", "glutesF", "hamsF", "calvesF"], def: "hipFlex", thr: 60, dir: "above" },
   padel:  { label: "bfb_mv_padel", metrics: ["shAbd", "elbowFlex", "trunkLean", "kneeFlex", "hipFlex"], def: "shAbd", thr: 90, dir: "above" },
   tennis: { label: "bfb_mv_tennis", metrics: ["shAbd", "elbowFlex", "trunkLean", "kneeFlex", "hipFlex"], def: "shAbd", thr: 90, dir: "above" },
@@ -393,7 +396,7 @@ export function makeDetectors(emit, scale = () => ({ height: 1.75, aspect: 16 / 
   const peak = (k, a, b) => buf.reduce((m, f) => (f.ts >= a && f.ts <= b && f[k] > m ? f[k] : m), -Infinity);
   return function step(ts, img, w) {
     const kn = avg(knee(w, 0), knee(w, 1)), hp = avg(hipF(w, 0), hipF(w, 1)), ak = avg(ankD(w, 0), ankD(w, 1));
-    buf.push({ ts, knee: kn, hip: hp, ank: ak, hx: [img[15].x, img[16].x], hy: [img[15].y, img[16].y] });
+    buf.push({ ts, knee: kn, hip: hp, ank: ak, hx: [img[15].x, img[16].x], hy: [img[15].y, img[16].y], hipY: hy, gnd });
     while (buf.length && buf[0].ts < ts - 4000) buf.shift();
     const ay = (img[27].y + img[28].y) / 2, hy = (img[23].y + img[24].y) / 2;
     // ---- jump ----
@@ -444,14 +447,16 @@ export function makeDetectors(emit, scale = () => ({ height: 1.75, aspect: 16 / 
         /* The hand's path around the shot, in metres (x right, y up), for the shot plot. */
         const P = (f) => [f.hx[s] * (sc.aspect || 16 / 9) * k, -f.hy[s] * k];
         r.path = Number.isFinite(k) ? { pts: buf.filter((f) => f.ts >= r.ts - 900 && f.ts <= r.ts + 100).map(P),
-          rel: bs ? P(bs.f) : null, vx: bs ? bs.vx : NaN, vy: bs ? bs.vy : NaN, ang: r.relAng, spd: r.relSpd } : null; }
+          rel: bs ? P(bs.f) : null, vx: bs ? bs.vx : NaN, vy: bs ? bs.vy : NaN, ang: r.relAng, spd: r.relSpd } : null;
+        r.htBall = bs && Number.isFinite(k) ? (bs.f.gnd - bs.f.hy[s]) * k * 100 : NaN;
+        r.htCom = bs && Number.isFinite(k) ? (bs.f.gnd - bs.f.hipY) * k * 100 : NaN; }
       pend.push({ at: r.ts + 700, fn: () => {
         const j = jumps.filter((x) => x.t0 > r.ts - 1000 && x.t0 < r.ts + 300).pop();
         const dip = peak("knee", r.ts - 1500, r.ts);
         if (!j && !(dip > 20)) return;      // a shot has a leg drive: a dip or a jump, not just a raised hand
         emit({ shotElbow: r.elb, shotShoulder: r.sh, shotTrunk: r.tr,
                shotKnee: peak("knee", r.ts - 1500, r.ts), shotJump: j ? j.h : 0,
-               shotRelAng: r.relAng, shotRelSpd: r.relSpd, _shotPath: r.path });
+               shotRelAng: r.relAng, shotRelSpd: r.relSpd, shotRelHtBall: r.htBall, shotRelHtCom: r.htCom, _shotPath: r.path });
       } });
     }
     for (let i = pend.length - 1; i >= 0; i--) if (ts >= pend[i].at) { pend[i].fn(); pend.splice(i, 1); }
@@ -2987,16 +2992,26 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     const selBox = () => (selHost || host).querySelector(".qSelRow");
     /* One menu entry per group: "Muscle force" and "Joint contact force", with the muscle or joint in a
      * second menu right beside it (Bas, 2026-12-06). opts: [value, label]; apply(value) does the pick. */
+    const noPar = (l) => l.replace(/\s*\([^)]*\)\s*$/, "");
     const GROUPS = [["g:mus", "bfb_grpMus", /^(m:)?(quads|glutes|hams|calves)F[LR]?$/], ["g:jcf", "bfb_grpJcf", /^(m:)?(hip|knee|ankle)JCF[LR]?$/]];
+    /* Jump shot (Bas, 2026-12-06): release angle, speed and height first; then joint angles, the
+     * at-release values and muscle force, each with its own second menu. */
+    const shotMenu = cfg.move === "shot";
+    if (shotMenu) GROUPS.unshift(
+      ["g:relh", "bfb_grpRelH", /^(m:)?shotRelHt(Ball|Com)$/, (l) => noPar(l).replace(/^[^,]*,\s*/, "")],
+      ["g:joint", "bfb_grpJoint", /^(m:)?(elbowFlex|shAbd|kneeFlex|trunkLean)$/, (l) => l],
+      ["g:rel", "bfb_grpRel", /^(m:)?shot(Elbow|Shoulder|Knee|Trunk|Jump)$/, noPar]);
+    const shotRank = (v) => { const k = v.replace(/^m:/, ""); return k === "shotRelAng" ? 0 : k === "shotRelSpd" ? 1 : /^shotRelHt/.test(k) ? 2 : GROUPS[1][2].test(v) ? 3 : GROUPS[2][2].test(v) ? 4 : /F[LR]?$/.test(k) && GROUPS[3][2].test(v) ? 5 : 6; };
     const fillSel = (opts, cur, apply) => {
       const row = selBox(), main = row.querySelector(".qMain"), sub = row.querySelector(".qSub");
       const grpOf = (v) => GROUPS.find((g) => g[2].test(v));
       const mainOpts = [], members = {};
+      if (shotMenu) opts = opts.map((o, i) => [o, i]).sort((a, b) => shotRank(a[0][0]) - shotRank(b[0][0]) || a[1] - b[1]).map((x) => x[0]);
       for (const [v, l] of opts) {
         const g = grpOf(v);
         if (!g) { mainOpts.push([v, l]); continue; }
         if (!members[g[0]]) { members[g[0]] = []; mainOpts.push([g[0], tr(g[1])]); }
-        members[g[0]].push([v, l.replace(/\s*(force|contact force)$/i, "")]);
+        members[g[0]].push([v, g[3] ? g[3](l) : l.replace(/\s*(force|contact force)$/i, "")]);
       }
       const cg = grpOf(cur);
       main.innerHTML = mainOpts.map(([v, l]) => `<option value="${esc(v)}"${v === (cg ? cg[0] : cur) ? " selected" : ""}>${esc(l)}</option>`).join("");
