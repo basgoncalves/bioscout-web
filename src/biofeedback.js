@@ -1627,6 +1627,9 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
       loadDemoFile(f);
     } catch (err) { console.warn("demo clip", k, err); } finally { b.disabled = false; }
   };
+  /* The jump-shot clip (assets/demo/shot.mp4) is offered only once it is in the repo. */
+  { const b = document.querySelector('#bfbDemoDlg [data-demo="shot"]');
+    if (b) fetch("assets/demo/shot.mp4", { method: "HEAD" }).then((r) => { if (r.ok) b.classList.remove("hidden"); }).catch(() => {}); }
   $("bfbDemoDlg").addEventListener("close", () => {
     if (quickHome.parentNode) { quickHome.replaceWith($("bfbQuick")); $("bfbQuick").classList.remove("side"); }
     if (st.active) $("bfbActivate").click();
