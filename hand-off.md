@@ -1,0 +1,72 @@
+# BioScout Web — hand-off (2026-12-06)
+
+Hand-off notes from the chat with Claude on 6 Dec 2026 (builds 232 → 250).
+Nothing from builds 232–250 had been committed when this file was written. Bas commits and pushes himself.
+
+## Working rules (from Bas)
+- Never commit or push. Give Bas bash commands in chat (paths as `C:/...`), and leave out any Co-Authored-By line.
+- Commit messages start with the version and build, e.g. `git commit --no-verify -m "V2 build 250: ..."`.
+- Every user-visible string needs a key in `src/i18n.js` in en, pt and de.
+- Pages and HTML need dark mode.
+- Bump the build by hand. `window.BUILD` and `window.BUILD_AT` in `index.html` must match `const BUILD` in `sw.js`. The git hook needs node, and Bas's shell has none.
+- Don't include Bas's own uncommitted edits in commits: `py/pyosim/*`, `src/summaryhtml.js`, `src/visualise.js`.
+- Reply endings: "good boy" (pass) or "bad girl" (fail). Times in Vienna local time.
+- Test features on session `C:\Git\bioscout\example_data\orthoload\simulations\H1_orthoload\11_05_06` (Python bioscout). Use conda env `msk311`.
+- When changing the version, also update `README.md` and the setup files.
+
+## Pending commit (run from Git Bash)
+```bash
+cd C:/Git/bioscout_web
+git add index.html sw.js src/biofeedback.js src/i18n.js metrics.html assets/demo builds.json tools/builds_json.mjs hand-off.md
+git commit --no-verify -m "V2 build 250: Record/Live feedback layout, rep report and polar windows, demo clips, older-build menus"
+git push origin main
+```
+
+## What changed, by area
+
+### Record (index.html)
+- The session card title is now "Session" and the subtitle line is gone. The set box plot is wider, with larger text (font 15 on a computer). The metric drop-down (`.thsel`) is larger.
+- **Rep report window** (`#repDlg`, `openRepReport()`): click a rep or the mean row in the reps table. It moves `repTabs`, `loadBox`, `chartBox` and `forceBox` into a dark full-width dialog with the clip looping, and moves them back on close. The video is not yet synced to the rep.
+- The **polar joint-loading plot** is out of the main page. The "Joint contact forces (polar plot)" button opens `#jcfDlg`, with fit-to-window and zoom (−/Fit/+, Ctrl+wheel; `jcfFit` / `jcfSet` change the width).
+- The line plot is no longer stretched: `chartW()` sets the viewBox width to the box width.
+- An **(i) helper** `infoTip(html)` (CSS `details.iTip`) is used:
+  - on the trial title ("2 × Squat"), holding the grading text, camera, sides and view notes and the countermovement warnings;
+  - on "Muscle and joint forces", holding the surrogate R² and the Limitations link.
+- The line-plot title has a **"Metrics" link** to the new general page `metrics.html#<metric>`, which explains how each plot is calculated. The peaks line and the notes under the plot were removed.
+- **Force sections side by side** at ≥1200 px: `.forceGrid` with 3 columns, wrappers `.fgCol`.
+- "Check landmarks frame by frame" now sits under the rep tabs.
+- Height, body mass and the load button sit above "Next person" and are no longer in Settings.
+- **Computer layout:** two columns from the start. On the left, an empty camera box `#stageIdle` with Start camera / Analyse video buttons (`data-stageclick`). After a file is analysed, the page falls back to one column. The live camera was 0 px wide, so the camera ran unseen; fixed (`#stage.on{width:100%}`).
+- Back and Home were moved next to Settings in both views (`.recNav`, shown only in lab mode).
+
+### Live feedback (src/biofeedback.js + index.html)
+- **Computer layout** mirrors Record:
+  - `#viewBiofeedback > .card` is a 2-column grid, and `#bfbLiveWrap` becomes `display:contents`.
+  - `.bfbLive` and the idle `#bfbIdle` sit on the left.
+  - The right column has, in order: a foldable "1. Movement and metrics" (`#bfbMoveFold`, body map + movement), then "External device" (`.bfbExtDev`, Arduino + Activate), then a foldable "2. Live Feedback" (`#bfbLiveFold`).
+- The reference-band tick box sits under the plot. The reason there is no band is behind an (i) (`#bfbLitTip`).
+- Rings view: a shorter box (150 px), with the value on the left and the ring on the right. The label is "Session highest".
+- The bar is tracked at the **grip** (30% wrist + 70% mid-knuckles, landmarks 15/17/19 and 16/18/20), not at the wrist.
+- New movement **Glute kick back** (`kickback`, hipFlex below 10°, metrics include glutesF and hamsF). The hip angle has no sign, so extension past neutral reads as positive.
+- **One metric menu:** the one above the rep table drives both the table and the plot. `#bfbMetricRow` is hidden. For bar metrics the table shows rep values (`BAR_REP`: barPow→barPpk, barVel→barVpk, barY→barRange, barX→barDrift).
+- **Demo clips** live in `assets/demo/` (walk, run, squat, deadlift), about 1.2 MB in total. They are fetched only when tapped and are not precached. Walk and deadlift are Mixkit (free licence); run and squat are Bas's own clips. The originals are in `C:/Users/Basilio/Videos/dynamic_tasks/demo`.
+
+### Older builds
+- The ▾ after the build number opens the Version and Build menus (`#relSel`, `#buildSel`). They only work on https (the live site).
+- `builds.json` was rebuilt from the history of `sw.js` and has 77 builds. `tools/builds_json.mjs` now parses `git log -p -- sw.js` in one pass. Re-run it with node before committing.
+
+### Review 9 (market)
+- `_private/review/9_2026_Dec_Review_Sports_Tracking_Market/`: md, market.json, PDF and interactive HTML. Artifact: https://claude.ai/artifact/GQd1LvnUtVTEevMUNjWyWr
+
+## Open items
+1. Bas's message was cut off: "change the 'Record' in main menu for …". Ask him what the new label should be.
+2. Sync the rep report video to the rep, matching `C:\Users\Basilio\ucloud\Charite_Data\results\K2L_Gehen_01_knee_muscle_contributions.mp4`. Folder access was never granted.
+3. Deadlift rep counting in Live feedback may count each lift twice: values alternate about 30° / 82° on the demo clip.
+4. The jump promo video (pelvis path, jump height, knee moment and muscle contributions): a draft frame was shown, and Bas's feedback is still pending.
+5. Possibly make the kick-back hip angle signed.
+6. Pandy muscle-force reference bands need their normalisation from Bas.
+7. An old RPE popup request was never done. Confirm with Bas before starting it.
+
+## Testing notes
+- Local server: `python serve.py` (no-cache), or `python -m http.server 8765` (port 8000 is blocked on Bas's PC). On localhost the service worker bypasses its caches.
+- Known failing tests that were already failing before this work: `test_dom_ids` (viDragCss), `test_wiring` (5 known problems), `test_sessionsummary`. Use `window.matchMedia` (not bare `matchMedia`) to keep the wiring test quiet.
