@@ -2153,7 +2153,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
         <div class="bfbCamBar"><button type="button" class="bfbCamCtl" id="bfbCamBtn" data-i18n="bfb_camStart">Start camera</button><button type="button" class="bfbCamCtl" id="bfbFlip" data-i18n="bfb_flip">Flip camera</button><button type="button" class="bfbCamCtl" id="bfbTrailBtn">Path: off</button><button type="button" class="bfbCamCtl" id="bfbZero" data-i18n="bfb_zero">Zero (neutral posture)</button><button type="button" class="bfbCamCtl" id="bfbZeroReset" data-i18n="bfb_zeroReset">Clear zero</button></div>
         <div class="bfbGuide hidden" id="bfbGuide"><b id="bfbGuideTxt"></b><div class="bfbGuideBar"><i id="bfbGuideFill"></i></div></div>
         <div class="bfbLampMsg" id="bfbLampMsg" aria-live="polite"></div>
-        <div class="bfbHud"><span id="bfbValue">–</span><span class="bfbDots" role="button" tabindex="0" data-i18n-title="bfb_lampSet" title="Lamp settings"><span id="bfbLamp" class="bfbLamp sm l1" title="Yellow"></span><span id="bfbLamp2" class="bfbLamp sm l2" title="Orange"></span><span id="bfbLamp3" class="bfbLamp sm l3" title="Red"></span></span></div>
+        <div class="bfbHud"><span id="bfbValue">–</span><span class="bfbDots" data-i18n-title="bfb_lampSet" title="Lamp settings"><span id="bfbLamp" class="bfbLamp sm l1" title="Yellow"></span><span id="bfbLamp2" class="bfbLamp sm l2" title="Orange"></span><span id="bfbLamp3" class="bfbLamp sm l3" title="Red"></span></span></div>
       </div>
       <div class="secCard bfbTrialSec"><h4 data-i18n="bfb_trialSum" style="margin:0 0 8px">Trial summary</h4>
       <aside id="bfbQuick" class="bfbQuick" aria-label="Trials"></aside></div>
@@ -2271,7 +2271,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
     </div>
     <div class="card hidden" id="assessBanner"></div>
     <!-- Lab demo: the same "1. Movement and metrics" card as Live feedback (body map + movement menu). -->
-    <div class="secCard trainOnly hidden" id="recMoveCard"><details class="bfbMoveFold" open><summary><h4 data-i18n="bfb_step2" style="display:inline">2. Movement and metrics</h4> <span class="secInfo" tabindex="0" role="button" aria-label="Info">i<span class="secInfoTip" role="tooltip" data-i18n="bfb_bodyHint">Tap a muscle group to see the movements that train it, sports included. The muscles the chosen movement works are tinted.</span></span></summary>
+    <div class="secCard trainOnly hidden" id="recMoveCard"><details class="bfbMoveFold" id="recMoveFold" open><summary><h4 data-i18n="bfb_step2" style="display:inline">2. Movement and metrics</h4> <span class="secInfo" tabindex="0" role="button" aria-label="Info">i<span class="secInfoTip" role="tooltip" data-i18n="bfb_bodyHint">Tap a muscle group to see the movements that train it, sports included. The muscles the chosen movement works are tinted.</span></span></summary>
       <div id="recBody" class="bfbBody"></div>
     </details></div>
     <div class="card trainOnly" id="setup">
@@ -2652,8 +2652,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V2";
-window.BUILD = 256;
-window.BUILD_AT = "2026-12-06 12:10";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 259;
+window.BUILD_AT = "2026-12-06 12:25";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -6355,12 +6355,37 @@ for (const el of [$("bfbBodyRow"), $("bfbQuickNRow"), $("bfbSettings"), document
   if (el) $("bfbSetBody").appendChild(el);
 }
 if ($("bfbSettings")) $("bfbSettings").open = true;
-// The lamps in the picture's corner open their own settings (thresholds, colours, motor).
-for (const ev of ["click", "keydown"]) document.querySelector("#bfbStage .bfbDots")?.addEventListener(ev, (e) => {
-  if (ev === "keydown" && e.key !== "Enter" && e.key !== " ") return;
-  e.preventDefault(); $("bfbSetDlg").showModal();
-  const t = $("bfbThr"); if (t) t.closest(".bfbThrRow, div")?.scrollIntoView({ block: "center" });
-});
+// Folded or open sections survive "Next person" (a page reload) and later visits (Bas, 2026-12-06).
+{
+  const KEY = "bioscout.folds.v1";
+  let st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { st = {}; }
+  for (const id of ["recMoveFold", "bfbMoveFold", "bfbExtFold"]) {
+    const d = $(id); if (!d) continue;
+    if (id in st) d.open = !!st[id];
+    d.addEventListener("toggle", () => { st[id] = d.open; try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* private mode */ } });
+  }
+}
+// Each lamp in the picture's corner opens only its own settings: its threshold row (threshold,
+// colour, text, motor) is MOVED into a small dialog and put back when it closes (Bas, 2026-12-06).
+{
+  const dlg = document.createElement("dialog"); dlg.className = "recSetDlg"; dlg.id = "bfbLampDlg";
+  dlg.innerHTML = `<div class="lmHead"><b data-i18n="bfb_lampSet">${tr("bfb_lampSet")}</b><button type="button" class="ghost lmX" data-closedlg aria-label="Close">✕</button></div><div id="bfbLampBody"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" data-closedlg data-i18n="bfb_done" style="min-width:8em;width:auto">${tr("bfb_done")}</button></div>`;
+  document.body.appendChild(dlg);
+  let back = null;
+  dlg.addEventListener("close", () => { if (back) { back.ph.replaceWith(back.row); back = null; } });
+  const open = (n) => {
+    const row = $("bfbThrOn" + n)?.closest(".bfbThrRow"); if (!row) return;
+    const ph = document.createComment("lamp"); row.replaceWith(ph); back = { row, ph };
+    $("bfbLampBody").appendChild(row); dlg.showModal();
+  };
+  const lamps = [["bfbLamp", 1], ["bfbLamp2", 2], ["bfbLamp3", 3]];
+  for (const [id, n] of lamps) {
+    const el = $(id); if (!el) continue;
+    el.tabIndex = 0; el.setAttribute("role", "button"); el.style.cursor = "pointer"; el.style.pointerEvents = "auto";
+    el.addEventListener("click", (e) => { e.stopPropagation(); open(n); });
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(n); } });
+  }
+}
 
 window.addEventListener("popstate", (e) => {
   const id = e.state?.view || "viewDash";

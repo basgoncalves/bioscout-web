@@ -569,7 +569,10 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     // Only time-varying metrics drive the lamp and the plot; per-jump / per-shot
     // values (jump height, release angles...) go to the table, one row each.
     // impact (g) needs the accelerometer; cadence and step time also come from the picture (camStep)
-    const live = cfg.src === "phone" ? PHONE_KEYS : mv.metrics.filter((k) => !METRICS[k].ev && k !== "runImpact");
+    // Per-event values (jump height, release angle and speed...) can drive the lamp too: it flashes per
+    // jump / shot (Bas, 2026-12-06). They are listed after the continuous ones.
+    const all = cfg.src === "phone" ? PHONE_KEYS : mv.metrics.filter((k) => k !== "runImpact");
+    const live = [...all.filter((k) => !METRICS[k].ev), ...all.filter((k) => METRICS[k].ev)];
     if (!live.includes(cfg.metric)) cfg.metric = cfg.src === "phone" ? "accMag" : live.includes(mv.def) ? mv.def : live[0];
     $("bfbMetric").innerHTML = live.map((k) => `<option value="${k}">${tr(METRICS[k].label)}</option>`).join("");
     $("bfbMetric").value = cfg.metric;
