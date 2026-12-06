@@ -260,7 +260,9 @@ export const MOVES = {
   hinge:  { label: "bfb_mv_hinge", wt: true, metrics: ["trunkLean", "hipFlex", "kneeFlex", "kneeJCF", "hipJCF", "ankleJCF", "quadsF", "glutesF", "hamsF", "calvesF"], def: "trunkLean", thr: 45, dir: "above" },
   pushup: { label: "bfb_mv_pushup", metrics: ["elbowFlex", "hipFlex"], def: "elbowFlex", thr: 90, dir: "above" },
   dip:    { label: "bfb_mv_dip",    metrics: ["elbowFlex", "trunkLean"], def: "elbowFlex", thr: 90, dir: "above" },
-  ohpress:{ label: "bfb_mv_ohpress", wt: true, metrics: ["shAbd", "elbowFlex", "shMom", "elbMom", "trunkLean"], def: "shAbd", thr: 160, dir: "above" },
+  snatch: { label: "bfb_mv_snatch", bar: "hands", wt: true, metrics: ["hipFlex", "kneeFlex", "trunkLean", "barY", "barX", "barVel", "barPow", "kneeJCF", "hipJCF", "ankleJCF", "quadsF", "glutesF", "hamsF", "calvesF"], def: "hipFlex", thr: 60, dir: "above" },
+  clean:  { label: "bfb_mv_clean",  bar: "hands", wt: true, metrics: ["hipFlex", "kneeFlex", "trunkLean", "barY", "barX", "barVel", "barPow", "kneeJCF", "hipJCF", "ankleJCF", "quadsF", "glutesF", "hamsF", "calvesF"], def: "hipFlex", thr: 60, dir: "above" },
+  ohpress:{ label: "bfb_mv_ohpress", bar: "hands", wt: true, metrics: ["shAbd", "elbowFlex", "shMom", "elbMom", "trunkLean", "barY", "barX", "barVel", "barPow"], def: "shAbd", thr: 160, dir: "above" },
   curl:   { label: "bfb_mv_curl", wt: true, metrics: ["elbowFlex", "elbMom", "shMom"], def: "elbowFlex", thr: 110, dir: "above" },
   row:    { label: "bfb_mv_row", wt: true, metrics: ["elbowFlex", "elbMom", "shMom", "trunkLean", "hipFlex"], def: "elbowFlex", thr: 90, dir: "above" },
   raise:  { label: "bfb_mv_raise", wt: true, metrics: ["shAbd", "shMom", "elbMom"], def: "shAbd", thr: 90, dir: "above" },
@@ -340,15 +342,15 @@ const PULSE_MS = 1500;
  * glutes, shoulders and triceps), so tapping calves offers it too. */
 export const REGION_MOVES = {
   neck: ["neck"],
-  shoulders: ["ohpress", "raise", "pushup", "dip", "shot", "padel", "tennis"],
+  shoulders: ["ohpress", "snatch", "clean", "raise", "pushup", "dip", "shot", "padel", "tennis"],
   chest: ["pushup", "dip"],
-  back: ["deadlift", "pullup", "row", "hinge", "padel", "tennis"],
+  back: ["deadlift", "snatch", "clean", "pullup", "row", "hinge", "padel", "tennis"],
   biceps: ["curl", "pullup", "row"],
   triceps: ["pushup", "dip", "ohpress", "shot"],
   core: ["plank", "deadlift", "bridge", "hinge", "padel", "tennis", "kick"],
-  glutes: ["stand", "squat", "deadlift", "slsquat", "sj", "cmj", "run", "walk", "shot", "kick", "lunge", "bridge", "hinge"],
-  quads: ["stand", "squat", "slsquat", "sj", "cmj", "run", "walk", "shot", "kick", "lunge"],
-  hamstrings: ["stand", "deadlift", "hinge", "bridge", "cmj", "sj", "run", "walk", "kick"],
+  glutes: ["stand", "squat", "deadlift", "snatch", "clean", "slsquat", "sj", "cmj", "run", "walk", "shot", "kick", "lunge", "bridge", "hinge"],
+  quads: ["stand", "squat", "snatch", "clean", "slsquat", "sj", "cmj", "run", "walk", "shot", "kick", "lunge"],
+  hamstrings: ["stand", "deadlift", "snatch", "clean", "hinge", "bridge", "cmj", "sj", "run", "walk", "kick"],
   calves: ["stand", "heelraise", "sj", "cmj", "run", "walk", "shot"],
 };
 export const regionsOfMove = (mv) => REGIONS.filter((r) => (REGION_MOVES[r] || []).includes(mv));
@@ -1305,7 +1307,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     const cal = calOf();
     $("bfbPhCalSt").textContent = tr(cal && cal.ml ? "bfb_phCalFull" : cal && cal.g0 ? "bfb_phCalHalf" : "bfb_phCalNone");
   }
-  const POSES = { run: "gait", walk: "gait", squat: "squat", stand: "stand", slsquat: "slsquat", lunge: "lunge", deadlift: "hinge", hinge: "hinge",
+  const POSES = { run: "gait", walk: "gait", squat: "squat", stand: "stand", slsquat: "slsquat", lunge: "lunge", deadlift: "hinge", hinge: "hinge", snatch: "hinge", clean: "hinge",
                   cmj: "jump", sj: "jump", shot: "jump", heelraise: "raise" };
   function drawMotion(ts) {
     const [c, W, H] = fitCv($("bfbMotCv"));
@@ -1667,14 +1669,20 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     if (bp.cur.length && ts < bp.cur[bp.cur.length - 1][0]) bp.cur = [];   // video looped or dragged back
     bp.cur.push([ts, bb.x, bb.y]); while (bp.cur[0][0] < ts - 8000) bp.cur.shift();
   }
+  $("bfbPathOn").onchange = () => { cfg.showPath = $("bfbPathOn").checked; save(); drawPath(); };
   function bpRep(startTs) {
     const pts = bp.cur.filter((p) => p[0] >= startTs - 200);
-    if (pts.length > 4) { bp.reps.push(pts.map((p) => [p[1], p[2]])); if (bp.reps.length > 12) bp.reps.shift(); }
+    if (pts.length > 4 && cfg.showPath) { bp.reps.push(pts.map((p) => [p[1], p[2]])); if (bp.reps.length > 12) bp.reps.shift(); }
     bp.cur = bp.cur.slice(-1);
   }
+  /* Opt-in: the "Bar path" switch is offered only for lifts with a bar (squat, deadlift, snatch,
+   * clean, overhead press), and the card opens only once the bar has been found in the picture. */
   function drawPath() {
-    const wrap = $("bfbPathWrap"), show = !!(MOVES[cfg.move] && MOVES[cfg.move].bar) && !isPhone();
-    wrap.classList.toggle("hidden", !show); if (!show) return;
+    if (bp.move !== cfg.move) { bp.move = cfg.move; bpReset(); }      // another movement: start empty
+    const barMove = !!(MOVES[cfg.move] && MOVES[cfg.move].bar) && !isPhone() && !!cfg.src;
+    $("bfbPathOpt").classList.toggle("hidden", !barMove); $("bfbPathOn").checked = !!cfg.showPath;
+    const show = barMove && !!cfg.showPath && bp.cur.length + bp.reps.length > 0;
+    $("bfbPathWrap").classList.toggle("hidden", !show); if (!show) return;
     const cv = $("bfbPathCv"), W = cv.clientWidth || 300, H = cv.clientHeight || 300, dpr = window.devicePixelRatio || 1;
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
@@ -1849,14 +1857,105 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
         `<button type="button" class="ghost bmEx on" data-extra="${esc(k)}"
            title="${esc(tr("bfb_plotRemove"))}">${esc(short(k))} &times;</button>`).join("")}</div>`;
   }
+  /* ---------- reference band and ring view ----------
+   * LIT: peak range per movement and metric, only where a published (or lab) curve with a spread
+   * exists. Taken from the Python bioscout's literature_curves.csv and data/norms.json:
+   *  - walking knee contact force: Richards 2018, peak of the mean -1 SD .. +1 SD curves;
+   *  - running hip contact force: Giarmatzis 2015, peak of the mean curve from 6 to 12 km/h;
+   *  - squat joint angles: one lab athlete (Athlete03, GPK model), peak of the lower .. upper curves,
+   *    bodyweight or 35 kg depending on the load set here. Not literature: labelled "lab reference".
+   * Each counted rep's peak is compared with the range: green inside, red outside. */
+  const LIT = {
+    walk: { kneeJCF: { lo: 1.92, hi: 2.48, src: "Richards 2018 · normal walking · peak ±1 SD" } },
+    run: { hipJCF: { lo: 6.42, hi: 8.98, src: "Giarmatzis 2015 · running 6–12 km/h · peak" } },
+    squat: {
+      kneeFlex: { lo: 129.3, hi: 132.4, lo35: 120.2, hi35: 131.6, src: "Lab reference (1 athlete, GPK) · squat · peak", lab: true },
+      hipFlex: { lo: 90.3, hi: 97.2, lo35: 93.5, hi35: 100.5, src: "Lab reference (1 athlete, GPK) · squat · peak", lab: true },
+      ankleDF: { lo: 29.3, hi: 37.2, lo35: 28.8, hi35: 31.9, src: "Lab reference (1 athlete, GPK) · squat · peak", lab: true },
+    },
+  };
+  function litOf(move = cfg.move, key = cfg.metric) {
+    const r = LIT[move] && LIT[move][key]; if (!r) return null;
+    const heavy = loadOf(move) >= 20 && Number.isFinite(r.lo35);
+    return { lo: heavy ? r.lo35 : r.lo, hi: heavy ? r.hi35 : r.hi, src: r.src + (heavy ? " · 35 kg" : r.lo35 ? " · bodyweight" : ""), lab: !!r.lab };
+  }
+  const litOn = () => !!cfg.litOn && !!litOf();
+  let litLast = null;                                                  // { v, ok } of the last counted rep
+  function litRep(row) {
+    const r = litOf(); if (!r) return;
+    const mm = METRICS[cfg.metric], vs = mm.pair ? [row[cfg.metric + "_L"], row[cfg.metric + "_R"]] : [row[cfg.metric]];
+    const ok = vs.filter(Number.isFinite); if (!ok.length) return;
+    const v = ok.reduce((a, b) => (Math.abs(b) > Math.abs(a) ? b : a));
+    litLast = { v, ok: ok.every((x) => x >= r.lo && x <= r.hi), n: (litLast ? litLast.n : 0) + 1 };
+    row.lit = litLast.ok;
+  }
+  let litKey = "";
+  function renderLit() {
+    if (litKey !== cfg.move + "/" + cfg.metric) { litKey = cfg.move + "/" + cfg.metric; litLast = null; }
+    const r = litOf();
+    $("bfbLitOpt").classList.toggle("hidden", !r); $("bfbLitOn").checked = !!cfg.litOn;
+    const b = $("bfbLitBadge"); b.classList.toggle("hidden", !(r && cfg.litOn));
+    if (!r || !cfg.litOn) return;
+    const d = unit() === "BW" ? 1 : 0, f = (x) => x.toFixed(d);
+    b.className = "bfbLitBadge" + (litLast ? (litLast.ok ? " in" : " out") : "");
+    b.innerHTML = `<i></i><span>${litLast ? esc(tr(litLast.ok ? "bfb_litIn" : "bfb_litOut", { v: f(litLast.v) + " " + unit() })) : esc(tr("bfb_litWait"))}</span>`
+      + `<small>${esc(tr("bfb_litRange", { lo: f(r.lo), hi: f(r.hi), u: unit() }))} · ${esc(r.src)}</small>`;
+  }
+  $("bfbLitOn").onchange = () => { cfg.litOn = $("bfbLitOn").checked; save(); renderLit(); };
+  for (const b of document.querySelectorAll("#bfbPlotMode [data-pm]")) b.onclick = () => { cfg.plotMode = b.dataset.pm; save(); };
+  /* Ring view: one ring per threshold that is on, filling as the value moves toward it and turning
+   * the lamp colour once it is passed; with no threshold, one ring up to the metric's range.
+   * The big number is the current value (the side further from rest for left/right metrics). */
+  function drawRings(cv, c, W, H) {
+    const css = getComputedStyle(document.documentElement);
+    const ink = css.getPropertyValue("--ink").trim() || "#eee", mut = css.getPropertyValue("--muted").trim() || "#999";
+    const acc = css.getPropertyValue("--accent").trim() || "#4fb3a0", trk = css.getPropertyValue("--line").trim() || "#333";
+    const h = hist[hist.length - 1] || {}, vs = [h.a, h.b].filter(Number.isFinite);
+    const v = vs.length ? vs.reduce((a, b) => (cfg.dir === "below" ? Math.min(a, b) : Math.max(a, b))) : NaN;
+    const d = unit() === "BW" || unit() === "m/s" ? (unit() === "m/s" ? 2 : 1) : 0;
+    c.fillStyle = mut; c.font = "600 13px system-ui, sans-serif"; c.textAlign = "left"; c.fillText(short(cfg.metric), 14, 22);
+    c.fillStyle = Number.isFinite(v) && litOn() && litLast ? (litLast.ok ? "#22c55e" : "#ef4444") : acc;
+    c.font = `700 ${Math.min(64, H * 0.24)}px system-ui, sans-serif`;
+    const big = Number.isFinite(v) ? v.toFixed(d) + (unit() === DEG ? "°" : "") : "–", by = 22 + Math.min(64, H * 0.24), bw = c.measureText(big).width;
+    c.fillText(big, 14, by);
+    if (unit() !== DEG) { c.font = "600 15px system-ui, sans-serif"; c.fillStyle = mut; c.fillText(unit(), 22 + bw, by); }
+    let T = thrs().map((t, i) => [t, i]).filter(([t]) => Number.isFinite(t));
+    if (!T.length) T = [[METRICS[cfg.metric].max || 100, -1]];
+    const top = 22 + Math.min(64, H * 0.24) + 26, n = T.length, gap = 18;
+    const R = Math.max(18, Math.min((W - 28 - gap * (n - 1)) / n / 2, (H - top - 30) / 2));
+    const y = top + R, x0 = W / 2 - (n * 2 * R + (n - 1) * gap) / 2 + R;
+    T.forEach(([t, i], k) => {
+      const x = x0 + k * (2 * R + gap);
+      const frac = Number.isFinite(v) && t ? Math.max(0, Math.min(1, cfg.dir === "below" ? t / Math.max(v, 1e-6) : v / t)) : 0;
+      const hit = frac >= 1, lw = Math.max(6, R * 0.17);
+      c.lineWidth = lw; c.lineCap = "round"; c.strokeStyle = trk; c.beginPath(); c.arc(x, y, R - lw / 2, 0, 7); c.stroke();
+      c.strokeStyle = hit && i >= 0 ? LVCOL[i] : acc; c.beginPath(); c.arc(x, y, R - lw / 2, -Math.PI / 2, -Math.PI / 2 + frac * 2 * Math.PI); c.stroke();
+      c.fillStyle = ink; c.textAlign = "center"; c.font = `700 ${Math.max(12, R * 0.42)}px system-ui, sans-serif`;
+      c.fillText(t.toFixed(d) + (unit() === DEG ? "°" : ""), x, y + R * 0.15);
+      c.font = "12px system-ui, sans-serif"; c.fillStyle = mut;
+      c.fillText(i >= 0 ? tr("bfb_ringLamp", { n: i + 1 }) : tr("bfb_ringMax"), x, y + R + 18);
+    });
+    c.textAlign = "left";
+  }
   function plot(now) {
-    drawPath();
+    drawPath(); renderLit();
     const cv = $("bfbPlot"); if (!cv) return;
+    const rings = cfg.plotMode === "rings";
+    cv.classList.toggle("rings", rings);
+    for (const b of document.querySelectorAll("#bfbPlotMode [data-pm]")) b.setAttribute("aria-pressed", String((cfg.plotMode || "line") === b.dataset.pm));
+    if (rings) {
+      const W = cv.clientWidth || 600, H = cv.clientHeight || 240, dpr = window.devicePixelRatio || 1;
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+      const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+      while (hist.length && hist[0].t < now - WIN) hist.shift();
+      drawRings(cv, c, W, H); return;
+    }
     const W = cv.clientWidth || 600, H = cv.clientHeight || 140, dpr = window.devicePixelRatio || 1;
-    if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
     while (hist.length && hist[0].t < now - WIN) hist.shift();
-    const TT = thrs().filter(Number.isFinite);
+    const LB = litOn() ? litOf() : null;
+    const TT = [...thrs(), ...(LB ? [LB.lo, LB.hi] : [])].filter(Number.isFinite);
     let lo = Math.min(...TT), hi = Math.max(...TT);
     const sameCols = extraCols().filter(([, k]) => METRICS[k].unit === unit()).map(([col]) => col);
     for (const h of hist) for (const x of [h.a, h.b, ...sameCols.map((c) => (h.o ? h.o[c] : NaN))]) if (Number.isFinite(x)) { lo = Math.min(lo, x); hi = Math.max(hi, x); }
@@ -1869,6 +1968,10 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     c.globalAlpha = 1;
     for (const v of [lo + pad, hi - pad]) c.fillText(v.toFixed(unit() === "BW" ? 1 : 0), 2, Y(v) + 4);
     c.fillText("-10 s", 34, H - 2); c.fillText("now", W - 28, H - 2);
+    if (LB) {                                // reference peak range: a grey band across the plot
+      c.fillStyle = "rgba(148,163,184,.22)"; c.fillRect(34, Y(LB.hi), W - 40, Math.max(2, Y(LB.lo) - Y(LB.hi)));
+      c.fillStyle = ink; c.fillText(tr("bfb_litBand"), 38, Y(LB.hi) - 3);
+    }
     c.setLineDash([6, 4]); c.lineWidth = 1.5;
     thrs().forEach((t, i) => { if (!Number.isFinite(t)) return; c.strokeStyle = LVCOL[i]; c.beginPath(); c.moveTo(34, Y(t)); c.lineTo(W - 6, Y(t)); c.stroke(); });
     c.setLineDash([]);
@@ -2284,6 +2387,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     const p = METRICS[c.key];
     const main = p.pair ? [row[c.key + "_L"], row[c.key + "_R"]].filter(Number.isFinite) : [row[c.key]];
     row.hit = main.some((v) => meets(v));
+    litRep(row);
     // highest lamp this rep reached (0 = none): the quick table colours the rep with it
     /* The rep's colour = the highest lamp that actually lit during it (what the
      * person saw), not a count of thresholds passed: a count gave the wrong

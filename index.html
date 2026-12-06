@@ -883,6 +883,18 @@ try {
   .bfbPathHead { display:flex; justify-content:space-between; align-items:baseline; font-size:12.5px; color:var(--muted); }
   .bfbPathHead b { color:var(--ink); font-size:13px; }
   .bfbPathCv { width:100%; height:300px; display:block; }
+  .bfbPlotBar { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin:6px 0 0; }
+  .bfbSegSm { display:inline-flex; border:1px solid var(--line, #333); border-radius:8px; overflow:hidden; }
+  .bfbSegSm button { width:auto; min-height:0; margin:0; padding:5px 12px; border:0; border-radius:0; background:transparent; color:var(--muted); font-size:13px; font-weight:600; }
+  .bfbSegSm button[aria-pressed="true"] { background:var(--accent); color:#fff; }
+  .bfbPlot.rings { height:250px; }
+  /* Reference compare: the light is green when the last rep's peak was inside the band, red outside. */
+  .bfbLitBadge { display:grid; grid-template-columns:auto 1fr; gap:2px 10px; align-items:center; margin:6px 0 0; padding:8px 12px; border:1px solid var(--line, #333); border-radius:8px; font-size:13.5px; }
+  .bfbLitBadge i { width:14px; height:14px; border-radius:50%; background:#64748b; grid-row:1 / span 2; }
+  .bfbLitBadge.in i { background:#22c55e; box-shadow:0 0 10px #22c55e; } .bfbLitBadge.out i { background:#ef4444; box-shadow:0 0 10px #ef4444; }
+  .bfbLitBadge small { color:var(--muted); font-size:11.5px; }
+  .bfbPathOpt { display:flex; align-items:center; gap:8px; font-size:13.5px; margin:6px 0 2px; cursor:pointer; }
+  .bfbPathOpt input { width:auto; margin:0; accent-color:var(--accent); }
   .bfbPlot { width:100%; height:140px; display:block; margin:6px 0; background:var(--card); border:1px solid var(--line, #333); border-radius:8px; }
   #bfbValue { font-size:24px !important; }
   .bfbLog { max-height:160px; overflow:auto; font-size:12px; }
@@ -1985,7 +1997,11 @@ try {
       <p class="note" style="margin:10px 0 2px" data-i18n="bfb_accTitle">Accelerometer (g)</p>
       <canvas id="bfbAccCv" class="bfbPlot" style="height:170px" aria-label="Accelerometer"></canvas></div>
       <div id="bfbBars"></div>
+      <div class="bfbPlotBar"><div class="bfbSegSm" id="bfbPlotMode" role="group" aria-label="Plot style"><button type="button" data-pm="line" aria-pressed="true" data-i18n="bfb_pmLine">Line</button><button type="button" data-pm="rings" aria-pressed="false" data-i18n="bfb_pmRings">Rings</button></div>
+        <label class="bfbPathOpt hidden" id="bfbLitOpt"><input type="checkbox" id="bfbLitOn"> <span data-i18n="bfb_litShow">Compare with reference band</span></label></div>
+      <div class="bfbLitBadge hidden" id="bfbLitBadge"></div>
       <canvas id="bfbPlot" class="bfbPlot" aria-label="Live plot"></canvas>
+      <label class="bfbPathOpt hidden" id="bfbPathOpt"><input type="checkbox" id="bfbPathOn"> <span data-i18n="bfb_pathShow">Show bar path (all reps overlaid)</span></label>
       <div id="bfbPathWrap" class="bfbPathWrap hidden"><div class="bfbPathHead"><b data-i18n="bfb_path">Bar path</b><span id="bfbPathN"></span></div>
         <canvas id="bfbPathCv" class="bfbPathCv" aria-label="Bar path, all reps overlaid"></canvas></div>
       <div class="row bfbRow" id="bfbMetricRow" style="margin:2px 0 0">
@@ -2444,8 +2460,8 @@ try {
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V2";
-window.BUILD = 216;
-window.BUILD_AT = "2026-12-06 08:00";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 218;
+window.BUILD_AT = "2026-12-06 08:30";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
