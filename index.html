@@ -931,6 +931,18 @@ try {
   .bfbSegSm button { width:auto; min-height:0; margin:0; padding:5px 12px; border:0; border-radius:0; background:transparent; color:var(--muted); font-size:13px; font-weight:600; }
   .bfbSegSm button[aria-pressed="true"] { background:var(--accent); color:#fff; }
   .bfbPlot.rings { height:250px; }
+  /* Rep report window: dark unless switched to light; video left, the rep's plots right. */
+  dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900px); max-width:97vw; height:94vh; max-height:94vh; padding:16px 20px; font-size:17px;
+    --bg:#111318; --card:#191c22; --ink:#eceef2; --muted:#9aa1ae; --line:#2a2e37; background:var(--bg); color:var(--ink); color-scheme:dark; }
+  dialog.repDlg.light { --bg:#f6f7f9; --card:#fff; --ink:#14161a; --muted:#5d626e; --line:#e2e5ea; color-scheme:light; }
+  .repDlgHead { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; font-size:20px; }
+  .repDlgHead button { width:auto; margin:0; padding:6px 14px; font-size:15px; }
+  .repDlgGrid { display:grid; grid-template-columns:minmax(0,0.9fr) minmax(0,1.4fr); gap:22px; align-items:start; }
+  dialog.repDlg.noVid .repDlgGrid { grid-template-columns:1fr; } dialog.repDlg.noVid .repDlgVid { display:none; }
+  .repDlgVid { position:sticky; top:0; } .repDlgVid video { width:100%; max-height:76vh; background:#000; border-radius:10px; display:block; }
+  #repDlgBody { min-width:0; } #repDlgBody select { font-size:16px; } #repDlgBody .note { font-size:14px; }
+  @media (max-width:900px) { .repDlgGrid { grid-template-columns:1fr; } .repDlgVid { position:static; } }
+  #results tbody tr:has(.rmrep), #results tbody tr.meanrow { cursor:pointer; }
   .bfbPathOpt.off { opacity:.55; cursor:default; } .bfbPathOpt small { color:var(--muted); font-size:11.5px; }
   .bfbBarKg { display:flex; align-items:center; gap:8px; font-size:13.5px; margin:0; }
   .bfbBarKg input { width:5.5em; margin:0; padding:5px 8px; }
@@ -1304,6 +1316,7 @@ try {
   table.jcf .ref { color:var(--muted); }
   table.jcf th.ref { font-size:10px; }
   tr.meanrow td .sub { font-weight:400; font-size:11.5px; }
+  @media (min-width:900px) { .thsel { font-size:15px !important; padding:6px 10px !important; } }
   th select, .thsel { font-size:11px; padding:3px 4px; margin:0; width:auto;
                       max-width:130px; text-transform:none; letter-spacing:0; }
   .warn { color:var(--warn); }
@@ -1809,7 +1822,12 @@ try {
        Simulate (OpenSim + CEINMS through the lab engine, src/osimlab.js),
        Analysis (statistics, reliability, SPM: src/analysis.js), BioFeedback. -->
   <section id="viewHome" class="hidden">
-    <p class="note" style="margin:0 4px 12px" data-i18n="labHomeNote">Pick what you want to do. Nothing is uploaded unless you connect to the lab engine in Simulate.</p>
+    <p class="note" style="margin:0 4px 12px"><button type="button" class="bfbLink" data-opendlg="dpDlg" data-i18n="dpLink">Data protection</button></p>
+    <dialog id="dpDlg" class="recSetDlg"><div class="lmHead"><b data-i18n="dpTitle">Data protection</b><button type="button" class="ghost lmX" data-closedlg aria-label="Close">✕</button></div>
+      <p data-i18n="dpBody1">BioScout runs entirely on your device. Videos are analysed in the browser and are never uploaded.</p>
+      <p data-i18n="dpBody2">Your results stay on this device. Nothing is sent anywhere unless you choose to: connecting to the lab engine in Simulate, or signing in to sync in the full app.</p>
+      <p data-i18n="dpBody3">Clearing the browser's site data removes everything BioScout kept.</p>
+      <div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" data-closedlg data-i18n="bfb_done" style="min-width:8em;width:auto">Done</button></div></dialog>
     <div class="labDoors">
       <button type="button" class="labDoor" id="doorRecord"><i class="doorIco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13.5" height="12" rx="3"/><path d="M16 10.5l5.5-3v9l-5.5-3z"/><circle cx="9.25" cy="12" r="2.6"/><circle cx="5.5" cy="8.6" r=".6" fill="currentColor"/></svg></i><div><b data-i18n="doorRecord">Record</b><span data-i18n="doorRecordShort">Film a movement and get joint angles, moments and loads.</span></div></button>
       <button type="button" class="labDoor" id="doorProcess"><i class="doorIco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16h18"/><path d="M6.5 15.5l3.5-5 3 2.5 3.5-6.5 3 3.5"/><path d="M6.5 19v-1.5M10 19v-2.5M13 19v-1.5M16.5 19v-3"/></svg></i><div><b data-i18n="doorProcess">Process</b><span data-i18n="doorProcessShort">Open, filter and plot lab files (force plates, EMG, motion capture).</span></div></button>
@@ -2389,6 +2407,14 @@ try {
 
   <div class="card hidden" id="trainingCard"></div>
   <div class="card hidden" id="results"></div>
+  <!-- Rep report: a rep's plots (with their metric menus), the load dials and the muscle panel in
+       one large window, with the clip beside them. The sections are moved in while it is open and
+       moved back when it closes, so every menu and id keeps working. Dark by default. -->
+  <dialog id="repDlg" class="repDlg"><div class="repDlgHead"><b id="repDlgTitle" data-i18n="repReport">Rep report</b>
+    <span style="display:flex;gap:8px"><button type="button" class="ghost" id="repDlgTheme" data-i18n="repReportLight">Light</button>
+    <button type="button" class="ghost lmX" data-closedlg aria-label="Close">✕</button></span></div>
+    <div class="repDlgGrid"><div class="repDlgVid"><video id="repDlgVideo" controls muted loop playsinline></video><p class="note" data-i18n="repReportVidNote">The whole clip, looping.</p></div>
+    <div id="repDlgBody"></div></div></dialog>
   <div class="card hidden" id="mpResults"></div>
   <!-- Only for the take just analysed: its stills and video are in memory. -->
   <button class="hidden" id="shareSetBtn" style="margin:0 0 14px" data-i18n="shareSet">Share this set</button>
@@ -2513,8 +2539,8 @@ try {
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V2";
-window.BUILD = 229;
-window.BUILD_AT = "2026-12-06 09:40";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 232;
+window.BUILD_AT = "2026-12-06 10:30";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -2894,7 +2920,31 @@ const stills = stillKeeper();
 /* The clip behind the last file analysis, for the frame-by-frame landmark review. */
 let reviewSrc = null;
 let shareSrc = null, takeNo = 0, recT0 = 0, recKept = false, shareFile = null;
-let selectRep = null;   // set by render(), so the export can page through reps
+let selectRep = null;
+/* Rep report window: moves the rep sections in, plays the clip, moves them back on close. */
+const repHome = {};
+function openRepReport(redraw, label) {
+  const dlg = $("repDlg"); if (dlg.open) { redraw(); return; }
+  if (!dlg._wired) {
+    dlg._wired = true;
+    dlg.addEventListener("close", () => {
+      for (const [id, c] of Object.entries(repHome)) { if (c.parentNode && $(id)) c.replaceWith($(id)); delete repHome[id]; }
+      $("repDlgVideo").pause();
+      if (selectRep) { const t = $("repTabs"), k = t ? [...t.children].findIndex((x) => x.getAttribute("aria-selected") === "true") : -1; if (k >= 0) selectRep(k); }
+    });
+    $("repDlgTheme").onclick = () => { const l = dlg.classList.toggle("light"); $("repDlgTheme").textContent = tr(l ? "repReportDark" : "repReportLight"); };
+  }
+  for (const id of ["repTabs", "loadBox", "chartBox", "forceBox"]) {
+    const n = $(id); if (!n) continue;
+    repHome[id] = document.createComment(id); n.before(repHome[id]); $("repDlgBody").appendChild(n);
+  }
+  $("repDlgTitle").textContent = tr("repReport") + (label ? " · " + label : "");
+  const v = $("repDlgVideo"), file = reviewSrc && reviewSrc.file;
+  $("repDlg").classList.toggle("noVid", !file);
+  if (file) { if (v._f !== file) { if (v.src) URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(file); v._f = file; } v.play().catch(() => {}); }
+  dlg.showModal(); redraw();                            // redrawn at the window's width
+}
+// selectRep: set by render(), so the export can page through reps
 let shownItems = [];    // reps currently on screen, plus the mean if there is one
 
 /* Every recording analysed since the page loaded, so the results card can page
@@ -4560,7 +4610,9 @@ function setChart(points, key, pairPoints) {
    * units, same scale, offset a little along x so the two whiskers do not sit
    * on top of each other. */
   const pairOk = (pairPoints || []).filter((p) => p.mean != null);
-  const W = 320, H = 150, P = { l: 42, r: 10, t: 12, b: 24 };
+  /* Drawn to the screen's shape (wide on a computer) and never stretched, so text keeps its size. */
+  const wide = window.matchMedia("(min-width: 900px)").matches;
+  const W = wide ? 900 : 320, H = wide ? 220 : 150, P = wide ? { l: 70, r: 14, t: 14, b: 34 } : { l: 42, r: 10, t: 12, b: 24 }, FS = wide ? 15 : 9;
   const vals = ok.concat(pairOk).flatMap((p) => [p.min, p.max, p.mean]);
   let lo = Math.min(...vals), hi = Math.max(...vals);
   const pad = (hi - lo) * 0.15 || Math.abs(hi || 1) * 0.1 || 1;
@@ -4572,7 +4624,7 @@ function setChart(points, key, pairPoints) {
   for (let k = 0; k <= 3; k++) {
     const yy = P.t + (H - P.t - P.b) * k / 3, val = hi - (hi - lo) * k / 3;
     g += `<line x1="${P.l}" y1="${yy}" x2="${W - P.r}" y2="${yy}" stroke="var(--line)" stroke-width=".8"/>`;
-    g += `<text x="${P.l - 5}" y="${yy + 3.5}" font-size="9" text-anchor="end" fill="var(--muted)">${val.toFixed(spec.dp)}</text>`;
+    g += `<text x="${P.l - 5}" y="${yy + 3.5}" font-size="${FS}" text-anchor="end" fill="var(--muted)">${val.toFixed(spec.dp)}</text>`;
   }
   const DX = pairOk.length ? 5 : 0;
   const drawPoint = (pt, x, color) => {
@@ -4596,9 +4648,9 @@ function setChart(points, key, pairPoints) {
     const x = sx(i);
     drawPoint(pt, x - DX, SET_COLOR);
     if (DX && pairPoints && pairPoints[i]) drawPoint(pairPoints[i], x + DX, PAIR_COLOR);
-    g += `<text x="${x}" y="${H - 7}" font-size="9" text-anchor="middle" fill="var(--muted)">${pt.index}</text>`;
+    g += `<text x="${x}" y="${H - 7}" font-size="${FS}" text-anchor="middle" fill="var(--muted)">${pt.index}</text>`;
   });
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:150px">${g}</svg>
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" style="width:100%;height:auto;max-height:${wide ? 300 : 150}px">${g}</svg>
     <div class="legend">${pairOk.length
       ? `<span><i class="swatch" style="background:${SET_COLOR}"></i>${
           esc(seriesName(key, false))}</span><span><i class="swatch" style="background:${
@@ -7362,16 +7414,8 @@ function renderTraining() {
     `<option value="${k}"${k === peakVar ? " selected" : ""}>${varSpec(k).label}</option>`).join("");
   const total = sess.sets.reduce((a, b) => a + b.reps, 0);
   card.innerHTML = `
-    <h1 style="font-size:17px;margin:0 0 2px">${tr("trainingSession")}${
+    <h1 style="font-size:17px;margin:0 0 10px">${tr("sessionTitle")}${
       sess.sport ? " · " + tr("sport_" + sess.sport) : ""}</h1>
-    <p class="sub" style="margin-bottom:10px">${sess.profile ? sess.profile + " · " : ""}
-      ${tr("sessionSub", {
-        sets: tr(sess.sets.length === 1 ? "nSet" : "nSets", { n: sess.sets.length }),
-        reps: tr(total === 1 ? "nRep" : "nRepsCount", { n: total }),
-        time: new Date(sess.started).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}),
-      })}${(() => { const n = listArchive().length;
-             return n ? tr("pastOnDevice", {
-               sessions: tr(n === 1 ? "nPastSession" : "nPastSessions", { n }) }) : ""; })()}</p>
     <table><thead><tr><th>${tr("set")}</th><th>${tr("movement")}</th><th>${tr("reps")}</th><th>${tr("load")}</th>
       <th>${vars.length
             ? `<select id="peakVar" class="thsel">${varOpts}</select>`
@@ -13348,6 +13392,15 @@ function render(res, fps) {
     tabs.appendChild(b);
   });
   selectRep = select;
+  /* A rep row (or the mean row) in the table opens that rep's report window. */
+  el.addEventListener("click", (e) => {
+    const row = e.target.closest("tbody tr"); if (!row || e.target.closest("button, a, input, select")) return;
+    const tb = row.closest("table"); if (!tb || !tb.querySelector(".rmrep, .rsrep, .meanrow")) return;
+    const n = parseInt(row.cells[0] && row.cells[0].textContent, 10);
+    const i = row.classList.contains("meanrow") ? items.findIndex((r) => r.isMean) : items.findIndex((r) => !r.isMean && r.rep === n);
+    if (i < 0) return;
+    select(i); openRepReport(() => select(i), [...tabs.children][i]?.textContent || "");
+  });
   wireSetSwitcher();
   wireRepRemoval(el, res, fps);
   function select(i) {

@@ -1572,7 +1572,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     const lw = $("bfbLiveWrap"); lw.before(demoHome); $("bfbDemoBody").appendChild(lw);
     /* Computer screen: the rep list (movement, column picker, reps) goes to the right-hand
      * column, under the reference light and above the plot. It goes back when the demo closes. */
-    if (matchMedia("(min-width: 1000px)").matches) { $("bfbQuick").before(quickHome); $("bfbLitBadge").after($("bfbQuick")); $("bfbQuick").classList.add("side"); }
+    if (window.matchMedia("(min-width: 1000px)").matches) { $("bfbQuick").before(quickHome); $("bfbLitBadge").after($("bfbQuick")); $("bfbQuick").classList.add("side"); }
     dlg.showModal();
   };
   $("bfbDemoLink").onclick = (e) => { e.preventDefault(); openDemo(); if (!st.fileUrl) $("bfbFile").click(); else if (!st.stream) { useSource("file"); $("bfbCamBtn").click(); } };
@@ -2016,7 +2016,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     const pad = Math.max(unit() === "BW" ? 0.3 : 5, (hi - lo) * 0.15); lo -= pad; hi += pad;
     const css = getComputedStyle(document.documentElement);
     const ink = css.getPropertyValue("--muted").trim() || "#999", acc = css.getPropertyValue("--accent").trim() || "#4fb3a0";
-    const fs = cv.closest("#bfbDemoDlg") && matchMedia("(min-width: 1000px)").matches ? 2 : W >= 600 ? 1.4 : 1, PL = Math.round(34 * fs);           // larger type on a wide (computer) plot
+    const fs = cv.closest("#bfbDemoDlg") && window.matchMedia("(min-width: 1000px)").matches ? 2 : W >= 600 ? 1.4 : 1, PL = Math.round(34 * fs);           // larger type on a wide (computer) plot
     const X = (t) => PL + ((t - (now - WIN)) / WIN) * (W - PL - 6), Y = (v) => 8 * fs + (1 - (v - lo) / (hi - lo)) * (H - 22 * fs);
     c.font = `${Math.round(11 * fs)}px system-ui, sans-serif`; c.fillStyle = ink; c.strokeStyle = ink; c.globalAlpha = 0.35; c.lineWidth = 1;
     for (const v of [lo + pad, (lo + hi) / 2, hi - pad]) { c.beginPath(); c.moveTo(PL, Y(v)); c.lineTo(W - 6, Y(v)); c.stroke(); }
@@ -2697,7 +2697,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
      * phone: a table that grows with every rep pushes the picture off the
      * screen, and the rep anyone looks at mid-set is the one just done. The
      * full list is in the tables below and in the export. */
-    const QUICK_N = +cfg.quickN || (matchMedia("(min-width: 900px)").matches ? 8 : 3);   // Settings; auto: 3 phone, 8 computer
+    const QUICK_N = +cfg.quickN || (window.matchMedia("(min-width: 900px)").matches ? 8 : 3);   // Settings; auto: 3 phone, 8 computer
     const shown = rows.map((r, i) => [r, i]).reverse().slice(0, QUICK_N);
     const body = shown.map(([r, i]) =>
       `<tr data-move="${move}" data-row="${i}" class="${r.hit ? "hit" : ""}" style="${r.lv > 0 ? `--lv:${LVCOL[r.lv - 1]}` : ""}"><td title="${esc(tr("bfb_repOpen"))}">${i + 1}</td><td title="${esc(tr("bfb_repOpen"))}">${val(r)}</td>
