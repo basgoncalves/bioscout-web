@@ -649,6 +649,35 @@ try {
   .rsz:hover { background-color:rgba(255,255,255,.08); }
   .rszOn { aspect-ratio:auto !important; max-height:none !important; }
   .rszOn video, .rszOn canvas { object-fit:contain; }
+  /* Settings pop-up, tidied (Bas, 2026-12-06): headed groups; the lamp's on/off tick sits on its title line. */
+  #bfbSetBody .bfbSetH { margin:16px 0 6px; font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  #bfbSetBody .bfbSetH:first-child { margin-top:0; }
+  #bfbSetBody details#bfbSettings { border:0; padding:0; margin:0; }
+  .bfbThrRow .bfbThrLbl { display:flex !important; align-items:center; gap:8px; }
+  .bfbThrRow .bfbThrLbl input[type=checkbox] { width:18px !important; height:18px; margin:0 !important; accent-color:var(--accent); flex:none; }
+  .bfbThrRow .bfbThrLbl input[type=color] { width:26px !important; height:22px; padding:0; margin:0; flex:none; border-radius:6px; }
+  .bfbThrRow .bfbMotTick { display:none !important; }          /* the motor is set in the Arduino settings */
+  .bfbRangeRow { display:none; padding:8px 10px; border:1px solid rgba(127,127,127,.25); border-radius:8px; margin:10px 0 14px; }
+  .bfbRangeIn { display:flex; align-items:center; gap:8px; } .bfbRangeIn input { width:6.5em; margin:0; }
+  .bfbRangeDot { width:14px; height:14px; border-radius:50%; background:#22c55e; display:inline-block; }
+  body.bfbRange .bfbThrRow, body.bfbRange .bfbThrOnly { display:none !important; }
+  body.bfbRange .bfbRangeRow { display:block !important; }
+  /* Scale model window. The lengths table that sat at the bottom of Settings is in its review now. */
+  #bfbScaleTbl, #bfbSetBody .bfbScale > label, #bfbSetBody .bfbScale > #bfbScaleClear { display:none; }   /* these live in the Scale model window */
+  dialog.bfbScaleDlg { width:min(94vw,620px); }
+  .bfbScHow { margin:6px 0 10px; padding-left:1.3em; font-size:14px; line-height:1.5; } .bfbScHow ul { margin:2px 0 4px; padding-left:1.2em; color:var(--muted); font-size:13px; }
+  .bfbScBtns { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:10px 0 4px; } .bfbScBtns button { width:auto; margin:0; padding:9px 18px; }
+  .bfbScBtns button.bfbPinPick, .bfbScBtns label.bfbPinPick { padding:5px 12px; font-size:13px; }
+  .bfbScUse { display:flex; gap:12px; align-items:center; margin-top:6px; font-size:13px; } .bfbScUse button { width:auto; margin:0; }
+  .bfbScMsg:empty, .bfbScState:empty { display:none; } .bfbScMsg { color:var(--warn,#e8a33a); }
+  .bfbScCmp { display:grid; grid-template-columns:auto auto 1fr; gap:6px 18px; align-items:start; }
+  .bfbScCmp figure { margin:0; text-align:center; font-size:12px; color:var(--muted); }
+  .bfbScCmp table { font-size:13px; border-collapse:collapse; width:100%; } .bfbScCmp th { font-size:11px; color:var(--muted); font-weight:600; text-align:right; padding:2px 6px; }
+  .bfbScCmp td { padding:3px 6px; white-space:nowrap; } .bfbScCmp td.num { text-align:right; color:var(--muted); }
+  .bfbScCmp input { width:5.2em; margin:0; padding:4px 6px; font-size:13px; min-height:0; }
+  @media (max-width:560px) { .bfbScCmp { grid-template-columns:1fr 1fr; } .bfbScCmp table { grid-column:1 / -1; } }
+  details.bfbAnFold { margin:10px 0 2px; } details.bfbAnFold > summary { cursor:pointer; margin:0 0 4px; }
+  #bfbHrDemoOpt { display:none; } dialog.bfbDemoDlg #bfbHrDemoOpt { display:flex; }
   .recLinks { display:flex; flex-wrap:wrap; gap:4px 18px; margin:8px 2px 0; }
   details.repedit summary { cursor:pointer; color:var(--muted); }
   .repset { margin:8px 0 0; }
@@ -2094,7 +2123,16 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
         <label><span data-i18n="bfb_loadR">Right load (kg)</span><input type="number" id="bfbLoadR" min="0" max="300" step="0.5"></label>
         <small class="note" id="bfbLoadNote"></small>
       </div>
+      <h4 class="bfbSetH" data-i18n="bfb_setFeedback">Feedback</h4>
       <div class="row bfbRow">
+        <label><span data-i18n="bfb_fbType">Feedback type</span><select id="bfbFbType"><option value="thr" data-i18n="bfb_fbThr">Thresholds (up to 3 lamps)</option><option value="range" data-i18n="bfb_fbRange">Range (green inside)</option></select></label>
+      </div>
+      <div class="bfbRangeRow" id="bfbRangeRow">
+        <label class="bfbThrLbl"><span class="bfbRangeDot"></span><span data-i18n="bfb_rangeLbl">Green between</span></label>
+        <div class="bfbRangeIn"><input type="number" id="bfbRangeLo" step="any" aria-label="From"> <span>–</span> <input type="number" id="bfbRangeHi" step="any" aria-label="To"> <span id="bfbRangeUnit">°</span></div>
+        <p class="note" data-i18n="bfb_rangeNote" style="margin:4px 0 0">The lamp is green while the value is inside the range, and off outside it.</p>
+      </div>
+      <div class="row bfbRow bfbThrOnly">
         <label><span data-i18n="bfb_when">Light when</span>
           <select id="bfbDir"><option value="above" data-i18n="bfb_above">above threshold</option><option value="below" data-i18n="bfb_below">below threshold</option></select></label>
       </div>
@@ -2152,7 +2190,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
                 <span class="note" data-i18n="bfb_phPosNote">Shown on the figure. Impact values are largest on the shank and smallest on the trunk; cadence works anywhere on the body.</span></div>
       <div class="bfbScale">
         <span class="bfbScaleSt" id="bfbScaleSt"></span>
-        <button type="button" class="ghost bfbPinPick" id="bfbScaleGo" data-i18n="bfb_scaleGo">Scale to me</button>
+        <button type="button" class="ghost bfbPinPick" id="bfbScaleGo" data-i18n="bfb_scaleGo">Scale model</button>
         <label class="ghost bfbPinPick bfbFileBtn"><span data-i18n="bfb_scaleOsim">Load .osim</span><input type="file" id="bfbScaleOsim" accept=".osim,.xml" hidden></label>
         <label class="bfbScaleUse"><input type="checkbox" id="bfbScaleUse"> <span data-i18n="bfb_scaleUse">use</span></label>
         <button type="button" class="ghost bfbPinPick" id="bfbScaleClear" data-i18n="bfb_scaleClear">Clear</button>
@@ -2224,9 +2262,11 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
         <label><span data-i18n="bfb_metric">Metric</span><select id="bfbMetric"></select></label>
       </div>
       <div id="bfbPlotPick" class="bfbChips"></div>
-      <div id="bfbAnWrap" class="hidden"><p class="note" style="margin:10px 0 2px" data-i18n="bfb_anTitle">Live inputs (A0–A5)</p>
+      <!-- Folded unless an Arduino is connected (Bas, 2026-12-06). In the Demo it can show a virtual heart-rate signal. -->
+      <details id="bfbAnWrap" class="bfbAnFold"><summary class="note" data-i18n="bfb_anTitle">Live inputs (A0–A5)</summary>
+      <label class="bfbPathOpt" id="bfbHrDemoOpt"><input type="checkbox" id="bfbHrDemo"> <span data-i18n="bfb_hrDemo">Demo: virtual heart-rate monitor</span></label>
       <canvas id="bfbAnCv2" class="bfbPlot" style="height:110px" aria-label="Arduino inputs"></canvas>
-      <div class="row bfbRow bfbAnPick bfbAnPickRow" id="bfbAnPick2"></div></div>
+      <div class="row bfbRow bfbAnPick bfbAnPickRow" id="bfbAnPick2"></div></details>
       </div>
       <!-- Camera errors show right under the picture, not at the bottom of the right column. -->
       <p class="note" id="bfbCamNote" style="grid-column:1 / -1;margin:4px 2px 0"></p>
@@ -2701,8 +2741,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V2";
-window.BUILD = 271;
-window.BUILD_AT = "2026-12-06 12:54";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 272;
+window.BUILD_AT = "2026-12-06 13:12";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -6404,6 +6444,11 @@ for (const el of [$("bfbBodyRow"), $("bfbQuickNRow"), $("bfbSettings"), document
   if (el) $("bfbSetBody").appendChild(el);
 }
 if ($("bfbSettings")) $("bfbSettings").open = true;
+// Settings pop-up in headed groups (Bas, 2026-12-06).
+for (const [sel, key] of [["#bfbQuickNRow", "bfb_setDisplay"], ["#viewBiofeedback .bfbThrRow", "bfb_setLamps"], ["#bfbSetBody .bfbScale", "bfb_setBody"]]) {
+  const el = document.querySelector(sel); if (!el) continue;
+  const h = document.createElement("h4"); h.className = "bfbSetH" + (key === "bfb_setLamps" ? " bfbThrOnly" : ""); h.dataset.i18n = key; h.textContent = tr(key); el.before(h);
+}
 // Every section starts folded, at launch and after "Next person" (a reload), so on a phone the camera
 // box and its buttons are on screen at once (Bas, 2026-12-06). A tap on a title opens it.
 {
@@ -6428,8 +6473,14 @@ if ($("bfbSettings")) $("bfbSettings").open = true;
     if (!sz) { el.style.width = el.style.height = ""; el.classList.remove("rszOn"); const g = gridOf(el); if (g) g.style.removeProperty("grid-template-columns"); return; }
     el.classList.add("rszOn"); el.style.setProperty("width", sz.w + "px", "important");
     el.style.setProperty("height", sz.h + "px", "important");   // beats the demo pop-up's own height
-    const g = gridOf(el); if (g) g.style.setProperty("grid-template-columns", `${sz.w}px minmax(320px,1fr)`, "important");   // the right panel follows
+    const g = gridOf(el);
+    /* Live feedback before the camera starts: the empty camera box keeps Record's default width. */
+    const idle = g && g.matches("#viewBiofeedback > .card") && $("bfbLiveWrap").classList.contains("hidden");
+    if (g && idle) g.style.removeProperty("grid-template-columns");
+    else if (g) g.style.setProperty("grid-template-columns", `${sz.w}px minmax(320px,1fr)`, "important");   // the right panel follows
   };
+  // The saved size comes back once Live feedback's picture is on.
+  new window.MutationObserver(() => { if ($("bfbStage")) apply($("bfbStage"), mem.bfbStage); }).observe($("bfbLiveWrap"), { attributes: true, attributeFilter: ["class"] });
   for (const id of ["stage", "bfbStage"]) {
     const el = $(id); if (!el) continue;
     if (getComputedStyle(el).position === "static") el.style.position = "relative";
@@ -6462,7 +6513,7 @@ if ($("bfbSettings")) $("bfbSettings").open = true;
   let back = null;
   dlg.addEventListener("close", () => { if (back) { back.ph.replaceWith(back.row); back = null; } });
   const open = (n) => {
-    const row = $("bfbThrOn" + n)?.closest(".bfbThrRow"); if (!row) return;
+    const row = document.body.classList.contains("bfbRange") ? $("bfbRangeRow") : $("bfbThrOn" + n)?.closest(".bfbThrRow"); if (!row) return;   // range mode: the range
     const ph = document.createComment("lamp"); row.replaceWith(ph); back = { row, ph };
     $("bfbLampBody").appendChild(row); dlg.showModal();
   };

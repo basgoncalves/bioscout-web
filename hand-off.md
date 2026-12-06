@@ -96,3 +96,16 @@ git push origin main
   - The rep report has ‹ › buttons, ← → keys, and a "Compare with" menu (another rep, or the average of all reps). The comparison is drawn as a dashed line on 0–100 % of the rep, with a column in the values table.
   - Open: a jump-shot stick figure with arms and the ball at release. The figure in "Joint loading at key instants" (jointload) is legs only, and the samples store angles, not landmarks.
 - 261: The camera views (`#stage`, `#bfbStage`) can be resized from the right edge, the bottom edge or the corner (`.rsz` handles). Double-click a handle to reset. Sizes are kept in `bioscout.stageSize.v1`.
+- 262–271: see the commit messages. Main points:
+  - Demo pop-up: task menu above the metric menu, Trial summary on the right, Live Feedback under the picture. A paused video is not re-analysed.
+  - Metric menu: "Muscle force" and "Joint contact force" each open a second menu (`fillSel`, `GROUPS`). Notes sit behind an (i) (`updInfo`; `#bfbHint` is hidden).
+  - Jump shot: `shotRelAng` / `shotRelSpd` draw the hand path and release arrow (`drawShot`, `st.shotPath`). `assets/demo/shot.mp4` is Mixkit 2284 (front view, so the release angle reads near 90°).
+  - L / Both / R tracking (`cfg.trackSide`, `#bfbSideSel`). One ring per tracked side, coloured by the lamp reached.
+  - Camera views resize from the edges or corner (`.rsz`, `bioscout.stageSize.v1`); the right panel follows.
+  - All sections start folded, Personal details included (`#labCard.fold`). The phone shows the idle camera box.
+- 272 (not checked in a browser):
+  - **Range feedback**: Settings → Feedback type (`#bfbFbType`, `cfg.mode` = "thr" | "range", `cfg.rLo` / `cfg.rHi`). Inside the range, lamp 1, the bar and the ring are green (`GREEN`); `isRange()` / `inRange()` feed `meets`, `lampStates`, `levelNow` and `levelOf`. In range mode a lamp click opens the range row.
+  - Settings pop-up has headed groups (`.bfbSetH`). The per-lamp Motor ticks are hidden; the motor is set in the Arduino settings ("Start with").
+  - **Scale model** window (`#bfbScaleDlg`, `openScaleDlg` / `openScaleReview`): instructions, Start calibration, Check dimensions. The review shows the current and rescaled stick figures (`scaleFig`) with editable lengths; nothing is used until Accept (`scalePend`). The .osim load goes through the same review. The lengths table at the bottom of Settings is hidden.
+  - Live feedback's idle camera box keeps Record's default width.
+  - Also 272: a plot-capable pick in the metric menu always equals the plotted metric. "Live inputs" is a folded `<details>` that opens when a port connects (`anFold`). Demo: a virtual heart-rate signal (`hrDemo` / `hrTick`, `#bfbHrDemo`), a synthetic trace and not a measurement.

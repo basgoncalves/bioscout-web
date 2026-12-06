@@ -22,6 +22,8 @@ import { saveFiles } from "./savefiles.js";
 import { jointLoadSVG } from "./jointload.js";
 import { openYouTubeClip } from "./ytclip.js";
 
+const GREEN = "#22c55e";   // range feedback: inside the range
+
 const L = { sh: [11, 12], el: [13, 14], wr: [15, 16], hip: [23, 24], kn: [25, 26], an: [27, 28] };
 const side = (s) => (s === "R" ? 1 : 0);
 const sub = (a, b) => [a.x - b.x, a.y - b.y, a.z - b.z];
@@ -597,6 +599,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
       }
     }
     $("bfbUnit").textContent = m.unit;
+    { const ru = $("bfbRangeUnit"); if (ru) ru.textContent = m.unit; }
     $("bfbHint").textContent = [cfg.move === "shot" ? tr("bfb_hintShot") : cfg.move === "cmj" || cfg.move === "sj" ? tr("bfb_hintJump") : "",
       m.load ? tr("bfb_hintLoad") : ""].filter(Boolean).join(" ");
     updInfo();
@@ -627,6 +630,20 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     $("bfbDir").value = cfg.dir; $("bfbSound").value = cfg.sound || "beep"; $("bfbHyst").value = cfg.hyst; $("bfbBaud").value = String(cfg.baud);
   }
   $("bfbMove").onchange = () => pickMove($("bfbMove").value);
+  /* Feedback type and range. A new range starts around the current threshold. */
+  const paintMode = () => {
+    document.body.classList.toggle("bfbRange", isRange());
+    $("bfbFbType").value = isRange() ? "range" : "thr";
+    $("bfbRangeLo").value = Number.isFinite(+cfg.rLo) && cfg.rLo !== null ? cfg.rLo : ""; $("bfbRangeHi").value = Number.isFinite(+cfg.rHi) && cfg.rHi !== null ? cfg.rHi : "";
+    $("bfbRangeUnit").textContent = (METRICS[cfg.metric] || {}).unit || "";
+  };
+  $("bfbFbType").onchange = () => {
+    cfg.mode = $("bfbFbType").value;
+    if (isRange() && !(Number.isFinite(cfg.rLo) && Number.isFinite(cfg.rHi))) { const t = +cfg.thr || 0, w = Math.max(5, Math.abs(t) * 0.1); cfg.rLo = +(t - w).toFixed(2); cfg.rHi = +(t + w).toFixed(2); }
+    save(); paintMode(); buildBars();
+  };
+  for (const id of ["bfbRangeLo", "bfbRangeHi"]) $(id).onchange = () => { const v = parseFloat($(id).value); cfg[id === "bfbRangeLo" ? "rLo" : "rHi"] = Number.isFinite(v) ? v : null; save(); buildBars(); };
+  paintMode();
   for (const [id, key, lo, hi] of [["bfbMass", "mass", 20, 250], ["bfbHeight", "height", 1, 2.4]]) {
     $(id).onchange = () => { cfg[key] = Math.max(lo, Math.min(hi, +$(id).value || 0)); $(id).value = cfg[key]; syncExt(); save(); if (key === "height") barT.reset(); };
   }
@@ -786,7 +803,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
         applyAnScale(); renderAnPick(); syncInputs(); anPlot();
       };
     }
-    $("bfbAnWrap") && $("bfbAnWrap").classList.toggle("hidden", !st.port && !sel.length);
+    anFold();
     for (const cb of document.querySelectorAll("#bfbAnPick [data-an], #bfbAnPick2 [data-an]")) cb.onchange = () => {
       const i = +cb.dataset.an; cfg.an = cb.checked ? [...new Set([...(cfg.an || []), i])] : (cfg.an || []).filter((x) => x !== i); save();
       anHist.length = 0;
@@ -806,10 +823,42 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     const sts = lampStates(NaN, (k) => (METRICS[k] && METRICS[k].an != null ? AN_LIVE[METRICS[k].an] : NaN));
     showLamps(sts); if (st.active) sendLamps(sts);
   }
-  function anPlot() {
-    const box = $("bfbAnWrap"); if (box) box.classList.toggle("hidden", !st.port && !(cfg.an || []).length);
-    anPlotOn("bfbAnCv"); anPlotOn("bfbAnCv2");
+  /* The page's "Live inputs" block is folded unless an Arduino is connected: it opens when a port
+   * connects and folds when it goes (a tap on its title still opens it by hand). */
+  function anFold() {
+    const box = $("bfbAnWrap"); if (!box) return;
+    const has = !!st.port; if (box._port !== has) { box._port = has; box.open = has || !!(st.hr && st.hr.on); }
   }
+  function anPlot() {
+    anFold();
+    anPlotOn("bfbAnCv"); if (!(st.hr && st.hr.on)) anPlotOn("bfbAnCv2");
+  }
+  /* Demo: a virtual heart-rate monitor in place of the Arduino inputs (a synthetic ECG-like trace;
+   * the rate climbs while the demo video plays and settles when it is paused). Not a measurement. */
+  function hrTick() {
+    const h = st.hr, now = performance.now(), cv = $("bfbAnCv2"); if (!h || !h.on || !cv) return;
+    const playing = !!st.stream && !$("bfbVideo").paused;
+    h.bpm += ((playing ? 132 : 72) - h.bpm) * 0.003 + (Math.random() - 0.5) * 0.25;
+    h.ph += (h.bpm / 60) * ((now - h.last) / 1000); h.last = now;
+    const p = h.ph % 1, g = (c0, w, a) => a * Math.exp(-((p - c0) ** 2) / (2 * w * w));
+    h.hist.push({ t: now, v: g(0.2, 0.025, 0.12) + g(0.36, 0.008, -0.12) + g(0.385, 0.009, 1) + g(0.41, 0.009, -0.22) + g(0.62, 0.045, 0.3) + (Math.random() - 0.5) * 0.02 });
+    while (h.hist.length && h.hist[0].t < now - 6000) h.hist.shift();
+    if (!cv.offsetParent) return;
+    const W = cv.clientWidth || 400, H = cv.clientHeight || 110, dpr = window.devicePixelRatio || 1;
+    if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    const X = (t) => 6 + ((t - (now - 6000)) / 6000) * (W - 12), Y = (v) => H - 14 - ((v + 0.3) / 1.4) * (H - 34);
+    c.strokeStyle = "#ef4444"; c.lineWidth = 1.8; c.beginPath(); h.hist.forEach((q, j) => (j ? c.lineTo(X(q.t), Y(q.v)) : c.moveTo(X(q.t), Y(q.v)))); c.stroke();
+    c.fillStyle = "#ef4444"; c.font = "700 15px system-ui, sans-serif"; c.fillText("♥ " + Math.round(h.bpm) + " bpm", 8, 16);
+    c.fillStyle = "#888"; c.font = "11px system-ui, sans-serif"; c.textAlign = "right"; c.fillText(tr("bfb_hrVirtual"), W - 6, 14); c.textAlign = "left";
+  }
+  function hrDemo(on) {
+    st.hr = st.hr || { on: false, hist: [], ph: 0, bpm: 72, last: 0, timer: null };
+    st.hr.on = on; clearInterval(st.hr.timer); st.hr.timer = null; $("bfbHrDemo").checked = on;
+    if (on) { st.hr.hist.length = 0; st.hr.last = performance.now(); st.hr.timer = setInterval(hrTick, 20); $("bfbAnWrap").open = true; }
+    else anPlot();
+  }
+  $("bfbHrDemo").onchange = () => hrDemo($("bfbHrDemo").checked);
   function anPlotOn(id) {
     const cv = $(id); if (!cv || !cv.isConnected || !cv.offsetParent) return;
     const W = cv.clientWidth || 400, H = cv.clientHeight || 110, dpr = window.devicePixelRatio || 1;
@@ -1653,6 +1702,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
   { const b = document.querySelector('#bfbDemoDlg [data-demo="shot"]');
     if (b) fetch("assets/demo/shot.mp4", { method: "HEAD" }).then((r) => { if (r.ok) b.classList.remove("hidden"); }).catch(() => {}); }
   $("bfbDemoDlg").addEventListener("close", () => {
+    if (st.hr && st.hr.on) hrDemo(false);          // the virtual heart-rate signal belongs to the demo
     if (quickHome.parentNode) { quickHome.replaceWith(document.querySelector(".bfbTrialSec")); $("bfbQuick").classList.remove("side"); }
     if (st.active) $("bfbActivate").click();
     stopCam(); demoHome.replaceWith($("bfbLiveWrap"));
@@ -1803,7 +1853,11 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
   }
   const unit = () => METRICS[cfg.metric].unit;
   const fmt = (v) => (unit() === "m/s" ? v.toFixed(2) : unit() === "cm" || unit() === "BW" ? v.toFixed(1) : v.toFixed(0)) + (unit() === DEG ? "°" : " " + unit());
-  const meets = (v) => (cfg.dir === "above" ? v > cfg.thr : v < cfg.thr);
+  /* Feedback type (Bas, 2026-12-06): "thr" = up to three thresholds, "range" = green inside [lo, hi]. */
+  // declarations (hoisted): the settings code above runs before this line
+  function isRange() { return cfg.mode === "range"; }
+  function inRange(v) { const a = cfg.rLo == null ? NaN : +cfg.rLo, b = cfg.rHi == null ? NaN : +cfg.rHi; return Number.isFinite(v) && Number.isFinite(a) && Number.isFinite(b) && v >= Math.min(a, b) && v <= Math.max(a, b); }
+  const meets = (v) => (isRange() ? inRange(v) : cfg.dir === "above" ? v > cfg.thr : v < cfg.thr);
   /* Three thresholds -> yellow, orange, red. Level = how many are crossed
    * (each with its own hysteresis), so the lamps light cumulatively. */
   /* Lamp colours, editable; default green, yellow, red. LVCOL is cfg.colors
@@ -1816,6 +1870,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
    * hysteresis in that metric's unit. Lamps are independent now. */
   const lampEma = [NaN, NaN, NaN], lampOnSt = [false, false, false];
   function lampStates(mainV, val) {
+    if (isRange()) { const on = inRange(mainV); lampOnSt[0] = on; lampOnSt[1] = lampOnSt[2] = false; return [on, false, false]; }
     return [1, 2, 3].map((i) => {
       const t = i === 1 ? (cfg.thr1Off ? NaN : cfg.thr) : cfg["thr" + i], k = metOf(i);
       if (!Number.isFinite(t)) return (lampOnSt[i - 1] = false);
@@ -1834,7 +1889,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
   function showLamps(sts) {
     lampMsg(sts);
     ["bfbLamp", "bfbLamp2", "bfbLamp3"].forEach((id, i) => {
-      const el = $(id), on = !!sts[i], c = LVCOL[i];
+      const el = $(id), on = !!sts[i], c = isRange() ? GREEN : LVCOL[i];
       el.classList.toggle("on", on);
       el.style.background = on ? c : ""; el.style.borderColor = on ? c : ""; el.style.boxShadow = on ? `0 0 14px 5px ${c}b3` : "";
     });
@@ -1850,9 +1905,10 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     if (st.ver >= 5) { const P = cfg.pins || [13, 12, 11]; for (let i = 0; i < 3; i++) if (P[i]) await writeLine(`T${P[i]}:${sts[i] ? 1 : 0}`, true); log("→ lamps " + key); }
     else await sendLevel(sts.filter(Boolean).length, true);
   }
-  const levelNow = (v) => thrs().filter((t) => Number.isFinite(t) && (cfg.dir === "above" ? v > t : v < t)).length;
+  const levelNow = (v) => isRange() ? (inRange(v) ? 1 : 0) : thrs().filter((t) => Number.isFinite(t) && (cfg.dir === "above" ? v > t : v < t)).length;
   const cross = [false, false, false];
   function levelOf(v) {
+    if (isRange()) return inRange(v) ? 1 : 0;
     const h = cfg.hyst; let n = 0;
     thrs().forEach((t, i) => {
       if (!Number.isFinite(t) || !Number.isFinite(v)) { cross[i] = false; return; }
@@ -1897,11 +1953,12 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     const ok = Number.isFinite(v) && meets(v);
     const lv = Number.isFinite(v) ? levelNow(v) : 0;
     f.style.width = Number.isFinite(v) ? pct(v) + "%" : "0"; f.classList.toggle("hit", ok);
-    f.style.background = lv ? LVCOL[lv - 1] : "";
+    f.style.background = lv ? (isRange() ? GREEN : LVCOL[lv - 1]) : "";
     $("bfbBars").querySelector(`.bfbBarVal[data-side="${side}"]`).textContent = Number.isFinite(v) ? fmt(v) : "–";
-    const T = thrs();
+    const T = isRange() ? [cfg.rLo == null ? NaN : +cfg.rLo, cfg.rHi == null ? NaN : +cfg.rHi, NaN] : thrs();          // range: its two ends, in green
     for (const t of $("bfbBars").querySelectorAll(".bfbBarThr")) {
       const x = T[+t.dataset.lv]; t.style.display = Number.isFinite(x) ? "" : "none"; if (Number.isFinite(x)) t.style.left = pct(x) + "%";
+      t.style.background = isRange() ? GREEN : LVCOL[+t.dataset.lv];
     }
   }
   /* Live plot: last 10 s, one line per side, dashed threshold, plus up to
@@ -2060,7 +2117,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
      * and takes the colour of the highest lamp reached (the accent below every threshold); each
      * threshold is a tick in its lamp's colour. */
     const rings = METRICS[cfg.metric].pair ? [["L", h.a], ["R", h.b]].filter(([sd]) => trk() === "both" || trk() === sd) : [["", h.a]];
-    const TT = thrs().map((t, i) => [t, i]).filter(([t]) => Number.isFinite(t));
+    const TT = isRange() ? [[cfg.rLo == null ? NaN : +cfg.rLo, 0], [cfg.rHi == null ? NaN : +cfg.rHi, 0]].filter(([t]) => Number.isFinite(t)) : thrs().map((t, i) => [t, i]).filter(([t]) => Number.isFinite(t));
     const n = rings.length, gap = 18, aw = W - L - 14;
     const R = Math.max(16, Math.min((aw - gap * (n - 1)) / n / 2, (H - 34) / 2));
     const y = 8 + R, x0 = L + aw / 2 - (n * 2 * R + (n - 1) * gap) / 2 + R, A0 = -Math.PI / 2;
@@ -2068,11 +2125,12 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
       const x = x0 + k * (2 * R + gap), lw = Math.max(7, R * 0.18), rr = R - lw / 2;
       const frac = Number.isFinite(val) ? pct(val) / 100 : 0, lv = Number.isFinite(val) ? levelNow(val) : 0;
       c.lineWidth = lw; c.lineCap = "round"; c.strokeStyle = trk_; c.beginPath(); c.arc(x, y, rr, 0, 7); c.stroke();
-      c.strokeStyle = lv > 0 ? LVCOL[lv - 1] : acc; c.beginPath(); c.arc(x, y, rr, A0, A0 + Math.max(0.001, frac) * 2 * Math.PI); c.stroke();
+      const lvc = lv > 0 ? (isRange() ? GREEN : LVCOL[lv - 1]) : null;
+      c.strokeStyle = lvc || acc; c.beginPath(); c.arc(x, y, rr, A0, A0 + Math.max(0.001, frac) * 2 * Math.PI); c.stroke();
       c.lineCap = "butt";
-      for (const [t, i] of TT) { const a = A0 + (pct(t) / 100) * 2 * Math.PI; c.strokeStyle = LVCOL[i]; c.lineWidth = 3;
+      for (const [t, i] of TT) { const a = A0 + (pct(t) / 100) * 2 * Math.PI; c.strokeStyle = isRange() ? GREEN : LVCOL[i]; c.lineWidth = 3;
         c.beginPath(); c.moveTo(x + Math.cos(a) * (rr - lw * 0.9), y + Math.sin(a) * (rr - lw * 0.9)); c.lineTo(x + Math.cos(a) * (rr + lw * 0.9), y + Math.sin(a) * (rr + lw * 0.9)); c.stroke(); }
-      c.fillStyle = lv > 0 ? LVCOL[lv - 1] : ink; c.textAlign = "center"; c.font = `700 ${Math.max(12, R * 0.42)}px system-ui, sans-serif`;
+      c.fillStyle = lvc || ink; c.textAlign = "center"; c.font = `700 ${Math.max(12, R * 0.42)}px system-ui, sans-serif`;
       c.fillText(Number.isFinite(val) ? val.toFixed(d) + (unit() === DEG ? "°" : "") : "–", x, y + R * 0.15);
       if (sd) { c.font = "600 13px system-ui, sans-serif"; c.fillStyle = sd === "L" ? SIDE_L : SIDE_R; c.fillText(sd === "L" ? tr("leftShort") : tr("rightShort"), x, y + R + 18); }
     });
@@ -2205,7 +2263,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
   const STEPS = [["bfb_sc1", 4], ["bfb_sc2", 4], ["bfb_sc3", 4], ["bfb_sc4", 8]];
   function renderScale() {
     const p = cfg.scale;
-    $("bfbScaleSt").textContent = p ? tr(p.source === "osim" ? "bfb_scaleOsimOn" : "bfb_scaleOn", { date: (p.made || "").slice(0, 10) }) : tr("bfb_scaleOff");
+    $("bfbScaleSt").textContent = p ? tr(p.source === "osim" ? "bfb_scaleOsimOn" : p.source === "manual" ? "bfb_scaleManOn" : "bfb_scaleOn", { date: (p.made || "").slice(0, 10) }) : tr("bfb_scaleOff");
     $("bfbScaleUse").checked = !!(p && cfg.useScale); $("bfbScaleUse").disabled = !p; $("bfbScaleClear").disabled = !p;
     $("bfbScaleTbl").innerHTML = p ? `<table><tr>${Object.keys(SEGS).map((k) => `<td>${esc(tr("bfb_seg_" + k))}</td>`).join("")}</tr><tr>${Object.keys(SEGS).map((k) =>
       `<td><b>${(p.seg[k] * 100).toFixed(1)}</b> cm${p.from && p.from[k] === "height" ? "*" : p.spread && Number.isFinite(p.spread[k]) ? ` <small>±${(p.spread[k] * (p.sizeFactor || 1) * 50).toFixed(1)}</small>` : ""}</td>`).join("")}</tr></table>`
@@ -2217,15 +2275,13 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     const f = $("bfbScaleOsim").files[0]; if (!f) return;
     try {
       const p = fromOsim(await f.text(), cfg.height || 1.75);
-      cfg.scale = p; cfg.useScale = true;
-      if (Number.isFinite(p.massKg) && p.massKg > 20) { cfg.mass = +p.massKg.toFixed(1); $("bfbMass").value = cfg.mass; syncExt(); }
-      save(); renderScale();
+      openScaleReview(p);                       // shown next to the current model; used only after Accept
     } catch (e) { $("bfbScaleSt").textContent = tr("bfb_scaleFail", { err: e.message }); }
     $("bfbScaleOsim").value = "";
   };
-  $("bfbScaleGo").onclick = () => {
-    if (!st.stream) { $("bfbScaleSt").textContent = tr("bfb_scaleCam"); return; }
-    if (scaleRun) return;
+  function startScaleCapture() {
+    if (!st.stream) return false;
+    if (scaleRun) return true;
     scaleRun = { frames: [] };
     const total = STEPS.reduce((a, [, s]) => a + s, 0), t0 = performance.now();
     $("bfbGuide").classList.remove("hidden");
@@ -2239,11 +2295,84 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
       $("bfbGuide").classList.add("hidden");
       const fr = scaleRun.frames; scaleRun = null;
       if (fr.length < 30) { $("bfbScaleSt").textContent = tr("bfb_scaleFew"); return; }
-      cfg.scale = summariseSegs(fr, cfg.height || 1.75); cfg.useScale = true; save(); renderScale();
       tone(1047, 120); tone(1319, 160, 0.13);
+      openScaleReview(summariseSegs(fr, cfg.height || 1.75));   // nothing changes until Accept
     };
     tick();
-  };
+    return true;
+  }
+  /* "Scale model" (Bas, 2026-12-06): a window with the instructions, a guided capture, and a review
+   * that shows the current model next to the rescaled one. The lengths can be typed in by hand, and
+   * nothing is used until Accept. */
+  const genericSeg = () => Object.fromEntries(Object.keys(SEGS).map((k) => [k, SEGS[k].frac * (cfg.height || 1.75)]));
+  const currentSeg = () => (cfg.scale && cfg.useScale && cfg.scale.seg ? { ...genericSeg(), ...cfg.scale.seg } : genericSeg());
+  function scaleFig(seg, k, color) {            // front-view stick figure, k = px per metre
+    const H = cfg.height || 1.75, hr = 0.06 * H, sy = 2 * hr + 0.04 * H, hy = sy + 0.30 * H, cx = 70;
+    const P = (x, y) => `${(cx + x * k).toFixed(1)},${(8 + y * k).toFixed(1)}`;
+    const sw = seg.shoulders / 2, hw = seg.hips / 2, ky = hy + seg.thigh, ay = ky + seg.shank, ey = sy + seg.upperarm, wy = ey + seg.forearm;
+    const L = (a, b) => `<line x1="${a.split(",")[0]}" y1="${a.split(",")[1]}" x2="${b.split(",")[0]}" y2="${b.split(",")[1]}"/>`;
+    let g = `<circle cx="${cx}" cy="${(8 + hr * k).toFixed(1)}" r="${(hr * k).toFixed(1)}" fill="none"/>` + L(P(0, 2 * hr), P(0, sy)) + L(P(-sw, sy), P(sw, sy)) + L(P(0, sy), P(0, hy)) + L(P(-hw, hy), P(hw, hy));
+    for (const sgn of [-1, 1]) g += L(P(sgn * sw, sy), P(sgn * (sw + 0.03), ey)) + L(P(sgn * (sw + 0.03), ey), P(sgn * (sw + 0.04), wy))
+      + L(P(sgn * hw, hy), P(sgn * hw, ky)) + L(P(sgn * hw, ky), P(sgn * hw, ay)) + L(P(sgn * hw, ay), P(sgn * (hw + 0.07), ay));
+    return `<svg viewBox="0 0 140 ${(16 + (ay + 0.02) * k).toFixed(0)}" width="140" style="stroke:${color};stroke-width:3;stroke-linecap:round">${g}</svg>`;
+  }
+  let scalePend = null;
+  const scaleDlg = document.createElement("dialog"); scaleDlg.className = "recSetDlg bfbScaleDlg"; scaleDlg.id = "bfbScaleDlg";
+  $("viewBiofeedback").appendChild(scaleDlg);
+  scaleDlg.addEventListener("click", (e) => { if (e.target.closest("[data-scclose]")) scaleDlg.close(); });
+  const parkScale = () => { const home = document.querySelector(".bfbScale"); if (!home) return;
+    for (const n of [$("bfbScaleOsim") && $("bfbScaleOsim").closest("label"), $("bfbScaleUse") && $("bfbScaleUse").closest("label"), $("bfbScaleClear")]) if (n && scaleDlg.contains(n)) home.appendChild(n); };
+  function openScaleDlg(msg = "") {
+    parkScale();
+    const secs = STEPS.reduce((a, [, x]) => a + x, 0);
+    scaleDlg.innerHTML = `<div class="lmHead"><b>${esc(tr("bfb_scaleGo"))}</b><button type="button" class="ghost lmX" data-scclose aria-label="Close">✕</button></div>
+      <ol class="bfbScHow"><li>${esc(tr("bfb_scHow1"))}</li><li>${esc(tr("bfb_scHow2", { s: secs }))}<ul>${STEPS.map(([k]) => `<li>${esc(tr(k))}</li>`).join("")}</ul></li><li>${esc(tr("bfb_scHow3"))}</li></ol>
+      <p class="note bfbScMsg">${esc(msg)}</p>
+      <div class="bfbScBtns"><button type="button" data-scstart>${esc(tr("bfb_scStart"))}</button>
+        <button type="button" class="ghost bfbPinPick" data-sccheck>${esc(tr("bfb_scCheck"))}</button><span data-scosim></span></div>
+      <p class="note bfbScState"></p><div class="bfbScUse"></div>`;
+    scaleDlg.querySelector("[data-scosim]").appendChild($("bfbScaleOsim").closest("label"));     // moved, so its listener still works
+    scaleDlg.querySelector(".bfbScUse").append($("bfbScaleUse").closest("label"), $("bfbScaleClear"));
+    scaleDlg.querySelector(".bfbScState").textContent = $("bfbScaleSt").textContent;
+    scaleDlg.querySelector("[data-scstart]").onclick = () => {
+      if (!st.stream) { scaleDlg.querySelector(".bfbScMsg").textContent = tr("bfb_scaleCam"); return; }
+      scaleDlg.close(); for (const d of document.querySelectorAll("dialog.recSetDlg[open]:not(.bfbDemoDlg)")) d.close();   // the picture shows the steps
+      startScaleCapture();
+    };
+    scaleDlg.querySelector("[data-sccheck]").onclick = () => openScaleReview(null);
+    if (!scaleDlg.open) scaleDlg.showModal();
+  }
+  function openScaleReview(pend) {
+    parkScale();
+    const cur = currentSeg();
+    scalePend = pend ? { ...pend, seg: { ...genericSeg(), ...pend.seg } } : { seg: { ...cur }, source: "manual" };
+    const draw = () => {
+      const tot = (g) => 0.42 * (cfg.height || 1.75) + g.thigh + g.shank, k = 190 / Math.max(tot(cur), tot(scalePend.seg), 0.5);
+      scaleDlg.querySelector("[data-figcur]").innerHTML = scaleFig(cur, k, "var(--muted)");
+      scaleDlg.querySelector("[data-fignew]").innerHTML = scaleFig(scalePend.seg, k, "var(--accent)");
+      for (const td of scaleDlg.querySelectorAll("[data-diff]")) { const kk = td.dataset.diff, d = (scalePend.seg[kk] / cur[kk] - 1) * 100; td.textContent = Math.abs(d) < 0.05 ? "" : (d > 0 ? "+" : "") + d.toFixed(0) + " %"; }
+    };
+    scaleDlg.innerHTML = `<div class="lmHead"><b>${esc(tr("bfb_scCheck"))}</b><button type="button" class="ghost lmX" data-scclose aria-label="Close">✕</button></div>
+      <div class="bfbScCmp"><figure><div data-figcur></div><figcaption>${esc(tr("bfb_scCur"))}</figcaption></figure>
+        <figure><div data-fignew></div><figcaption>${esc(tr("bfb_scNew"))}</figcaption></figure>
+        <table><thead><tr><th></th><th>${esc(tr("bfb_scCur"))}</th><th>${esc(tr("bfb_scNew"))}</th><th></th></tr></thead><tbody>${Object.keys(SEGS).map((k) =>
+          `<tr><td>${esc(tr("bfb_seg_" + k))}</td><td class="num">${(cur[k] * 100).toFixed(1)} cm</td><td><input type="number" min="5" max="90" step="0.1" data-seg="${k}" value="${(scalePend.seg[k] * 100).toFixed(1)}" aria-label="${esc(tr("bfb_seg_" + k))}"> cm</td><td class="num" data-diff="${k}"></td></tr>`).join("")}</tbody></table></div>
+      <p class="note">${esc(tr("bfb_scEditNote"))}</p>
+      <div class="bfbScBtns"><button type="button" data-scaccept>${esc(tr("bfb_scAccept"))}</button><button type="button" class="ghost" data-scback>${esc(tr("bfb_scCancel"))}</button></div>`;
+    for (const inp of scaleDlg.querySelectorAll("[data-seg]")) inp.oninput = () => { const v = parseFloat(inp.value); if (v >= 5 && v <= 90) { scalePend.seg[inp.dataset.seg] = v / 100; scalePend.edited = true; draw(); } };
+    scaleDlg.querySelector("[data-scback]").onclick = () => { scalePend = null; openScaleDlg(); };
+    scaleDlg.querySelector("[data-scaccept]").onclick = () => {
+      const p = scalePend; scalePend = null;
+      if (p.edited) { p.source = p.source === "osim" ? "osim" : "manual"; delete p.spread; delete p.from; }
+      p.made = p.made || new Date().toISOString();
+      cfg.scale = p; cfg.useScale = true;
+      if (Number.isFinite(p.massKg) && p.massKg > 20) { cfg.mass = +p.massKg.toFixed(1); $("bfbMass").value = cfg.mass; syncExt(); }
+      save(); renderScale(); scaleDlg.close();
+    };
+    draw();
+    if (!scaleDlg.open) scaleDlg.showModal();
+  }
+  $("bfbScaleGo").onclick = () => openScaleDlg();
   /* Keep going when another window covers the browser or the tab is in the
    * background: rAF stops there, so the loop falls back to a timer, and a
    * silent audio node keeps the browser from throttling that timer to 1 per
@@ -2903,6 +3032,9 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     /* A picked value sticks. It used to be replaced by the plot metric whenever it was an "m:" entry,
      * so the forces and other non-plot columns could never be chosen (Bas, 2026-12-06). */
     if (!pick) pick = "m:" + cfg.metric;
+    /* ...but a metric the plot can show IS the plotted metric: the two cannot disagree (an older saved
+     * pick showed "Release angle" while the plot stayed on elbow flexion). */
+    if (pick.startsWith("m:") && pick !== "m:" + cfg.metric && [...$("bfbMetric").options].some((o) => o.value === pick.slice(2))) pick = "m:" + cfg.metric;
     if (!opts.some((o) => o[0] === pick)) pick = (opts.find((o) => o[0] === "m:" + cfg.metric.replace(/[LR]$/, "")) || opts.find((o) => o[0].startsWith("m:")) || opts[0] || [""])[0];
     /* The bar metrics are kept per rep under their own names (peak power, peak speed, range,
      * drift), so a bar metric picked in the menu reads the rep value (Bas, 2026-12-06). */
