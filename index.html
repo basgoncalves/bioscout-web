@@ -615,6 +615,13 @@ try {
   dialog.bfbLampDlg .bfbThrMeta { margin-left:0 !important; }
   dialog.bfbLampDlg .row button { min-width:6em !important; padding:8px 16px; }
   #bfbQuickSelHost select { margin:0; }
+  .qSelRow { display:flex; gap:8px; align-items:center; }
+  .qSelRow select { flex:1 1 0; min-width:0; margin:0 !important; }
+  .qSelRow select.qSub { flex:0 1 40%; }
+  .qSelRow .secInfo { flex:none; }
+  .qSelRow .secInfoTip { left:auto; right:0; }
+  #bfbHint { display:none; }   /* shown behind the (i) beside the metric menu */
+  dialog.bfbDemoDlg #bfbLiveWrap > .bfbTrialSec, dialog.bfbDemoDlg #bfbLiveWrap > .bfbFeedSec { margin:0 0 12px; }
   dialog.bfbRep .bfbRepNav { display:inline-flex; gap:6px; align-items:center; }
   dialog.bfbRep .bfbRepNav button { width:auto; margin:0; padding:4px 12px; font-size:18px; line-height:1; }
   dialog.bfbRep .bfbRepNav button[disabled] { opacity:.35; }
@@ -2680,8 +2687,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V2";
-window.BUILD = 264;
-window.BUILD_AT = "2026-12-06 12:50";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 265;
+window.BUILD_AT = "2026-12-06 12:55";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.

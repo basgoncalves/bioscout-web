@@ -595,6 +595,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     $("bfbUnit").textContent = m.unit;
     $("bfbHint").textContent = [cfg.move === "shot" ? tr("bfb_hintShot") : cfg.move === "cmj" || cfg.move === "sj" ? tr("bfb_hintJump") : "",
       m.load ? tr("bfb_hintLoad") : ""].filter(Boolean).join(" ");
+    updInfo();
     $("bfbHystUnit").textContent = m.unit;
     $("bfbHyst").step = m.unit === "BW" ? "0.1" : "1";
     $("bfbHyst").disabled = !!m.ev; $("bfbZero").disabled = !!m.ev;
@@ -1612,7 +1613,12 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     const lw = $("bfbLiveWrap"); lw.before(demoHome); $("bfbDemoBody").appendChild(lw);
     /* Computer screen: the rep list (movement, column picker, reps) goes to the right-hand
      * column, under the reference light and above the plot. It goes back when the demo closes. */
-    if (window.matchMedia("(min-width: 1000px)").matches) { $("bfbQuick").before(quickHome); $("bfbLitBadge").after($("bfbQuick")); $("bfbQuick").classList.add("side"); }
+    /* (Bas, 2026-12-06) The trial summary and the live-feedback block go to the right-hand column, as
+     * in the page; they go back when the demo closes. */
+    if (window.matchMedia("(min-width: 860px)").matches) {
+      const ts = document.querySelector(".bfbTrialSec"), fs = document.querySelector(".bfbFeedSec");
+      if (ts && fs) { ts.before(quickHome); lw.querySelector(".bfbLive").after(ts, fs); $("bfbQuick").classList.add("side"); }
+    }
     dlg.showModal();
   };
   $("bfbDemoLink").onclick = (e) => { e.preventDefault(); openDemo(); if (!st.fileUrl) { /* the demo clips are offered in the pop-up */ } else if (!st.stream) { useSource("file"); $("bfbCamBtn").click(); } };
@@ -1642,7 +1648,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
   { const b = document.querySelector('#bfbDemoDlg [data-demo="shot"]');
     if (b) fetch("assets/demo/shot.mp4", { method: "HEAD" }).then((r) => { if (r.ok) b.classList.remove("hidden"); }).catch(() => {}); }
   $("bfbDemoDlg").addEventListener("close", () => {
-    if (quickHome.parentNode) { quickHome.replaceWith($("bfbQuick")); $("bfbQuick").classList.remove("side"); }
+    if (quickHome.parentNode) { quickHome.replaceWith(document.querySelector(".bfbTrialSec"), document.querySelector(".bfbFeedSec")); $("bfbQuick").classList.remove("side"); }
     if (st.active) $("bfbActivate").click();
     stopCam(); demoHome.replaceWith($("bfbLiveWrap"));
     if (isFile()) { cfg.src = ""; save(); fillMetrics(); syncInputs(); }
@@ -2785,16 +2791,41 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     const host = $("bfbQuick"); if (!host) return;
     /* The menu lives under the movement menu when that host exists (Bas, 2026-12-06). */
     const selHost = host.closest("dialog") ? null : $("bfbQuickSelHost");   // in the Demo pop-up the menu stays in the box
-    if (selHost && !selHost.querySelector("select")) selHost.innerHTML = `<select aria-label="${esc(tr("bfb_quickCol"))}"></select>`;
-    const selBox = () => (selHost ? selHost.querySelector("select") : host.querySelector("select"));
+    const SELROW = `<span class="qSelRow"><select class="qMain" aria-label="${esc(tr("bfb_quickCol"))}"></select><select class="qSub hidden" aria-label="${esc(tr("bfb_quickCol"))}"></select><span class="secInfo qInfo hidden" tabindex="0" role="button" aria-label="Info">i<span class="secInfoTip qInfoTip" role="tooltip"></span></span></span>`;
+    if (selHost && !selHost.querySelector(".qSelRow")) selHost.innerHTML = SELROW;
+    const selBox = () => (selHost || host).querySelector(".qSelRow");
+    /* One menu entry per group: "Muscle force" and "Joint contact force", with the muscle or joint in a
+     * second menu right beside it (Bas, 2026-12-06). opts: [value, label]; apply(value) does the pick. */
+    const GROUPS = [["g:mus", "bfb_grpMus", /^(m:)?(quads|glutes|hams|calves)F[LR]?$/], ["g:jcf", "bfb_grpJcf", /^(m:)?(hip|knee|ankle)JCF[LR]?$/]];
+    const fillSel = (opts, cur, apply) => {
+      const row = selBox(), main = row.querySelector(".qMain"), sub = row.querySelector(".qSub");
+      const grpOf = (v) => GROUPS.find((g) => g[2].test(v));
+      const mainOpts = [], members = {};
+      for (const [v, l] of opts) {
+        const g = grpOf(v);
+        if (!g) { mainOpts.push([v, l]); continue; }
+        if (!members[g[0]]) { members[g[0]] = []; mainOpts.push([g[0], tr(g[1])]); }
+        members[g[0]].push([v, l.replace(/\s*(force|contact force)$/i, "")]);
+      }
+      const cg = grpOf(cur);
+      main.innerHTML = mainOpts.map(([v, l]) => `<option value="${esc(v)}"${v === (cg ? cg[0] : cur) ? " selected" : ""}>${esc(l)}</option>`).join("");
+      const showSub = (gid, pick) => {
+        const list = members[gid] || []; sub.classList.toggle("hidden", !list.length);
+        sub.innerHTML = list.map(([v, l]) => `<option value="${esc(v)}"${v === pick ? " selected" : ""}>${esc(l)}</option>`).join("");
+      };
+      showSub(cg ? cg[0] : "", cur);
+      main.onchange = () => { const v = main.value; if (members[v]) { showSub(v, members[v][0][0]); apply(members[v][0][0]); } else apply(v); };
+      sub.onchange = () => apply(sub.value);
+      updInfo();
+    };
     const move = rec.rows[cfg.move] ? cfg.move : Object.keys(rec.rows).pop();
     const rows = move ? rec.rows[move] : [];
     if (!rows || !rows.length) {
       host.innerHTML = `<div class="qh"><span>${esc(tr("bfb_quickTitle"))}</span><b>0</b></div>
-        ${selHost ? "" : `<select aria-label="${esc(tr("bfb_metric"))}"></select>`}
+        ${selHost ? "" : SELROW}
         <p class="note">${esc(tr("bfb_quickEmpty"))}</p>`;
-      selBox().innerHTML = [...$("bfbMetric").options].map((o) => `<option value="${esc(o.value)}"${o.value === cfg.metric ? " selected" : ""}>${esc(o.textContent)}</option>`).join("");
-      selBox().onchange = (e) => { $("bfbMetric").value = e.target.value; $("bfbMetric").onchange(); renderQuick(); };
+      fillSel([...$("bfbMetric").options].map((o) => [o.value, o.textContent]), cfg.metric,
+        (v) => { $("bfbMetric").value = v; $("bfbMetric").onchange(); renderQuick(); });
       return;
     }
     const opts = [...Object.keys(REPCOLS).filter((k) => rows.some((r) => k in r)).map((k) => ["r:" + k, tr(REPCOLS[k][0])]),
@@ -2833,17 +2864,21 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
         <td style="width:1%"><button type="button" class="ghost qdel" data-qdel="${i}" data-move="${esc(move)}"
           aria-label="${esc(tr("bfb_repDelete"))}" title="${esc(tr("bfb_repDelete"))}">&times;</button></td></tr>`).join("");
     host.innerHTML = `<div class="qh"><span>${esc(tr(MOVES[move].label))}</span><b>${rows.length}</b></div>
-      ${selHost ? "" : `<select aria-label="${esc(tr("bfb_quickCol"))}"></select>`}
+      ${selHost ? "" : SELROW}
       <div class="qs"><table><tbody>${body}</tbody></table></div>
       ${rows.length > QUICK_N ? `<p class="note">${esc(tr("bfb_quickMore", { n: rows.length - QUICK_N }))}</p>` : ""}
       <button type="button" class="ghost" id="bfbQuickClear" data-move="${esc(move)}">${esc(tr("bfb_clearReps"))}</button>`;
-    selBox().innerHTML = opts.map(([v, l]) => `<option value="${v}"${v === menuPick ? " selected" : ""}>${esc(l)}</option>`).join("");
-    selBox().onchange = (e) => {
-      const v = e.target.value; cfg.quick = { ...(cfg.quick || {}), [move]: v };
+    fillSel(opts, menuPick, (v) => {
+      cfg.quick = { ...(cfg.quick || {}), [move]: v };
       const k = v.startsWith("m:") ? v.slice(2) : "";
       if (k && [...$("bfbMetric").options].some((o) => o.value === k)) { $("bfbMetric").value = k; $("bfbMetric").onchange(); }
       save(); renderQuick();
-    };
+    });
+  }
+  /* The movement / metric notes (bfbHint) show behind an (i) beside the metric menu. */
+  function updInfo() {
+    const txt = ($("bfbHint") || {}).textContent || "";
+    for (const i of document.querySelectorAll(".qInfo")) { i.classList.toggle("hidden", !txt); i.setAttribute("aria-label", txt); i.querySelector(".qInfoTip").textContent = txt; }
   }
   $("bfbQuickN").value = cfg.quickN ? String(cfg.quickN) : "";
   $("bfbQuickN").onchange = () => { cfg.quickN = +$("bfbQuickN").value || 0; save(); renderQuick(); };
