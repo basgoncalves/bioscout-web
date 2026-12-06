@@ -588,7 +588,16 @@ try {
   #viewBiofeedback > .card { background:none; border:0; box-shadow:none; padding:0; }
   #viewBiofeedback > .card > details.dpBox { display:none; }   /* the height/mass card carries it */
   #labCard > .labHead { display:none; }                        /* no "Lab demo" title, no (i) */
-  #labCard > .secHead { margin:0 0 10px; }
+  #labCard > .secHead { margin:0 0 10px; cursor:pointer; user-select:none; }
+  #labCard > .secHead::before { content:"\25BE\00a0"; font-size:.9em; }          /* ▾ open, ▸ folded: like the other sections */
+  #labCard.fold > .secHead::before { content:"\25B8\00a0"; }
+  #labCard.fold > .secHead { margin:0; }
+  #labCard.fold > :not(.secHead):not(.labHead) { display:none !important; }
+  /* Phone (Bas, 2026-12-06): the empty camera box is there too, with its buttons, before the camera starts. */
+  :root:not([data-layout="desktop"]) #viewRecord:not(:has(#results > *)) #stage:not(.on) { display:block; aspect-ratio:4/3; }
+  :root:not([data-layout="desktop"]) #viewRecord #stage:not(.on) > :not(#stageIdle) { visibility:hidden; }
+  :root:not([data-layout="desktop"]) #viewRecord #stage:not(.on) #stageIdle { display:flex; }
+  :root:not([data-layout="desktop"]) #viewBiofeedback:has(#bfbLiveWrap.hidden) #bfbIdle { display:flex; min-height:260px; margin:0 0 12px; }
   body.labMode #bfbBodyRow { display:none; }                   /* height and mass: the card above */
   body.labMode button.ghost.recLink { width:auto; margin:0; padding:0; min-height:0; background:none; border:0; box-shadow:none; color:var(--accent); font-size:13px; text-decoration:underline; }
   /* Live feedback: Source menu above the picture; trial summary and plots below it (Bas, 2026-12-06). */
@@ -2692,8 +2701,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V2";
-window.BUILD = 268;
-window.BUILD_AT = "2026-12-06 12:50";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 269;
+window.BUILD_AT = "2026-12-06 12:48";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -6395,50 +6404,16 @@ for (const el of [$("bfbBodyRow"), $("bfbQuickNRow"), $("bfbSettings"), document
   if (el) $("bfbSetBody").appendChild(el);
 }
 if ($("bfbSettings")) $("bfbSettings").open = true;
-// Folded or open sections survive "Next person" (a page reload) and later visits (Bas, 2026-12-06).
+// Every section starts folded, at launch and after "Next person" (a reload), so on a phone the camera
+// box and its buttons are on screen at once (Bas, 2026-12-06). A tap on a title opens it.
 {
-  const KEY = "bioscout.folds.v1";
-  let st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { st = {}; }
-  for (const id of ["recMoveFold", "bfbMoveFold", "bfbExtFold"]) {
-    const d = $(id); if (!d) continue;
-    if (id in st) d.open = !!st[id];
-    d.addEventListener("toggle", () => { st[id] = d.open; try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* private mode */ } });
-  }
-}
-// Resizable camera views: drag the right edge, the bottom edge or the corner. Double-click a
-// handle to go back to the automatic size. Sizes are kept per view (bioscout.stageSize.v1).
-{
-  const KEY = "bioscout.stageSize.v1";
-  let mem = {}; try { mem = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { mem = {}; }
-  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch { /* private mode */ } };
-  /* The two-column grid the picture sits in: the Demo pop-up, Live feedback's card, or Record. */
-  const gridOf = (el) => (el.closest("dialog") ? el.closest("#bfbLiveWrap") : el.closest("#viewBiofeedback > .card") || el.closest("#viewRecord"));
-  const apply = (el, sz) => {
-    if (!sz) { el.style.width = el.style.height = ""; el.classList.remove("rszOn"); const g = gridOf(el); if (g) g.style.removeProperty("grid-template-columns"); return; }
-    el.classList.add("rszOn"); el.style.setProperty("width", sz.w + "px", "important");
-    const g = gridOf(el); if (g) g.style.setProperty("grid-template-columns", `${sz.w}px minmax(320px,1fr)`, "important");   // the right panel follows el.style.setProperty("height", sz.h + "px", "important");   // beats the demo pop-up's own height
-  };
-  for (const id of ["stage", "bfbStage"]) {
-    const el = $(id); if (!el) continue;
-    if (getComputedStyle(el).position === "static") el.style.position = "relative";
-    apply(el, mem[id]);
-    for (const dir of ["e", "s", "se"]) {
-      const h = document.createElement("div"); h.className = "rsz " + dir; h.setAttribute("aria-hidden", "true");
-      el.appendChild(h);
-      h.addEventListener("dblclick", (e) => { e.stopPropagation(); delete mem[id]; keep(); apply(el, null); });
-      h.addEventListener("pointerdown", (e) => {
-        e.preventDefault(); e.stopPropagation(); h.setPointerCapture(e.pointerId);
-        const r0 = el.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY;
-        const maxW = (el.parentElement?.getBoundingClientRect().width || window.innerWidth);
-        const move = (ev) => {
-          const w = dir === "s" ? r0.width : Math.max(220, Math.min(maxW, r0.width + ev.clientX - x0));
-          const hh = dir === "e" ? r0.height : Math.max(160, Math.min(window.innerHeight * 1.5, r0.height + ev.clientY - y0));
-          mem[id] = { w: Math.round(w), h: Math.round(hh) }; apply(el, mem[id]);
-        };
-        const up = () => { h.removeEventListener("pointermove", move); h.removeEventListener("pointerup", up); keep(); window.dispatchEvent(new Event("resize")); };
-        h.addEventListener("pointermove", move); h.addEventListener("pointerup", up);
-      });
-    }
+  for (const id of ["recMoveFold", "bfbMoveFold", "bfbExtFold"]) { const d = $(id); if (d) d.open = false; }
+  const lab = $("labCard"), h = lab && lab.querySelector(".secHead");
+  if (h) {
+    lab.classList.add("fold"); h.tabIndex = 0; h.setAttribute("role", "button");
+    const tog = () => { lab.classList.toggle("fold"); h.setAttribute("aria-expanded", String(!lab.classList.contains("fold"))); };
+    h.addEventListener("click", tog);
+    h.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tog(); } });
   }
 }
 // Each lamp in the picture's corner opens only its own settings: its threshold row (threshold,
