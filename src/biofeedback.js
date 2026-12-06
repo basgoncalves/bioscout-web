@@ -1961,24 +1961,27 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     const h = hist[hist.length - 1] || {}, vs = [h.a, h.b].filter(Number.isFinite);
     const v = vs.length ? vs.reduce((a, b) => (cfg.dir === "below" ? Math.min(a, b) : Math.max(a, b))) : NaN;
     const d = unit() === "BW" || unit() === "m/s" ? (unit() === "m/s" ? 2 : 1) : 0;
-    c.fillStyle = mut; c.font = "600 13px system-ui, sans-serif"; c.textAlign = "left"; c.fillText(short(cfg.metric), 14, 22);
+    /* Value on the left, rings on the right, so the box stays short (Bas, 2026-12-06). */
+    const L = Math.max(120, W * 0.42), fs = Math.min(64, H * 0.4);
+    const labY = Math.max(22, H / 2 - fs / 2 - 6), by = labY + 6 + fs;
+    c.fillStyle = mut; c.font = "600 13px system-ui, sans-serif"; c.textAlign = "left"; c.fillText(short(cfg.metric), 14, labY);
     c.fillStyle = Number.isFinite(v) && litOn() && litLast ? (litLast.ok ? "#22c55e" : "#ef4444") : acc;
-    c.font = `700 ${Math.min(64, H * 0.24)}px system-ui, sans-serif`;
-    const big = Number.isFinite(v) ? v.toFixed(d) + (unit() === DEG ? "°" : "") : "–", by = 22 + Math.min(64, H * 0.24), bw = c.measureText(big).width;
+    c.font = `700 ${fs}px system-ui, sans-serif`;
+    const big = Number.isFinite(v) ? v.toFixed(d) + (unit() === DEG ? "°" : "") : "–", bw = c.measureText(big).width;
     c.fillText(big, 14, by);
-    if (METRICS[cfg.metric].unit === "W" && !(loadOf(cfg.move) > 0)) { c.font = "13px system-ui, sans-serif"; c.fillStyle = mut; c.fillText(tr("bfb_barKgNeed"), 14, by + 22); }
-    if (unit() !== DEG) { c.font = "600 15px system-ui, sans-serif"; c.fillStyle = mut; c.fillText(unit(), 22 + bw, by); }
+    if (METRICS[cfg.metric].unit === "W" && !(loadOf(cfg.move) > 0)) { c.font = "12px system-ui, sans-serif"; c.fillStyle = mut; c.fillText(tr("bfb_barKgNeed"), 14, Math.min(H - 6, by + 20)); }
+    if (unit() !== DEG) { c.font = "600 15px system-ui, sans-serif"; c.fillStyle = mut; c.fillText(unit(), 20 + bw, by); }
     /* No threshold on: one ring to the best value of this session for this movement and metric
      * (the largest, or the smallest for "below"). Empty until there is one; a new best fills it. */
     const bk = cfg.move + "/" + cfg.metric;
-    if (Number.isFinite(v) && (cfg.dir === "below" ? v > 0 : v > 0)) {
+    if (Number.isFinite(v) && v > 0) {
       const b0 = ringBest[bk]; if (!Number.isFinite(b0) || (cfg.dir === "below" ? v < b0 : v > b0)) ringBest[bk] = v;
     }
     let T = thrs().map((t, i) => [t, i]).filter(([t]) => Number.isFinite(t));
     if (!T.length) T = [[ringBest[bk] ?? NaN, -1]];
-    const top = 22 + Math.min(64, H * 0.24) + 26, n = T.length, gap = 18;
-    const R = Math.max(18, Math.min((W - 28 - gap * (n - 1)) / n / 2, (H - top - 30) / 2));
-    const y = top + R, x0 = W / 2 - (n * 2 * R + (n - 1) * gap) / 2 + R;
+    const n = T.length, gap = 14, aw = W - L - 14;
+    const R = Math.max(16, Math.min((aw - gap * (n - 1)) / n / 2, (H - 34) / 2));
+    const y = 8 + R, x0 = L + aw / 2 - (n * 2 * R + (n - 1) * gap) / 2 + R;
     T.forEach(([t, i], k) => {
       const x = x0 + k * (2 * R + gap);
       const frac = Number.isFinite(v) && Number.isFinite(t) && t ? Math.max(0, Math.min(1, cfg.dir === "below" ? t / Math.max(v, 1e-6) : v / t)) : 0;

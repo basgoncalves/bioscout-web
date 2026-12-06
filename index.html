@@ -817,7 +817,7 @@ try {
     dialog.bfbDemoDlg .bfbQuick #bfbQuickClear { width:auto; padding:6px 14px; font-size:14px; }
     dialog.bfbDemoDlg .bfbStage { height:min(62vh, 50vw) !important; }
     dialog.bfbDemoDlg #bfbLiveWrap { font-size:16px; }
-    dialog.bfbDemoDlg .bfbPlot { height:260px !important; } dialog.bfbDemoDlg .bfbPlot.rings { height:340px !important; }
+    dialog.bfbDemoDlg .bfbPlot { height:260px !important; } dialog.bfbDemoDlg .bfbPlot.rings { height:260px !important; }
     dialog.bfbDemoDlg .bfbPlotBar, dialog.bfbDemoDlg .bfbPathOpt, dialog.bfbDemoDlg .bfbBarKg { font-size:15px; }
     dialog.bfbDemoDlg .bfbSegSm button { font-size:15px; padding:7px 16px; }
     dialog.bfbDemoDlg .bfbLitBadge { font-size:16px; } dialog.bfbDemoDlg .bfbLitBadge small { font-size:13px; }
@@ -836,11 +836,11 @@ try {
     dialog.bfbDemoDlg #bfbQuick.side select { font-size:22px !important; max-width:none; }
     dialog.bfbDemoDlg #bfbQuick.side button.qdel { font-size:18px; padding:2px 10px; }
     dialog.bfbDemoDlg #bfbQuick.side .note, dialog.bfbDemoDlg #bfbQuick.side #bfbQuickClear { font-size:18px !important; }
-    dialog.bfbDemoDlg .bfbPlot { height:340px !important; } dialog.bfbDemoDlg .bfbPlot.rings { height:420px !important; }
+    dialog.bfbDemoDlg .bfbPlot { height:340px !important; } dialog.bfbDemoDlg .bfbPlot.rings { height:300px !important; }
     dialog.bfbDemoDlg .bfbStage { height:min(80vh, 50vw) !important; }
     dialog.bfbDemoDlg .bfbStage { aspect-ratio:auto; height:min(74vh, 56vw); }
     dialog.bfbDemoDlg .bfbQuick { font-size:13px; }
-    dialog.bfbDemoDlg .bfbPlot { height:200px; } dialog.bfbDemoDlg .bfbPlot.rings { height:300px; }
+    dialog.bfbDemoDlg .bfbPlot { height:200px; } dialog.bfbDemoDlg .bfbPlot.rings { height:200px; }
   }
   @media (min-width:860px) {
     dialog.bfbDemoDlg #bfbLiveWrap:not(.hidden) { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); column-gap:20px; align-items:start; }
@@ -930,7 +930,7 @@ try {
   .bfbSegSm { display:inline-flex; border:1px solid var(--line, #333); border-radius:8px; overflow:hidden; }
   .bfbSegSm button { width:auto; min-height:0; margin:0; padding:5px 12px; border:0; border-radius:0; background:transparent; color:var(--muted); font-size:13px; font-weight:600; }
   .bfbSegSm button[aria-pressed="true"] { background:var(--accent); color:#fff; }
-  .bfbPlot.rings { height:250px; }
+  .bfbPlot.rings { height:150px; }
   /* Rep report window: dark unless switched to light; video left, the rep's plots right. */
   .hasTip { display:flex; align-items:center; gap:8px; }
 details.iTip { display:inline-block; position:relative; font-size:13px; font-weight:400; }
@@ -2573,8 +2573,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V2";
-window.BUILD = 239;
-window.BUILD_AT = "2026-12-06 09:50";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 240;
+window.BUILD_AT = "2026-12-06 09:55";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
