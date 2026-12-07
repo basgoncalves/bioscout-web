@@ -125,8 +125,8 @@ export function simHTML(ctx) {
         : `<div class="simPick"><select id="simModel"><option value="">${t("sim_chooseModel")}</option>${models.map((m) => `<option value="${esc(m)}"${m === job.model ? " selected" : ""}>${esc(m)}</option>`).join("")}</select>
         <button type="button" class="ghost" data-genericpick title="${esc(t("sim_generic_pick"))}">🔍</button></div>`}
       <input type="file" ${acceptAttr(".osim")} data-genericfile hidden>
-      <p class="note" style="margin:6px 0 0">${t("sim_modelNote")} ${t("sim_generic_own")}</p>
     </div>
+    ${markersetHTML(t, esc)}
     ${ctx.quick ? quickHTML(ctx) : ""}
     ${ctx.err ? `<p class="note banner" style="margin:8px 0 0">${esc(ctx.err)}</p>` : ""}
     <div class="simTools">${!ctx.quick && !ctx.batch ? section0(ctx) : ""}${sectionsHTML}</div>
@@ -230,6 +230,44 @@ const dropFiles = {};
 let trcIK = null;            // the parsed motion .trc of the IK section
 let scaledName = "", scaledFile = null;
 let genericName = "", genericFile = null;
+/* The marker set Scale and IK use (Bas, build 294): "" = fitted to the trial by itself (bestMarkerset), a bundled
+ * markers_*.xml, or the user's own / edited .xml. It is the "scale:markerset" slot, so the Scale section shows it too. */
+function markersetHTML(t, esc) {
+  const cur = dropNames["scale:markerset"] || "", own = cur && !MARKERSETS.includes(cur) ? cur : "";
+  const picked = dropFiles["scale:markerset"] && dropFiles["scale:markerset"].userPicked ? cur : "";
+  return `<div class="simModel simMarkers"><label for="simMarkerset">${t("sim_markerset")}</label>
+      <div class="simPick"><select id="simMarkerset">
+        <option value="">${esc(t("sim_ms_auto"))}${cur && !picked ? ` (${esc(cur)})` : ""}</option>
+        ${MARKERSETS.map((m) => `<option value="${esc(m)}"${picked === m ? " selected" : ""}>${esc(m)}</option>`).join("")}
+        ${own ? `<option value="${esc(own)}"${picked === own ? " selected" : ""}>${esc(own)}</option>` : ""}</select>
+        <button type="button" class="ghost" data-mspick title="${esc(t("sim_ms_pick"))}">🔍</button>
+        <button type="button" class="ghost" data-msedit title="${esc(t("sim_ms_edit"))}">✏️</button></div>
+      <input type="file" ${acceptAttr(".xml")} data-msfile hidden></div>`;
+}
+/** The marker set to start an edit from: the one in use, else the picked bundled one, else markers_pyCGM.xml. */
+async function markersetText(name) {
+  const f = dropFiles["scale:markerset"];
+  if (f && (!name || f.name === name)) return { name: f.name, xml: await f.text() };
+  const n = MARKERSETS.includes(name) ? name : "markers_pyCGM.xml";
+  return { name: n, xml: await (await fetch(new URL("../data/opensim/setup_files/" + n, import.meta.url))).text() };
+}
+/** OpenSim 4 MarkerSet XML from rows {name, body, loc:[x,y,z], fixed}. */
+function markersetXml(rows, setName) {
+  const e = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  const mk = rows.map((r) => `\t\t\t<Marker name="${e(r.name)}">\n\t\t\t\t<socket_parent_frame>/bodyset/${e(r.body)}</socket_parent_frame>\n\t\t\t\t<location>${r.loc.map((v) => +v || 0).join(" ")}</location>\n\t\t\t\t<fixed>${r.fixed ? "true" : "false"}</fixed>\n\t\t\t</Marker>`).join("\n");
+  return `<?xml version="1.0" encoding="UTF-8" ?>\n<OpenSimDocument Version="40000">\n\t<MarkerSet name="${e(setName)}">\n\t\t<objects>\n${mk}\n\t\t</objects>\n\t\t<groups />\n\t</MarkerSet>\n</OpenSimDocument>\n`;
+}
+/** Rows of a MarkerSet XML (OpenSim 4 socket_parent_frame or 3.x body). */
+function markersetRows(xml) {
+  const doc = new DOMParser().parseFromString(xml, "application/xml"), rows = [];
+  for (const m of doc.getElementsByTagName("Marker")) {
+    const tx = (tag) => { const c = [...m.children].find((x) => x.tagName === tag); return c ? c.textContent.trim() : ""; };
+    const body = (tx("socket_parent_frame") || tx("body")).split("/").filter(Boolean).pop() || "";
+    const loc = tx("location").split(/\s+/).map(Number); while (loc.length < 3) loc.push(0);
+    rows.push({ name: m.getAttribute("name") || "", body, loc: loc.slice(0, 3), fixed: tx("fixed") === "true" });
+  }
+  return rows;
+}
 const setupMsg = {};         // per tool: what the last "Setup .xml" click did
 const dirs = {};             // tool or "*" -> FileSystemDirectoryHandle (Chrome / Edge)
 const saved = {};            // tool -> "n files -> folder"
@@ -335,6 +373,19 @@ export function simWire(box, ctx) {
       if (client.setGeneric) { client.setGeneric(null); ctx.act(() => client.status(id)); return; }
       uploadGeneric(null);
     };
+  }
+  {
+    const msSel = box.querySelector("#simMarkerset"), msFile = box.querySelector("[data-msfile]");
+    const useMs = (f) => { if (f) { f.userPicked = true; send("scale:markerset", f); } else { delete dropNames["scale:markerset"]; delete dropFiles["scale:markerset"]; ctx.act(() => client.toolClear(id, "scale", "markerset").catch(() => client.status(id))); } };
+    if (msSel) msSel.onchange = async () => {
+      const v = msSel.value;
+      if (!v) { useMs(null); return; }
+      try { const { name, xml } = await markersetText(v); useMs(new File([xml], name, { type: "text/xml" })); } catch (e) { alert(e.message); }
+    };
+    const mp = box.querySelector("[data-mspick]");
+    if (mp && msFile) { mp.onclick = () => msFile.click(); msFile.onchange = () => { const f = msFile.files[0]; if (f) useMs(f); }; }
+    const me = box.querySelector("[data-msedit]");
+    if (me) me.onclick = () => editMarkerset(ctx, msSel ? msSel.value : "", useMs);
   }
   const sf = box.querySelector("[data-scaledfile]");
   if (sf) {
@@ -520,7 +571,7 @@ function stepWire(box, ctx, hooks) {
     await openSingleSession(root, log);
     // the marker set that fits these captures: the bundled one sharing most marker names with the static trial
     let ms = hooks.markersetFile();
-    if (!ms || (MARKERSETS.includes(ms.name) && !ms.fitted)) {   // nothing dropped, or a bundled set picked earlier: choose (again) and fit it
+    if (!ms || (MARKERSETS.includes(ms.name) && !ms.fitted && !ms.userPicked)) {   // nothing chosen, or a bundled set fitted earlier: choose (again) and fit it
       const best = await bestMarkerset(root, log);
       if (best) { ms = best; hooks.send("scale:markerset", best); }
     }
@@ -625,6 +676,51 @@ function stepWire(box, ctx, hooks) {
   }));
   on("[data-simcancel]", "onclick", () => { session.cancel = true; hooks.repaint(); });
   on("[data-simreset]", "onclick", async () => { await resetSim({ wipeStore: true }); if (ctx.reset) ctx.reset(); else hooks.repaint(); });
+}
+
+/** Marker set editor: one row per marker (name, body, location in the body's frame in metres, fixed). The bodies
+ *  offered are the generic model's. Saved as a new .xml that Scale and IK then use. */
+async function editMarkerset(ctx, name, useMs) {
+  const t = ctx.t, esc = ctx.esc;
+  let src; try { src = await markersetText(name); } catch (e) { alert(e.message); return; }
+  let bodies = [];
+  try {
+    const osim = genericFile ? await genericFile.text() : await (await fetch(new URL("../data/opensim/models/" + (genericName || ctx.job.model || "GPK_v4_016.osim"), import.meta.url))).text();
+    bodies = [...osim.matchAll(/<Body\s+name="([^"]+)"/g)].map((m) => m[1]);
+  } catch { /* free text then */ }
+  const rows = markersetRows(src.xml);
+  const dlg = document.createElement("dialog"); dlg.className = "recSetDlg msDlg";
+  const out = (src.name.replace(/\.xml$/i, "").replace(/_edited$/, "")) + "_edited.xml";
+  const rowHTML = (r, i) => `<tr data-i="${i}"><td><input type="text" data-k="name" value="${esc(r.name)}"></td>
+      <td><input type="text" data-k="body" list="msBodies" value="${esc(r.body)}"></td>
+      ${[0, 1, 2].map((k) => `<td><input type="number" step="0.001" data-k="l${k}" value="${+(+r.loc[k]).toFixed(5)}"></td>`).join("")}
+      <td><input type="checkbox" data-k="fixed"${r.fixed ? " checked" : ""}></td><td><button type="button" class="ghost" data-del="${i}" aria-label="${esc(t("pr_remove"))}">✕</button></td></tr>`;
+  const paint = () => {
+    dlg.innerHTML = `<div class="lmHead"><b>${esc(t("sim_ms_edit"))}: ${esc(src.name)}</b><button type="button" class="ghost lmX" data-x aria-label="Close">✕</button></div>
+      <datalist id="msBodies">${bodies.map((b) => `<option value="${esc(b)}">`).join("")}</datalist>
+      <div class="msWrap"><table class="msTab"><thead><tr><th>${esc(t("sim_ms_name"))}</th><th>${esc(t("sim_ms_body"))}</th><th>x</th><th>y</th><th>z</th><th>${esc(t("sim_ms_fixed"))}</th><th></th></tr></thead>
+      <tbody>${rows.map(rowHTML).join("")}</tbody></table></div>
+      <p class="note">${esc(t("sim_ms_note", { n: rows.length }))}</p>
+      <div class="row" style="gap:8px;margin-top:8px"><button type="button" class="ghost" data-add style="width:auto">${esc(t("sim_ms_add"))}</button>
+        <label style="margin:0 0 0 auto;align-self:center">${esc(t("sim_ms_file"))} <input type="text" data-out value="${esc(out)}" style="width:auto;display:inline-block"></label>
+        <button type="button" data-ok style="width:auto">${esc(t("sim_ms_save"))}</button></div>`;
+    dlg.querySelector("[data-x]").onclick = () => dlg.close();
+    dlg.querySelectorAll("tbody input").forEach((inp) => { inp.oninput = inp.onchange = () => {
+      const r = rows[+inp.closest("tr").dataset.i], k = inp.dataset.k;
+      if (k === "fixed") r.fixed = inp.checked; else if (k[0] === "l" && k.length === 2) r.loc[+k[1]] = inp.value; else r[k] = inp.value.trim();
+    }; });
+    dlg.querySelectorAll("[data-del]").forEach((b) => { b.onclick = () => { rows.splice(+b.dataset.del, 1); paint(); }; });
+    dlg.querySelector("[data-add]").onclick = () => { rows.push({ name: "", body: bodies[0] || "", loc: [0, 0, 0], fixed: false }); paint(); dlg.querySelector("tbody tr:last-child input").focus(); };
+    dlg.querySelector("[data-ok]").onclick = () => {
+      const keep = rows.filter((r) => r.name && r.body);
+      let fn = (dlg.querySelector("[data-out]").value.trim() || out).replace(/[^\w.-]+/g, "_"); if (!/\.xml$/i.test(fn)) fn += ".xml";
+      useMs(new File([markersetXml(keep, fn.replace(/\.xml$/i, ""))], fn, { type: "text/xml" }));
+      dlg.close();
+    };
+  };
+  paint();
+  dlg.addEventListener("close", () => dlg.remove());
+  document.body.appendChild(dlg); dlg.showModal();
 }
 
 /** The bundled marker set (markers_*.xml) sharing the most marker names with the static trial's C3D. */
@@ -757,6 +853,9 @@ async function zipSession(log) {
     }
   };
   await walk(session.root, "");
+  { const ms = dropFiles["scale:markerset"];
+    if (ms && !files.some((f) => f.name === `${proj}/setupFiles/${ms.name}`)) add(`${proj}/setupFiles/${ms.name}`, new Uint8Array(await ms.arrayBuffer()));
+    if (ms) markerset = ms.name; }
   // the scaled model kept in the page when Scale's output was not written to the folder
   if (!scaled && scaledFile) { const it = session.iteration || "model", n = `${it}_scaled.osim`; scaled = `personalised/${subject}/${ses}/${n}`; add(`${proj}/${pers}/${n}`, new Uint8Array(await scaledFile.arrayBuffer())); }
   const scaledName = scaled ? scaled.split("/").pop() : `${session.iteration || "model"}_scaled.osim`;
