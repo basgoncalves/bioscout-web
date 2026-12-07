@@ -79,7 +79,10 @@ export function parseOsim3d(text) {
   for (const b of kid(kid(m, "BodySet"), "objects")?.children || []) bodies.add(b.getAttribute("name"));
   const coords = {};                                   // name -> {def, rot, coupled}
   const pof = {};                                      // offset frames anywhere: name -> {parent, R, p}
-  for (const f of m.getElementsByTagName("PhysicalOffsetFrame")) pof[f.getAttribute("name")] = { parent: last(txt(f, "socket_parent")), R: rotXYZ(num(txt(f, "orientation"))), p: num(txt(f, "translation")) };
+  /* A frame owned by a Body (Body > components > PhysicalOffsetFrame) names its parent "..": that is the Body (or
+   * frame) it sits in, e.g. Digital Athlete's spine and skull geometry frames. */
+  const owner = (f) => { let o = f.parentElement; while (o && !["Body", "PhysicalOffsetFrame", "Ground"].includes(o.tagName)) o = o.parentElement; return o ? (o.tagName === "Ground" ? "ground" : o.getAttribute("name")) : ""; };
+  for (const f of m.getElementsByTagName("PhysicalOffsetFrame")) pof[f.getAttribute("name")] = { parent: last(txt(f, "socket_parent")) || owner(f), R: rotXYZ(num(txt(f, "orientation"))), p: num(txt(f, "translation")) };
   const toBody = (name, seen = 0) => {                 // a frame name -> its body and the frame's pose in it
     if (bodies.has(name) || !pof[name] || seen > 20) return { b: name, R: I3(), p: [0, 0, 0] };
     const F = pof[name], up = toBody(F.parent, seen + 1);
