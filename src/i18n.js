@@ -26,6 +26,7 @@ const TKEY = "bioscout.terms.v5";
 export const LANGUAGES = { en: "English", pt: "Português", de: "Deutsch" };
 
 const EN = {
+  "devHubBack": "‹ Developer page",
   // The developer page
   "devHubV3": "Version {v}",
   "devHubV3Sub": "The new layout: the 3D environment first, the tools beside it.",
@@ -3745,6 +3746,7 @@ const EN = {
 };
 
 const PT = {
+  "devHubBack": "‹ Página de programador",
   // The developer page
   "devHubV3": "Versão {v}",
   "devHubV3Sub": "O novo layout: primeiro o ambiente 3D, com as ferramentas ao lado.",
@@ -7461,6 +7463,7 @@ const PT = {
 };
 
 const DE = {
+  "devHubBack": "‹ Entwicklerseite",
   // The developer page
   "devHubV3": "Version {v}",
   "devHubV3Sub": "Das neue Layout: zuerst die 3D-Umgebung, die Werkzeuge daneben.",

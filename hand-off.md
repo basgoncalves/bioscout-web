@@ -182,3 +182,9 @@ Bas's answers: one stage with a Camera / 3D switch; the menu options to the righ
 - Bas lifted the no-merge rule and set the new one above. So that the public app does not claim to be version 3: `window.RELEASE` is "V2" again and the build count continues from main (282); `window.VERSION` ("3.0.0") names the preview, and in version 3 the header stamp is prefixed "V3.0.0 preview". The V3 builds 1-6 of this branch stay in builds.json under release V3.
 - Checked before merging: the Update link compares the served build with `!==`, so a build number going down or up is noticed either way; `main` has no commits that `v3.0.0` lacks (fast-forward).
 - What a visitor notices compared with build 281: the header links (Data protection, Glossary, Developer mode beside About and Terms), and the developer page after the password. Still only checked in headless Chrome.
+
+### V2 build 283 (2026-12-07 08:22) -- phone: the version-3 stage is the full width
+- Bas on his Android phone: the stage (camera / 3D view) was a narrow upright box. In version 3 on the phone layout `#stage` is now forced to the full width (4:3 while idle; the running camera keeps its own shape). Checked at 412 px in headless Chrome (stage 384 px = the menu width); his narrow box was not reproduced there, so confirm on the phone.
+
+### V2 build 284 (2026-12-07 08:26) -- a way back to the developer page
+- Bas: the Console's back link landed in the Profile interface, which had no way back; version 3 needed one too. Once the password was given in this tab (`body.hubOpen`): a "‹ Developer page" button shows at the top of "Who is training?" and at the end of the version-3 menu (`.hubBtn`, `goDevHub()`), the header's Developer mode link goes straight to the developer page (also in the Profile interface, where it was hidden), and the Console's back link opens the developer page. Not walked through in a browser yet.

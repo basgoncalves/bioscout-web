@@ -1808,7 +1808,10 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .brandLinks { margin-left:auto; display:flex; flex-direction:column; align-items:flex-end; gap:1px; }
   .brandLinks .blRow { display:flex; align-items:center; white-space:nowrap; }
   .brandLinks .devBox { position:relative; margin:0; text-align:right; line-height:1.2; }
-  body:not(.labMode) .brandLinks .devBox { display:none; }
+  body:not(.labMode):not(.hubOpen) .brandLinks .devBox { display:none; }
+  /* Back to the developer page (build 284): shown only where the password was given in this tab. */
+  body:not(.hubOpen) .hubBtn { display:none !important; }
+  #viewLogin .hubBtn { width:auto; margin:0 0 10px; padding:7px 14px; font-size:14px; border-radius:999px; }
   .brandLinks #devModeBtn { width:auto; min-height:0; margin:0; padding:0; border:0; background:none; box-shadow:none; color:var(--muted);
                             font-size:11.5px; font-weight:500; text-decoration:underline; text-underline-offset:2px; }
   .brandLinks #devModeBtn:hover { color:var(--accent); background:none; }
@@ -1869,6 +1872,10 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   body.v3 #viewRecord > .v3Menu { order:-2; }
   body.v3 #viewRecord > #cancelAnalysis, body.v3 #viewRecord > #restPill { align-self:flex-start; }
   :root:not([data-layout="desktop"]) body.v3 #viewRecord > #stage, :root:not([data-layout="desktop"]) body.v3 #viewRecord > .lmPreview { margin-bottom:12px; }
+  /* On a phone everything is stacked, so the stage is as wide as the screen (it was a narrow upright box:
+     its 3:4 shape under a height limit). The camera picture keeps its own shape once it is running. */
+  :root:not([data-layout="desktop"]) body.v3 #viewRecord > #stage { width:100% !important; max-width:none; align-self:stretch; margin-left:0; margin-right:0; }
+  :root:not([data-layout="desktop"]) body.v3 #viewRecord > #stage:not(.on) { aspect-ratio:4/3 !important; height:auto !important; max-height:none; }
   /* A video being tracked takes the stage's place on a phone too. */
   :root:not([data-layout="desktop"]) #viewRecord:has(> .lmPreview:not(.hidden)) > #stage:not(.on) { display:none; }
   :root:not([data-layout="desktop"]) #viewRecord > .lmPreview:not(.hidden) canvas { max-width:none; }
@@ -1940,6 +1947,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   <!-- Three views, one page. The app opens on who-is-training, because a
        calendar of somebody else's sessions is worse than no calendar. -->
   <section id="viewLogin">
+    <button type="button" class="ghost hubBtn" data-i18n="devHubBack">‹ Developer page</button>
     <div class="card">
       <h2 style="font-size:17px;margin:0 0 2px" data-i18n="whoIsTraining">Who is training?</h2>
       <p class="sub" style="margin:0 0 12px" data-i18n="pickAthlete">Pick an athlete, or add one.</p>
@@ -2781,7 +2789,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       </div>
     </div>
     <!-- V3: the tools, beside the stage (they were the doors of the lab home). -->
-    <nav class="v3Menu" id="v3Menu"><button type="button" data-door="doorProcess"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16h18"/><path d="M6.5 15.5l3.5-5 3 2.5 3.5-6.5 3 3.5"/><path d="M6.5 19v-1.5M10 19v-2.5M13 19v-1.5M16.5 19v-3"/></svg><span data-i18n="doorProcess">Process</span></button><button type="button" data-door="doorSimulate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4" r="2"/><path d="M12 6.5v6M7.5 9.5L12 8l4.5 1.5M12 12.5l-3 8M12 12.5l3 8"/><path d="M15.5 15.5l2.8 1.6M18.3 17.1l-.4-1.9M18.3 17.1l-1.9.3" /></svg><span data-i18n="doorSimulate">Simulate</span></button><button type="button" data-door="doorVisualise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span data-i18n="doorVisualise">Visualise</span></button><button type="button" data-door="doorAnalysis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><rect x="5" y="12" width="3" height="6" rx=".8"/><rect x="10.5" y="8" width="3" height="10" rx=".8"/><rect x="16" y="5" width="3" height="13" rx=".8"/><path d="M4.5 9.5l6-4 5 2 4-4"/></svg><span data-i18n="doorAnalysis">Analysis</span></button><button type="button" data-door="doorPhysics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M4 19c2.5-9 7-13 9.5-13S18 11 20 19" stroke-dasharray="2.2 2"/><circle cx="13.5" cy="6" r="2.2" fill="currentColor"/><path d="M6 4l1.5 2.5M4 7.5l2.6.4"/></svg><span data-i18n="doorPhysics">Physics playground</span></button></nav>
+    <nav class="v3Menu" id="v3Menu"><button type="button" data-door="doorProcess"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16h18"/><path d="M6.5 15.5l3.5-5 3 2.5 3.5-6.5 3 3.5"/><path d="M6.5 19v-1.5M10 19v-2.5M13 19v-1.5M16.5 19v-3"/></svg><span data-i18n="doorProcess">Process</span></button><button type="button" data-door="doorSimulate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4" r="2"/><path d="M12 6.5v6M7.5 9.5L12 8l4.5 1.5M12 12.5l-3 8M12 12.5l3 8"/><path d="M15.5 15.5l2.8 1.6M18.3 17.1l-.4-1.9M18.3 17.1l-1.9.3" /></svg><span data-i18n="doorSimulate">Simulate</span></button><button type="button" data-door="doorVisualise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span data-i18n="doorVisualise">Visualise</span></button><button type="button" data-door="doorAnalysis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><rect x="5" y="12" width="3" height="6" rx=".8"/><rect x="10.5" y="8" width="3" height="10" rx=".8"/><rect x="16" y="5" width="3" height="13" rx=".8"/><path d="M4.5 9.5l6-4 5 2 4-4"/></svg><span data-i18n="doorAnalysis">Analysis</span></button><button type="button" data-door="doorPhysics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M4 19c2.5-9 7-13 9.5-13S18 11 20 19" stroke-dasharray="2.2 2"/><circle cx="13.5" cy="6" r="2.2" fill="currentColor"/><path d="M6 4l1.5 2.5M4 7.5l2.6.4"/></svg><span data-i18n="doorPhysics">Physics playground</span></button><button type="button" class="hubBtn" data-i18n="devHubBack">‹ Developer page</button></nav>
     <div class="card hidden" id="assessBanner"></div>
     <!-- Lab demo: the same "1. Movement and metrics" card as Live feedback (body map + movement menu). -->
     <div class="secCard trainOnly hidden" id="recMoveCard"><details class="bfbMoveFold" id="recMoveFold" open><summary><h4 data-i18n="bfb_step2" style="display:inline">2. Movement and metrics</h4> <span class="secInfo" tabindex="0" role="button" aria-label="Info">i<span class="secInfoTip" role="tooltip" data-i18n="bfb_bodyHint">Tap a muscle group to see the movements that train it, sports included. The muscles the chosen movement works are tinted.</span></span></summary>
@@ -3168,8 +3176,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 282;
-window.BUILD_AT = "2026-12-07 08:12";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 284;
+window.BUILD_AT = "2026-12-07 08:26";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -9806,11 +9814,12 @@ function enterLab() {
   $("doorVisualise").onclick = () => { showView("viewVisualise"); visualise && visualise.open(); };
   $("doorSimulate").onclick = (e) => { if (e.target.closest("a")) return; showView("viewSimulate"); openSimulate(); };
   $("doorSimulate").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("doorSimulate").click(); } };
-  $("devModeBtn").onclick = () => { $("devForm").classList.toggle("hidden"); $("devPw").focus(); };
+  $("devModeBtn").onclick = () => { if (hubOpen()) { goDevHub(); return; } $("devForm").classList.toggle("hidden"); $("devPw").focus(); };   // once the password was given, straight to the developer page
   $("devForm").onsubmit = (e) => {
     e.preventDefault();
     if ($("devPw").value === DEV_PASSWORD) {          // the developer page, with its entries
       try { sessionStorage.setItem(HUB_KEY, "1"); } catch { /* private mode */ }
+      document.body.classList.add("hubOpen");
       $("devForm").classList.add("hidden"); $("devWrong").classList.add("hidden"); $("devPw").value = "";
       showView("viewDevHub");
     }
@@ -9897,6 +9906,13 @@ if ($("v3Menu")) $("v3Menu").addEventListener("click", (e) => {      // the tool
   const b = e.target.closest("button[data-door]"); if (!b) return;
   const d = $(b.dataset.door); if (d) d.click();
 });
+
+/* Back to the developer page from anywhere (version 3, the Profile interface, the Console), once the password
+ * was given in this tab. Outside the lab that is a reload into it. */
+function goDevHub() { if (LAB) showView("viewDevHub"); else location.href = location.pathname + "?lab=1#viewDevHub"; }
+if (hubOpen()) document.body.classList.add("hubOpen");
+document.addEventListener("click", (e) => { if (e.target.closest(".hubBtn")) goDevHub(); });
+if (!LAB && $("devModeBtn")) $("devModeBtn").onclick = goDevHub;
 
 if (LAB) {
   enterLab();
