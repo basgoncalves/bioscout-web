@@ -3192,6 +3192,8 @@ const EN = {
   // --- appearance (2026-09-10) ---
   "themeLight": "Light mode",
   "themeDark": "Dark mode",
+  "setFontSize": "Font size",
+  "setColours": "Colours",
   "toLight": "Switch to light mode",
   "toDark": "Switch to dark mode",
   "colourScheme": "Colour scheme",
@@ -6910,6 +6912,8 @@ const PT = {
   // --- appearance (2026-09-10) ---
   "themeLight": "Modo claro",
   "themeDark": "Modo escuro",
+  "setFontSize": "Tamanho da letra",
+  "setColours": "Cores",
   "toLight": "Mudar para modo claro",
   "toDark": "Mudar para modo escuro",
   "colourScheme": "Esquema de cores",
@@ -10627,6 +10631,8 @@ const DE = {
   // --- appearance (2026-09-10) ---
   "themeLight": "Heller Modus",
   "themeDark": "Dunkler Modus",
+  "setFontSize": "Schriftgröße",
+  "setColours": "Farben",
   "toLight": "Zum hellen Modus wechseln",
   "toDark": "Zum dunklen Modus wechseln",
   "colourScheme": "Farbschema",

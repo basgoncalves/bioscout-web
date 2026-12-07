@@ -1928,9 +1928,20 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   :root:not([data-layout="desktop"]) .topBar .appearance { grid-area:auto; }
   :root:not([data-layout="desktop"]) .topBar .sub { padding-left:0; margin-top:0; }
   :root:not([data-layout="desktop"]) .topBar .appearance { justify-content:flex-start; padding:0; border:0; border-radius:0; background:none; box-shadow:none; }
-  .recSetBody > .appearance { justify-content:flex-start; gap:8px; margin:14px 0 0; padding-top:12px; border-top:1px solid var(--line); }
-  #v3SetBody > .appearance:first-child { margin-top:0; padding-top:0; border-top:0; }
-  #v3SetBody > .appearance + .v3DevRow { margin-top:14px !important; padding-top:12px !important; border-top:1px solid var(--line) !important; }
+  /* Build 291: in the phone layout of the main app, layout and language stay in the heading; Settings has one row
+     each for font size, dark mode (a switch) and colours. The buttons themselves are moved, so they keep working. */
+  .setRows { display:none; }
+  :root:not([data-layout="desktop"]) .setRows { display:block; margin:14px 0 0; border-top:1px solid var(--line); }
+  #v3SetBody > .setRows:first-child { margin-top:0; border-top:0; }
+  .setRow { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:52px; padding:8px 0; border-bottom:1px solid var(--line); font-weight:600; font-size:15px; }
+  .setRow .setCtl { display:inline-flex; align-items:center; gap:8px; }
+  .setRow .setCtl button.zoomBtn { width:auto; margin:0; }
+  .setRows + .v3DevRow { border-top:0; margin-top:4px; }
+  button.swTog { position:relative; flex:none; width:48px; height:28px; min-height:0; margin:0; padding:0; border-radius:999px; border:1px solid var(--line); background:var(--well); box-shadow:none; }
+  button.swTog::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:var(--muted); transition:transform .15s; }
+  button.swTog[aria-checked="true"] { background:var(--accent); border-color:var(--accent); }
+  button.swTog[aria-checked="true"]::after { transform:translateX(20px); background:var(--onAccent); }
+  :root:not([data-layout="desktop"]) body.labMode .topBar .themeToggle { display:none; }
   /* Physics playground like the other tools (build 289): the viewer on the left, the simulation picker, Play / Reset,
      the read-outs and the sliders on the right. "Biomechanics of running" brings its own layout and keeps the full width. */
   @media (min-width: 1000px) {
@@ -3252,8 +3263,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 290;
-window.BUILD_AT = "2026-12-07 09:48";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 291;
+window.BUILD_AT = "2026-12-07 09:46";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -9936,19 +9947,35 @@ function enterLab() {
 const GEOMETRY_DIR = "./data/opensim/models/Geometry/";
 const env3d = { on: false, viewer: null, loading: null };
 function envMsg(key, id = "env3dMsg") { const m = $(id); if (!m) return; m.dataset.i18n = key; m.textContent = tr(key); }
-async function env3dLoad(host = $("env3d"), shown = () => env3d.on) {
-  const lib = await import("./src/osim3d.js");
-  const r = await fetch(new URL("./data/opensim/models/GPK_v4_016.osim", location.href));
-  if (!r.ok) throw new Error("model " + r.status);
-  const model = lib.parseOsim3d(await r.text());
-  /* One .vtp per bone; a file that does not load or parse just leaves that bone out. */
+/* A model for the 3D view: `src` is the name of a bundled model (data/opensim/models) or { text } of an .osim the
+ * user picked. One .vtp per bone from the bundled Geometry folder, fetched once and kept; a file that does not
+ * load or parse (or is not a .vtp, like the ball's .obj) just leaves that part out. */
+const ENV_MODEL = "GPK_v4_016.osim", envGeomCache = new Map();
+async function env3dModel(lib, src = ENV_MODEL) {
+  let text = src && src.text;
+  if (text == null) {
+    const r = await fetch(new URL("./data/opensim/models/" + encodeURIComponent(src), location.href));
+    if (!r.ok) throw new Error("model " + r.status);
+    text = await r.text();
+  }
+  const model = lib.parseOsim3d(text);
   const geoms = {}, files = [...new Set(model.meshes.map((m) => String(m.file || "").split(/[\\/]/).pop()).filter(Boolean))];
   await Promise.all(files.map(async (f) => {
-    try {
-      const g = await fetch(new URL(GEOMETRY_DIR + encodeURIComponent(f), location.href));
-      if (g.ok) { const mesh = await lib.parseVtp(await g.text()); if (mesh) geoms[f.toLowerCase()] = mesh; }
-    } catch (err) { console.warn("3D environment: bone", f, err); }
+    const k = f.toLowerCase();
+    if (!envGeomCache.has(k)) envGeomCache.set(k, (async () => {
+      try {
+        if (!/\.vtp$/i.test(f)) return null;
+        const g = await fetch(new URL(GEOMETRY_DIR + encodeURIComponent(f), location.href));
+        return g.ok ? await lib.parseVtp(await g.text()) : null;
+      } catch (err) { console.warn("3D environment: bone", f, err); return null; }
+    })());
+    const mesh = await envGeomCache.get(k); if (mesh) geoms[k] = mesh;
   }));
+  return { model, geoms };
+}
+async function env3dLoad(host = $("env3d"), shown = () => env3d.on, src = ENV_MODEL) {
+  const lib = await import("./src/osim3d.js");
+  const { model, geoms } = await env3dModel(lib, src);
   const v = new lib.Viewer3d();
   v.r.setClearColor(0x0b1716);
   host.prepend(v.el);
@@ -9957,16 +9984,42 @@ async function env3dLoad(host = $("env3d"), shown = () => env3d.on) {
   if (window.ResizeObserver) new ResizeObserver(() => { if (shown()) v.resize(); }).observe(host);
   return v;
 }
-/* Simulate's stage: the same 3D view of the generic model, loaded the first time the stage is on screen (it is
- * not shown on a phone, so nothing is fetched there). It shows the bundled GPK model, not yet the one picked
- * in Simulate, and not yet a result's motion. */
-const simStage = { viewer: null, loading: null };
+/* Simulate's stage: the 3D view of the generic model chosen in Simulate -- one from the list, or the user's own
+ * .osim -- with its bones and muscle paths. It loads the first time the stage is on screen and again whenever
+ * the choice changes. Not yet a result's motion. */
+const simStage = { viewer: null, loading: null, src: null, n: 0 };
+const simStageSrc = () => simStage.src || ($("simModel") && $("simModel").value) || ENV_MODEL;
+async function simStageShow(src) {
+  simStage.src = src || null;
+  const v = simStage.viewer; if (!v) return;            // not on screen yet: the first load picks the choice up
+  const n = ++simStage.n;
+  envMsg("env_loading", "simStageMsg");
+  try {
+    const lib = await import("./src/osim3d.js");
+    const { model, geoms } = await env3dModel(lib, simStageSrc());
+    if (n !== simStage.n) return;                       // a newer choice came in meanwhile
+    v.setModel(model, geoms); v.resize(); v.setPose({}, false, [], null); v.draw();
+    envMsg("env_hint", "simStageMsg");
+  } catch (err) { if (n === simStage.n) { console.warn("3D environment (Simulate):", err); envMsg("env_failed", "simStageMsg"); } }
+}
 if ($("simStage") && window.ResizeObserver) new ResizeObserver(() => {
   const el = $("simStage"); if (!el.clientWidth || simStage.viewer || simStage.loading) return;
   envMsg("env_loading", "simStageMsg");
-  simStage.loading = env3dLoad(el, () => el.clientWidth > 0).then((v) => { simStage.viewer = v; envMsg("env_hint", "simStageMsg"); })
-    .catch((err) => { console.warn("3D environment (Simulate):", err); simStage.loading = null; envMsg("env_failed", "simStageMsg"); });
+  const first = simStageSrc();
+  simStage.loading = env3dLoad(el, () => el.clientWidth > 0, first).then((v) => {
+    simStage.viewer = v; envMsg("env_hint", "simStageMsg");
+    if (simStageSrc() !== first) simStageShow(simStage.src);     // the choice changed while it was loading
+  }).catch((err) => { console.warn("3D environment (Simulate):", err); simStage.loading = null; envMsg("env_failed", "simStageMsg"); });
 }).observe($("simStage"));
+if ($("viewSimulate")) {
+  $("viewSimulate").addEventListener("change", async (e) => {
+    if (e.target.id === "simModel") { simStageShow(null); return; }
+    if (e.target.matches("[data-genericfile]") && e.target.files && e.target.files[0]) {
+      try { simStageShow({ text: await e.target.files[0].text() }); } catch (err) { console.warn("3D environment (Simulate): own model", err); }
+    }
+  });
+  $("viewSimulate").addEventListener("click", (e) => { if (e.target.closest("[data-genericclear]")) setTimeout(() => simStageShow(null), 0); });
+}
 function setEnv(mode) {
   const stage = $("stage"), sw = $("envSwitch"); if (!stage || !sw) return;
   env3d.on = mode === "3d";
@@ -10021,17 +10074,25 @@ if (LAB) {
     }
     host.appendChild(p);
   }
-  /* Phone layout: the appearance controls live in Settings -- in whichever Settings dialog is opened -- and go
-   * back to the heading in the desktop layout. The node is moved, so its ids and listeners keep working. */
-  const appearance = document.querySelector(".appearance"), appHome = appearance && appearance.parentNode, appNext = appearance && appearance.nextSibling;
+  /* Phone layout: font size, dark mode and colours are rows in Settings -- in whichever Settings dialog is opened;
+   * layout and language stay in the heading. The buttons are moved (ids and listeners keep working) and go back
+   * to the heading in the desktop layout. */
+  const setRows = document.createElement("div"); setRows.className = "setRows";
+  setRows.innerHTML = `<div class="setRow"><span data-i18n="setFontSize">${tr("setFontSize")}</span><span class="setCtl" id="setZoom"></span></div>
+    <div class="setRow"><span id="setDarkLab" data-i18n="themeDark">${tr("themeDark")}</span><button type="button" class="swTog" id="setDark" role="switch" aria-labelledby="setDarkLab"></button></div>
+    <div class="setRow"><span data-i18n="setColours">${tr("setColours")}</span><span class="setCtl" id="setPal"></span></div>`;
+  $("v3SetBody").prepend(setRows);
+  setRows.querySelector("#setDark").onclick = () => $("themeToggle").click();
   const placeAppearance = (host) => {
-    if (!appearance) return;
-    if (document.documentElement.dataset.layout === "desktop") { if (appearance.parentNode !== appHome) appHome.insertBefore(appearance, appNext); return; }
-    host = host || $("v3SetBody");
-    if (appearance.parentNode !== host) host.insertBefore(appearance, host.querySelector(".v3DevRow"));
+    const desk = document.documentElement.dataset.layout === "desktop", lang = $("lang"), bar = lang.parentNode;
+    const zoom = setRows.querySelector("#setZoom"), pal = setRows.querySelector("#setPal");
+    if (desk) { for (const id of ["swatches", "textSmaller", "textLarger"]) if ($(id).parentNode !== bar) bar.insertBefore($(id), lang); }
+    else { if ($("swatches").parentNode !== pal) pal.appendChild($("swatches")); for (const id of ["textSmaller", "textLarger"]) if ($(id).parentNode !== zoom) zoom.appendChild($(id)); }
+    setRows.querySelector("#setDark").setAttribute("aria-checked", isDark() ? "true" : "false");
+    if (host && setRows.parentNode !== host) host.insertBefore(setRows, host.querySelector(".v3DevRow"));
   };
   placeAppearance();
-  new window.MutationObserver(() => placeAppearance()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-layout"] });
+  new window.MutationObserver(() => placeAppearance()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-layout", "data-theme"] });
   $("v3SetBtn").onclick = () => {
     const id = currentView === "viewRecord" ? "recSetDlg" : currentView === "viewBiofeedback" ? "bfbSetDlg" : "v3SetDlg";
     placeAppearance($(id).querySelector(".recSetBody"));
