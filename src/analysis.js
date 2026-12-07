@@ -25,6 +25,7 @@ import { runSpm, TESTS, normalise } from "./spm.js";
 import * as G from "./anfigs.js";
 import { exportBundle, dataFiles, spssLoad, pyHeader, csvOf, safeName } from "./anexport.js";
 import { readAny, readXlsxCells } from "./proc_io.js";
+import { initBioscout } from "./anbioscout.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fin = Number.isFinite;
@@ -193,6 +194,16 @@ export function mountAnalysis(root, { t, download }) {
     msg: "", busy: false,
   };
   const say = (m) => { st.msg = m; render(); };
+  /* BioScout: a whole project -> groups x sessions -> curves, peaks, a first test; on to SPM or Statistics. */
+  const bs = initBioscout({
+    L, esc, render: () => render(), download,
+    sel: (id, opts, cur, attrs) => sel(id, opts, cur, attrs),
+    toSpm: ({ curves, variable, ylabel }) => {
+      Object.assign(st.spm, { curves, cols: [variable], variable, ylabel, names: { A: "Group", B: "Session" }, test: "", result: null });
+      st.tab = "spm"; st.msg = ""; render();
+    },
+    toStats: (tbl, name) => { st.stats.table = typeTable(tbl, name); st.stats.roles = { dv: "peak", group: "group" }; st.stats.result = null; st.tab = "stats"; st.msg = ""; render(); },
+  });
 
   /* ---------------- shared bits ---------------- */
   const tabBtn = (id, label) => `<button type="button" class="ghost anTab${st.tab === id ? " on" : ""}" data-tab="${id}">${label}</button>`;
@@ -915,9 +926,9 @@ meta = d[["file", "subject", "group", "condition", "covariate"]].fillna("")
         <button type="button" class="ghost labBackBtn anSmall">${t("labBack")}</button>
         <button type="button" class="ghost labHomeBtn anSmall">${t("labHome")}</button></div>
       <p data-secinfo hidden>${t("an_info")}</p>
-      <div class="anTabs">${tabBtn("basic", L("tabBasic"))}${tabBtn("rel", L("tabRel"))}${tabBtn("stats", L("tabStats"))}${tabBtn("spm", "SPM")}</div>
+      <div class="anTabs">${tabBtn("basic", L("tabBasic"))}${tabBtn("rel", L("tabRel"))}${tabBtn("stats", L("tabStats"))}${tabBtn("spm", "SPM")}${tabBtn("bioscout", "BioScout")}</div>
       ${st.msg ? `<p class="note bad anNote">${esc(st.msg)}</p>` : ""}${st.busy ? `<p class="note">${L("working")}</p>` : ""}</div>
-      ${st.tab === "basic" ? `<div id="anBasicHost">${basicHTML(L)}</div>` : st.tab === "rel" ? relHTML() : st.tab === "stats" ? statsHTML() : spmHTML()}`;
+      ${st.tab === "basic" ? `<div id="anBasicHost">${basicHTML(L)}</div>` : st.tab === "rel" ? relHTML() : st.tab === "stats" ? statsHTML() : st.tab === "bioscout" ? bs.html() : spmHTML()}`;
     const bh = root.querySelector("#anBasicHost"); if (bh) wireBasic(bh, L, { rerender: render, download });
   }
 
@@ -935,6 +946,7 @@ meta = d[["file", "subject", "group", "condition", "covariate"]].fillna("")
     const b = e.target.closest("button"); if (!b || !root.contains(b)) return;
     if (b.dataset.tab) { st.tab = b.dataset.tab; st.msg = ""; render(); return; }
     if (b.dataset.relmode) { st.rel.mode = b.dataset.relmode; st.rel.result = null; render(); return; }
+    if (st.tab === "bioscout" && bs.click(b)) return;
     switch (b.id) {
       case "anStatsEx": st.stats.table = typeTable(exampleStats(), "example_jump_training.csv"); st.stats.roles = { dv: "jump_post", group: "group", vars: ["jump_pre", "jump_post", "peak_force"], levels: ["jump_pre", "jump_post", "jump_6w"], a: "jump_pre", b: "jump_post", A: "group", B: "sex", covs: ["mass"], preds: ["mass", "speed"], split: "group" }; st.stats.result = null; render(); break;
       case "anStatsRun": run(runStats, (r) => (st.stats.result = r)); break;
@@ -954,6 +966,7 @@ meta = d[["file", "subject", "group", "condition", "covariate"]].fillna("")
 
   root.addEventListener("change", async (e) => {
     const el = e.target, sp = st.spm;
+    if (st.tab === "bioscout" && await bs.change(el)) return;
     if (el.id === "anStatsFile" || el.id === "anRelFile") {
       const f = el.files[0]; if (!f) return;
       try {

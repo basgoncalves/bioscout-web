@@ -845,6 +845,13 @@ try {
   #viewAnalysis label.anFileBtn { border:1px solid var(--line); border-radius:10px; font-weight:600; }
   #viewAnalysis .anBtns, #viewAnalysis .anSeg, #viewAnalysis .anTabs { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
   #viewAnalysis .anTabs button { width:auto; margin:0; padding:8px 16px; }
+  /* Analysis > BioScout (build 299): the participants, each with its group. */
+  #viewAnalysis .bsWho { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:6px; margin:8px 0; }
+  #viewAnalysis .bsP { display:flex; align-items:center; gap:8px; margin:0; padding:6px 8px; border:1px solid var(--line); border-radius:10px; font-size:13.5px; }
+  #viewAnalysis .bsP.off { opacity:.5; }
+  #viewAnalysis .bsP input[type=checkbox] { margin:0; width:auto; }
+  #viewAnalysis .bsP b { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #viewAnalysis .bsP select { width:auto; max-width:50%; margin:0; padding:3px 6px; font-size:12.5px; }
   #viewAnalysis .anTab.on, #viewAnalysis .anSeg .on { border-color:var(--accent); color:var(--accent); box-shadow:inset 0 -2px 0 var(--accent); }
   #viewAnalysis .anRoles { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:10px; margin:8px 0; }
   #viewAnalysis .anRole { display:flex; flex-direction:column; gap:4px; font-size:13px; color:var(--muted); }
@@ -3283,8 +3290,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 298;
-window.BUILD_AT = "2026-12-07 10:46";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 299;
+window.BUILD_AT = "2026-12-07 21:47";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
