@@ -229,3 +229,6 @@ Bas's answers: one stage with a Camera / 3D switch; the menu options to the righ
 - Geometry: 87 .vtp files added to `data/opensim/models/Geometry` (now 111 files, 7.5 MB) so all three bundled models have their bones: arms and hands from `bioscout/models/generic/Digital_Athlete/Geometry`, spine and ribs from `Lernagopal/Geometry`, `l_tibia` / `r_tibia` (Rajagopal) from `Catelli_V4.0/Geometry`. Existing files were not overwritten. Still missing because they are nowhere in the bioscout repo: `clavicle.vtp`, `clavicle_l.vtp`, `scapula.vtp`, `scapula_l.vtp`, and the ball (`soccer_ball*.obj`; the viewer reads .vtp only).
 - Not synced: the bundled `Digital_Athlete.osim` (2026-10-15) is older than bioscout's (2026-11-17); both have 575 muscles and 53 bodies, the difference is 36 lines around the ball's geometry frame.
 - Checked in headless Chrome: switching between the three models redraws the stage (Digital Athlete with trunk and arm muscles, Rajagopal with its upper body); the only 404s are the four clavicle / scapula files.
+
+### V2 build 292 (2026-12-07 09:55) -- main menu in one column on the phone layout
+- Bas (phone): the main app's menu should be one column. In the phone layout `#viewHome .labDoors` is now one column at any width (the container queries gave two from 520 px), icon beside the text. The desktop layout keeps its two / three columns.
