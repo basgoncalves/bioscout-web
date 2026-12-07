@@ -248,3 +248,6 @@ Bas's answers: one stage with a Camera / 3D switch; the menu options to the righ
 
 ### V2 build 296 (2026-12-07 10:33) -- Visualise (version 3): the model is the stage
 - Bas: the small stick figure is not needed in version 3; the .osim model belongs in the 3D view on the left. In version 3, when Visualise has a model to show (`S.m3`), its 3D view (`.vi3d.viStage`) is rendered as the first child of `.rmWrap` and takes the stage place (the empty `::before` stage is hidden), and `drawA` no longer draws the stick figure, so the plots get the whole canvas. Without a model (no .osim in the session) the stick figure stays. Outside version 3 nothing changed.
+
+### V2 build 297 (2026-12-07 10:38) -- new jump-shot demo clip
+- `assets/demo/shot.mp4` replaced by Bas's cut of a YouTube video: https://www.youtube.com/watch?v=nXCol8YeqxQ at 4:00-4:15 (channel LetsGoWarriors, its watermark is in the picture), side view of a real jump shot with the hoop in frame. Re-encoded 640x360, no audio, H.264 CRF 27 (507 kB, was 371 kB). Credited with a link under the demo buttons in the Demo pop-up (`.bfbDemoCredit`, key `bfb_shotCredit`). Unlike the Mixkit clips it carries no free licence: the link is attribution, not permission.

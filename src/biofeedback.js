@@ -1684,9 +1684,9 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
   };
   $("bfbDemoLink").onclick = (e) => { e.preventDefault(); openDemo(); if (!st.fileUrl) { /* the demo clips are offered in the pop-up */ } else if (!st.stream) { useSource("file"); $("bfbCamBtn").click(); } };
   $("bfbDemoLoad").onclick = () => $("bfbFile").click();
-  /* Demo clips shipped with the app (assets/demo): walking, deadlift and the jump shot (Mixkit 2284,
-   * "Woman practicing free throws", front view) are free Mixkit clips (Mixkit licence), running and
-   * squat are Bas's own. Picking one also picks its movement. */
+  /* Demo clips shipped with the app (assets/demo): walking and deadlift are free Mixkit clips (Mixkit licence),
+   * running and squat are Bas's own, the jump shot is 4:00-4:15 of a YouTube video (nXCol8YeqxQ, channel
+   * LetsGoWarriors), credited with a link in the Demo pop-up. Picking one also picks its movement. */
   for (const b of document.querySelectorAll("#bfbDemoDlg [data-demo]")) b.onclick = async () => {
     const k = b.dataset.demo; b.disabled = true;
     try {
