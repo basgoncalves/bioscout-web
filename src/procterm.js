@@ -24,7 +24,8 @@ export function mountTerminal(root, stage, { t, esc, download }) {
       <div class="ptTree" id="ptTree"><p class="note">${t("pt_treeEmpty")}</p></div></details>
     <div class="card termCard"><div class="labHead"><b>${t("pt_terminal")}</b>
         <span class="anBtns" style="margin:0"><a class="ghost anSmall ptDocs" href="${DOCS}" target="_blank" rel="noopener">${t("pt_docs")}</a>
-        <button type="button" class="ghost anSmall" id="ptHelp">help</button><button type="button" class="ghost anSmall" id="ptZip">${t("pt_zip")}</button></span></div>
+        <button type="button" class="ghost anSmall" id="ptHelp">help</button><button type="button" class="ghost anSmall" id="ptZip">${t("pt_zip")}</button><button type="button" class="ghost anSmall" id="ptReset" title="${esc(t("pt_resetTip"))}">${t("pt_reset")}</button></span></div>
+      <p class="note ptEnv">${t("pt_env")}</p>
       <pre class="ptOut" id="ptOut" aria-live="polite"></pre>
       <form class="ptLine" id="ptForm"><span class="ptPrompt" id="ptPrompt">/work $</span><input id="ptIn" autocomplete="off" spellcheck="false" placeholder="simulate so model=… ik=… id=…"><button type="submit" style="width:auto">${t("pt_run")}</button></form>
       <p class="note">${t("pt_note")}</p></div>`;
@@ -122,6 +123,13 @@ export function mountTerminal(root, stage, { t, esc, download }) {
     const f = e.target.closest("[data-ptfile]");
     if (f) { const p = "/project/" + f.dataset.ptfile, inp = $("ptIn"); inp.value = (inp.value && !/\s$/.test(inp.value) ? inp.value + " " : inp.value) + p; inp.focus(); preview(f.dataset.ptfile); return; }
     if (e.target.id === "ptHelp") run("help");
+    if (e.target.id === "ptReset") {          // a new, empty environment: the worker (Python, pip installs, /work) is thrown away
+      if (st.worker) st.worker.terminate(); st.worker = null;
+      for (const p of st.pending.values()) p.reject(Object.assign(new Error("reset"), { printed: true })); st.pending.clear();
+      st.cwd = "/work"; $("ptPrompt").textContent = "/work $"; out.textContent = ""; print(t("pt_resetDone"), "dim");
+      if (st.files) call({ mount: st.files.map((f) => ({ name: f.webkitRelativePath || f.name, data: f })) }).catch(() => {});
+      return;
+    }
     if (e.target.id === "ptZip") call({ getAll: "/work" }).then((files) => {
       const list = Object.entries(files || {}).map(([name, data]) => ({ name: "work/" + name, data: new Uint8Array(data) }));
       if (!list.length) { print(t("pt_zipEmpty"), "dim"); return; }

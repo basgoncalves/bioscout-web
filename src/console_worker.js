@@ -3,6 +3,8 @@
  *      {id, sync:true} -> flushes /drive to IndexedDB;  {id, get:path} -> returns file bytes.
  *      {id, mount:[{name, data: File}]} -> the files read-only under /project (WORKERFS; Process > Terminal);
  *      {id, getAll: dir} -> every file under dir as {relative path: ArrayBuffer}; {home} -> cwd on first boot.
+ *      lines "pip install|uninstall|list ..." (micropip) and "python file.py args" / "python -c code" are run here:
+ *      the throw-away environment of Process > Terminal (in memory only; gone when the tab closes).
  * Out: {id, log}, then {id, done, cwd} or {id, error}. /drive persists between visits (IDBFS). */
 /* global importScripts, loadPyodide */
 const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
@@ -34,6 +36,8 @@ function boot(base, home) {
     py.FS.mount(py.FS.filesystems.IDBFS, {}, "/drive");
     await syncfs(py, true);
     py.globals.set("js_log", (s) => cur !== null && send({ id: cur, log: String(s) }));
+    py.setStdout({ batched: (s) => cur !== null && send({ id: cur, log: String(s) }) });
+    py.setStderr({ batched: (s) => cur !== null && send({ id: cur, log: String(s) }) });
     if (home) py.FS.mkdirTree(home);
     py.runPython("import sys, os; sys.path.insert(0, '/lib'); import bioscout_console as bc; bc.LOG = js_log; os.chdir(" + JSON.stringify(home || "/drive") + ")");
     if (home) py.runPython("bc.HOME = " + JSON.stringify(home));
@@ -74,6 +78,34 @@ self.onmessage = async (e) => {
     } else if (get) {
       const b = py.FS.readFile(get);
       send({ id, file: b.buffer }, [b.buffer]);
+    } else if (line !== undefined && /^\s*(pip|python3?)(\s|$)/.test(line)) {
+      py.globals.set("_line", line);
+      if (/^\s*pip\b/.test(line)) await py.loadPackage("micropip");
+      await py.runPythonAsync(`
+import shlex, sys, runpy, os
+_a = shlex.split(_line)
+if _a[0] == "pip":
+    import micropip
+    sub, pk = (_a[1] if len(_a) > 1 else "list"), [x for x in _a[2:] if not x.startswith("-")]
+    if sub == "install":
+        if not pk: raise SystemExit("pip install <package> ...")
+        await micropip.install(pk, keep_going=True); print("installed:", ", ".join(pk), "(this tab only)")
+    elif sub == "uninstall":
+        micropip.uninstall(pk); print("removed:", ", ".join(pk))
+    elif sub in ("list", "freeze"):
+        for n, p in sorted(micropip.list().items()): print(f"{n}=={p.version}" if sub == "freeze" else f"{n:<28} {p.version}  ({p.source})")
+    else:
+        print("pip install <pkg> ... | pip uninstall <pkg> ... | pip list | pip freeze  (pure-Python wheels and Pyodide's packages)")
+elif len(_a) > 2 and _a[1] == "-c":
+    exec(compile(_a[2], "<string>", "exec"), {"__name__": "__main__"})
+elif len(_a) > 1:
+    sys.argv = _a[1:]
+    try: runpy.run_path(_a[1], run_name="__main__")
+    finally: sys.argv = [""]
+else:
+    print("python <file.py> [args] | python -c '<code>'   (or: py <expression>)")
+`);
+      await syncfs(py, false);
     } else if (line !== undefined) {
       await py.runPythonAsync("bc.main(" + JSON.stringify(line) + ")");
       await syncfs(py, false);

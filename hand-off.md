@@ -11,3 +11,8 @@
 - Tree: folders fold, opened lazily (at most 400 files listed per folder); clicking a file pastes its /project path into the command line and previews it on the left stage (text head, images).
 - Documentation link: https://github.com/basgoncalves/bioscout#readme.
 - Not tested here: Pyodide (cdn.jsdelivr.net) cannot load in my test browser, so only the folder, tree and preview were checked; run a command once on the real site.
+
+### V2 build 302 (2026-12-07 23:06) -- Process > Terminal: a throw-away Python environment
+- Bas: a little virtual environment where the user can install things, deleted as soon as the app closes. The terminal's Pyodide worker already lives in memory only (/work is MEMFS), so it is that environment: `console_worker.js` now runs `pip install|uninstall|list|freeze` (micropip: pure-Python wheels from PyPI and Pyodide's own packages) and `python <file.py> [args]` / `python -c` itself, with Python's stdout/stderr sent to the terminal. Installs last for the tab; closing the app or **New environment** (`#ptReset`: terminate the worker, remount the project) throws everything away. Packages with compiled code that Pyodide does not ship cannot be installed (micropip says so).
+- The developer Console (console.html) gets the same commands; there /drive stays persistent as before.
+- Not tested here (Pyodide cannot load in my test browser).
