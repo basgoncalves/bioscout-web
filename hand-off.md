@@ -245,3 +245,6 @@ Bas's answers: one stage with a Camera / 3D switch; the menu options to the righ
 
 ### V2 build 295 (2026-12-07 10:21) -- the whole model in view after switching models
 - Bas: after choosing another model Simulate's view stayed zoomed in and cut the head off. `env3dFrame(v)` now frames every load and every model switch the same way (centred over the root body, r 3.5, a little from the front and above), whatever the earlier zoom.
+
+### V2 build 296 (2026-12-07 10:33) -- Visualise (version 3): the model is the stage
+- Bas: the small stick figure is not needed in version 3; the .osim model belongs in the 3D view on the left. In version 3, when Visualise has a model to show (`S.m3`), its 3D view (`.vi3d.viStage`) is rendered as the first child of `.rmWrap` and takes the stage place (the empty `::before` stage is hidden), and `drawA` no longer draws the stick figure, so the plots get the whole canvas. Without a model (no .osim in the session) the stick figure stays. Outside version 3 nothing changed.

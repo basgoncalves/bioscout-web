@@ -541,7 +541,11 @@ export function initVisualise({ host, tr }) {
   function render() {
     if (S.mode === "compare") { renderCompare(); return; }
     const ex = extraFiles(), act = "static_optimisation/StaticOptimization_activation.sto";
-    host.innerHTML = `<div class="rmWrap"><div class="rmSide">
+    /* Version 3 (Bas, build 296): the .osim model moving in the 3D view is the stage on the left; the small
+     * stick figure above the plots is no longer drawn when the model is there. */
+    const stage = document.body.classList.contains("v3") && S.m3;
+    const view3d = S.m3 ? `<div class="vi3d${stage ? " viStage" : ""}"${stage ? "" : ` style="position:relative;height:380px;border-radius:12px;overflow:hidden;margin:6px 0"`}><div id="vi3dHost" style="position:absolute;inset:0"></div><span class="note" style="position:absolute;left:10px;bottom:6px;pointer-events:none">${tr("vi_3dNote")}${S.m3.noGeo ? " · " + tr("vi_3dNoGeom") : ""}</span></div>` : "";
+    host.innerHTML = `<div class="rmWrap">${stage ? view3d : ""}<div class="rmSide">
       <div class="chips phTabs"><button type="button" class="ghost${S.mode === "session" ? " on" : ""}" data-mode="session">${tr("vi_tSession")}</button><button type="button" class="ghost${S.mode === "single" ? " on" : ""}" data-mode="single">${tr("vi_tSingle")}</button><button type="button" class="ghost${S.mode === "compare" ? " on" : ""}" data-mode="compare">${tr("vi_tCompare")}</button></div>
       ${controls()}${S.err ? `<p class="warn">${S.err}</p>` : ""}<p data-secinfo hidden>${tr("vi_note")}</p></div>
       ${S.M ? `<div class="rmMain">
@@ -552,11 +556,11 @@ export function initVisualise({ host, tr }) {
         <button type="button" class="ghost" data-cset="0">${tr("vi_cStart")}</button><button type="button" class="ghost" data-cset="1">${tr("vi_cEnd")}</button>
         ${S.crop ? `<button type="button" class="ghost" data-creset>${tr("vi_cReset")}</button>` : ""}
         ${S.mode === "session" ? `<button type="button" data-csave>${tr("vi_cSave")}</button>` : ""}<span class="note" data-cmsg></span></div>
-      ${S.m3 ? `<div class="vi3d" style="position:relative;height:380px;border-radius:12px;overflow:hidden;margin:6px 0"><div id="vi3dHost" style="position:absolute;inset:0"></div><span class="note" style="position:absolute;left:10px;bottom:6px;pointer-events:none">${tr("vi_3dNote")}${S.m3.noGeo ? " · " + tr("vi_3dNoGeom") : ""}</span></div>` : ""}
+      ${stage ? "" : view3d}
       <div class="viAWrap"><canvas class="phCv viCvA" id="viCvA"></canvas><div class="viViews" id="viViews"><button type="button" class="ghost${S.view === "mom" ? " on" : ""}" data-view="mom">${tr("vi_vMom")}</button><button type="button" class="ghost${S.view === "jrf" ? " on" : ""}" data-view="jrf"${S.M.jrf ? "" : " disabled title=\"" + tr("vi_noJrf") + "\""}>${tr("vi_vJrf")}</button>${S.mode === "session" && hasCeinms() ? `<span style="width:12px"></span><button type="button" class="ghost${S.src === "so" ? " on" : ""}" data-src="so">SO</button><button type="button" class="ghost${S.src === "ceinms" ? " on" : ""}" data-src="ceinms">CEINMS</button>` : ""}</div></div><div class="rmLeg">${legendT()}</div>${(() => { const h = sesHtml(); return h ? `<div class="viSes">${h}</div>` : ""; })()}
       <div class="viSelRow"><select data-extra class="viTitleSel"><option value="">${tr("vi_actDefault")}</option>${ex.filter((r) => !r.endsWith(act)).map((r) => `<option value="${r}"${r === S.extra ? " selected" : ""}>${r.replace(/^file:/, "").replace(/^3_iterations\/[^/]+\/[^/]+\//, "").replace(/^2_experimental\/[^/]+\//, "exp / ")}</option>`).join("")}</select>${!S.extra && S.mode === "session" ? `<select data-emg class="viTitleSel" style="margin-left:8px"><option value="">${tr("vi_noEmg")}</option>${ex.filter((r) => r.startsWith(`2_experimental/${S.trial}/`)).sort((a, b) => (/emg/i.test(b) ? 1 : 0) - (/emg/i.test(a) ? 1 : 0)).map((r) => `<option value="${r}"${r === S.emgFile ? " selected" : ""}>${tr("vi_emgVs")} ${r.split("/").pop()}</option>`).join("")}</select>` : ""}</div>
       <canvas class="phCv viCvB" id="viCvB"></canvas>${S.X ? `<div class="rmLeg">${legendA()}</div>` : ""}<div class="rmLeg">${legendJ()}</div>${S.mode === "single" && S.F && S.F.jra ? `<h4 style="margin:14px 0 4px">${tr("vi_jcfTitle")}</h4><canvas class="phCv" id="viCvJ" style="height:max(260px, 32vh)"></canvas>` : ""}</div>` : ""}</div>`;
-    const h3 = host.querySelector("#vi3dHost"); if (h3 && V3) { h3.appendChild(V3.el); V3.resize(); }
+    const h3 = host.querySelector("#vi3dHost"); if (h3 && V3) { h3.appendChild(V3.el); if (stage && V3.r) V3.r.setClearColor(0x0b1716); V3.resize(); }
     draw();
   }
   function fit(cv) {
@@ -673,7 +677,7 @@ export function initVisualise({ host, tr }) {
   function drawA() {
     const cv = host.querySelector("#viCvA"), M = S.M; if (!cv || !M) return;
     const [c, W, H] = fit(cv), mut = css("--muted"), acc = css("--accent"), mom = "#f4a261", N = M.N, fr = Math.round(S.fr);
-    const st = M.stick;
+    const st = document.body.classList.contains("v3") && S.m3 ? null : M.stick;   // version 3: the model on the stage instead
     // the 2D stick figure needs model marker locations; without them the 3D view above shows the model,
     // so the plots take the whole canvas (only a strip for the Joint moments / reaction buttons)
     const fh = st ? Math.round(H * 0.27) : 34, px = 44, py = fh + 6, pw = W - 88, ph = H - py - 2;
