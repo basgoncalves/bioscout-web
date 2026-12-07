@@ -14,6 +14,7 @@ import * as S from "./stats.js";
 import * as G from "./anfigs.js";
 import { readAny } from "./proc_io.js";
 import { normalise } from "./spm.js";
+import { runRecipe } from "./anrecipe.js";
 
 const RES = /\.(mot|sto|csv)$/i;
 const fin = Number.isFinite;
@@ -42,6 +43,7 @@ export function initBioscout({ L, esc, sel, render, download, toSpm, toStats }) 
   const st = {
     idx: [], root: "", groups: ["Group 1", "Group 2"], who: {}, off: new Set(), sessions: new Set(), it: "", trial: "",
     kind: "", cols: [], col: "", Q: 101, busy: false, msg: "", res: null,
+    files: null, recipe: null, recipeName: "", figs: null, figLog: "",
   };
   const subjects = () => uniq(st.idx.map((r) => r.subj));
   const kinds = () => {
@@ -67,8 +69,12 @@ export function initBioscout({ L, esc, sel, render, download, toSpm, toStats }) 
   }
 
   async function open(files) {
+    st.files = [...files]; st.figs = null;
     st.idx = indexProject(files); st.res = null; st.msg = "";
-    if (!st.idx.length) { st.msg = L("bs_none"); return; }
+    // a recipe kept with the project (e.g. results_r1/figures/bioscout_figures.json) is picked up by itself
+    const rf = st.files.find((f) => /bioscout_figures\.json$/i.test(f.name));
+    if (rf && !st.recipe) { try { st.recipe = JSON.parse(await rf.text()); st.recipeName = rf.webkitRelativePath || rf.name; } catch (e) { st.msg = `${rf.name}: ${e.message}`; } }
+    if (!st.idx.length && !st.recipe) { st.msg = L("bs_none"); return; }
     st.root = String(files[0].webkitRelativePath || "").split("/")[0];
     st.sessions = new Set(uniq(st.idx.map((r) => r.ses)));
     const its = uniq(st.idx.map((r) => r.it)); st.it = its[0] || "";
@@ -159,9 +165,20 @@ export function initBioscout({ L, esc, sel, render, download, toSpm, toStats }) 
       </div>
       <div class="anBtns" style="margin-top:10px"><button type="button" id="anBsRun" style="width:auto"${n && st.col ? "" : " disabled"}>${L("bs_combine", { n })}</button></div>` : ""}
       ${st.msg ? `<p class="note bad">${esc(st.msg)}</p>` : ""}${st.busy ? `<p class="note">${L("working")}</p>` : ""}</div>`;
-    if (!R) return loader;
+    const recipe = `<div class="card"><div class="labHead"><b>${L("bs_recipe")}</b>
+        <span class="anBtns" style="margin:0"><label class="ghost anSmall anFileBtn"><input type="file" id="anBsRecipe" accept=".json" hidden>${L("bs_recipeLoad")}</label>
+        ${st.recipe && st.files ? `<button type="button" class="anSmall" id="anBsRecipeRun" style="width:auto">${L("bs_recipeRun")}</button>` : ""}</span></div>
+      <p class="note">${L("bs_recipeIntro")}</p>
+      ${st.recipe ? `<p class="note"><b>${esc(st.recipe.name || st.recipeName)}</b> · ${esc(st.recipeName)} · ${(st.recipe.figures || []).map((f) => esc(f.id)).join(", ")}${st.files ? "" : ` · ${L("bs_recipeNeedsFolder")}`}</p>` : ""}
+      ${st.figLog ? `<p class="note">${esc(st.figLog)}</p>` : ""}</div>`;
+    const figs = (st.figs || []).map((f, i) => `<div class="card bsFig"><div class="labHead"><b>${esc(f.fig.id)} · ${esc(f.fig.title || f.fig.file || "")}</b>
+        ${f.error ? "" : `<span class="anBtns" style="margin:0"><button type="button" class="ghost anSmall" data-bsfig="png" data-i="${i}">PNG</button><button type="button" class="ghost anSmall" data-bsfig="svg" data-i="${i}">SVG</button><button type="button" class="ghost anSmall" data-bsfig="csv" data-i="${i}">CSV</button></span>`}</div>
+      ${f.error ? `<p class="note bad">${esc(f.error)}</p>` : `<div class="bsFigSvg">${f.svg}</div>${f.fig.note ? `<p class="note">${esc(f.fig.note)}</p>` : ""}`}</div>`).join("");
+    /* one left-hand element (version 3 puts .anResult on the left): the figures, then the combined result */
+    const left = (inner) => (inner ? `<div class="anResult bsLeft">${inner}</div>` : "");
+    if (!R) return left(figs) + loader + recipe;
     const f2 = (v) => (fin(v) ? S.fmt(v, 2) : "–");
-    const result = `<div class="card anResult"><div class="labHead"><b>${esc(R.col)}</b>
+    const result = `<div class="card"><div class="labHead"><b>${esc(R.col)}</b>
         <span class="anBtns" style="margin:0"><button type="button" class="ghost anSmall" id="anBsSpm">${L("bs_toSpm")}</button><button type="button" class="ghost anSmall" id="anBsStats">${L("bs_toStats")}</button><button type="button" class="ghost anSmall" id="anBsCsv">CSV</button></span></div>
       <p class="note">${esc(R.kind)} · ${R.curves.length} ${L("bs_trials")} · ${R.parts.length} ${L("bs_cells")}${R.bad ? ` · ${L("bs_bad", { n: R.bad })}` : ""}</p>
       ${G.curvesSVG(R.series, { xlabel: L("bs_x"), ylabel: R.col })}
@@ -170,13 +187,25 @@ export function initBioscout({ L, esc, sel, render, download, toSpm, toStats }) 
         ${R.desc.map((d) => `<tr><td>${esc(d.label)}</td><td>${d.n}</td><td>${f2(d.peak)} ± ${f2(d.peakSd)}</td><td>${f2(d.mean)}</td></tr>`).join("")}</tbody></table></div>
       <details style="margin-top:8px"><summary>${L("bs_perP")}</summary><div class="anTblWrap"><table class="anTbl"><thead><tr><th>${L("bs_participant")}</th><th>${L("bs_groupCol")}</th><th>${L("bs_session")}</th><th>${L("bs_trials")}</th><th>${L("bs_peak")}</th><th>${L("bs_min")}</th><th>${L("bs_mean")}</th></tr></thead><tbody>
         ${R.parts.map((p) => `<tr><td>${esc(p.subject)}</td><td>${esc(p.group)}</td><td>${esc(p.session)}</td><td>${p.n}</td><td>${f2(p.peak)}</td><td>${f2(p.min)}</td><td>${f2(p.mean)}</td></tr>`).join("")}</tbody></table></div></details></div>`;
-    return loader + result;
+    return left(figs + result) + loader + recipe;
   }
 
   const busy = async (fn) => { st.busy = true; st.msg = ""; render(); try { await fn(); } catch (e) { st.msg = e.message || String(e); console.error(e); } st.busy = false; render(); };
 
   function click(b) {
+    if (b.dataset.bsfig) {
+      const f = st.figs && st.figs[+b.dataset.i]; if (!f) return true;
+      const base = f.fig.file || `figure_${f.fig.id}`;
+      if (b.dataset.bsfig === "svg") download(base + ".svg", new Blob([f.svg], { type: "image/svg+xml" }));
+      else if (b.dataset.bsfig === "csv") download(base + ".csv", f.csv.map((r) => r.map((v) => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v)).join(",")).join("\r\n") + "\r\n");
+      else G.svgStringToPng(f.svg, 2400).then((blob) => blob && download(base + ".png", blob));
+      return true;
+    }
     switch (b.id) {
+      case "anBsRecipeRun": busy(async () => {
+        const r = await runRecipe(st.recipe, st.files, { log: (m) => { st.figLog = m; } });
+        st.figs = r.figures; st.figLog = `${r.session} · body mass ${r.bodyMass} kg · ${r.windows} trial windows from session.yaml`;
+      }); return true;
       case "anBsGAdd": st.groups.push(`Group ${st.groups.length + 1}`); render(); return true;
       case "anBsGDel": st.groups.pop(); for (const k of Object.keys(st.who)) if (st.who[k] >= st.groups.length) st.who[k] = st.groups.length - 1; render(); return true;
       case "anBsRun": busy(combine); return true;
@@ -192,6 +221,7 @@ export function initBioscout({ L, esc, sel, render, download, toSpm, toStats }) 
 
   async function change(el) {
     if (el.id === "anBsDir") { await busy(() => open(el.files)); return true; }
+    if (el.id === "anBsRecipe") { const f = el.files[0]; if (!f) return true; try { st.recipe = JSON.parse(await f.text()); st.recipeName = f.name; st.figs = null; st.msg = ""; } catch (e) { st.msg = `${f.name}: ${e.message}`; } render(); return true; }
     if (el.dataset.bsgname != null) { st.groups[+el.dataset.bsgname] = el.value.trim() || `Group ${+el.dataset.bsgname + 1}`; render(); return true; }
     if (el.dataset.bsg != null) { st.who[el.dataset.bsg] = +el.value; return true; }
     if (el.dataset.bson != null) { el.checked ? st.off.delete(el.dataset.bson) : st.off.add(el.dataset.bson); render(); return true; }
