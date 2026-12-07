@@ -1919,6 +1919,18 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   body.v3 section .labBackBtn, body.v3 section .labHomeBtn, body.v3 section .recBar .recGear, body.v3 section .recNav { display:none !important; }
   body.v3 #viewAbout > .recBar, body.v3 #viewRecord > .recBar, body.v3 #viewBiofeedback .recBar { display:none; }
   body.v3 .v3Menu { display:none !important; }
+  /* Phone layout (build 290). The heading is one column whatever the window width (the phone layout in a wide
+     window got the two-column heading and was crowded), and in the main app the appearance controls -- layout,
+     dark mode, colours, text size, language -- are inside Settings (moved there by script; back in the heading
+     in the desktop layout). */
+  :root:not([data-layout="desktop"]) .topBar { grid-template-columns:minmax(0,1fr); grid-template-areas:none; }
+  :root:not([data-layout="desktop"]) .topBar .brand, :root:not([data-layout="desktop"]) .topBar .sub,
+  :root:not([data-layout="desktop"]) .topBar .appearance { grid-area:auto; }
+  :root:not([data-layout="desktop"]) .topBar .sub { padding-left:0; margin-top:0; }
+  :root:not([data-layout="desktop"]) .topBar .appearance { justify-content:flex-start; padding:0; border:0; border-radius:0; background:none; box-shadow:none; }
+  .recSetBody > .appearance { justify-content:flex-start; gap:8px; margin:14px 0 0; padding-top:12px; border-top:1px solid var(--line); }
+  #v3SetBody > .appearance:first-child { margin-top:0; padding-top:0; border-top:0; }
+  #v3SetBody > .appearance + .v3DevRow { margin-top:14px !important; padding-top:12px !important; border-top:1px solid var(--line) !important; }
   /* Physics playground like the other tools (build 289): the viewer on the left, the simulation picker, Play / Reset,
      the read-outs and the sliders on the right. "Biomechanics of running" brings its own layout and keeps the full width. */
   @media (min-width: 1000px) {
@@ -3240,8 +3252,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 289;
-window.BUILD_AT = "2026-12-07 09:40";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 290;
+window.BUILD_AT = "2026-12-07 09:48";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -10009,8 +10021,20 @@ if (LAB) {
     }
     host.appendChild(p);
   }
+  /* Phone layout: the appearance controls live in Settings -- in whichever Settings dialog is opened -- and go
+   * back to the heading in the desktop layout. The node is moved, so its ids and listeners keep working. */
+  const appearance = document.querySelector(".appearance"), appHome = appearance && appearance.parentNode, appNext = appearance && appearance.nextSibling;
+  const placeAppearance = (host) => {
+    if (!appearance) return;
+    if (document.documentElement.dataset.layout === "desktop") { if (appearance.parentNode !== appHome) appHome.insertBefore(appearance, appNext); return; }
+    host = host || $("v3SetBody");
+    if (appearance.parentNode !== host) host.insertBefore(appearance, host.querySelector(".v3DevRow"));
+  };
+  placeAppearance();
+  new window.MutationObserver(() => placeAppearance()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-layout"] });
   $("v3SetBtn").onclick = () => {
     const id = currentView === "viewRecord" ? "recSetDlg" : currentView === "viewBiofeedback" ? "bfbSetDlg" : "v3SetDlg";
+    placeAppearance($(id).querySelector(".recSetBody"));
     $(id).showModal();
   };
 }
