@@ -1894,19 +1894,38 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   /* A video being tracked takes the stage's place on a phone too. */
   :root:not([data-layout="desktop"]) #viewRecord:has(> .lmPreview:not(.hidden)) > #stage:not(.on) { display:none; }
   :root:not([data-layout="desktop"]) #viewRecord > .lmPreview:not(.hidden) canvas { max-width:none; }
-  /* One bar at the top of every version-3 screen (Bas, build 287): Back, Home and Settings, always in the same
-     place. The views' own Back / Home / Settings buttons are hidden; Developer mode is inside Settings. */
+  /* The bar under the header (builds 287, 288). Version 3: the tabs -- Record, Live feedback and the tools -- on the
+     left, Back / Home / Settings on the right, on every screen. Outside version 3 only Settings, on the main page
+     and the developer page. The views' own Back / Home / Settings and the Record | Live feedback switch are hidden
+     in version 3; Developer mode (or, once in it, Developer page and Main app) is inside Settings. */
   .v3Top { display:none; }
-  body.v3 .v3Top { display:flex; justify-content:flex-end; align-items:center; gap:8px; margin:0 0 12px; }
-  body.v3 .v3Top button { width:auto; margin:0; border-radius:999px; font-size:14px; padding:7px 14px; }
-  body.v3:has(#viewDevHub:not(.hidden)) .v3Top { display:none; }
-  body.v3:has(#viewRecord:not(.hidden)) .v3Top .labHomeBtn { opacity:.45; pointer-events:none; }   /* this screen is home */
+  body.labMode .v3Top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; margin:0 0 12px; }
+  .v3Nav { display:inline-flex; gap:8px; margin-left:auto; }
+  .v3Nav button { width:auto; margin:0; border-radius:999px; font-size:14px; padding:7px 14px; }
+  .v3Tabs { display:flex; flex-wrap:wrap; gap:2px; padding:3px; border-radius:22px; border:1px solid var(--line); background:var(--well); }
+  .v3Tabs button { width:auto; min-height:0; margin:0; padding:8px 15px; border-radius:999px; border:0; background:transparent; box-shadow:none;
+                   color:var(--muted); font-weight:600; font-size:14px; font-stretch:104%; }
+  .v3Tabs button:where(:hover:not(.on)) { color:var(--ink); background:transparent; }
+  .v3Tabs button.on { background:var(--accent); color:var(--onAccent); }
+  @media (max-width: 640px) {
+    .v3Nav { order:-1; width:100%; justify-content:flex-end; }
+    .v3Tabs { width:100%; border-radius:18px; }
+    .v3Tabs button { padding:7px 11px; font-size:13.5px; }
+  }
+  body:not(.v3) .v3Top > .v3Tabs, body:not(.v3) .v3Nav > :not(#v3SetBtn) { display:none; }
+  body.labMode:not(.v3):not(:has(#viewHome:not(.hidden), #viewDevHub:not(.hidden))) .v3Top { display:none; }
+  body.v3:has(#viewDevHub:not(.hidden)) .v3Top > .v3Tabs, body.v3:has(#viewDevHub:not(.hidden)) .v3Nav > :not(#v3SetBtn) { display:none; }
+  body.v3:has(#viewRecord:not(.hidden)) .v3Nav .labHomeBtn { opacity:.45; pointer-events:none; }   /* this screen is home */
   body.v3 section .labBackBtn, body.v3 section .labHomeBtn, body.v3 section .recBar .recGear, body.v3 section .recNav { display:none !important; }
-  body.v3 #viewAbout > .recBar { display:none; }
-  body.v3 .brandLinks .devBox { display:none; }
-  body.v3 .v3Menu > .hubBtn { display:none !important; }
-  .v3DevRow { margin:14px 0 0; padding-top:12px; border-top:1px solid var(--line); }
+  body.v3 #viewAbout > .recBar, body.v3 #viewRecord > .recBar, body.v3 #viewBiofeedback .recBar { display:none; }
+  body.v3 .v3Menu { display:none !important; }
+  :root[data-layout="desktop"] body.v3 #viewRecord > #stage { grid-row:1 / span 16; }   /* the switch row above it is gone */
+  .v3DevRow { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 0; padding-top:12px; border-top:1px solid var(--line); }
   .v3DevRow button { width:auto; margin:0; }
+  #v3SetBody > .v3DevRow:first-child, body.hubOpen #v3SetBody > .v3DevRow { margin-top:0; padding-top:0; border-top:0; }
+  body:not(.hubOpen) .v3DevRow.hubOnly, body.hubOpen #v3SetBody .devBox { display:none; }
+  #v3SetBody .devBox { display:block; }
+  #v3SetBody .devPop { position:static; width:auto; margin:10px 0 0; padding:0; border:0; background:none; box-shadow:none; }
   :root:not([data-layout="desktop"]) body.v3 #stage > .rsz { display:none; }
   /* Camera | 3D model, on the stage itself. */
   #envSwitch { position:absolute; left:10px; top:10px; z-index:7; display:inline-flex; gap:2px; padding:3px; border-radius:999px;
@@ -1967,7 +1986,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   </header>
 
   <!-- Version 3: the one bar every screen has (shown only with body.v3). -->
-  <nav class="v3Top" id="v3Top"><button type="button" class="ghost labBackBtn" data-i18n="labBack">‹ Back</button><button type="button" class="ghost labHomeBtn" data-i18n="labHome">Home</button><button type="button" class="ghost recGear" id="v3SetBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span data-i18n="recSettings">Settings</span></button></nav>
+  <nav class="v3Top" id="v3Top"><div class="v3Tabs" id="v3Tabs" role="tablist"><button type="button" data-view="viewRecord" data-recmode="record" data-i18n="recModeRecord">Record</button><button type="button" data-view="viewBiofeedback" data-recmode="feedback" data-i18n="recModeFeedback">Live feedback</button><button type="button" data-view="viewProcess" data-door="doorProcess" data-i18n="doorProcess">Process</button><button type="button" data-view="viewSimulate" data-door="doorSimulate" data-i18n="doorSimulate">Simulate</button><button type="button" data-view="viewVisualise" data-door="doorVisualise" data-i18n="doorVisualise">Visualise</button><button type="button" data-view="viewAnalysis" data-door="doorAnalysis" data-i18n="doorAnalysis">Analysis</button><button type="button" data-view="viewPhysics" data-door="doorPhysics" data-i18n="doorPhysics">Physics playground</button></div><span class="v3Nav"><button type="button" class="ghost labBackBtn" data-i18n="labBack">‹ Back</button><button type="button" class="ghost labHomeBtn" data-i18n="labHome">Home</button><button type="button" class="ghost recGear" id="v3SetBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span data-i18n="recSettings">Settings</span></button></span></nav>
   <dialog id="v3SetDlg" class="recSetDlg"><div class="lmHead"><b data-i18n="recSettings">Settings</b><button type="button" class="ghost lmX" data-closedlg aria-label="Close">✕</button></div><div class="recSetBody" id="v3SetBody"></div></dialog>
 
   <dialog id="termsDlg">
@@ -3209,8 +3228,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 287;
-window.BUILD_AT = "2026-12-07 08:53";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 288;
+window.BUILD_AT = "2026-12-07 09:18";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -7164,6 +7183,7 @@ function showView(id, push = true) {
   if (id !== "viewRecord" && assessStep) exitAssessMode();
   for (const v of VIEWS) $(v).classList.toggle("hidden", v !== id);
   placeLabCard(id);
+  for (const b of document.querySelectorAll("#v3Tabs [data-view]")) { const on = b.dataset.view === id; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); }
   $("navBar").classList.toggle("hidden", id === "viewLogin" || id === "viewDash");
   if (push && history.state?.view !== id) history.pushState({ view: id }, "", "#" + id);
   window.scrollTo(0, 0);
@@ -9855,6 +9875,7 @@ function enterLab() {
       try { sessionStorage.setItem(HUB_KEY, "1"); } catch { /* private mode */ }
       document.body.classList.add("hubOpen");
       $("devForm").classList.add("hidden"); $("devWrong").classList.add("hidden"); $("devPw").value = "";
+      for (const d of document.querySelectorAll("dialog[open]")) d.close();
       showView("viewDevHub");
     }
     else { $("devWrong").classList.remove("hidden"); $("devPw").select(); }
@@ -9950,15 +9971,31 @@ document.addEventListener("click", (e) => {
   for (const d of document.querySelectorAll("dialog[open]")) d.close();
   goDevHub();
 });
-/* Version 3: Settings in the top bar opens the settings of the screen you are on; every one of them ends
- * with Developer mode (the way back to the developer page). */
-if (V3UI) {
+/* Settings in the bar under the header opens the settings of the screen you are on. Each ends with the developer
+ * entries: before the password, "Developer mode" (the button and its password box, moved here from the header);
+ * once in developer mode, "Developer page" and "Main app". Main app leaves developer mode in this tab -- version 3
+ * and the developer page are closed again -- and reloads the main page. */
+function leaveDevMode() {
+  try { for (const k of [V3_KEY, HUB_KEY, DEV_KEY]) sessionStorage.removeItem(k); } catch { /* private mode */ }
+  history.replaceState(null, "", location.pathname + "?lab=1#viewHome");
+  location.reload();
+}
+document.addEventListener("click", (e) => {
+  if (e.target.closest(".mainAppBtn")) { leaveDevMode(); return; }
+  const t = e.target.closest("#v3Tabs [data-door]");
+  if (t) { const d = $(t.dataset.door); if (d) d.click(); }
+});
+if (LAB) {
+  const box = document.querySelector(".brandLinks .devBox"), own = $("v3SetBody");
+  if (box && own) { const w = document.createElement("div"); w.className = "v3DevRow"; w.appendChild(box); own.appendChild(w); }
   for (const id of ["recSetBody", "bfbSetBody", "v3SetBody"]) {
     const host = $(id); if (!host) continue;
-    const p = document.createElement("p"); p.className = "v3DevRow";
-    const b = document.createElement("button"); b.type = "button"; b.className = "ghost hubBtn";
-    b.dataset.i18n = "devModeBtn"; b.textContent = tr("devModeBtn");
-    p.appendChild(b); host.appendChild(p);
+    const p = document.createElement("p"); p.className = "v3DevRow hubOnly";
+    for (const [cls, key] of [["hubBtn", "devHubBack"], ["mainAppBtn", "devMainApp"]]) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "ghost " + cls;
+      b.dataset.i18n = key; b.textContent = tr(key); p.appendChild(b);
+    }
+    host.appendChild(p);
   }
   $("v3SetBtn").onclick = () => {
     const id = currentView === "viewRecord" ? "recSetDlg" : currentView === "viewBiofeedback" ? "bfbSetDlg" : "v3SetDlg";
