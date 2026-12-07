@@ -21,10 +21,26 @@ DQ = 1e-6
 
 
 # ------------------------------------------------------------------ inputs
+def uniform_time(t):
+    """Times written with too few decimals (e.g. 95.24 Hz rounded to ms: steps of 10 / 11 ms) put
+    a sawtooth into every second derivative -- at walking speed +-0.5 ms is ~6 m/s^2 of pelvis
+    acceleration, i.e. +-50 % BW of residual force alternating frame to frame. OpenSim's tools
+    resample before filtering, so they never see it. When the steps only differ by such rounding
+    (spread <= 1.5 ms and < 20 % of the step), the samples were uniform: restore that grid."""
+    t = np.asarray(t, float)
+    if len(t) < 3:
+        return t
+    dt = np.diff(t)
+    spread = dt.max() - dt.min()
+    if 0 < spread <= 1.5e-3 and spread < 0.2 * dt.mean():
+        return np.linspace(t[0], t[-1], len(t))
+    return t
+
+
 def read_coords(model, mot_path):
     """ik.mot -> times, (n, ncoord) array in rad/m, in model.coord_order."""
     cols, data, deg = read_sto(mot_path)
-    t = data[:, cols.index("time")]
+    t = uniform_time(data[:, cols.index("time")])
     Q = np.zeros((len(t), len(model.coord_order)))
     for k, n in enumerate(model.coord_order):
         c = model.coords[n]
@@ -137,11 +153,7 @@ def _jacobians_all(model, Q, names, kin):
 
 # ------------------------------------------------------------------ the tool
 def run(model_path, coords_mot, loads_xml, out_sto, loads_mot=None, t_range=None, cutoff=6.0, log=print,
-        setup_path=None, keep=None):
-    """keep=(t0, t1): the coordinates may cover more than the window wanted (inverse kinematics run with a
-    margin either side). Filtering and the two time derivatives are done on all of it, and only the frames
-    inside keep are written -- the ends of a short window are where both go wrong (on a 0.2 s running
-    stance the pelvis residual force fell from ~570 to ~160 N RMS with a 0.2 s margin)."""
+        setup_path=None, body_positions=True):
     model = model_path if isinstance(model_path, Model) else Model(model_path)
     t, Q = read_coords(model, coords_mot)
     if t_range:
@@ -207,22 +219,22 @@ def run(model_path, coords_mot, loads_xml, out_sto, loads_mot=None, t_range=None
         if i % 50 == 0:
             log(f"[id] frame {i + 1}/{len(t)}")
 
-    # body origins in ground (for the skeleton drawn over the figures)
+    # body origins in ground (for the skeleton drawn over the figures); bioscout's pipeline writes
+    # them at IK (body_positions=False here), the web engine still takes them from this step
     try:
+        if not body_positions:
+            raise StopIteration
         TB = kin.bodies(Q); bcols, bdata = ["time"], [t]
         for b in model.bodies:
             o = np.broadcast_to(TB[b][1], (len(t), 3))
             for a, ax in enumerate("xyz"):
                 bcols.append(f"{b}_{ax}"); bdata.append(o[:, a])
         write_mot(os.path.join(os.path.dirname(out_sto) or ".", "body_positions.sto"), bcols, np.column_stack(bdata), name="Body origins in ground (m)", degrees=False)
+    except StopIteration:
+        pass
     except Exception as e:                                  # the figure is optional
         log(f"[id] body positions not written: {e}")
     cols = ["time"] + [n + ("_force" if model.coords[n].translational else "_moment") for n in model.coord_order]
-    if keep is not None:
-        km = (t >= keep[0] - 1e-9) & (t <= keep[1] + 1e-9)
-        if km.sum() >= 3:
-            log(f"[id] {int(km.sum())} of {len(t)} frames written ({keep[0]:.3f}-{keep[1]:.3f} s; the rest was margin)")
-            t, out = t[km], out[km]
     write_mot(out_sto, cols, np.column_stack([t, out]), name="Inverse Dynamics Generalized Forces", degrees=False)
     log(f"[id] wrote {os.path.basename(out_sto)}")
     if setup_path:
