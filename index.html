@@ -3105,8 +3105,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V3";
-window.BUILD = 2;
-window.BUILD_AT = "2026-12-06 21:18";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 3;
+window.BUILD_AT = "2026-12-06 21:32";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -9763,9 +9763,12 @@ function enterLab() {
 /* ---- V3: the 3D environment (branch v3.0.0, Bas 2026-12-06) -----------------------------------
  * The stage on the front page shows the camera, the frames of a video being tracked, or -- with
  * the switch in its corner -- a 3D view of a model. The model view is src/osim3d.js (the viewer
- * Visualise uses) with the bundled generic model, standing: bones as lines, muscle paths, markers.
- * It is loaded only when 3D is first chosen (three.js is ~750 kB). It does not follow the camera
- * yet; that, and showing a take's own motion, are the next steps. */
+ * Visualise uses) with the bundled generic model, standing: bones, muscle paths, markers. The
+ * bones are the GPK model's own Geometry files, kept as the generic folder next to the models
+ * (data/opensim/models/Geometry, copied from bioscout/models/generic/GPK/Geometry; Bas, build 3).
+ * All of it is loaded only when 3D is first chosen (three.js ~750 kB, the bones ~5.4 MB). It does
+ * not follow the camera yet; that, and showing a take's own motion, are the next steps. */
+const GEOMETRY_DIR = "./data/opensim/models/Geometry/";
 const env3d = { on: false, viewer: null, loading: null };
 function envMsg(key) { const m = $("env3dMsg"); if (!m) return; m.dataset.i18n = key; m.textContent = tr(key); }
 async function env3dLoad() {
@@ -9773,10 +9776,19 @@ async function env3dLoad() {
   const r = await fetch(new URL("./data/opensim/models/GPK_v4_016.osim", location.href));
   if (!r.ok) throw new Error("model " + r.status);
   const model = lib.parseOsim3d(await r.text());
+  /* One .vtp per bone; a file that does not load or parse just leaves that bone out. */
+  const geoms = {}, files = [...new Set(model.meshes.map((m) => String(m.file || "").split(/[\\/]/).pop()).filter(Boolean))];
+  await Promise.all(files.map(async (f) => {
+    try {
+      const g = await fetch(new URL(GEOMETRY_DIR + encodeURIComponent(f), location.href));
+      if (g.ok) { const mesh = await lib.parseVtp(await g.text()); if (mesh) geoms[f.toLowerCase()] = mesh; }
+    } catch (err) { console.warn("3D environment: bone", f, err); }
+  }));
   const v = new lib.Viewer3d();
   v.r.setClearColor(0x0b1716);
   $("env3d").prepend(v.el);
-  v.setModel(model, {}); v.resize(); v.setPose({}, false, [], null);
+  v.setModel(model, geoms); v.resize(); v.setPose({}, false, [], null);
+  v.orb.r = 3.5; v.orb.tg.y = 0.9; v.orb.th = Math.PI / 2 - 0.55; v.draw();   // the whole body in view, a little from the front
   if (window.ResizeObserver) new ResizeObserver(() => { if (env3d.on) v.resize(); }).observe($("env3d"));
   return v;
 }

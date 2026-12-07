@@ -10,6 +10,8 @@
 
 # Never touch the vendored engine or the binary assets.
 assets/vendor/** -text
+# The generic model's bones: kept byte for byte as they are in bioscout/models/generic/GPK/Geometry.
+data/opensim/models/Geometry/** -text
 *.task binary
 *.png binary
 *.ico binary

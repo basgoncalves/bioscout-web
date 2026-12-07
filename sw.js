@@ -45,7 +45,7 @@
  * served for ever. The served index.html said 144 and the running app said
  * 136. Deriving the cache name from the build keeps the two in step and
  * guarantees the file differs on every release. */
-const BUILD = 2;
+const BUILD = 3;
 const SHELL_CACHE = "bioscout-shell-b" + BUILD;
 const HEAVY_CACHE = "bioscout-heavy-v1";
 const PIN_CACHE = "bioscout-pin";        // which old build the person chose (one entry), and its files
@@ -97,6 +97,7 @@ const HEAVY = [
 const isHeavy = (url) =>
   url.pathname.includes("/vendor/") ||
   url.pathname.includes("/meshes/") ||
+  url.pathname.includes("/Geometry/") ||          // the generic model's bones (.vtp): fetched when 3D is first opened, then kept across builds
   url.pathname.endsWith(".task") ||
   url.pathname.includes("/media/") ||
   url.pathname.endsWith("/force_model_v2.json");

@@ -148,3 +148,10 @@ Bas's answers: one stage with a Camera / 3D switch; the menu options to the righ
 - **Tracking preview** also takes the stage's place on a phone now.
 - **Not done yet:** the 3D model does not follow the camera or a recorded take; Live feedback, Process, Simulate, Visualise and Analysis still have their own layouts (Visualise's 3D view is not yet in the stage); the menu is only on the front page.
 - **Checked** in headless Chrome (1440 and 390 px, light and dark): landing, each menu button and Home back, Record <-> Live feedback, Developer mode form, the 3D view loading and rotating. Not checked: a real camera or tracked video (no pose engine there), Safari/iPhone, developer mode's own screens.
+
+### V3 build 3 (2026-12-06 21:32) -- bones in the 3D view
+- Bas: the bones were missing; use GPK's generic Geometry as the generic folder. The 24 `.vtp` files of `C:/Git/bioscout/bioscout/models/generic/GPK/Geometry` are copied to `data/opensim/models/Geometry/` (5.4 MB, byte for byte; `.gitattributes` marks them `-text`). `GPK_v4_016.osim` references exactly those 24.
+- `env3dLoad()` fetches each mesh file of the model from `GEOMETRY_DIR`, parses it with `parseVtp` and hands them to `Viewer3d.setModel`; a file that fails leaves that bone out. The first view is set back and turned a little (`orb.r` 3.5) so the whole body is in the picture.
+- `sw.js`: `/Geometry/` is treated as heavy (cache-first, kept across builds); the files are not precached, they come down the first time 3D is opened.
+- If the GPK Geometry changes in the Python repo, copy it again; nothing syncs it.
+- Checked in headless Chrome (desktop and phone): all 24 files load, the skeleton draws with the muscle paths. Not checked on a real phone.
