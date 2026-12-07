@@ -849,6 +849,34 @@ try {
   #viewAnalysis .bsWho { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:6px; margin:8px 0; }
   #viewAnalysis .bsP { display:flex; align-items:center; gap:8px; margin:0; padding:6px 8px; border:1px solid var(--line); border-radius:10px; font-size:13.5px; }
   #viewAnalysis .bsP.off { opacity:.5; }
+  /* Process > Terminal (build 301): the picked file on the left, project / tree / terminal on the right. */
+  #termWrap:not(.hidden) { display:flex; flex-direction:column; gap:12px; }
+  #termWrap .ptStageBox { order:-1; min-height:180px; max-height:46vh; overflow:auto; border-radius:14px; padding:12px; background:var(--stage, #0b1716); color:var(--stageInk, #eaf2f0); box-shadow:inset 0 0 0 1px var(--stageLine, rgba(255,255,255,.1)); }
+  #termWrap .ptStage pre { margin:8px 0 0; font-size:12px; line-height:1.45; white-space:pre; overflow:auto; color:inherit; }
+  #termWrap .ptStage img { display:block; max-width:100%; margin-top:8px; border-radius:8px; }
+  #termWrap .ptStageMsg { color:var(--stageMuted, #8fa5a1); margin:auto; text-align:center; }
+  #termRoot { display:flex; flex-direction:column; gap:12px; min-width:0; }
+  #termRoot .termCard { margin:0; }
+  #termRoot .labHead { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  #termRoot .anBtns { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  #termRoot .anBtns > *, #termRoot .labHead > label { width:auto; margin:0; }
+  #termRoot details.termCard > summary { cursor:pointer; }
+  .ptTree { max-height:34vh; overflow:auto; font-size:13px; margin-top:6px; }
+  .ptTree ul { list-style:none; margin:0; padding-left:14px; }
+  .ptTree > ul { padding-left:0; }
+  .ptTree summary { cursor:pointer; padding:1px 0; }
+  .ptTree .ptFile { width:auto; min-height:0; margin:0; padding:1px 4px; border:0; background:none; box-shadow:none; color:var(--ink); font:inherit; text-align:left; }
+  .ptTree .ptFile:hover, .ptTree .ptFile.on { color:var(--accent); text-decoration:underline; }
+  .ptOut { height:min(40vh, 420px); overflow:auto; margin:8px 0; padding:10px; border-radius:10px; background:#0b1110; color:#d8e6e3; font:12.5px/1.45 ui-monospace, Consolas, monospace; white-space:pre-wrap; word-break:break-word; }
+  .ptOut .cmd { color:#7fd1c2; } .ptOut .err { color:#ff8a80; } .ptOut .dim { color:#8fa5a1; }
+  .ptLine { display:flex; gap:8px; align-items:center; margin:0; }
+  .ptLine input { flex:1; min-width:0; margin:0; font-family:ui-monospace, Consolas, monospace; font-size:13px; }
+  .ptPrompt { font:12.5px ui-monospace, Consolas, monospace; color:var(--muted); white-space:nowrap; }
+  a.ptDocs { text-decoration:none; display:inline-flex; align-items:center; }
+  @media (min-width:1000px) {
+    :root[data-layout="desktop"] #termWrap:not(.hidden) { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:22px; align-items:start; }
+    :root[data-layout="desktop"] #termWrap .ptStageBox { position:sticky; top:12px; height:min(78vh, 760px); max-height:none; }
+  }
   #viewAnalysis .bsFigSvg svg { display:block; width:100%; height:auto; border-radius:8px; }
   #viewAnalysis .bsLeft { display:flex; flex-direction:column; gap:12px; min-width:0; }
   #viewAnalysis .bsLeft > .card { margin:0; }
@@ -2839,9 +2867,12 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
     <div class="prModeBar" style="display:flex;gap:8px;margin:0 0 10px">
       <button type="button" id="prModeData" style="width:auto" data-i18n="pr_modeData">Data files</button>
       <button type="button" id="prModeImages" class="ghost" style="width:auto" data-i18n="pr_modeImages">Image</button>
+      <button type="button" id="prModeTerm" class="ghost" style="width:auto" data-i18n="pr_modeTerm">Terminal</button>
     </div>
     <div id="processRoot"><p class="note" data-i18n="loading">Loading…</p></div>
     <div id="imagesRoot" class="hidden"></div>
+    <!-- Process > Terminal (build 301): project, tree and a bioscout command line (src/procterm.js); the stage shows the picked file. -->
+    <div id="termWrap" class="hidden"><div class="ptStageBox" id="termStage"></div><div id="termRoot"></div></div>
   </section>
 
   <section id="viewSimulate" class="hidden">
@@ -3293,8 +3324,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 300;
-window.BUILD_AT = "2026-12-07 22:42";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 301;
+window.BUILD_AT = "2026-12-07 22:59";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -9821,11 +9852,28 @@ function openAnalysis() {
 /* Process > Images (src/usimage.js): ultrasound measuring for BD2II L06,
  * imported the first time the Images mode is chosen. */
 let imagesMounted = null;
-function setProcessMode(images) {
-  $("processRoot").classList.toggle("hidden", images);
+let termMounted = null;
+function setProcessMode(mode) {
+  if (mode === true) mode = "images"; else if (mode === false) mode = "data";
+  const images = mode === "images";
+  $("processRoot").classList.toggle("hidden", mode !== "data");
   $("imagesRoot").classList.toggle("hidden", !images);
-  $("prModeData").classList.toggle("ghost", images);
+  $("termWrap").classList.toggle("hidden", mode !== "term");
+  $("prModeData").classList.toggle("ghost", mode !== "data");
   $("prModeImages").classList.toggle("ghost", !images);
+  $("prModeTerm").classList.toggle("ghost", mode !== "term");
+  if (mode === "term" && !termMounted) {
+    $("termStage").innerHTML = `<p class="note ptStageMsg">${esc(tr("pt_stage"))}</p>`;
+    termMounted = import("./src/procterm.js").then((m) => m.mountTerminal($("termRoot"), $("termStage"), {
+      t: (k, v) => tr(k, v), esc,
+      download(name, data) {
+        const blob = data instanceof Blob ? data : new Blob([data], { type: "text/plain" });
+        const url = URL.createObjectURL(blob), a = document.createElement("a");
+        a.href = url; a.download = name; document.body.appendChild(a); a.click();
+        setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 10000);
+      },
+    })).catch((e) => { termMounted = null; $("termRoot").innerHTML = `<p class="note banner">${esc(e.message)}</p>`; });
+  }
   if (images && !imagesMounted) {
     imagesMounted = import("./src/usimage.js").then((m) => m.mountImages($("imagesRoot"), {
       t: tr,
@@ -9928,6 +9976,7 @@ function enterLab() {
   $("doorProcess").onclick = () => { showView("viewProcess"); openProcess(); };
   $("prModeData").onclick = () => setProcessMode(false);
   $("prModeImages").onclick = () => setProcessMode(true);
+  $("prModeTerm").onclick = () => setProcessMode("term");
   $("doorAnalysis").onclick = () => { showView("viewAnalysis"); openAnalysis(); };
   $("doorPhysics").onclick = () => { showView("viewPhysics"); physics && physics.open(); };
   $("doorVisualise").onclick = () => { showView("viewVisualise"); visualise && visualise.open(); };
