@@ -646,6 +646,14 @@ export function initVisualise({ host, tr }) {
       const pick = osims.find(([p]) => p.includes(`3_iterations/${S.iter}/`) && /scaled/i.test(p)) || osims.find(([p]) => /scaled/i.test(p)) || osims[0];
       mf = pick ? pick[1] : null; vtps = all.filter(([p]) => /\.vtp$/i.test(p)).map(([, fl]) => fl);
     }
+    /* No .osim in the folder (a session whose models live in the project's models/ folder, outside the session):
+     * the bundled generic model of that family, posed by the same IK, with the bundled bones (Bas, build 298). */
+    let bundled = "";
+    if (!mf && S.mode === "session" && S.sess) {
+      const it = String(S.iter || "");
+      bundled = /rajagopal/i.test(it) ? "Rajagopal2015.osim" : /digital|athlete/i.test(it) ? "Digital_Athlete.osim" : "GPK_v4_016.osim";
+      try { const r = await fetch(new URL("../data/opensim/models/" + bundled, import.meta.url)); if (r.ok) mf = new File([await r.text()], bundled, { type: "text/xml" }); } catch { /* no model then */ }
+    }
     if (!mf) { S.m3 = null; return; }
     try {
       const lib = await import("./osim3d.js");
@@ -653,6 +661,10 @@ export function initVisualise({ host, tr }) {
       const key = (mf.webkitRelativePath || mf.name) + mf.size + mf.lastModified + "|" + vtps.length;
       if (key !== M3key || !V3) {
         const model = lib.parseOsim3d(await mf.text());
+        if (bundled) await Promise.all([...new Set(model.meshes.map((m) => String(m.file || "").split(/[\\/]/).pop()).filter((n) => /\.vtp$/i.test(n)))].map(async (n) => {
+          const k = n.toLowerCase(); if (k in GEO) return;
+          try { const g = await fetch(new URL("../data/opensim/models/Geometry/" + encodeURIComponent(n), import.meta.url)); GEO[k] = g.ok ? await lib.parseVtp(await g.text()) : null; } catch { GEO[k] = null; }
+        }));
         if (!V3) V3 = new lib.Viewer3d();
         const geos = {}; for (const [k, g] of Object.entries(GEO)) if (g) geos[k] = g;
         V3.setModel(model, geos); M3key = key;

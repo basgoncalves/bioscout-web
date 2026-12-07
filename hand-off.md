@@ -251,3 +251,6 @@ Bas's answers: one stage with a Camera / 3D switch; the menu options to the righ
 
 ### V2 build 297 (2026-12-07 10:38) -- new jump-shot demo clip
 - `assets/demo/shot.mp4` replaced by Bas's cut of a YouTube video: https://www.youtube.com/watch?v=nXCol8YeqxQ at 4:00-4:15 (channel LetsGoWarriors, its watermark is in the picture), side view of a real jump shot with the hoop in frame. Re-encoded 640x360, no audio, H.264 CRF 27 (507 kB, was 371 kB). Credited with a link under the demo buttons in the Demo pop-up (`.bfbDemoCredit`, key `bfb_shotCredit`). Unlike the Mixkit clips it carries no free licence: the link is attribution, not permission.
+
+### V2 build 298 (2026-12-07 10:46) -- Visualise: a model even when the session folder has none
+- Bas: Visualise (Charite H2R 11_08_15, iteration rajagopal2015) still drew the stick figure. The session folder holds no .osim (its models are in the project's models/ folder), so `S.m3` stayed empty and build 296 fell back to the stick figure. `prep3d` now uses the bundled generic model of the iteration's family (rajagopal -> Rajagopal2015, digital/athlete -> Digital_Athlete, otherwise GPK_v4_016) with the bundled Geometry, posed by the trial's IK. It is the generic, not the participant's scaled model, so segment lengths are generic.
