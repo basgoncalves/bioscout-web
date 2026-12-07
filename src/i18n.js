@@ -26,6 +26,12 @@ const TKEY = "bioscout.terms.v5";
 export const LANGUAGES = { en: "English", pt: "Português", de: "Deutsch" };
 
 const EN = {
+  // The developer page
+  "devHubV3": "Version {v}",
+  "devHubV3Sub": "The new layout: the 3D environment first, the tools beside it.",
+  "devHubProfile": "Profile interface",
+  "devHubProfileSub": "Athletes, the calendar and each person's profile page.",
+  "devHubConsoleSub": "BioScout commands in the browser.",
   // V3: the 3D environment
   "env_cam": "Camera",
   "env_3d": "3D model",
@@ -3739,6 +3745,12 @@ const EN = {
 };
 
 const PT = {
+  // The developer page
+  "devHubV3": "Versão {v}",
+  "devHubV3Sub": "O novo layout: primeiro o ambiente 3D, com as ferramentas ao lado.",
+  "devHubProfile": "Interface de perfis",
+  "devHubProfileSub": "Atletas, o calendário e a página de perfil de cada pessoa.",
+  "devHubConsoleSub": "Comandos do BioScout no navegador.",
   // V3: the 3D environment
   "env_cam": "Câmara",
   "env_3d": "Modelo 3D",
@@ -7449,6 +7461,12 @@ const PT = {
 };
 
 const DE = {
+  // The developer page
+  "devHubV3": "Version {v}",
+  "devHubV3Sub": "Das neue Layout: zuerst die 3D-Umgebung, die Werkzeuge daneben.",
+  "devHubProfile": "Profil-Oberfläche",
+  "devHubProfileSub": "Athleten, der Kalender und die Profilseite jeder Person.",
+  "devHubConsoleSub": "BioScout-Befehle im Browser.",
   // V3: the 3D environment
   "env_cam": "Kamera",
   "env_3d": "3D-Modell",

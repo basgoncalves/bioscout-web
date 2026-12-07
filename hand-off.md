@@ -155,3 +155,25 @@ Bas's answers: one stage with a Camera / 3D switch; the menu options to the righ
 - `sw.js`: `/Geometry/` is treated as heavy (cache-first, kept across builds); the files are not precached, they come down the first time 3D is opened.
 - If the GPK Geometry changes in the Python repo, copy it again; nothing syncs it.
 - Checked in headless Chrome (desktop and phone): all 24 files load, the skeleton draws with the muscle paths. Not checked on a real phone.
+
+### V3 build 4 (2026-12-07 07:50) -- header and menu tidy
+- Bas: Developer mode belongs under About and Terms; About only at the top. The header's links are now `.brandLinks` (About, Terms on one line; `.devBox` under them, shown only in lab mode). The password form and the "wrong password" note sit in `.devPop`, a small panel that drops down from the link and closes when the link is clicked again. The menu beside the stage lost its About button (five buttons); Data protection and the Glossary stay under it.
+- Local viewing: use `python serve.py 8765` and `http://localhost:8765`. `python -m http.server` let the browser pair a new index.html with a cached old `src/bodymap.js` ("does not provide an export named REC_REGION_ACTIVITIES"); nothing was wrong in the code.
+- Checked in headless Chrome (desktop and phone): the form opens, wrong password shows, it closes, About opens from the header.
+
+### V3 build 5 (2026-12-07 07:55) -- header links; the tools laid out like Record
+- **Header:** Data protection and Glossary now sit with About and Terms (`.blRow`), Developer mode under them. `.homeFoot` is gone from the page.
+- **Process, Simulate, Visualise, Analysis** (Bas: same setup as Record, the 3D view / main plotting view on the left, the settings on the right). CSS only, on a computer (>= 1000 px, desktop layout, lab mode); nothing is moved in the DOM because the modules look their elements up inside their own roots.
+  - Process: `#processRoot` is a two-column grid; the dataset card (`.card:has(> .prVis)`: plots, 3D markers, channel ticks) is the left, files / tools / commands the right. In that card the plots take the full width and the channel ticks sit above them in columns.
+  - Analysis: `#analysisRoot` grid; `.anResult` (and Basic's results card) on the left, tabs / data / test settings on the right.
+  - Visualise: with something open `.rmWrap.rmRun` is reversed (view left, side panel right); before that an empty stage on the left.
+  - Simulate: new `#simStage` beside `#osimCard`, with the same 3D model view as the front page (`env3dLoad(host)` now takes its host). It loads when the stage is first on screen; it is not shown on a phone, so nothing is fetched there. It shows the bundled GPK model, not yet the model picked in Simulate or a result's motion.
+  - Before a tool has anything to show, the left is an empty stage (`::before`).
+- **Checked** in headless Chrome at 1440 px: Process with a made-up CSV, Analysis with its Statistics example, Simulate's model, the empty states, the Data protection dialog from the header; phone header. **Not checked:** Visualise with a real session or results open (only its empty state), Process with c3d / markers / images, Reliability and SPM beyond their structure, Simulate after running steps.
+
+### V3 build 6 (2026-12-07 08:02) -- version 3 only from Developer mode
+- Bas: version 3 belongs to developer mode; the developer page gets entries. The Developer mode password now opens `#viewDevHub` (not straight `#viewLogin`): **Version 3.0.0** (`window.VERSION`), **Profile interface** (the full app: athletes, calendar, profile pages; what the password used to open) and **Console**. Bas said three entries and named two; Console is my guess for the third -- ask.
+- `V3UI` (sessionStorage `bioscout.v3.v1`, this tab only) is set by the Version 3 entry and cleared by Profile interface. With it `<body>` gets class `v3`, and every V3 style now hangs on `body.v3` (was `body.labMode`); `showView` turns home into the stage only then. Without it the lab is the home with its doors again, Record has no Camera | 3D switch or menu, and the tools keep their one-column layout. The header links (About, Terms, Data protection, Glossary, Developer mode) are for everybody.
+- `bioscout.devhub.v1` (sessionStorage) says the password was given in this tab; `#viewDevHub` typed into the address bar without it lands on home. As before this is a front door, not a lock.
+- When the version changes: `window.VERSION`, `package.json`, README.
+- Checked in headless Chrome: public lab (doors, no V3 parts), the hub after the password, Version 3 -> stage with menu, Profile interface -> "Who is training?".

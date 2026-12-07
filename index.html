@@ -1795,7 +1795,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
    * lab the old home with its doors is no longer shown: Home opens Record.
    * ======================================================================== */
   .v3Menu { display:none; }
-  body.labMode .v3Menu { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; margin:0 0 12px; }
+  body.v3 .v3Menu { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; margin:0 0 12px; }
   .v3Menu > button { display:flex; align-items:center; gap:9px; width:100%; margin:0; padding:10px 12px; min-height:46px; text-align:left;
                      background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:12px; font-size:14.5px;
                      font-weight:600; line-height:1.2; box-shadow:var(--shadow); }
@@ -1803,16 +1803,72 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .v3Menu > button svg { flex:none; width:20px; height:20px; color:var(--accent); }
   @media (max-width: 480px) { .v3Menu > button { padding:9px 8px; gap:6px; font-size:13px; } .v3Menu > button svg { width:17px; height:17px; } }
   .v3Menu > .homeFoot { grid-column:1 / -1; margin:2px 2px 0; }
-  body.labMode #viewRecord .labHomeBtn { display:none; }           /* this screen is home */
+  body.v3 #viewRecord .labHomeBtn { display:none; }           /* this screen is home */
+  /* Developer mode sits under About and Terms in the header (Bas, V3 build 4); its password box drops down from it. */
+  .brandLinks { margin-left:auto; display:flex; flex-direction:column; align-items:flex-end; gap:1px; }
+  .brandLinks .blRow { display:flex; align-items:center; white-space:nowrap; }
+  .brandLinks .devBox { position:relative; margin:0; text-align:right; line-height:1.2; }
+  body:not(.labMode) .brandLinks .devBox { display:none; }
+  .brandLinks #devModeBtn { width:auto; min-height:0; margin:0; padding:0; border:0; background:none; box-shadow:none; color:var(--muted);
+                            font-size:11.5px; font-weight:500; text-decoration:underline; text-underline-offset:2px; }
+  .brandLinks #devModeBtn:hover { color:var(--accent); background:none; }
+  .devPop { position:absolute; right:0; top:calc(100% + 8px); z-index:40; width:min(86vw, 330px); padding:12px; text-align:left;
+            background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:0 18px 40px -16px rgba(0,0,0,.5); }
+  .devPop:has(> #devForm.hidden) { display:none; }
+  /* Header links (build 5): About, Terms, Data protection, Glossary together; Developer mode under them. */
+  .brandLinks .blRow { flex-wrap:wrap; justify-content:flex-end; gap:2px 14px; }
+  body:not(.labMode) .brandLinks .labOnly { display:none; }
+  /* The tools laid out like Record (Bas, V3 build 5): the main view -- plots, results, the 3D model -- on the left,
+     the settings on the right. Only where there is room for two columns; nothing is moved in the page, the same
+     elements are placed side by side. Before there is anything to show, the left is an empty stage. */
+  /* The developer page (build 6): what the Developer mode password opens. */
+  #viewDevHub .labDoors { grid-template-columns:minmax(0,1fr); max-width:560px; margin:0 auto; }
+  #viewDevHub h2 { max-width:560px; margin:6px auto 12px; font-size:19px; }
+  .toolStage { display:none; }
+  @media (min-width:1000px) {
+    :root[data-layout="desktop"] body.v3 section#viewProcess, :root[data-layout="desktop"] body.v3 section#viewSimulate,
+    :root[data-layout="desktop"] body.v3 section#viewVisualise, :root[data-layout="desktop"] body.v3 section#viewAnalysis { max-width:none; }
+    :root[data-layout="desktop"] body.v3 #processRoot, :root[data-layout="desktop"] body.v3 #analysisRoot,
+    :root[data-layout="desktop"] body.v3 #viewSimulate:not(.hidden),
+    :root[data-layout="desktop"] body.v3 #viewVisualise .rmWrap:not(.rmRun) {
+      display:grid !important; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:22px; align-items:start; max-width:none; }
+    :root[data-layout="desktop"] body.v3 #processRoot > *, :root[data-layout="desktop"] body.v3 #analysisRoot > *,
+    :root[data-layout="desktop"] body.v3 #viewSimulate > *, :root[data-layout="desktop"] body.v3 #viewVisualise .rmWrap:not(.rmRun) > * { grid-column:2; min-width:0; }
+    :root[data-layout="desktop"] body.v3 #anBasicHost { display:contents; }
+    :root[data-layout="desktop"] body.v3 #anBasicHost > * { grid-column:2; min-width:0; }
+    /* what goes on the left */
+    :root[data-layout="desktop"] body.v3 #processRoot > .card:has(> .prVis),
+    :root[data-layout="desktop"] body.v3 #analysisRoot > .anResult,
+    :root[data-layout="desktop"] body.v3 #anBasicHost > .card:has(#anBRes),
+    :root[data-layout="desktop"] body.v3 #viewSimulate > #simStage { grid-column:1; grid-row:1 / span 30; }
+    /* the empty stage, and Simulate's 3D one */
+    :root[data-layout="desktop"] body.v3 #processRoot:not(:has(> .card > .prVis))::before,
+    :root[data-layout="desktop"] body.v3 #analysisRoot:not(:has(.anResult, #anBRes))::before,
+    :root[data-layout="desktop"] body.v3 #viewVisualise .rmWrap:not(.rmRun)::before,
+    :root[data-layout="desktop"] body.v3 #simStage {
+      content:""; display:block; grid-column:1; grid-row:1 / span 30; position:sticky; top:12px; min-height:420px; height:min(70vh, 640px);
+      border-radius:14px; overflow:hidden; box-shadow:inset 0 0 0 1px var(--stageLine, rgba(255,255,255,.1)); background:
+        linear-gradient(to top, rgba(11,23,22,0) 0, var(--stage, #0b1716) 46%),
+        repeating-linear-gradient(90deg, var(--stageLine, rgba(255,255,255,.1)) 0 1px, transparent 1px 44px),
+        repeating-linear-gradient(0deg, var(--stageLine, rgba(255,255,255,.1)) 0 1px, transparent 1px 22px), var(--stage, #0b1716); }
+    :root[data-layout="desktop"] body.v3 #simStage { position:sticky; background:var(--stage, #0b1716); }
+    :root[data-layout="desktop"] body.v3 .wrap:has(#viewProcess:not(.hidden)), :root[data-layout="desktop"] body.v3 .wrap:has(#viewAnalysis:not(.hidden)) { max-width:min(1680px, 96vw) !important; }
+    /* Process: in the left card the plots take the full width, the channel ticks sit above them in columns */
+    :root[data-layout="desktop"] body.v3 #processRoot > .card > .prVis { grid-template-columns:minmax(0,1fr); }
+    :root[data-layout="desktop"] body.v3 #processRoot > .card > .prVis .prChanList { max-height:132px; columns:3 150px; }
+    /* Visualise with something open: its view on the left, its side panel on the right */
+    :root[data-layout="desktop"] body.v3 #viewVisualise .rmWrap.rmRun { flex-direction:row-reverse; }
+  }
+  .toolStageMsg { position:absolute; left:12px; right:12px; bottom:10px; z-index:1; margin:0; font-size:12px; color:#8fa5a1; text-align:center; pointer-events:none; }
   /* The stage first, then the menu, then the settings -- on a phone by order; in the two columns of a
      computer the same order puts the menu at the top of the right-hand column. */
-  body.labMode #viewRecord:not(.hidden) { display:flex; flex-direction:column; }
-  body.labMode #viewRecord > * { min-width:0; }
-  body.labMode #viewRecord > .recBar { order:-4; }
-  body.labMode #viewRecord > #stage, body.labMode #viewRecord > .lmPreview { order:-3; }
-  body.labMode #viewRecord > .v3Menu { order:-2; }
-  body.labMode #viewRecord > #cancelAnalysis, body.labMode #viewRecord > #restPill { align-self:flex-start; }
-  :root:not([data-layout="desktop"]) body.labMode #viewRecord > #stage, :root:not([data-layout="desktop"]) body.labMode #viewRecord > .lmPreview { margin-bottom:12px; }
+  body.v3 #viewRecord:not(.hidden) { display:flex; flex-direction:column; }
+  body.v3 #viewRecord > * { min-width:0; }
+  body.v3 #viewRecord > .recBar { order:-4; }
+  body.v3 #viewRecord > #stage, body.v3 #viewRecord > .lmPreview { order:-3; }
+  body.v3 #viewRecord > .v3Menu { order:-2; }
+  body.v3 #viewRecord > #cancelAnalysis, body.v3 #viewRecord > #restPill { align-self:flex-start; }
+  :root:not([data-layout="desktop"]) body.v3 #viewRecord > #stage, :root:not([data-layout="desktop"]) body.v3 #viewRecord > .lmPreview { margin-bottom:12px; }
   /* A video being tracked takes the stage's place on a phone too. */
   :root:not([data-layout="desktop"]) #viewRecord:has(> .lmPreview:not(.hidden)) > #stage:not(.on) { display:none; }
   :root:not([data-layout="desktop"]) #viewRecord > .lmPreview:not(.hidden) canvas { max-width:none; }
@@ -1820,7 +1876,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   #envSwitch { position:absolute; left:10px; top:10px; z-index:7; display:inline-flex; gap:2px; padding:3px; border-radius:999px;
                background:rgba(11,23,22,.72); border:1px solid rgba(255,255,255,.16); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
                visibility:visible !important; }
-  body:not(.labMode) #envSwitch { display:none; }
+  body:not(.v3) #envSwitch { display:none; }
   #envSwitch button { width:auto; margin:0; min-height:0; padding:6px 14px; border-radius:999px; background:transparent; color:#b9c8c5;
                       font-size:13px; font-weight:600; line-height:1.2; }
   #envSwitch button:where(:hover:not(.on)) { background:rgba(255,255,255,.1); color:#fff; }
@@ -1850,7 +1906,15 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       <img src="assets/icons/logo.png" alt="" width="34" height="34">
       <h1>BioScout Web</h1>
     </a>
-    <a href="#viewAbout" id="aboutLinkBtn" class="note aboutLink" style="margin-left:auto" data-i18n="aboutLink">About</a><a href="#" id="termsLinkBtn" class="note" style="margin-left:14px" data-i18n="termsLink">Terms</a>
+    <div class="brandLinks"><span class="blRow"><a href="#viewAbout" id="aboutLinkBtn" class="note aboutLink" data-i18n="aboutLink">About</a><a href="#" id="termsLinkBtn" class="note" data-i18n="termsLink">Terms</a><a href="#" class="note labOnly" data-opendlg="dpDlg" data-i18n="dpLink">Data protection</a><a href="./glossary/" class="note labOnly" target="_blank" rel="noopener" data-i18n="doorGlossary">Glossary</a></span>
+      <div class="devBox"><button type="button" class="ghost" id="devModeBtn" data-i18n="devModeBtn">Developer mode</button>
+        <div class="devPop"><form id="devForm" class="hidden row" style="align-items:end">
+          <div><label for="devPw" data-i18n="devPwLabel">Password</label>
+            <input id="devPw" type="password" autocomplete="off"></div>
+          <button type="submit" id="devEnterBtn" data-i18n="devEnter">Enter</button>
+          <button type="button" id="devConsoleBtn" class="ghost" data-i18n="devConsole">Console</button>
+        </form>
+        <p class="note hidden" id="devWrong" style="margin:6px 0 0" data-i18n="devPwWrong">Wrong password.</p></div></div></div>
   </div>
   <div class="appearance">
     <button type="button" class="ghost layoutToggle" id="layoutToggle"></button>
@@ -2274,6 +2338,16 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
        Analysis (statistics, reliability, SPM: src/analysis.js), BioFeedback. -->
   <!-- About (Bas, 2026-12-06): the example-movement hero, then what BioScout gives, aimed at Live
        feedback, how its outputs reach OpenSim, and how it is tested against OpenSim. -->
+  <!-- Developer page: opened by the Developer mode password. Version 3 is only reachable from here (Bas, V3 build 6). -->
+  <section id="viewDevHub" class="hidden">
+    <h2 data-i18n="devModeBtn">Developer mode</h2>
+    <div class="labDoors">
+      <button type="button" class="labDoor" id="devHubV3"><div><b id="devHubV3Name">Version 3</b><span data-i18n="devHubV3Sub">The new layout: the 3D environment first, the tools beside it.</span></div></button>
+      <button type="button" class="labDoor" id="devHubProfile"><div><b data-i18n="devHubProfile">Profile interface</b><span data-i18n="devHubProfileSub">Athletes, the calendar and each person's profile page.</span></div></button>
+      <button type="button" class="labDoor" id="devHubConsole"><div><b data-i18n="devConsole">Console</b><span data-i18n="devHubConsoleSub">BioScout commands in the browser.</span></div></button>
+    </div>
+  </section>
+
   <section id="viewAbout" class="hidden">
     <div class="recBar"><span class="recNav" style="margin-left:auto"><button type="button" class="ghost labBackBtn" data-i18n="labBack">‹ Back</button><button type="button" class="ghost labHomeBtn" data-i18n="labHome">Home</button></span></div>
     <!-- Home, design refresh: example movements (simulated, see the script before the module) and the way in to Record. -->
@@ -2340,20 +2414,6 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       <button type="button" class="labDoor" id="doorVisualise"><i class="doorIco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></i><div><b data-i18n="doorVisualise">Visualise</b><span data-i18n="doorVisualiseShort">Open a BioScout session or OpenSim results and watch angles, moments and muscles together.</span></div></button>
       <button type="button" class="labDoor" id="doorAnalysis"><i class="doorIco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><rect x="5" y="12" width="3" height="6" rx=".8"/><rect x="10.5" y="8" width="3" height="10" rx=".8"/><rect x="16" y="5" width="3" height="13" rx=".8"/><path d="M4.5 9.5l6-4 5 2 4-4"/></svg></i><div><b data-i18n="doorAnalysis">Analysis</b><span data-i18n="doorAnalysisShort">Reliability, t-tests, ANOVA, regression and SPM on your results.</span></div></button>
       <button type="button" class="labDoor" id="doorPhysics"><i class="doorIco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M4 19c2.5-9 7-13 9.5-13S18 11 20 19" stroke-dasharray="2.2 2"/><circle cx="13.5" cy="6" r="2.2" fill="currentColor"/><path d="M6 4l1.5 2.5M4 7.5l2.6.4"/></svg></i><div><b data-i18n="doorPhysics">Physics playground</b><span data-i18n="doorPhysicsShort">Interactive mechanics and signal-filtering demos.</span></div></button>
-    </div>
-    <div class="homeFoot">
-      <button type="button" class="bfbLink" data-opendlg="dpDlg" data-i18n="dpLink">Data protection</button>
-      <p class="glossLink"><a href="./glossary/" target="_blank" rel="noopener" data-i18n="doorGlossary">Glossary</a></p>
-    <div class="devBox">
-      <button type="button" class="ghost" id="devModeBtn" data-i18n="devModeBtn">Developer mode</button>
-      <form id="devForm" class="hidden row" style="margin-top:8px;align-items:end">
-        <div><label for="devPw" data-i18n="devPwLabel">Password</label>
-          <input id="devPw" type="password" autocomplete="off"></div>
-        <button type="submit" id="devEnterBtn" data-i18n="devEnter">Enter</button>
-        <button type="button" id="devConsoleBtn" class="ghost" data-i18n="devConsole">Console</button>
-      </form>
-      <p class="note hidden" id="devWrong" style="margin:6px 0 0" data-i18n="devPwWrong">Wrong password.</p>
-    </div>
     </div>
   </section>
 
@@ -2660,6 +2720,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   </section>
 
   <section id="viewSimulate" class="hidden">
+    <!-- V3: the 3D environment, here the generic model (shown on a computer; see simStage in the module). -->
+    <div id="simStage" class="toolStage"><p class="toolStageMsg" id="simStageMsg"></p></div>
     <div class="card" id="osimCard">
       <div class="labHead"><b style="font-size:16px" data-i18n="doorSimulate">Simulate</b>
         <span style="display:flex;gap:6px"><button type="button" class="ghost" id="osimStep" data-i18n="sim_stepTab">Step-by-step</button>
@@ -2719,7 +2781,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       </div>
     </div>
     <!-- V3: the tools, beside the stage (they were the doors of the lab home). -->
-    <nav class="v3Menu" id="v3Menu"><button type="button" data-door="doorProcess"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16h18"/><path d="M6.5 15.5l3.5-5 3 2.5 3.5-6.5 3 3.5"/><path d="M6.5 19v-1.5M10 19v-2.5M13 19v-1.5M16.5 19v-3"/></svg><span data-i18n="doorProcess">Process</span></button><button type="button" data-door="doorSimulate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4" r="2"/><path d="M12 6.5v6M7.5 9.5L12 8l4.5 1.5M12 12.5l-3 8M12 12.5l3 8"/><path d="M15.5 15.5l2.8 1.6M18.3 17.1l-.4-1.9M18.3 17.1l-1.9.3" /></svg><span data-i18n="doorSimulate">Simulate</span></button><button type="button" data-door="doorVisualise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span data-i18n="doorVisualise">Visualise</span></button><button type="button" data-door="doorAnalysis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><rect x="5" y="12" width="3" height="6" rx=".8"/><rect x="10.5" y="8" width="3" height="10" rx=".8"/><rect x="16" y="5" width="3" height="13" rx=".8"/><path d="M4.5 9.5l6-4 5 2 4-4"/></svg><span data-i18n="doorAnalysis">Analysis</span></button><button type="button" data-door="doorPhysics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M4 19c2.5-9 7-13 9.5-13S18 11 20 19" stroke-dasharray="2.2 2"/><circle cx="13.5" cy="6" r="2.2" fill="currentColor"/><path d="M6 4l1.5 2.5M4 7.5l2.6.4"/></svg><span data-i18n="doorPhysics">Physics playground</span></button><button type="button" data-door="aboutLinkBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".7" fill="currentColor"/></svg><span data-i18n="aboutLink">About</span></button></nav>
+    <nav class="v3Menu" id="v3Menu"><button type="button" data-door="doorProcess"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16h18"/><path d="M6.5 15.5l3.5-5 3 2.5 3.5-6.5 3 3.5"/><path d="M6.5 19v-1.5M10 19v-2.5M13 19v-1.5M16.5 19v-3"/></svg><span data-i18n="doorProcess">Process</span></button><button type="button" data-door="doorSimulate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4" r="2"/><path d="M12 6.5v6M7.5 9.5L12 8l4.5 1.5M12 12.5l-3 8M12 12.5l3 8"/><path d="M15.5 15.5l2.8 1.6M18.3 17.1l-.4-1.9M18.3 17.1l-1.9.3" /></svg><span data-i18n="doorSimulate">Simulate</span></button><button type="button" data-door="doorVisualise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span data-i18n="doorVisualise">Visualise</span></button><button type="button" data-door="doorAnalysis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><rect x="5" y="12" width="3" height="6" rx=".8"/><rect x="10.5" y="8" width="3" height="10" rx=".8"/><rect x="16" y="5" width="3" height="13" rx=".8"/><path d="M4.5 9.5l6-4 5 2 4-4"/></svg><span data-i18n="doorAnalysis">Analysis</span></button><button type="button" data-door="doorPhysics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M4 19c2.5-9 7-13 9.5-13S18 11 20 19" stroke-dasharray="2.2 2"/><circle cx="13.5" cy="6" r="2.2" fill="currentColor"/><path d="M6 4l1.5 2.5M4 7.5l2.6.4"/></svg><span data-i18n="doorPhysics">Physics playground</span></button></nav>
     <div class="card hidden" id="assessBanner"></div>
     <!-- Lab demo: the same "1. Movement and metrics" card as Live feedback (body map + movement menu). -->
     <div class="secCard trainOnly hidden" id="recMoveCard"><details class="bfbMoveFold" id="recMoveFold" open><summary><h4 data-i18n="bfb_step2" style="display:inline">2. Movement and metrics</h4> <span class="secInfo" tabindex="0" role="button" aria-label="Info">i<span class="secInfoTip" role="tooltip" data-i18n="bfb_bodyHint">Tap a muscle group to see the movements that train it, sports included. The muscles the chosen movement works are tinted.</span></span></summary>
@@ -3105,8 +3167,9 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // deployed yet" apart from "this tab predates the deploy", which is a question
 // that comes up on every single release.
 window.RELEASE = "V3";
-window.BUILD = 3;
-window.BUILD_AT = "2026-12-06 21:32";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
+window.BUILD = 6;
+window.BUILD_AT = "2026-12-07 08:02";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -3963,6 +4026,11 @@ const DEMO = new URLSearchParams(location.search).get("demo");
  * This is a front door, not a lock: the page source is public, password
  * included. What actually protects accounts is the server refusing sign-ups. */
 const DEV_KEY = "bioscout.dev.v1";
+/* Version 3 is shown only when it was chosen on the developer page (this tab only, like developer mode itself);
+ * everybody else gets the lab home with its doors. HUB_KEY says the password was given in this tab. */
+const V3_KEY = "bioscout.v3.v1", HUB_KEY = "bioscout.devhub.v1";
+const V3UI = (() => { try { return sessionStorage.getItem(V3_KEY) === "1"; } catch { return false; } })();
+const hubOpen = () => { try { return sessionStorage.getItem(HUB_KEY) === "1"; } catch { return false; } };
 const DEV_PASSWORD = "gohan";          // change the developer-mode password here
 // The screen the page was opened on, read before the recorder's start-up
 // rewrites the hash: a reload of Process must come back to Process.
@@ -6990,10 +7058,10 @@ $("mealShotFile").onchange = (e) => {
  * gets stored. The login screen writes to it rather than replacing it, so
  * there is still exactly one source of truth for the athlete.
  */
-const VIEWS = ["viewLogin", "viewAbout", "viewDash", "viewReaction", "viewFriends", "viewCycle", "viewRecord", "viewAssess", "viewSession", "viewFeed", "viewChat", "viewSummary", "viewSessionEnd",
+const VIEWS = ["viewLogin", "viewDevHub", "viewAbout", "viewDash", "viewReaction", "viewFriends", "viewCycle", "viewRecord", "viewAssess", "viewSession", "viewFeed", "viewChat", "viewSummary", "viewSessionEnd",
                "viewHome", "viewProcess", "viewSimulate", "viewVisualise", "viewAnalysis", "viewBiofeedback", "viewPhysics"];
 /* The lab demo's screens: a home with three doors, and what they open. */
-const LAB_VIEWS = ["viewHome", "viewAbout", "viewRecord", "viewProcess", "viewSimulate", "viewVisualise", "viewAnalysis", "viewBiofeedback", "viewPhysics"];
+const LAB_VIEWS = ["viewHome", "viewDevHub", "viewAbout", "viewRecord", "viewProcess", "viewSimulate", "viewVisualise", "viewAnalysis", "viewBiofeedback", "viewPhysics"];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -7043,7 +7111,8 @@ function placeLabCard(id) {
   }
 }
 function showView(id, push = true) {
-  if (LAB && (id === "viewHome" || !LAB_VIEWS.includes(id))) id = "viewRecord";   // V3: the lab's front page is the stage (Record); the home with its doors is not shown
+  if (LAB && (!LAB_VIEWS.includes(id) || (id === "viewDevHub" && !hubOpen()))) id = "viewHome";   // the lab demo: home + its doors
+  if (LAB && V3UI && id === "viewHome") id = "viewRecord";   // version 3: the front page is the stage (Record); no separate home
   if (currentView && currentView !== id) prevView = currentView;
   currentView = id;
   document.documentElement.classList.remove("booting");
@@ -9691,6 +9760,7 @@ function openSimulate() {
  * clean, so one student's numbers are never the next one's. */
 function enterLab() {
   document.body.classList.add("labMode");
+  if (V3UI) document.body.classList.add("v3");
   $("labCard").classList.remove("hidden");
   if (!getProfile(LAB_NAME)) saveProfile({ name: LAB_NAME });
   refreshProfiles(LAB_NAME);
@@ -9739,7 +9809,11 @@ function enterLab() {
   $("devModeBtn").onclick = () => { $("devForm").classList.toggle("hidden"); $("devPw").focus(); };
   $("devForm").onsubmit = (e) => {
     e.preventDefault();
-    if ($("devPw").value === DEV_PASSWORD) location.replace(location.pathname + "#viewLogin");
+    if ($("devPw").value === DEV_PASSWORD) {          // the developer page, with its entries
+      try { sessionStorage.setItem(HUB_KEY, "1"); } catch { /* private mode */ }
+      $("devForm").classList.add("hidden"); $("devWrong").classList.add("hidden"); $("devPw").value = "";
+      showView("viewDevHub");
+    }
     else { $("devWrong").classList.remove("hidden"); $("devPw").select(); }
   };
   // Console: same password, opens console.html (bioscout commands in Pyodide, data from Google Drive)
@@ -9749,8 +9823,11 @@ function enterLab() {
   };
   // Where to land: the engine's link -> Simulate; a reload keeps the screen it was on.
   const want = linked ? "viewSimulate" : ENTRY_VIEW;
-  const land = LAB_VIEWS.includes(want) && want !== "viewHome" ? want : "viewRecord";   // V3: no separate home
-  if ($("v3Menu")) $("v3Menu").appendChild(document.querySelector(".homeFoot"));   // Data protection, Glossary, Developer mode: under the menu
+  const land = LAB_VIEWS.includes(want) ? want : "viewHome";   // showView turns home into the stage in version 3
+  $("devHubV3Name").textContent = tr("devHubV3", { v: window.VERSION });
+  $("devHubV3").onclick = () => { try { sessionStorage.setItem(V3_KEY, "1"); } catch { /* private mode */ } location.hash = "viewRecord"; location.reload(); };
+  $("devHubProfile").onclick = () => { try { sessionStorage.removeItem(V3_KEY); } catch { /* private mode */ } location.replace(location.pathname + "#viewLogin"); };
+  $("devHubConsole").onclick = () => { sessionStorage.setItem(DEV_KEY, "1"); location.href = "console.html"; };
   history.replaceState({ view: land }, "", "#" + land);
   showView(land, false);
   if (land === "viewProcess") openProcess();
@@ -9770,8 +9847,8 @@ function enterLab() {
  * not follow the camera yet; that, and showing a take's own motion, are the next steps. */
 const GEOMETRY_DIR = "./data/opensim/models/Geometry/";
 const env3d = { on: false, viewer: null, loading: null };
-function envMsg(key) { const m = $("env3dMsg"); if (!m) return; m.dataset.i18n = key; m.textContent = tr(key); }
-async function env3dLoad() {
+function envMsg(key, id = "env3dMsg") { const m = $(id); if (!m) return; m.dataset.i18n = key; m.textContent = tr(key); }
+async function env3dLoad(host = $("env3d"), shown = () => env3d.on) {
   const lib = await import("./src/osim3d.js");
   const r = await fetch(new URL("./data/opensim/models/GPK_v4_016.osim", location.href));
   if (!r.ok) throw new Error("model " + r.status);
@@ -9786,12 +9863,22 @@ async function env3dLoad() {
   }));
   const v = new lib.Viewer3d();
   v.r.setClearColor(0x0b1716);
-  $("env3d").prepend(v.el);
+  host.prepend(v.el);
   v.setModel(model, geoms); v.resize(); v.setPose({}, false, [], null);
   v.orb.r = 3.5; v.orb.tg.y = 0.9; v.orb.th = Math.PI / 2 - 0.55; v.draw();   // the whole body in view, a little from the front
-  if (window.ResizeObserver) new ResizeObserver(() => { if (env3d.on) v.resize(); }).observe($("env3d"));
+  if (window.ResizeObserver) new ResizeObserver(() => { if (shown()) v.resize(); }).observe(host);
   return v;
 }
+/* Simulate's stage: the same 3D view of the generic model, loaded the first time the stage is on screen (it is
+ * not shown on a phone, so nothing is fetched there). It shows the bundled GPK model, not yet the one picked
+ * in Simulate, and not yet a result's motion. */
+const simStage = { viewer: null, loading: null };
+if ($("simStage") && window.ResizeObserver) new ResizeObserver(() => {
+  const el = $("simStage"); if (!el.clientWidth || simStage.viewer || simStage.loading) return;
+  envMsg("env_loading", "simStageMsg");
+  simStage.loading = env3dLoad(el, () => el.clientWidth > 0).then((v) => { simStage.viewer = v; envMsg("env_hint", "simStageMsg"); })
+    .catch((err) => { console.warn("3D environment (Simulate):", err); simStage.loading = null; envMsg("env_failed", "simStageMsg"); });
+}).observe($("simStage"));
 function setEnv(mode) {
   const stage = $("stage"), sw = $("envSwitch"); if (!stage || !sw) return;
   env3d.on = mode === "3d";
