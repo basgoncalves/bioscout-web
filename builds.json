@@ -610,5 +610,29 @@
   "build": 281,
   "commit": "1e96af6",
   "at": "2026-12-06 20:56"
+ },
+ {
+  "release": "V3",
+  "build": 1,
+  "commit": "5fe983e",
+  "at": "2026-12-06 21:13"
+ },
+ {
+  "release": "V3",
+  "build": 2,
+  "commit": "6349a30",
+  "at": "2026-12-06 21:29"
+ },
+ {
+  "release": "V3",
+  "build": 3,
+  "commit": "01b6f4a",
+  "at": "2026-12-07 07:44"
+ },
+ {
+  "release": "V3",
+  "build": 6,
+  "commit": "dbec21b",
+  "at": "2026-12-07 08:04"
  }
 ]

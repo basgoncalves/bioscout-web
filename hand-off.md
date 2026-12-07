@@ -4,7 +4,7 @@ Hand-off notes from the chat with Claude on 6 Dec 2026 (builds 232 → 250).
 Nothing from builds 232–250 had been committed when this file was written. Bas commits and pushes himself.
 
 ## Working rules (from Bas)
-- **Version 3 lives on the `v3.0.0` branch and must NOT be merged into `main`** until Bas removes that rule from the Project instructions himself (asked 2026-12-06). Never give merge commands for it before then.
+- **Version 3 may be on `main`, but it must be deployed ONLY in Developer mode** (Bas, 2026-12-07 08:09; this replaces the 2026-12-06 no-merge rule, which he lifted). Nothing of version 3 may show to a visitor who has not gone through the developer page: keep every V3 style on `body.v3` and every V3 behaviour behind `V3UI`.
 - Never commit or push. Give Bas bash commands in chat (paths as `C:/...`), and leave out any Co-Authored-By line.
 - Commit messages start with the version and build, e.g. `git commit --no-verify -m "V2 build 250: ..."`.
 - Every user-visible string needs a key in `src/i18n.js` in en, pt and de.
@@ -177,3 +177,8 @@ Bas's answers: one stage with a Camera / 3D switch; the menu options to the righ
 - `bioscout.devhub.v1` (sessionStorage) says the password was given in this tab; `#viewDevHub` typed into the address bar without it lands on home. As before this is a front door, not a lock.
 - When the version changes: `window.VERSION`, `package.json`, README.
 - Checked in headless Chrome: public lab (doors, no V3 parts), the hub after the password, Version 3 -> stage with menu, Profile interface -> "Who is training?".
+
+### V2 build 282 (2026-12-07 08:12) -- ready for main, version 3 behind Developer mode
+- Bas lifted the no-merge rule and set the new one above. So that the public app does not claim to be version 3: `window.RELEASE` is "V2" again and the build count continues from main (282); `window.VERSION` ("3.0.0") names the preview, and in version 3 the header stamp is prefixed "V3.0.0 preview". The V3 builds 1-6 of this branch stay in builds.json under release V3.
+- Checked before merging: the Update link compares the served build with `!==`, so a build number going down or up is noticed either way; `main` has no commits that `v3.0.0` lacks (fast-forward).
+- What a visitor notices compared with build 281: the header links (Data protection, Glossary, Developer mode beside About and Terms), and the developer page after the password. Still only checked in headless Chrome.
