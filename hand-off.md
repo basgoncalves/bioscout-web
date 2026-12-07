@@ -188,3 +188,7 @@ Bas's answers: one stage with a Camera / 3D switch; the menu options to the righ
 
 ### V2 build 284 (2026-12-07 08:26) -- a way back to the developer page
 - Bas: the Console's back link landed in the Profile interface, which had no way back; version 3 needed one too. Once the password was given in this tab (`body.hubOpen`): a "‹ Developer page" button shows at the top of "Who is training?" and at the end of the version-3 menu (`.hubBtn`, `goDevHub()`), the header's Developer mode link goes straight to the developer page (also in the Profile interface, where it was hidden), and the Console's back link opens the developer page. Not walked through in a browser yet.
+
+### V2 build 285 (2026-12-07 08:46) -- version 3: the stage in the tools on a phone and in narrow windows
+- Bas: Simulate and Process had no 3D view. The two-column layout of build 5 only applies to the desktop layout at 1000 px and wider; below that there was no stage at all. Now, in version 3 without room for two columns, the stage is stacked on top, full width (4:3, at most 62vh): Simulate shows the 3D model there (so the model and bones, about 6 MB, are fetched on a phone too when Simulate is opened), and Process / Analysis / Visualise show the empty stage until a plot or result takes that place. Process has no 3D model of its own: its left side is the plots, and the marker 3D view when a file has markers.
+- Checked in headless Chrome at 1440, 1050 and 900 px (stage sizes); not on a phone.

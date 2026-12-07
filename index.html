@@ -1828,6 +1828,21 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   #viewDevHub .labDoors { grid-template-columns:minmax(0,1fr); max-width:560px; margin:0 auto; }
   #viewDevHub h2 { max-width:560px; margin:6px auto 12px; font-size:19px; }
   .toolStage { display:none; }
+  /* Where there is no room for two columns (a phone, a narrow window) the stage is stacked on top, full width:
+     Simulate's 3D model, and in the other tools the empty stage until there is a plot or a result, which then
+     takes its place at the top. The two-column rules below take over on a computer. */
+  body.v3 #simStage { display:block; position:relative; width:100%; aspect-ratio:4/3; margin:0 0 12px; border-radius:14px; overflow:hidden;
+                      background:var(--stage, #0b1716); box-shadow:inset 0 0 0 1px var(--stageLine, rgba(255,255,255,.1)); }
+  body.v3 #processRoot, body.v3 #analysisRoot, body.v3 #viewVisualise .rmWrap:not(.rmRun) { display:flex !important; flex-direction:column; }
+  body.v3 #anBasicHost { display:contents; }
+  body.v3 #processRoot > .card:has(> .prVis), body.v3 #analysisRoot > .anResult, body.v3 #anBasicHost > .card:has(#anBRes) { order:-1; }
+  body.v3 #processRoot:not(:has(> .card > .prVis))::before, body.v3 #analysisRoot:not(:has(.anResult, #anBRes))::before,
+  body.v3 #viewVisualise .rmWrap:not(.rmRun)::before {
+    content:""; display:block; order:-1; width:100%; aspect-ratio:4/3; max-height:62vh; margin:0 0 12px; border-radius:14px;
+    box-shadow:inset 0 0 0 1px var(--stageLine, rgba(255,255,255,.1)); background:
+      linear-gradient(to top, rgba(11,23,22,0) 0, var(--stage, #0b1716) 46%),
+      repeating-linear-gradient(90deg, var(--stageLine, rgba(255,255,255,.1)) 0 1px, transparent 1px 44px),
+      repeating-linear-gradient(0deg, var(--stageLine, rgba(255,255,255,.1)) 0 1px, transparent 1px 22px), var(--stage, #0b1716); }
   @media (min-width:1000px) {
     :root[data-layout="desktop"] body.v3 section#viewProcess, :root[data-layout="desktop"] body.v3 section#viewSimulate,
     :root[data-layout="desktop"] body.v3 section#viewVisualise, :root[data-layout="desktop"] body.v3 section#viewAnalysis { max-width:none; }
@@ -1849,7 +1864,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
     :root[data-layout="desktop"] body.v3 #analysisRoot:not(:has(.anResult, #anBRes))::before,
     :root[data-layout="desktop"] body.v3 #viewVisualise .rmWrap:not(.rmRun)::before,
     :root[data-layout="desktop"] body.v3 #simStage {
-      content:""; display:block; grid-column:1; grid-row:1 / span 30; position:sticky; top:12px; min-height:420px; height:min(70vh, 640px);
+      content:""; display:block; grid-column:1; grid-row:1 / span 30; position:sticky; top:12px; min-height:420px; height:min(70vh, 640px); max-height:none; aspect-ratio:auto; margin:0;
       border-radius:14px; overflow:hidden; box-shadow:inset 0 0 0 1px var(--stageLine, rgba(255,255,255,.1)); background:
         linear-gradient(to top, rgba(11,23,22,0) 0, var(--stage, #0b1716) 46%),
         repeating-linear-gradient(90deg, var(--stageLine, rgba(255,255,255,.1)) 0 1px, transparent 1px 44px),
@@ -3176,8 +3191,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 284;
-window.BUILD_AT = "2026-12-07 08:26";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 285;
+window.BUILD_AT = "2026-12-07 08:46";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
