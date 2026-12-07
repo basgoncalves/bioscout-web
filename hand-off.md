@@ -242,3 +242,6 @@ Bas's answers: one stage with a Camera / 3D switch; the menu options to the righ
 - `#simMarkerset` (src/simtools.js `markersetHTML`): "Fitted to the trial" (empty: `bestMarkerset` picks and fits a bundled set, as before), the bundled `markers_FAIS.xml` / `markers_pyCGM.xml`, and the user's own file once one is used. 🔍 picks an .xml, ✏️ opens `editMarkerset`: a table of name / body (suggested from the generic model's bodies) / x y z / fixed, add and remove rows, saved as `<name>_edited.xml` (OpenSim 4 MarkerSet). All go into the existing `scale:markerset` slot; a file chosen this way carries `userPicked`, so the automatic fit no longer replaces it.
 - zipSession: the marker set in use is always written to `<project>/setupFiles/` and named in session.yaml / scale_setup.xml, also when it was never written into the session folder.
 - New i18n keys `sim_markerset`, `sim_ms_*` (en/pt/de). `sim_modelNote` / `sim_generic_own` are no longer shown (kept in i18n.js).
+
+### V2 build 295 (2026-12-07 10:21) -- the whole model in view after switching models
+- Bas: after choosing another model Simulate's view stayed zoomed in and cut the head off. `env3dFrame(v)` now frames every load and every model switch the same way (centred over the root body, r 3.5, a little from the front and above), whatever the earlier zoom.
