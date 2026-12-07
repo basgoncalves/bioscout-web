@@ -31,9 +31,9 @@ const GROUPS = [
 ];
 const groupOf = (m) => GROUPS.find(([, re]) => re.test(m.replace(/_[rl]$/, "")))[0];
 const JOINTS = [
-  { key: "hip", coord: "hip_flexion", jra: (s) => new RegExp(`^hip_${s}_on_femur_${s}_in_femur_${s}_f[xyz]$`), mk: ["ASI", "PSI", "SACR", "THI"] },
-  { key: "knee", coord: "knee_angle", jra: (s) => new RegExp(`^(tibial_plat_weld|walker_knee|knee)_${s}_on_.*_f[xyz]$|^Lerner_knee_${s}_on_.*_f[xyz]$`), mk: ["THI", "FC", "KNE", "TIB"] },
-  { key: "ankle", coord: "ankle_angle", jra: (s) => new RegExp(`^ankle_${s}_on_talus_${s}_in_talus_${s}_f[xyz]$`), mk: ["TIB", "MAL", "HEE", "MT", "TOE"] },
+  { key: "hip", coord: "hip_flexion", jra: (s) => new RegExp(`^hip_${s}_on_femur_${s}_in_femur_${s}_f[xyz]$`), mk: ["ASI", "PSI", "SACR", "PELV", "GTR", "THI"] },
+  { key: "knee", coord: "knee_angle", jra: (s) => new RegExp(`^(tibial_plat_weld|walker_knee|knee)_${s}_on_.*_f[xyz]$|^Lerner_knee_${s}_on_.*_f[xyz]$`), mk: ["THI", "FC", "KNE", "MCO", "LCO", "TIB", "TUTI", "SHANK"] },
+  { key: "ankle", coord: "ankle_angle", jra: (s) => new RegExp(`^ankle_${s}_on_talus_${s}_in_talus_${s}_f[xyz]$`), mk: ["TIB", "SHANK", "CAFI", "MAL", "MMA", "LMA", "HEE", "MT", "MET", "TOE"] },
 ];
 const interp = (tx, ty, t) => { const out = new Array(t.length); let k = 0;
   for (let i = 0; i < t.length; i++) { while (k < tx.length - 2 && tx[k + 1] < t[i]) k++; const a = tx[k], b = tx[k + 1] ?? a, f = b > a ? Math.min(1, Math.max(0, (t[i] - a) / (b - a))) : 0; out[i] = ty[k] + f * ((ty[k + 1] ?? ty[k]) - ty[k]); }
