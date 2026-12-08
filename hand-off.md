@@ -26,3 +26,8 @@
 - `simulate <tool>` without model= is expanded from the selection (`expand()` in procterm.js): scaled model from the iteration's model_scaled (placeholders, project_dir/models_dir; `_mvicx<k>` for SO when mvic_scaling), ik = external_biomechanics/joint_angles.mot, id = .../inverse_dynamics.sto, grf/trc/emg from 2_experimental/<trial>, actuators from so_actuators, SO forces for ma/jra, t0/t1 from time_range; out under /work/<session>/3_iterations/<it>/<trial>/<tool>. The full command is printed first; cwd is /work/<session> (writable).
 - session.yaml editing: "Open project folder" now uses showDirectoryPicker (readwrite) where the browser has it (Chrome/Edge desktop) and saves in place (then remounts for the terminal); "Open read-only" / other browsers: Save downloads the file.
 - Not tested here with Pyodide; the tree, selection, view iframe and editor were checked in headless Chrome.
+
+### V2 build 305 (2026-12-08 09:18) -- Terminal: faster project load, project page
+- Opening a folder read every file one after the other; now all folders and files are read at once, and __pycache__/.vscode/.git/node_modules are skipped. Project/trial/result checks use a folder index instead of scanning all files (was slow with 15k files). Python starts loading as soon as the folder is picked.
+- Project view: any summary_project*.html anywhere in the project is shown (shallowest first); without one, the sessions of the project are listed (iterations, trials with results), click to open; the note names `bioscout plot project_summary`.
+- Tested in headless Chrome on a 3,005-file fake project (no Pyodide).

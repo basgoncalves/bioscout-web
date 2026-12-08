@@ -61,6 +61,8 @@ export function mountTerminal(root, stage, { t, esc, download }) {
   const $ = (id) => root.querySelector("#" + id), out = $("ptOut");
   const print = (s, cls) => { const sp = document.createElement("span"); if (cls) sp.className = cls; sp.textContent = s + "\n"; out.appendChild(sp); out.scrollTop = out.scrollHeight; };
   print(t("pt_hello"), "dim");
+  let warm = null;     // Python starts loading when the folder is picked, while the files are still being read
+  const warmUp = () => { if (!warm) warm = call({ line: "py 0" }).catch(() => {}); return warm; };
 
   /* ------------------------------------------------------------------------- the worker */
   function worker() {
@@ -89,13 +91,20 @@ export function mountTerminal(root, stage, { t, esc, download }) {
   const byPath = new Map();
   const has = (p) => byPath.has(p);
   const fileAt = (p) => byPath.get(p);
+  const SKIP = new Set([".git", "node_modules", "__pycache__", ".vscode", ".ipynb_checkpoints"]);
+  /** every folder and file is read at once (not one after the other): ~15k files go from minutes to seconds */
   async function walkHandle(dir, pre, list, handles) {
+    const jobs = [];
     for await (const [n, h] of dir.entries()) {
       const p = pre + n;
-      if (h.kind === "directory") { if (n === ".git" || n === "node_modules") continue; await walkHandle(h, p + "/", list, handles); }
-      else { const f = await h.getFile(); f.relPath = p; list.push(f); handles.set(p, h); }
+      if (h.kind === "directory") { if (!SKIP.has(n)) jobs.push(walkHandle(h, p + "/", list, handles)); }
+      else jobs.push(h.getFile().then((f) => { f.relPath = p; list.push(f); handles.set(p, h); }, () => {}));
     }
+    await Promise.all(jobs);
   }
+  /** folder index: kind / result checks look up a Set instead of scanning every file */
+  const dirs = new Set();
+  const hasDir = (d) => dirs.has(d);
 
   /* ------------------------------------------------------------------------- the tree */
   function treeOf(files) {
@@ -112,7 +121,7 @@ export function mountTerminal(root, stage, { t, esc, download }) {
     if (has(p + "/session.yaml")) return "session";
     const parts = p.split("/"), k = parts.lastIndexOf("3_iterations");
     if (k > 0 && parts.length === k + 3 && has(parts.slice(0, k).join("/") + "/session.yaml")) return "trial";
-    if (has(p + "/project.yaml") || [...byPath.keys()].some((x) => x.startsWith(p + "/simulations/"))) return "project";
+    if (has(p + "/project.yaml") || hasDir(p + "/simulations")) return "project";
     return "";
   }
   function treeHTML(n, path) {
@@ -134,7 +143,7 @@ export function mountTerminal(root, stage, { t, esc, download }) {
     if (k === "trial") { const parts = p.split("/"), i = parts.lastIndexOf("3_iterations"); ses = parts.slice(0, i).join("/"); it = parts[i + 1]; trial = parts[i + 2]; }
     st.sel = { kind: k, path: p, ses, it, trial, cfg: null };
     if (ses) { try { st.sel.cfg = parseSessionYaml(await fileAt(ses + "/session.yaml").text()); } catch { /* shown as missing */ } }
-    if (ses && !it) { const its = Object.keys((st.sel.cfg && st.sel.cfg.its) || {}); st.sel.it = its.find((x) => [...byPath.keys()].some((q) => q.startsWith(`${ses}/3_iterations/${x}/`))) || its[0] || ""; }
+    if (ses && !it) { const its = Object.keys((st.sel.cfg && st.sel.cfg.its) || {}); st.sel.it = its.find((x) => hasDir(`${ses}/3_iterations/${x}`)) || its[0] || ""; }
     paintTree(); paintSel(); await paintStage();
     if (ses) workIn(ses);
   }
@@ -152,7 +161,7 @@ export function mountTerminal(root, stage, { t, esc, download }) {
     if (!s) return null;
     if (s.kind === "trial") return [`${s.path}/summary.html`];
     if (s.kind === "session") return [`${s.path}/summary.html`];
-    if (s.kind === "project") return [`${s.path}/summary_project.html`, `${s.path}/results/summary_project.html`, `${s.path}/simulations/summary_project.html`];
+    if (s.kind === "project") return [...byPath.keys()].filter((x) => x.startsWith(s.path + "/") && /(^|\/)summary_project[^/]*\.html$/i.test(x)).sort((a, b) => a.split("/").length - b.split("/").length || a.localeCompare(b));
     return null;
   }
   async function paintStage() {
@@ -176,7 +185,7 @@ export function mountTerminal(root, stage, { t, esc, download }) {
     }
     if (st.view === "file" && st.pick) { stage.innerHTML = tabs + (await filePreview(st.pick)); return; }
     const cands = pageFor(s) || [], hit = cands.find(has);
-    if (!hit) { stage.innerHTML = `${tabs}<div class="ptStage"><b>${esc(s.path)}</b><p class="note">${t("pt_noPage_" + s.kind)}</p>${s.kind !== "project" ? summaryOf(s) : ""}</div>`; return; }
+    if (!hit) { stage.innerHTML = `${tabs}<div class="ptStage"><b>${esc(s.path)}</b><p class="note">${t("pt_noPage_" + s.kind)}</p>${s.kind !== "project" ? summaryOf(s) : projectOf(s)}</div>`; return; }
     frameUrl = URL.createObjectURL(new Blob([fileAt(hit)], { type: "text/html" }));
     stage.innerHTML = `${tabs}<p class="note ptFrameNote">${esc(hit)} · ${kb(fileAt(hit).size)}</p><iframe class="ptFrame" sandbox="allow-scripts allow-popups allow-downloads" src="${frameUrl}" title="${esc(hit)}"></iframe>`;
   }
@@ -184,8 +193,15 @@ export function mountTerminal(root, stage, { t, esc, download }) {
   function summaryOf(s) {
     if (!s.cfg) return "";
     const its = Object.keys(s.cfg.its), trs = Object.keys(s.cfg.trials);
-    const done = (it, tr) => [...byPath.keys()].some((p) => p.startsWith(`${s.ses}/3_iterations/${it}/${tr}/`));
+    const done = (it, tr) => hasDir(`${s.ses}/3_iterations/${it}/${tr}`);
     return `<table class="anTbl ptGrid"><thead><tr><th></th>${its.map((i) => `<th>${esc(i)}</th>`).join("")}</tr></thead><tbody>${trs.map((tr) => `<tr><td>${esc(tr)}</td>${its.map((i) => `<td>${done(i, tr) ? "●" : "·"}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  }
+  /** a project without a saved page: its sessions (click one to pick it) and how many trials have results */
+  function projectOf(s) {
+    const ses = [...byPath.keys()].filter((x) => x.startsWith(s.path + "/") && x.endsWith("/session.yaml")).map((x) => x.slice(0, -13)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    if (!ses.length) return "";
+    const nTr = (d) => { const its = new Set(), trs = new Set(); for (const x of dirs) { if (!x.startsWith(d + "/3_iterations/")) continue; const r = x.slice(d.length + 14).split("/"); if (r.length === 1) its.add(r[0]); if (r.length === 2) trs.add(r[1]); } return [its.size, trs.size]; };
+    return `<p class="note">${t("pt_projSessions", { n: ses.length })}</p><table class="anTbl ptGrid"><thead><tr><th>${t("pt_k_session")}</th><th>${t("pt_iteration")}</th><th>${t("pt_trial")}</th></tr></thead><tbody>${ses.map((d) => { const [i, n] = nTr(d); return `<tr><td style="text-align:left"><button type="button" class="ptFile" data-ptsel="${esc(d)}">${esc(d.slice(s.path.length + 1))}</button></td><td>${i}</td><td>${n}</td></tr>`; }).join("")}</tbody></table>`;
   }
   async function filePreview(path) {
     const f = fileAt(path); if (!f) return "";
@@ -256,7 +272,8 @@ export function mountTerminal(root, stage, { t, esc, download }) {
 
   /* ------------------------------------------------------------------------- commands */
   async function openList(list, handles) {
-    st.files = list; st.handles = handles || null; byPath.clear(); for (const f of list) byPath.set(f.relPath, f);
+    st.files = list; st.handles = handles || null; byPath.clear(); dirs.clear();
+    for (const f of list) { byPath.set(f.relPath, f); const q = f.relPath.split("/"); for (let i = 1; i < q.length; i++) dirs.add(q.slice(0, i).join("/")); }
     if (!list.length) return;
     st.name = list[0].relPath.split("/")[0] || "project";
     tree = treeOf(list); st.open = new Set([st.name]); st.sel = null; st.pick = ""; paintTree(); paintSel(); paintStage();
@@ -284,7 +301,7 @@ export function mountTerminal(root, stage, { t, esc, download }) {
   }
 
   root.addEventListener("change", async (e) => {
-    if (e.target.id === "ptDir") { const l = [...e.target.files]; for (const f of l) f.relPath = f.webkitRelativePath || f.name; openList(l, null); }
+    if (e.target.id === "ptDir") { warmUp(); const l = [...e.target.files]; for (const f of l) f.relPath = f.webkitRelativePath || f.name; openList(l, null); }
     if (e.target.id === "ptIt" && st.sel) { st.sel.it = e.target.value; }
     if (e.target.id === "ptTr" && st.sel) { st.sel.trial = e.target.value; }
   });
@@ -301,7 +318,7 @@ export function mountTerminal(root, stage, { t, esc, download }) {
     if (e.target.id === "ptDirRW") {
       try {
         const dir = await window.showDirectoryPicker({ mode: "readwrite" }), list = [], handles = new Map();
-        $("ptPath").textContent = t("pt_reading");
+        $("ptPath").textContent = t("pt_reading"); warmUp();
         await walkHandle(dir, dir.name + "/", list, handles); openList(list, handles);
       } catch (err) { if (err && err.name !== "AbortError") print(err.message, "err"); }
       return;
@@ -323,6 +340,8 @@ export function mountTerminal(root, stage, { t, esc, download }) {
   if (stage) {
     stage.addEventListener("click", (e) => {
       const v = e.target.closest("[data-ptview]"); if (v) { st.view = v.dataset.ptview; paintStage(); return; }
+      const g = e.target.closest("[data-ptsel]");
+      if (g) { const q = g.dataset.ptsel.split("/"); for (let i = 1; i < q.length; i++) st.open.add(q.slice(0, i).join("/")); st.view = "view"; select(g.dataset.ptsel); return; }
       if (e.target.id === "ptYamlSave") saveYaml();
       if (e.target.id === "ptYamlUndo") { st.yamlDirty = false; st.yamlFor = ""; paintStage(); }
     });
