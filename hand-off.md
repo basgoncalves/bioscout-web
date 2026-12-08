@@ -16,3 +16,6 @@
 - Bas: a little virtual environment where the user can install things, deleted as soon as the app closes. The terminal's Pyodide worker already lives in memory only (/work is MEMFS), so it is that environment: `console_worker.js` now runs `pip install|uninstall|list|freeze` (micropip: pure-Python wheels from PyPI and Pyodide's own packages) and `python <file.py> [args]` / `python -c` itself, with Python's stdout/stderr sent to the terminal. Installs last for the tab; closing the app or **New environment** (`#ptReset`: terminate the worker, remount the project) throws everything away. Packages with compiled code that Pyodide does not ship cannot be installed (micropip says so).
 - The developer Console (console.html) gets the same commands; there /drive stays persistent as before.
 - Not tested here (Pyodide cannot load in my test browser).
+
+### V2 build 303 (2026-12-07 23:12) -- Process > Terminal in place of the data-file panel
+- Bas (version 3): with Terminal picked, the Data files panel (Process card, Commands) and its empty stage stayed on screen and the terminal sat below them. Version 3 gives `#processRoot` `display:flex/grid !important`, which beat `.hidden`; now `#processRoot.hidden`, `#imagesRoot.hidden` and `#termWrap.hidden` are `display:none !important`.
