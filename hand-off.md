@@ -38,3 +38,7 @@
 - Bioscout session = `osim.batch` with `osim.scope='session'`: the picker opens a folder with session.yaml as the session itself (openSingleSession), else a project; no batch list, one Run. Bioscout project = the old batch mode (all sessions, batch selection).
 - Process > Terminal button hidden (code kept).
 - Not run here with Pyodide or a real session.
+
+### V2 build 307 (2026-12-08 12:50) -- Simulate terminal: Python prompt ready at start
+- The compact (Simulate) terminal starts Pyodide as soon as it mounts and prints pt_pyReady.
+- py/bioscout_console.py: any line whose first word is not a bioscout command (help, simulate, ls, cd, pwd, cat, head, py) runs as Python in one persistent namespace (_NS): expressions print their repr (1+1 -> 2), statements run (x = 3, import numpy). `py` uses the same namespace.

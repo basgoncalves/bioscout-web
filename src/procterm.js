@@ -62,7 +62,7 @@ export function mountTerminal(root, stage, { t, esc, download, compact = false }
   const print = (s, cls) => { const sp = document.createElement("span"); if (cls) sp.className = cls; sp.textContent = s + "\n"; out.appendChild(sp); out.scrollTop = out.scrollHeight; };
   print(t("pt_hello"), "dim");
   let warm = null;     // Python starts loading when the folder is picked, while the files are still being read
-  const warmUp = () => { if (!warm) warm = call({ line: "py 0" }).catch(() => {}); return warm; };
+  const warmUp = () => { if (!warm) warm = call({ line: "py None" }).then(() => print(t("pt_pyReady"), "dim")).catch(() => {}); return warm; };
 
   /* ------------------------------------------------------------------------- the worker */
   function worker() {
@@ -352,6 +352,7 @@ export function mountTerminal(root, stage, { t, esc, download, compact = false }
     if (e.key === "ArrowUp" && st.hpos > 0) { $("ptIn").value = st.hist[--st.hpos]; e.preventDefault(); }
     if (e.key === "ArrowDown") { st.hpos = Math.min(st.hist.length, st.hpos + 1); $("ptIn").value = st.hist[st.hpos] || ""; e.preventDefault(); }
   };
+  if (compact) warmUp();      // Simulate: a Python prompt is ready at once (Pyodide ~30 MB the first time, then cached)
   /** Simulate's own session (or project) folder: read it once, then follow its session / iteration / trial */
   let shownDir = null;
   async function useSession(dir, sesRel, it, trial) {

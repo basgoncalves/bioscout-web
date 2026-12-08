@@ -103,8 +103,26 @@ def simulate(argv):
     LOG(f"[simulate {tool}] done in {time.time() - t:.1f} s")
 
 
+COMMANDS = {"help", "-h", "--help", "simulate", "ls", "cd", "pwd", "cat", "head", "py", "bioscout"}
+_NS = {"__name__": "__console__"}     # the Python prompt's own variables, kept between lines
+
+
+def python(code):
+    """Anything that is not a bioscout command is Python, like a normal Python prompt: 1+1 -> 2."""
+    try:
+        r = eval(compile(code, "<console>", "eval"), _NS)
+        if r is not None: LOG(repr(r))
+    except SyntaxError:
+        exec(compile(code, "<console>", "exec"), _NS)
+
+
 def main(line):
     """Run one console line. Returns nothing; output goes through LOG."""
+    first = line.strip().split(None, 1)[0] if line.strip() else ""
+    if first and first not in COMMANDS:
+        try: python(line.strip())
+        except Exception: LOG(traceback.format_exc(limit=2).rstrip())
+        return
     argv = shlex.split(line.strip())
     if argv and argv[0] == "bioscout":
         argv = argv[1:]
@@ -132,12 +150,7 @@ def main(line):
                     if i >= n: break
                     LOG(l.rstrip("\n"))
         elif cmd == "py":
-            code = line.split("py", 1)[1]
-            try:
-                r = eval(code, globals())
-                if r is not None: LOG(repr(r))
-            except SyntaxError:
-                exec(code, globals())
+            python(line.split("py", 1)[1].strip())
         else:
             LOG(f"'{cmd}' is not available in the browser console. Try: help")
     except SystemExit as e:
