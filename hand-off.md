@@ -42,3 +42,9 @@
 ### V2 build 307 (2026-12-08 12:50) -- Simulate terminal: Python prompt ready at start
 - The compact (Simulate) terminal starts Pyodide as soon as it mounts and prints pt_pyReady.
 - py/bioscout_console.py: any line whose first word is not a bioscout command (help, simulate, ls, cd, pwd, cat, head, py) runs as Python in one persistent namespace (_NS): expressions print their repr (1+1 -> 2), statements run (x = 3, import numpy). `py` uses the same namespace.
+
+### V2 build 308 (2026-12-08 13:03) -- simulate scale in the terminal, OpenSim guard, Update session.yaml
+- `simulate scale` was not expanded (no case in expand()), so it went out without model= ('missing model='). Now: model = the iteration's model_generic (models_dir), else the app's copy (data/opensim/models, by name or the model chosen in Simulate), trc = static_trial's marker_experimental.trc, setup = scale_tool (setup_dir) / iteration setup_scale.xml / the app's setup_scale.xml, mass = body_mass, out = /work/<ses>/3_iterations/<it>/scaled.osim; later steps use that scaled model when the session has none. /app/models|setup/... files are fetched and put into the worker before the command.
+- Paths with spaces (generic models/...) are quoted.
+- CLAUDE.md engine rule: simulate refuses an iteration with engine: opensim (pt_opensimIt) -- the browser is pyosim only.
+- src/yamlmigrate.js (new, in sw.js SHELL): migrateSessionYaml(text) ports Session.migrate()/normalise_iterations()/gait_events.migrate_text on the text (models->iterations, old model keys -> model_generic/model_scaled, session markerset into iterations, project_dir, gait events list -> `<event>_<n>_<side>: {time, ...}`); yamlUpdateUI() shows 'Update session.yaml' above the editors (Simulate session editor, Bioscout session/project editor, terminal session.yaml tab) only when something would change. Checked on H1_orthoload/11_05_06: only its Walking_01 events list changes, a second pass changes nothing.

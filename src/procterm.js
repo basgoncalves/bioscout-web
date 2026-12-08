@@ -17,6 +17,8 @@ const DOCS = "https://github.com/basgoncalves/bioscout#readme";
 const KEY_HIST = "bioscout.term.history.v1";
 
 /* ------------------------------------------------------------------ session.yaml (only what is needed here) */
+import { yamlUpdateUI } from "./yamlmigrate.js";
+
 export function parseSessionYaml(text) {
   const top = {}, its = {}, trials = {};
   let block = null, name = null, sub = null;
@@ -37,9 +39,9 @@ export function parseSessionYaml(text) {
 const unq = (s) => String(s).trim().replace(/^['"]|['"]$/g, "");
 const norm = (p) => { const out = []; for (const s of p.replace(/\\/g, "/").split("/")) { if (!s || s === ".") continue; if (s === "..") out.pop(); else out.push(s); } return out.join("/"); };
 
-export function mountTerminal(root, stage, { t, esc, download, compact = false }) {
+export function mountTerminal(root, stage, { t, esc, download, compact = false, genericModel = () => "" }) {
   const st = { files: null, name: "", handles: null, worker: null, seq: 0, pending: new Map(), cwd: "/work", hist: [], hpos: 0,
-    open: new Set(), pick: "", sel: null, view: "view", yamlText: "", yamlDirty: false };
+    open: new Set(), pick: "", sel: null, view: "view", yamlText: "", yamlDirty: false, made: new Set() };
   try { st.hist = JSON.parse(localStorage.getItem(KEY_HIST) || "[]"); } catch { /* private mode */ }
   st.hpos = st.hist.length;
   const writable = typeof window.showDirectoryPicker === "function";
@@ -181,6 +183,7 @@ export function mountTerminal(root, stage, { t, esc, download, compact = false }
           <button type="button" class="ghost" id="ptYamlUndo" style="width:auto">${t("pt_yamlUndo")}</button></div>
         <textarea id="ptYamlText" spellcheck="false">${esc(st.yamlText)}</textarea>
         <p class="note">${canWrite ? t("pt_yamlNoteRW") : t("pt_yamlNoteRO")}</p></div>`;
+      yamlUpdateUI(stage.querySelector("#ptYamlText"), t, { projectDir: /(^|\/)simulations\/[^/]+\/[^/]+$/.test(s.ses) ? "../../.." : null });
       return;
     }
     if (st.view === "file" && st.pick) { stage.innerHTML = tabs + (await filePreview(st.pick)); return; }
@@ -239,11 +242,15 @@ export function mountTerminal(root, stage, { t, esc, download, compact = false }
     if (!it) throw new Error(t("pt_needIteration"));
     if (!trial && w[1] !== "scale") throw new Error(t("pt_needTrial"));
     const cfg = (s.cfg && s.cfg.its[it]) || {}, top = (s.cfg && s.cfg.top) || {}, tcfg = (s.cfg && s.cfg.trials[trial]) || {};
+    // the browser runs pyosim only; an OpenSim iteration is computed by OpenSim from start to end (bioscout on the computer)
+    if (String(cfg.engine || "").toLowerCase() === "opensim") throw new Error(t("pt_opensimIt", { it }));
     const projRel = norm(s.ses + "/" + (top.project_dir || "../../.."));
     const sub = (v) => String(v || "").replace(/<subject>/g, top.subject || "").replace(/<session>/g, String(top.session || "")).replace(/<iteration>/g, it);
-    const P = (rel) => `/project/${rel}`, itDir = `${s.ses}/3_iterations/${it}`, trDir = `${itDir}/${trial}`, exp = `${s.ses}/2_experimental/${trial}`;
+    const P = (rel) => { const p = rel.startsWith("/") ? rel : `/project/${rel}`; return /\s/.test(p) ? `"${p}"` : p; }, itDir = `${s.ses}/3_iterations/${it}`, trDir = `${itDir}/${trial}`, exp = `${s.ses}/2_experimental/${trial}`;
     const first = (...c) => c.map((x) => x && norm(x)).find((x) => x && has(x)) || "";
     let model = first(projRel + "/" + norm((top.models_dir || ".") + "/" + sub(cfg.model_scaled)), projRel + "/" + sub(cfg.model_scaled), itDir + "/scaled.osim");
+    const scaled = `/work/${itDir}/scaled.osim`;            // what simulate scale writes here
+    if (!model && st.made.has(scaled)) model = scaled;
     if (w[1] === "so" && cfg.mvic_scaling && model) { const m = model.replace(/\.osim$/i, `_mvicx${(+cfg.mvic_scaling).toFixed(2)}.osim`); if (has(m)) model = m; }
     const ik = first(`${trDir}/external_biomechanics/joint_angles.mot`, `${trDir}/inverse_kinematics/ik.mot`, `${trDir}/ik.mot`);
     const id = first(`${trDir}/external_biomechanics/inverse_dynamics.sto`, `${trDir}/inverse_dynamics/inverse_dynamics.sto`);
@@ -256,6 +263,16 @@ export function mountTerminal(root, stage, { t, esc, download, compact = false }
     const need = (v, what) => { if (!v) throw new Error(t("pt_missing", { what, it, trial })); return P(v); };
     const extra = w.slice(2).filter((x) => !/^(iteration|trial)=/.test(x)).join(" ");
     let args;
+    if (w[1] === "scale") {
+      // generic model: the session's model_generic, else the app's copy of it (or the model chosen in Simulate)
+      const BUNDLED = ["GPK_v4_016.osim", "Rajagopal2015.osim", "Digital_Athlete.osim"], base = String(cfg.model_generic || "").split("/").pop();
+      const gen = first(projRel + "/" + norm((top.models_dir || ".") + "/" + sub(cfg.model_generic)), projRel + "/" + sub(cfg.model_generic))
+        || `/app/models/${BUNDLED.includes(base) ? base : genericModel() || "GPK_v4_016.osim"}`;
+      const stat = top.static_trial, strc = stat ? first(`${s.ses}/2_experimental/${stat}/marker_experimental.trc`) : "";
+      if (!strc) throw new Error(t("pt_missing", { what: `static trial marker_experimental.trc${stat ? ` (${stat})` : " (static_trial in session.yaml)"}`, it, trial: stat || "-" }));
+      const setup = first(projRel + "/" + norm((top.setup_dir || "setupFiles") + "/" + sub(cfg.scale_tool)), `${itDir}/setup_scale.xml`) || "/app/setup/setup_scale.xml";
+      return `simulate scale model=${P(gen)} trc=${P(strc)} setup=${P(setup)}${top.body_mass ? ` mass=${top.body_mass}` : ""} out=${scaled}${extra ? " " + extra : ""}`;
+    }
     switch (w[1]) {
       case "ik": args = `model=${need(model, "scaled model")} trc=${need(trc, "marker_experimental.trc")}${tr}`; break;
       case "id": args = `model=${need(model, "scaled model")} ik=${need(ik, "IK")}${grf ? ` grf=${P(grf)}` : ""}${tr}`; break;
@@ -293,9 +310,17 @@ export function mountTerminal(root, stage, { t, esc, download, compact = false }
       const line = expand(s);
       print(`${st.cwd} $ ${line}`, "cmd");
       if (w[0] === "get") { const buf = await call({ get: w[1].startsWith("/") ? w[1] : st.cwd + "/" + w[1] }); download(w[1].split("/").pop(), new Blob([buf])); return; }
+      // the app's own models and setup files (/app/models/…, /app/setup/…) are copied in when a command needs them
+      const put = {};
+      for (const m of line.matchAll(/\/app\/(models|setup)\/(\S+)/g)) {
+        const url = `data/opensim/${m[1] === "models" ? "models" : "setup_files"}/${m[2]}`, r = await fetch(url);
+        if (!r.ok) throw new Error(`${url}: ${r.status}`); put[m[0]] = await r.arrayBuffer();
+      }
+      if (Object.keys(put).length) await call({ put });
       const o = line.match(/\sout=(\S+)/);
-      if (o) { const dir = /\.(sto|mot)$/.test(o[1]) ? o[1].replace(/\/[^/]+$/, "") : o[1]; await call({ line: `py __import__("os").makedirs(${JSON.stringify(dir)}, exist_ok=True)` }); }
+      if (o) { const dir = /\.(sto|mot|osim)$/.test(o[1]) ? o[1].replace(/\/[^/]+$/, "") : o[1]; await call({ line: `py __import__("os").makedirs(${JSON.stringify(dir)}, exist_ok=True)` }); }
       await call({ line });
+      if (o && w[1] === "scale") st.made.add(o[1]);
       if (w[0] === "help") print(t("pt_helpJs"));
     } catch (err) { if (!err.printed) print(err.message, "err"); }
   }

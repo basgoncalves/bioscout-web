@@ -3354,8 +3354,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 307;
-window.BUILD_AT = "2026-12-08 12:50";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 308;
+window.BUILD_AT = "2026-12-08 13:03";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -9852,7 +9852,7 @@ function simTermSync() {
   if (!show) return;
   if (!simTerm.loading) simTerm.loading = import("./src/procterm.js").then((m) => {
     $("simTermBox").innerHTML = `<div id="simTermRoot"></div>`;
-    simTerm.mod = m.mountTerminal($("simTermRoot"), null, { t: (k, v) => tr(k, v), esc, compact: true,
+    simTerm.mod = m.mountTerminal($("simTermRoot"), null, { t: (k, v) => tr(k, v), esc, compact: true, genericModel: () => ($("simModel") && $("simModel").value) || "",
       download(name, data) { const blob = data instanceof Blob ? data : new Blob([data], { type: "text/plain" }); const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 10000); } });
     const h = $("simTermRoot").querySelector(".termCard:not(.hidden) .labHead b"); if (h) h.textContent = tr("sim_termTitle");
     simTermSync();

@@ -19,6 +19,7 @@ import { makeZip } from "./zip.js";
 import { readSto, emgEnvelope, emgColumn } from "./simfigs.js";
 import { readC3d } from "./proc_io.js";
 import { sessionHTML, sessionWire, S as session, openSingleSession, exportC3d, runAll, applySelection, createIteration, iterationDefaults, setStaticTrial, setTrialFlag, trialFlag, setT as sessionT, readActuators, saveActuators, emgMapInfo, saveEmgMap, timeRanges, saveTimeRanges, trialData, eventWindow, labAxes, setLabAxes, setSubject, weightFromStatic, setBodyMass, completeFigures, yamlEmgMap, liveUpdate, runStep } from "./simsession.js";
+import { yamlUpdateUI } from "./yamlmigrate.js";
 import { quickHTML, quickWire, quickFooterHTML, Q as quick } from "./simquick.js";
 const SETUP_TOOLS = new Set(["scale", "ik", "id", "ma", "so"]);   // steps whose OpenSim setup .xml can be written before running
 const TPL = "./data/opensim/setup_files/";
@@ -311,6 +312,9 @@ function keepLogs(box) {
 
 export function simWire(box, ctx) {
   keepLogs(box); wireInfo(box);
+  // "Update session.yaml" when an editor holds the old format (src/yamlmigrate.js)
+  yamlUpdateUI(box.querySelector("[data-yamltext]"), ctx.t);
+  yamlUpdateUI(box.querySelector("[data-ss-yamltext]"), ctx.t, { projectDir: session.single ? null : "../../.." });
   const { client, job } = ctx, id = job.id;
   const osimOutputsRefresh = ctx.refreshOutputs || null;
   const sel = box.querySelector("#simModel");
