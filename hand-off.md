@@ -31,3 +31,10 @@
 - Opening a folder read every file one after the other; now all folders and files are read at once, and __pycache__/.vscode/.git/node_modules are skipped. Project/trial/result checks use a folder index instead of scanning all files (was slow with 15k files). Python starts loading as soon as the folder is picked.
 - Project view: any summary_project*.html anywhere in the project is shown (shallowest first); without one, the sessions of the project are listed (iterations, trials with results), click to open; the note names `bioscout plot project_summary`.
 - Tested in headless Chrome on a 3,005-file fake project (no Pyodide).
+
+### V2 build 306 (2026-12-08 12:39) -- Simulate: terminal under the 3D view; From c3d / Bioscout session / Bioscout project
+- Bas: the terminal belongs in Simulate, on the left under the 3D view, once a run starts or a command is run on the session; rename Step-by-step -> From c3d, Batch mode -> Bioscout session, add Bioscout project.
+- index.html: `#simLeft` holds `#simStage` + `#simTermBox`; `simTermSync()` (called at the end of renderOsim) shows the terminal in Bioscout session/project and as soon as a run is busy in From c3d, mounts procterm.js with `compact:true` (no project card/tree), follows labSession (S.root, S.ses, S.iteration, S.trial) through the new `useSession()` and copies S.runLog / S.batchLog lines into it.
+- Bioscout session = `osim.batch` with `osim.scope='session'`: the picker opens a folder with session.yaml as the session itself (openSingleSession), else a project; no batch list, one Run. Bioscout project = the old batch mode (all sessions, batch selection).
+- Process > Terminal button hidden (code kept).
+- Not run here with Pyodide or a real session.

@@ -37,7 +37,7 @@ export function parseSessionYaml(text) {
 const unq = (s) => String(s).trim().replace(/^['"]|['"]$/g, "");
 const norm = (p) => { const out = []; for (const s of p.replace(/\\/g, "/").split("/")) { if (!s || s === ".") continue; if (s === "..") out.pop(); else out.push(s); } return out.join("/"); };
 
-export function mountTerminal(root, stage, { t, esc, download }) {
+export function mountTerminal(root, stage, { t, esc, download, compact = false }) {
   const st = { files: null, name: "", handles: null, worker: null, seq: 0, pending: new Map(), cwd: "/work", hist: [], hpos: 0,
     open: new Set(), pick: "", sel: null, view: "view", yamlText: "", yamlDirty: false };
   try { st.hist = JSON.parse(localStorage.getItem(KEY_HIST) || "[]"); } catch { /* private mode */ }
@@ -45,16 +45,16 @@ export function mountTerminal(root, stage, { t, esc, download }) {
   const writable = typeof window.showDirectoryPicker === "function";
 
   root.innerHTML = `
-    <div class="card termCard"><div class="labHead"><b>${t("pt_project")}</b>
+    <div class="card termCard${compact ? " hidden" : ""}"><div class="labHead"><b>${t("pt_project")}</b>
         <span class="anBtns" style="margin:0">${writable ? `<button type="button" class="ghost anSmall" id="ptDirRW">${t("pt_open")}</button>` : ""}
         <label class="ghost anSmall anFileBtn"><input type="file" id="ptDir" webkitdirectory multiple hidden>${writable ? t("pt_openRO") : t("pt_open")}</label></span></div>
       <p class="note" id="ptPath">${t("pt_none")}</p></div>
-    <details class="card termCard" id="ptTreeBox" open><summary><b>${t("pt_tree")}</b> <span class="note" id="ptCount"></span></summary>
+    <details class="card termCard${compact ? " hidden" : ""}" id="ptTreeBox" open><summary><b>${t("pt_tree")}</b> <span class="note" id="ptCount"></span></summary>
       <div class="ptTree" id="ptTree"><p class="note">${t("pt_treeEmpty")}</p></div></details>
     <div class="card termCard"><div class="labHead"><b>${t("pt_terminal")}</b>
         <span class="anBtns" style="margin:0"><a class="ghost anSmall ptDocs" href="${DOCS}" target="_blank" rel="noopener">${t("pt_docs")}</a>
         <button type="button" class="ghost anSmall" id="ptHelp">help</button><button type="button" class="ghost anSmall" id="ptZip">${t("pt_zip")}</button><button type="button" class="ghost anSmall" id="ptReset" title="${esc(t("pt_resetTip"))}">${t("pt_reset")}</button></span></div>
-      <p class="note ptSel" id="ptSel">${t("pt_selNone")}</p>
+      <p class="note ptSel" id="ptSel">${t(compact ? "pt_selSim" : "pt_selNone")}</p>
       <pre class="ptOut" id="ptOut" aria-live="polite"></pre>
       <form class="ptLine" id="ptForm"><span class="ptPrompt" id="ptPrompt">/work $</span><input id="ptIn" autocomplete="off" spellcheck="false" placeholder="simulate so"><button type="submit" style="width:auto">${t("pt_run")}</button></form>
       <p class="note ptEnv">${t("pt_env")}</p><p class="note">${t("pt_note")}</p></div>`;
@@ -149,7 +149,7 @@ export function mountTerminal(root, stage, { t, esc, download }) {
   }
   function paintSel() {
     const s = st.sel;
-    if (!s || !s.ses) { $("ptSel").innerHTML = s ? `${t("pt_k_" + s.kind)}: <b>${esc(s.path)}</b>` : t("pt_selNone"); return; }
+    if (!s || !s.ses) { $("ptSel").innerHTML = s ? `${t("pt_k_" + s.kind)}: <b>${esc(s.path)}</b>` : t(compact ? "pt_selSim" : "pt_selNone"); return; }
     const its = Object.keys((s.cfg && s.cfg.its) || {}), trs = Object.keys((s.cfg && s.cfg.trials) || {}).filter((x) => ((s.cfg.trials[x] || {}).type || "") !== "static");
     const opt = (list, cur, none) => `${none ? `<option value="">${esc(none)}</option>` : ""}${list.map((x) => `<option value="${esc(x)}"${x === cur ? " selected" : ""}>${esc(x)}</option>`).join("")}`;
     $("ptSel").innerHTML = `${t("pt_k_session")}: <b>${esc(s.ses)}</b> · ${t("pt_iteration")} <select id="ptIt">${opt(its, s.it)}</select> · ${t("pt_trial")} <select id="ptTr">${opt(trs, s.trial, t("pt_trialPick"))}</select>`;
@@ -352,5 +352,21 @@ export function mountTerminal(root, stage, { t, esc, download }) {
     if (e.key === "ArrowUp" && st.hpos > 0) { $("ptIn").value = st.hist[--st.hpos]; e.preventDefault(); }
     if (e.key === "ArrowDown") { st.hpos = Math.min(st.hist.length, st.hpos + 1); $("ptIn").value = st.hist[st.hpos] || ""; e.preventDefault(); }
   };
-  return { openList };
+  /** Simulate's own session (or project) folder: read it once, then follow its session / iteration / trial */
+  let shownDir = null;
+  async function useSession(dir, sesRel, it, trial) {
+    if (!dir) return;
+    let same = false; try { same = !!(shownDir && (shownDir === dir || await shownDir.isSameEntry(dir))); } catch { /* */ }
+    if (!same) {
+      shownDir = dir; const list = [], handles = new Map();
+      $("ptPath").textContent = t("pt_reading"); warmUp();
+      await walkHandle(dir, dir.name + "/", list, handles); await openList(list, handles);
+    }
+    const p = sesRel ? `${dir.name}/${sesRel}` : dir.name;
+    if (!st.sel || st.sel.path !== p) await select(p);
+    if (st.sel && st.sel.ses) { if (it) st.sel.it = it; if (trial) st.sel.trial = trial; paintSel(); }
+  }
+  /** lines from a Simulate run, shown as they come */
+  const log = (line, cls) => print(String(line), cls);
+  return { openList, useSession, log };
 }

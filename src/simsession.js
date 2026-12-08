@@ -836,7 +836,7 @@ export async function redoFiguresAll(ctx, hooks) {
 // ------------------------------------------------------------------ the panel
 export function sessionHTML(ctx) {
   T = ctx.t;
-  const t = ctx.t, top = S.cfg ? S.cfg.top : {};
+  const t = ctx.t, top = S.cfg ? S.cfg.top : {}, one = ctx.scope === "session";   // Bioscout session: one session, no batch list
   const opt = (list, cur, none) => `<option value="">${esc(none)}</option>` + list.map((x) => `<option value="${esc(x)}"${x === cur ? " selected" : ""}>${esc(x)}</option>`).join("");
   const itForm = S.newIt ? `<div class="card" style="margin-top:8px;padding:10px">
       <b>${t("ss_newIteration")}</b> <span class="sub">${t("ss_itNote")}</span>
@@ -859,20 +859,20 @@ export function sessionHTML(ctx) {
       <div style="display:flex;gap:8px;margin-top:8px"><button type="button" data-ss-yamlsave>${t("ss_saveYaml")}</button><button type="button" class="ghost" data-ss-yamlcancel>Cancel</button></div>
     </div>` : "";
   return `<div class="card" id="simSession" style="margin-bottom:12px">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${t("ss_title")}</b>
-      <button type="button" class="ghost" data-ss-pick style="margin:0;width:auto;padding:6px 12px">${S.root ? esc(S.name) : t("ss_pick")}</button></div>
-    <p class="note" style="margin:4px 0 8px">${t("ss_intro")}</p>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${t(one ? "ss_titleSession" : "ss_title")}</b>
+      <button type="button" class="ghost" data-ss-pick style="margin:0;width:auto;padding:6px 12px">${S.root ? esc(S.name) : t(one ? "ss_pickSession" : "ss_pick")}</button></div>
+    <p class="note" style="margin:4px 0 8px">${t(one ? "ss_introSession" : "ss_intro")}</p>
     ${S.root && S.hasProject && !S.hasYaml ? `<p class="note" style="margin:4px 0">${t("ss_noYamlLayout")}</p>` : ""}
-    ${S.root && !S.hasProject ? `<div class="card" style="padding:10px;margin:6px 0"><b>${t("ss_noProject")}</b>
+    ${S.root && !S.hasProject && !S.single ? `<div class="card" style="padding:10px;margin:6px 0"><b>${t("ss_noProject")}</b>
       <p class="note" style="margin:4px 0 8px">${t("ss_noProjectNote", { name: esc(S.name) })}</p>
       <button type="button" data-ss-init${S.busy ? " disabled" : ""}>${t("ss_init")}</button></div>` : ""}
-    ${S.root ? `<div class="simOpts" style="margin-top:4px">${S.newSub
+    ${S.root && !S.single ? `<div class="simOpts" style="margin-top:4px">${S.newSub
       ? `<label class="simOpt">${t("ss_subjectSel")} <input type="text" data-ss-nsub placeholder="P001" style="width:110px"></label>
          <label class="simOpt">${t("ss_session")} <input type="text" data-ss-nses value="session1" style="width:110px"></label>
          <button type="button" data-ss-nsave>${t("ss_create")}</button><button type="button" class="ghost" data-ss-ncancel>Cancel</button>`
       : `<button type="button" class="ghost" data-ss-newsub>${t("ss_newSubject")}</button>${S.hasProject ? `<button type="button" class="ghost" data-ss-editproj>${t("ss_editProject")}</button>` : ""}${S.subjects.length ? "" : ` <span class="sub">${t("ss_noSubjects", { dir: esc(S.simDir) })}</span>`}`}</div>` : ""}
     ${S.root && !S.session ? editor : ""}
-    ${S.root ? `
+    ${S.root && !S.single ? `
     <div class="simOpts">
       <label class="simOpt">${t("ss_subjectSel")} <select data-ss-subjsel>${opt(S.subjects, S.subject, t("ss_none"))}</select></label>
       <label class="simOpt">${t("ss_session")} <select data-ss-sessel>${opt(S.sessions, S.session, t("ss_none"))}</select></label>
@@ -906,16 +906,16 @@ export function sessionHTML(ctx) {
       <label class="simOpt" style="display:inline-flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" data-ss-exportskip${S.exportSkip ? " checked" : ""}> ${t("ss_exportSkip")}</label>
     </div>
     ${!top.static_trial ? `<p class="note" style="margin:6px 0 0;color:var(--warn,#e0a040)">⚠ ${t("ss_noStaticScale")}</p>` : ""}
-    <div style="margin-top:10px"><span class="sub">${t("ss_batchSessions")}</span>
+    ${one ? "" : `<div style="margin-top:10px"><span class="sub">${t("ss_batchSessions")}</span>
       <a href="#" data-ss-ball="1">${t("sim_all")}</a> · <a href="#" data-ss-ball="0">${t("sim_none")}</a>
       <div style="display:flex;gap:4px 14px;flex-wrap:wrap;margin-top:4px">${(S.all || []).map((k) => `<label class="simOpt" style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" data-ss-bsel="${esc(k)}"${S.batchSel && S.batchSel.has(k) ? " checked" : ""}> ${esc(k)}</label>`).join("")}</div>
       <p class="note" style="margin:4px 0 0">${t("ss_batchNote")}</p>
-    </div>
+    </div>`}
     <p class="note" style="margin:8px 0 0">${t("ss_stepsLine", { steps: STEP_ORDER.filter((x) => !S.skip.has(x)).map((x) => t(`sim_tool_${x}`)).join(" → ") || "—", n: pickedTrials().length })}</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center">
-      <button type="button" data-ss-runsel${S.busy || S.batchRun || !S.iteration || !(S.batchSel && S.batchSel.size) ? " disabled" : ""}>${t("ss_runSelected", { n: S.batchSel ? S.batchSel.size : 0 })}</button>
+      ${one ? "" : `<button type="button" data-ss-runsel${S.busy || S.batchRun || !S.iteration || !(S.batchSel && S.batchSel.size) ? " disabled" : ""}>${t("ss_runSelected", { n: S.batchSel ? S.batchSel.size : 0 })}</button>`}
       ${S.busy || S.batchRun ? `<button type="button" class="ghost" data-ss-cancel>${t("sim_cancel")}</button>` : ""}
-      <button type="button" class="ghost" data-ss-runall${S.busy || !S.iteration ? " disabled" : ""}>${t("ss_runAll")}</button>
+      <button type="button" class="${one ? "" : "ghost"}" data-ss-runall${S.busy || !S.iteration ? " disabled" : ""}>${t("ss_runAll")}</button>
       <button type="button" class="ghost" data-ss-figs${S.busy || !S.iteration ? " disabled" : ""}>${t("sq_figs")}</button>
       ${S.msg ? `<span class="sub">${esc(S.msg)}</span>` : ""}
     </div>
@@ -937,7 +937,10 @@ export function sessionWire(box, ctx, hooks) {
   if (pick) pick.onclick = async () => {
     if (!window.showDirectoryPicker) { alert(ctx.t("sim_outdir_unsupported")); return; }
     let h; try { h = await window.showDirectoryPicker({ mode: "readwrite" }); } catch { return; }
-    await openProject(h); await applySelection(hooks); hooks.repaint();
+    // Bioscout session: a folder with session.yaml is the session itself; anything else is opened as a project
+    let single = false; if (ctx.scope === "session") { try { await h.getFileHandle("session.yaml"); single = true; } catch { /* a project */ } }
+    if (single) await openSingleSession(h); else await openProject(h);
+    await applySelection(hooks); hooks.repaint();
   };
   const on = (sel, ev, fn) => { const el = q(sel); if (el) el[ev] = fn; };
   on("[data-ss-subjsel]", "onchange", async (e) => { S.subject = e.target.value; S.session = ""; await openSubject(); await applySelection(hooks); hooks.repaint(); });
