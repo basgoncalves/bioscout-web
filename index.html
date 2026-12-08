@@ -858,6 +858,25 @@ try {
   #termWrap .ptStage pre { margin:8px 0 0; font-size:12px; line-height:1.45; white-space:pre; overflow:auto; color:inherit; }
   #termWrap .ptStage img { display:block; max-width:100%; margin-top:8px; border-radius:8px; }
   #termWrap .ptStageMsg { color:var(--stageMuted, #8fa5a1); margin:auto; text-align:center; }
+  /* build 304: the left panel shows the picked project / session / trial page and edits session.yaml */
+  #termWrap .ptStageBox:has(.ptFrame, .ptYaml) { padding:8px; overflow:hidden; display:flex; flex-direction:column; }
+  @media (min-width:1000px) { :root[data-layout="desktop"] #termWrap .ptStageBox { height:calc(100vh - 150px); } }
+  :root:not([data-layout="desktop"]) #termWrap .ptStageBox:has(.ptFrame, .ptYaml) { height:72vh; max-height:none; }
+  #termWrap .ptTabs { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px; }
+  #termWrap .ptTabs button { width:auto; margin:0; padding:5px 12px; font-size:13px; border-radius:999px; color:var(--stageInk, #eaf2f0); border-color:rgba(255,255,255,.22); background:rgba(255,255,255,.06); }
+  #termWrap .ptTabs button.on { background:var(--accent); color:var(--onAccent); border-color:var(--accent); }
+  #termWrap .ptFrame { flex:1; width:100%; min-height:0; border:0; border-radius:10px; background:#fff; }
+  #termWrap .ptFrameNote { margin:0 0 6px; font-size:11.5px; color:var(--stageMuted, #8fa5a1); }
+  #termWrap .ptYaml { flex:1; display:flex; flex-direction:column; min-height:0; gap:6px; }
+  #termWrap .ptYamlBar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  #termWrap .ptYamlBar b { margin-right:auto; font-size:13px; }
+  #termWrap .ptYamlBar button { margin:0; padding:5px 12px; font-size:13px; }
+  #termWrap .ptYaml textarea { flex:1; min-height:300px; width:100%; margin:0; resize:none; font:12.5px/1.5 ui-monospace, Consolas, monospace; background:#0b1110; color:#d8e6e3; border:1px solid rgba(255,255,255,.14); border-radius:10px; padding:10px; tab-size:2; white-space:pre; }
+  #termWrap .ptYaml .note, #termWrap .ptStage .note { color:var(--stageMuted, #8fa5a1); }
+  #termWrap .ptGrid { margin-top:10px; font-size:12px; color:inherit; } #termWrap .ptGrid td, #termWrap .ptGrid th { padding:3px 6px; text-align:center; }
+  .ptTree summary.on { color:var(--accent); font-weight:700; }
+  .ptTree .ptKind { font-size:10.5px; padding:1px 6px; border-radius:999px; background:var(--soft); color:var(--accent); font-weight:600; }
+  .ptSel { margin:0 0 6px; font-size:13px; } .ptSel select { width:auto; margin:0 4px; padding:2px 6px; font-size:12.5px; }
   #termRoot { display:flex; flex-direction:column; gap:12px; min-width:0; }
   #termRoot .termCard { margin:0; }
   #termRoot .labHead { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
@@ -3327,8 +3346,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 303;
-window.BUILD_AT = "2026-12-07 23:12";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 304;
+window.BUILD_AT = "2026-12-08 08:22";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
