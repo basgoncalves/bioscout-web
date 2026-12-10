@@ -100,3 +100,6 @@
 
 ### V2 build 320 (2026-12-10 18:26) -- Movement menu stays in its card
 - renderRtp() moved #activityRow back after #planNow (the Record box) on every renderTraining, i.e. after the first set; it now leaves the row alone when it sits in #recMoveCard (lab).
+
+### V2 build 321 (2026-12-10 18:35) -- Record v3: steady layout while analysing
+- v3: 'Analyse a video file' link, the page-wide status bar and Cancel hidden; on a computer the Record view keeps its two columns at all times. bar() also drives pendingSet(): a slim row 'Set N · analysing [bar] 48% ✕' just above the session table (✕ cancels); removed when the analysis ends.

@@ -1262,8 +1262,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
     :root[data-layout="desktop"] #viewRecord > #trainingCard, :root[data-layout="desktop"] #viewRecord > #results,
     :root[data-layout="desktop"] #viewRecord > #mpResults, :root[data-layout="desktop"] #viewRecord > #shareSetBtn { grid-column:1 / -1; }
     /* build 312 (v3): the video stays on the left with the set's results beside it; the session spans the page at the end */
-    :root[data-layout="desktop"] body.v3 #viewRecord:has(#stage.on) > #results, :root[data-layout="desktop"] body.v3 #viewRecord:has(#stage.on) > #mpResults,
-    :root[data-layout="desktop"] body.v3 #viewRecord:has(#stage.on) > #shareSetBtn { grid-column:2; }
+    :root[data-layout="desktop"] body.v3 #viewRecord > #results, :root[data-layout="desktop"] body.v3 #viewRecord > #mpResults,
+    :root[data-layout="desktop"] body.v3 #viewRecord > #shareSetBtn { grid-column:2; }
     :root[data-layout="desktop"] body.v3 #viewRecord > #trainingCard { grid-column:1 / -1; grid-row:auto; }
     /* Bas, 2026-12-06: on a computer the two-column layout is there from the start, with an
        empty camera screen on the left that starts the camera or opens a video. */
@@ -1524,6 +1524,18 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .hmrCtl { position:absolute; right:10px; top:44px; z-index:4; display:none; align-items:center; gap:6px; flex-wrap:wrap; max-width:60%;
             padding:5px 9px; border-radius:999px; background:rgba(0,0,0,.55); color:#fff; font-size:13px; }
   body.v3 .hmrCtl { display:flex; }
+  /* build 321 (v3): no "Analyse a video file" link (Load video does it), no page-wide progress bar; the layout keeps
+     its two columns while a video is analysed, and the progress is the next set's row */
+  body.v3 #fileBtn, body.v3 #statusBar, body.v3 #cancelAnalysis { display:none !important; }
+  @media (min-width:1000px) { :root[data-layout="desktop"] body.v3 #viewRecord:not(.hidden) { display:grid !important; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:22px; align-items:start; } }
+  .setPending { display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:14px; border:1px solid var(--line); background:var(--card, transparent); font-size:13.5px; }
+  .setPending .spLbl { color:var(--muted); } .setPending .spPct { min-width:3.2em; text-align:right; font-variant-numeric:tabular-nums; color:var(--muted); font-size:12.5px; }
+  .setPending .spBar { flex:1; height:6px; border-radius:999px; background:color-mix(in srgb, var(--ink) 10%, transparent); overflow:hidden; position:relative; }
+  .setPending .spBar i { display:block; height:100%; border-radius:999px; background:linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #fff)); transition:width .25s ease; }
+  .setPending.indet .spBar i { width:35%; position:absolute; animation:spSlide 1.1s ease-in-out infinite; }
+  @keyframes spSlide { from { left:-35%; } to { left:100%; } }
+  @media (prefers-reduced-motion: reduce) { .setPending.indet .spBar i { animation:none; left:0; } }
+  .setPending .spX { width:auto; margin:0; padding:2px 8px; font-size:12px; }
   /* Simulate v3 (build 319): folder first, steps as tabs */
   body.v3 #osimStep, body.v3 #osimBatch, body.v3 #osimProject { display:none !important; }
   .simTabs { display:flex; flex-wrap:wrap; gap:6px; margin:14px 0 8px; }
@@ -2004,7 +2016,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   :root[data-layout="desktop"] body.v3 #viewRecord > #recLeftCol { grid-column:1; grid-row:1 / span 40; display:flex; flex-direction:column; gap:12px; min-width:0; align-self:start; }
   :root[data-layout="desktop"] body.v3 #recLeftCol > #stage { width:100%; margin:0; position:relative; top:auto; }
   :root[data-layout="desktop"] body.v3 #recLeftCol > #trainingCard { margin:0; }
-  :root[data-layout="desktop"] body.v3 #viewRecord:not(:has(#stage.on)):has(#results > *) > #recLeftCol { grid-row:auto; }
+
   :root:not([data-layout="desktop"]) body.v3 #recLeftCol { display:contents; } :root:not([data-layout="desktop"]) body.v3 #recLeftCol > #stage { order:-3; } :root:not([data-layout="desktop"]) body.v3 #recLeftCol > #trainingCard { order:30; }
   body.v3 #viewRecord:has(> .lmPreview:not(.hidden)) #recLeftCol > #stage:not(.on) { display:none; }
   /* build 318: the tracking preview inside the camera screen (lmreview.js moves it there in v3) */
@@ -3437,8 +3449,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 320;
-window.BUILD_AT = "2026-12-10 18:26";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 321;
+window.BUILD_AT = "2026-12-10 18:35";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -4047,12 +4059,32 @@ const bar = (frac) => {
   if (!el || !fill) return;
   const cb = $("cancelAnalysis");
   if (cb) cb.hidden = frac == null || !vidAbort;
+  try { pendingSet(frac); } catch { /* the session is not there yet */ }
   if (frac == null) { el.hidden = true; el.classList.remove("indet"); return; }
   el.hidden = false;
   if (frac < 0) { el.classList.add("indet"); fill.style.width = ""; return; }
   el.classList.remove("indet");
   fill.style.width = `${Math.max(0, Math.min(1, frac)) * 100}%`;
 };
+/* build 321 (v3): the analysis in progress as the next set's row -- "Set 3 · analysing" with a slim bar -- right
+ * where the set will appear, instead of a progress bar that pushed the page around. */
+
+function pendingSet(frac) {
+  let el = document.getElementById("setPending");
+  if (frac == null || !document.body.classList.contains("v3")) { if (el) el.remove(); return; }
+  if (!el) {
+    el = document.createElement("div"); el.id = "setPending"; el.className = "setPending";
+    el.innerHTML = `<b></b><span class="spLbl"></span><div class="spBar"><i></i></div><span class="spPct"></span><button type="button" class="ghost spX" aria-label="Cancel">✕</button>`;
+    el.querySelector(".spX").onclick = () => cancelVideoAnalysis();
+    const tc = $("trainingCard"); if (tc) tc.before(el);
+  }
+  const n = ((getSession() && getSession().sets) || []).length + 1;
+  el.querySelector("b").textContent = tr("setLabel", { n });
+  el.querySelector(".spLbl").textContent = tr("sp_analysing");
+  el.classList.toggle("indet", frac < 0);
+  el.querySelector(".spBar i").style.width = frac < 0 ? "" : `${Math.round(Math.max(0, Math.min(1, frac)) * 100)}%`;
+  el.querySelector(".spPct").textContent = frac < 0 ? "" : `${Math.round(Math.max(0, Math.min(1, frac)) * 100)}%`;
+}
 
 document.addEventListener("click", (e) => { if (e.target && e.target.id === "cancelAnalysis") cancelVideoAnalysis(); });
 let landmarker = null, stream = null, running = false, recording = false;
