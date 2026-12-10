@@ -1524,6 +1524,24 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .hmrCtl { position:absolute; right:10px; top:44px; z-index:4; display:none; align-items:center; gap:6px; flex-wrap:wrap; max-width:60%;
             padding:5px 9px; border-radius:999px; background:rgba(0,0,0,.55); color:#fff; font-size:13px; }
   body.v3 .hmrCtl { display:flex; }
+  /* neck dashboard (build 315) */
+  .nkDash { margin:6px 0 4px; } .nkH { font-weight:600; font-size:14px; margin:14px 0 6px; }
+  .nkTop { display:grid; grid-template-columns:auto minmax(0,1fr); gap:18px; align-items:center; }
+  @media (max-width:560px) { .nkTop { grid-template-columns:1fr; justify-items:center; } }
+  .nkRing { display:flex; flex-direction:column; align-items:center; gap:4px; color:var(--ink); text-align:center; max-width:190px; }
+  .nkRingLbl { display:flex; flex-direction:column; font-size:13px; } .nkMus .nkH { margin-top:0; }
+  .nkMus table { width:100%; font-size:13px; } .nkMus td { padding:3px 4px; }
+  .nkBar { width:38%; position:relative; } .nkBar i { display:block; height:8px; border-radius:4px; background:var(--accent); }
+  .nkBar span { position:absolute; right:4px; top:-1px; font-size:11px; color:var(--muted); }
+  .nkTiles { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
+  .nkTile { display:flex; flex-direction:column; gap:2px; padding:10px; border:1px solid var(--line); border-radius:10px; }
+  .nkTile b { font-size:20px; } .nkAbout { margin-top:12px; } .nkAbout > summary { cursor:pointer; }
+  /* build 314: the live camera on a computer is landscape and no taller than the screen allows (it was 3:4, very tall) */
+  :root[data-layout="desktop"] body.v3 #viewRecord #stage.on:not(.review) { aspect-ratio:4/3; max-height:min(72vh, 680px); }
+  body.v3 #stage.on .hud { top:52px; }
+  /* build 314: Load video beside Record / Track set (v3) */
+  .v3LoadVid { display:none; } body.v3 .v3LoadVid { display:inline-block; width:calc(34% - 8px); margin:0 0 0 8px; vertical-align:top; box-sizing:border-box; }
+  body.v3 #startBtn:not(.hidden), body.v3 #recBtn { display:inline-block; width:66%; margin:0; vertical-align:top; box-sizing:border-box; } body.v3 #startBtn.hidden + .v3LoadVid { display:none; }
   #recCalCard, .recLoadRow, #recLoadNote { display:none; } body.v3 #recCalCard { display:block; } body.v3 .recLoadRow { display:flex; } body.v3 #recLoadNote:not(.hidden) { display:block; }
   .recLoadRow { gap:10px; flex-wrap:wrap; align-items:end; margin-top:10px; } .recLoadRow label { display:flex; flex-direction:column; gap:4px; margin:0; font-size:13px; color:var(--muted); }
   .recLoadRow label.hidden { display:none; } .recLoadRow select, .recLoadRow input { width:auto; min-width:7em; margin:0; }
@@ -3003,8 +3021,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       <!-- build 313 (v3): the load on the exercise, and for the neck where it comes from; they write the
            load dialog's own #added / #loadDir, so everything that reads those stays as it was. -->
       <div class="recLoadRow" id="recLoadRow">
-        <label><span data-i18n="rl_load">Load</span><select id="recLoadKg"></select></label>
-        <label class="hidden" id="recLoadOtherL"><span data-i18n="rl_other">kg</span><input id="recLoadOther" type="number" step="0.5" min="0" inputmode="decimal"></label>
+        <label><span data-i18n="rl_other">Load (kg)</span><input id="recLoadKg" type="number" step="0.5" min="0" inputmode="decimal" placeholder="0" list="recLoadList"></label>
+        <datalist id="recLoadList"></datalist>
         <label class="hidden" id="recLoadFromL"><span data-i18n="rl_from">Load from</span><select id="recLoadFrom"></select></label>
       </div>
       <p class="note hidden" id="recLoadNote" style="margin:4px 0 0"></p>
@@ -3076,7 +3094,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
          button opens it and reads back what is set (paintLoadSummary). -->
     <button type="button" class="ghost trainOnly" id="loadBtn" style="margin-bottom:11px">
       <span id="loadSummary" data-i18n="addLoadBtn">Add load</span></button>
-    <button id="startBtn" disabled data-i18n="startCamera">Start camera</button>
+    <button id="startBtn" disabled data-i18n="startCamera">Start camera</button><button type="button" class="ghost v3LoadVid" data-loadvid data-i18n="v3LoadVid">Load video</button>
     <div class="recLinks">
     <button class="ghost trainOnly recLink" id="fileBtn" data-i18n="analyseFile">Analyse a video file</button>
     <button class="ghost trainOnly hidden recLink" id="ytBtn" data-i18n="ytButton">From URL</button>
@@ -3175,7 +3193,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   </div>
 
   <div class="card hidden" id="controls">
-    <button id="recBtn" data-i18n="trackSet">Track set</button>
+    <button id="recBtn" data-i18n="trackSet">Track set</button><button type="button" class="ghost v3LoadVid" data-loadvid data-i18n="v3LoadVid">Load video</button>
     <div class="trainOnly" id="srcBox" style="display:flex;gap:16px;margin:10px 0 0;
          font-size:13.5px;color:var(--ink)">
       <label style="display:flex;align-items:center;gap:6px">
@@ -3395,8 +3413,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 313;
-window.BUILD_AT = "2026-12-10 17:37";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 315;
+window.BUILD_AT = "2026-12-10 17:46";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -10784,11 +10802,10 @@ const LOAD_KG = [0, 1, 2, 2.5, 3, 4, 5, 6, 7.5, 8, 10, 12, 12.5, 15, 17.5, 20, 2
 const LOAD_FROM = [["w_down", "down"], ["pull_left", "right"], ["pull_right", "left"], ["pull_fwd", "back"], ["pull_back", "forward"],
   ["pad_left", "left"], ["pad_right", "right"], ["pad_fwd", "forward"], ["pad_back", "back"]];
 function paintRecLoad() {
-  const sel = $("recLoadKg"); if (!sel) return;
-  const kg = Math.max(0, parseFloat($("added").value) || 0), known = LOAD_KG.includes(kg);
-  sel.innerHTML = LOAD_KG.map((k) => `<option value="${k}"${k === kg ? " selected" : ""}>${k ? k + " kg" : esc(tr("rl_none"))}</option>`).join("")
-    + `<option value="other"${known ? "" : " selected"}>${esc(tr("rl_otherOpt"))}</option>`;
-  $("recLoadOtherL").classList.toggle("hidden", known); if (!known) $("recLoadOther").value = kg;
+  const inp = $("recLoadKg"); if (!inp) return;
+  const kg = Math.max(0, parseFloat($("added").value) || 0);
+  if (document.activeElement !== inp) inp.value = kg ? kg : "";
+  if (!$("recLoadList").children.length) $("recLoadList").innerHTML = LOAD_KG.filter(Boolean).map((k) => `<option value="${k}">`).join("");
   const neck = $("activity").value === "neck";
   $("recLoadFromL").classList.toggle("hidden", !neck);
   const cur = $("recLoadFrom").value, dir = normLoadDir($("loadDir").value);
@@ -10806,8 +10823,9 @@ function wireRecLoad() {
   // right under the Movement menu, wherever that menu sits (the movement card's fold may be closed)
   if ($("activityRow")) $("activityRow").after($("recLoadRow"), $("recLoadNote"));
   const setKg = (kg) => { $("added").value = kg; $("added").dispatchEvent(new Event("input")); paintLoadSummary(); paintRecLoad(); };
-  $("recLoadKg").onchange = (e) => { if (e.target.value === "other") { $("recLoadOtherL").classList.remove("hidden"); $("recLoadOther").focus(); return; } setKg(+e.target.value); };
-  $("recLoadOther").onchange = (e) => setKg(Math.max(0, parseFloat(e.target.value) || 0));
+  // typed (or picked from the list): every keystroke sets the load
+  $("recLoadKg").oninput = (e) => { const v = Math.max(0, parseFloat(e.target.value) || 0); $("added").value = v; paintLoadSummary(); paintRecLoad(); };
+  $("recLoadKg").onchange = (e) => setKg(Math.max(0, parseFloat(e.target.value) || 0));
   $("recLoadFrom").onchange = (e) => { const o = e.target.selectedOptions[0]; $("loadDir").value = o.dataset.dir; paintLoadDial(); paintRecLoad(); };
   $("activity").addEventListener("change", () => {
     // a neck test: the usual direction for its plane (a band pulling sideways / to the front) when none is set
@@ -10820,6 +10838,7 @@ function wireRecLoad() {
   $("loadDlg").addEventListener("close", paintRecLoad);
   paintRecLoad();
 }
+for (const b of document.querySelectorAll("[data-loadvid]")) b.onclick = () => { if (running) stopCamera(); $("fileInput").click(); };
 setTimeout(() => { try { initRecCal(); wireRecLoad(); } catch (e) { console.warn("record v3 cards", e); } }, 0);
 
 /* 3D body (build 309): the tick on the camera view loads src/hmr.js the first time; the model files
@@ -11971,6 +11990,54 @@ function neckMusclesHTML(res) {
   </div>`;
 }
 
+/* Neck dashboard (build 315): the peak neck moment as a ring (how much of what the model neck can hold), the
+ * muscle forces beside it, then the moments, then the angles; the explanations folded away. */
+function neckRing(val, pct, label, sub) {
+  const r = 52, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, (pct || 0) / 100));
+  const col = pct == null ? "var(--accent)" : pct >= 100 ? "var(--bad,#e0573a)" : pct >= 75 ? "var(--warn,#e0a040)" : "var(--accent)";
+  return `<div class="nkRing"><svg viewBox="0 0 128 128" width="150" height="150" aria-hidden="true">
+      <circle cx="64" cy="64" r="${r}" fill="none" stroke="color-mix(in srgb, var(--ink) 12%, transparent)" stroke-width="12"/>
+      <circle cx="64" cy="64" r="${r}" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round"
+        stroke-dasharray="${(c * f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 64 64)"/>
+      <text x="64" y="62" text-anchor="middle" font-size="26" font-weight="700" fill="currentColor">${val}</text>
+      <text x="64" y="82" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">N·m</text></svg>
+    <div class="nkRingLbl"><b>${esc(label)}</b>${sub ? `<span class="sub">${esc(sub)}</span>` : ""}</div></div>`;
+}
+function neckDashHTML(res, hold) {
+  if (!res || res.activity !== "neck") return "";
+  let h = res.addedKg > 0 ? res.neckHold : null;
+  if (!h && res.addedKg > 0 && neckModel) h = res.neckHold = neckHold(neckModel, { kg: res.addedKg, dir: res.loadDir });
+  const tile = (lbl, v, sub) => `<div class="nkTile"><span class="sub">${esc(lbl)}</span><b>${v}</b>${sub ? `<span class="sub">${sub}</span>` : ""}</div>`;
+  let top = "", mom = "";
+  if (h) {
+    const M = h.moment, peak = Math.hypot(M.lateral, M.flexion, M.axial);
+    const side = (sd) => tr(sd === "L" ? "sideLeftShort" : "sideRightShort");
+    const rows = h.groups.slice(0, 6).map((g) => { const pct = Math.round(100 * g.F / g.fmax);
+      return `<tr><td>${esc(tr("nm_" + g.group))} <span class="sub">${side(g.side)}</span></td><td style="text-align:right">${g.F.toFixed(0)} N</td>
+        <td class="nkBar"><i style="width:${Math.min(100, pct)}%${g.aMax >= 0.98 ? ";background:var(--warn,#e0a040)" : ""}"></i><span>${pct}%</span></td></tr>`; }).join("");
+    top = `<div class="nkTop">${neckRing(peak.toFixed(1), h.pct, tr("nk_peak"), h.pct != null ? tr("nk_ofMax", { pct: h.pct.toFixed(0), cap: (h.capacityKg || 0).toFixed(1) }) : "")}
+      <div class="nkMus"><div class="nkH">${esc(tr("nk_muscles"))}</div><table><tbody>${rows}</tbody></table></div></div>`;
+    const m = (v, pos, neg) => Math.abs(v) < 0.05 ? "0" : `${Math.abs(v).toFixed(1)}`, d = (v, pos, neg) => Math.abs(v) < 0.05 ? "" : esc(tr(v > 0 ? pos : neg));
+    mom = `<div class="nkH">${esc(tr("nk_moments"))}</div><div class="nkTiles">
+      ${tile(tr("neckMomLateral"), m(M.lateral) + " N·m", d(M.lateral, "towardsRight", "towardsLeft"))}
+      ${tile(tr("neckMomFlex"), m(M.flexion) + " N·m", d(M.flexion, "neckFlexDir", "neckExtDir"))}
+      ${tile(tr("neckMomAxial"), m(M.axial) + " N·m", d(M.axial, "towardsLeft", "towardsRight"))}</div>`;
+  } else if (res.neckUnavailable) top = `<p class="note">${esc(tr("neckModelUnavailable"))}</p>`;
+  else if (!(res.addedKg > 0)) top = `<p class="note">${esc(tr("nk_noLoad"))}</p>`;
+  let ang = "";
+  const r = res.reps[0];
+  if (hold && r) {
+    const a = (v, sd) => v == null ? "—" : `${v.toFixed(1)}°`, sub = (sd, dr) => sd == null ? "" : `±${sd.toFixed(1)} · ${tr("maxShort")} ${dr.toFixed(1)}°`;
+    ang = `<div class="nkH">${esc(tr("nk_angles"))}</div><div class="nkTiles">
+      ${tile(tr("colSideBend"), a(r.bend_hold_deg), sub(r.bend_sd_deg, r.bend_drift_deg))}
+      ${tile(tr("colFlexExt"), a(r.flex_hold_deg), sub(r.flex_sd_deg, r.flex_drift_deg))}
+      ${tile(tr("colRotation"), a(r.rot_hold_deg), sub(r.rot_sd_deg, r.rot_drift_deg))}</div>`;
+  }
+  const sex = { F: "female", M: "male" }[$("sex").value] || null, p = res.addedKg > 0 ? neckPush(res, { massKg: res.massKg, sex }) : null;
+  const load = p ? `<p class="sub" style="margin:10px 0 0">${esc(tr("nk_load", { kg: p.kg, dir: tr("loadDirShort_" + p.dir), n: p.forceN.toFixed(0), g: p.gEquiv ? p.gEquiv.toFixed(1) : "–" }))}</p>` : "";
+  return `<div class="nkDash">${top}${mom}${ang}${load}</div>`;
+}
+
 /** The isometric-hold version of the neck results: one row, how still the
  *  head stayed, then the load, moments and muscles. */
 function neckHoldResultsHTML(res, fps) {
@@ -11983,19 +12050,13 @@ function neckHoldResultsHTML(res, fps) {
       ${(res.coverage * 100).toFixed(0)}% ${tr("trackedWord")} ·
       ${tr("motSignedFor", { model: res.osimModel })}</p>
     ${setSwitcher(res)}
-    <p class="note" style="border-left:3px solid var(--good);padding-left:11px">${esc(tr("neckHoldWhy"))}</p>
-    <table><thead><tr><th></th><th style="text-align:right">${esc(tr("neckHoldPosture"))}</th></tr></thead><tbody>
-      <tr><td>${esc(tr("colSideBend"))}</td><td style="text-align:right">${cell(r.bend_hold_deg, r.bend_sd_deg, r.bend_drift_deg)}</td></tr>
-      <tr><td>${esc(tr("colFlexExt"))}</td><td style="text-align:right">${cell(r.flex_hold_deg, r.flex_sd_deg, r.flex_drift_deg)}</td></tr>
-      <tr><td>${esc(tr("colRotation"))}</td><td style="text-align:right">${cell(r.rot_hold_deg, r.rot_sd_deg, r.rot_drift_deg)}</td></tr>
-    </tbody></table>
-    <p class="note">${esc(tr("neckHoldPostureNote"))}</p>
-    ${neckPushHTML(res)}
-    ${neckMusclesHTML(res)}
+    ${neckDashHTML(res, true)}
     <div id="chartBox"></div>
     <button class="ghost" id="dlBtn" style="margin-top:12px">${tr("downloadMotOnly")}</button>
     <div class="status" id="zipStatus"></div>
-    <p class="note">${tr("noteCervical")}</p>`;
+    <details class="nkAbout"><summary class="sub">${esc(tr("nk_about"))}</summary>
+      <p class="note">${esc(tr("neckHoldWhy"))}</p><p class="note">${esc(tr("neckHoldPostureNote"))}</p>
+      ${neckPushHTML(res)}${neckMusclesHTML(res)}<p class="note">${tr("noteCervical")}</p></details>`;
 }
 
 /** "Tracked in 21 s (seeking 3 s, pose model 16 s)". */
@@ -14622,8 +14683,8 @@ function render(res, fps) {
         <tbody>${nrows}</tbody></table>
       ${removedLine(res)}
       ${qualitySummary(qCounts)}
-      ${neckPushHTML(res)}
-      ${neckMusclesHTML(res)}
+      ${neckDashHTML(res, false)}
+      ${res.addedKg > 0 ? `<details class="nkAbout"><summary class="sub">${esc(tr("nk_about"))}</summary>${neckPushHTML(res)}${neckMusclesHTML(res)}</details>` : ""}
       <div class="tabs" id="repTabs" style="margin-top:14px"></div>
       <div id="chartBox"></div>
       <button class="ghost" id="dlBtn" style="margin-top:12px">${tr("downloadMotOnly")}</button>

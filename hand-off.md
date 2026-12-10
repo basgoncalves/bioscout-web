@@ -73,3 +73,10 @@
 - `2. Subject calibration` card (src/subjectcal.js, v3): segment lengths from a video (page landmarker on seeked frames, first 8 s at 15 fps) or 5 s of live camera (camera loop pushes world landmarks), bodyscale.summarise anchored to the height; table person vs from-height; kept in localStorage bioscout.subjcal.v1; the Record 3D model (env3d) is scaled per body (femur/tibia/humerus/ulna-radius/pelvis from their measured/model lengths, the rest by the leg factor) via scaleModel on the parsed model.
 - `3. Movement and metrics`: Load menu (#recLoadKg, presets + Other) and, for neck, Load from (#recLoadFrom: weight down, band pulls L/R/fwd/back, pad pushed L/R/fwd/back) -- both write the load dialog's #added / #loadDir, so analysis (neck hold, neck model) reads them unchanged. Band pulls left = athlete pushes right.
 - Neck: 'Neck (close-up)' is now 'Neck lateral flexion'; new 'Neck flexion / extension' is the same activity (value neck, data-plane=fe) -- it only presets the load direction (forward) for now; the analysis reports both planes.
+
+### V2 build 314 (2026-12-10 17:44) -- load typed, shorter live camera
+- #recLoadKg is a number input with the presets as a datalist (typed or picked; sets #added on every keystroke).
+- v3 desktop: live #stage 4:3 and at most min(72vh, 680px) (it was 3:4); the HUD pills sit below the Camera / 3D model switch.
+
+### V2 build 315 (2026-12-10 17:46) -- neck dashboard
+- neckDashHTML(): ring = peak neck moment |M| at C7/T1 (N·m), arc = % of the model neck's capacity for that load direction (h.pct); muscle forces (top 6, N + % bar) beside it; then moment tiles; then angle tiles (hold: held · SD · max off). Load in one line. The long notes, the old load box and the old moment/muscle tables are folded under 'About these numbers'. Used for the hold and (with load) the moving neck sets.
