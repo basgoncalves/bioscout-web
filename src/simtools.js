@@ -18,7 +18,7 @@ import { buildSetup, downloadText } from "./simsetup.js";
 import { makeZip } from "./zip.js";
 import { readSto, emgEnvelope, emgColumn } from "./simfigs.js";
 import { readC3d } from "./proc_io.js";
-import { sessionHTML, sessionWire, S as session, openSingleSession, exportC3d, runAll, applySelection, createIteration, iterationDefaults, setStaticTrial, setTrialFlag, trialFlag, setT as sessionT, readActuators, saveActuators, emgMapInfo, saveEmgMap, timeRanges, saveTimeRanges, trialData, eventWindow, labAxes, setLabAxes, setSubject, weightFromStatic, setBodyMass, completeFigures, yamlEmgMap, liveUpdate, runStep } from "./simsession.js";
+import { sessionHTML, sessionWire, S as session, openSingleSession, exportC3d, runAll, applySelection, createIteration, iterationDefaults, setStaticTrial, setTrialFlag, trialFlag, setT as sessionT, readActuators, saveActuators, emgMapInfo, saveEmgMap, timeRanges, saveTimeRanges, trialData, eventWindow, labAxes, setLabAxes, setSubject, weightFromStatic, setBodyMass, completeFigures, yamlEmgMap, liveUpdate, runStep, refreshHave } from "./simsession.js";
 import { yamlUpdateUI } from "./yamlmigrate.js";
 import { quickHTML, quickWire, quickFooterHTML, Q as quick } from "./simquick.js";
 const SETUP_TOOLS = new Set(["scale", "ik", "id", "ma", "so"]);   // steps whose OpenSim setup .xml can be written before running
@@ -88,6 +88,14 @@ export function simHTML(ctx) {
     const skipped = !!skipSet && skipSet.has(tl.id);
     const skipBox = step ? `<input type="checkbox" class="simIncl" data-incl="${tl.id}"${skipped ? "" : " checked"} title="${esc(t("sim_inRunAll"))}" aria-label="${esc(t("sim_inRunAll"))}" onclick="event.stopPropagation()">`
       : skipSet ? `<label class="simSkip" onclick="event.stopPropagation()"><input type="checkbox" data-skip="${tl.id}"${skipped ? " checked" : ""}> ${esc(t("sq_skip"))}</label>` : "";
+    if (ctx.folder) return `<details class="simTool simTab${tl.id === activeTab() ? "" : " hidden"}" open data-tool="${tl.id}">
+      <summary><b>${esc(t("sim_tool_" + tl.id))}</b> ${infoBtn(t("sim_note_" + tl.id), esc, true)} ${badge(sp)}</summary>
+      ${tl.id === "so" ? actuHTML(ctx) : ""}${tl.id === "ceinms_cal" ? `<button type="button" class="ghost" data-emgmap style="margin:6px 0">${esc(t("sim_map_btn"))}</button>` : ""}${tl.id === "ik" ? `<button type="button" class="ghost" data-trange style="margin-top:4px">${esc(t("sim_tr_btn"))}</button>` : ""}${opts ? `<div class="simOpts">${opts}</div>` : ""}
+      <div class="simRunRow" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px">
+        <button type="button" data-run="${tl.id}"${busy || !tabOk(tl.id) ? " disabled" : ""}>${esc(t("sim_run", { tool: t("sim_tool_" + tl.id) }))}</button>
+        ${SETUP_TOOLS.has(tl.id) ? `<button type="button" class="ghost" data-setup="${tl.id}" title="${esc(t("sim_setup_title"))}">${esc(t("sim_setup_btn"))}</button>` : ""}
+        ${setupMsg[tl.id] ? `<span class="sub">${esc(setupMsg[tl.id])}</span>` : ""}</div>
+      ${stateLine(sp)}${outHTML}</details>`;
     return `<details class="simTool${skipped ? " skipped" : ""}"${ctx.open.has(tl.id) && (step || !skipped) ? " open" : ""} data-tool="${tl.id}">
       ${""}
       <summary>${step ? skipBox : ""}<b>${i + 1} · ${esc(t("sim_tool_" + tl.id))}</b> ${infoBtn(t("sim_note_" + tl.id), esc, true)} ${badge(sp)}${step ? "" : skipBox}</summary>
@@ -117,8 +125,30 @@ export function simHTML(ctx) {
         ${scaledName ? `<button type="button" class="ghost" data-scaledclear>${t("pr_remove")}</button>` : ""}
         <input type="file" ${acceptAttr(".osim")} data-scaledfile hidden></div>
       <p class="note" style="margin:6px 0 0">${t("sim_scaled_note")}</p></div>`;
-  if (!ctx.quick) sections.splice(si + 1, 0, scaledHTML);
+  if (!ctx.quick && !ctx.folder) sections.splice(si + 1, 0, scaledHTML);
   const sectionsHTML = sections.join("");
+  /* Version 3 (build 319): Simulate works on a project folder. Nothing but the folder until one is open; then the
+   * session, the model (marker set as a link under it), and the steps as tabs, each enabled only when the session
+   * already holds its inputs (refreshHave in simsession.js). */
+  if (ctx.folder) {
+    if (!session.root) return `${sessionHTML(ctx)}<p class="note" style="margin:8px 0 0">${t("sim_folderNote")}</p>`;
+    const hasGeneric = !!(job.model || genericName || (session.have && session.have.generic));
+    const tabs = spec.tools.map((tl) => { const ok = tabOk(tl.id), why = ok ? "" : t("sim_tabNeeds", { what: needsText(tl.id, t) });
+      return `<button type="button" class="simTabBtn${tl.id === activeTab() ? " on" : ""}" data-simtab="${tl.id}"${ok ? "" : " disabled"} title="${esc(why)}">${esc(t("sim_tool_" + tl.id))}</button>`; }).join("");
+    return `${sessionHTML(ctx)}<div class="simModel">
+      <label for="simModel">${t("sim_generic")}</label>
+      ${genericName
+        ? `<div class="simPick"><input type="text" readonly value="${esc(genericName)}"><button type="button" class="ghost" data-genericclear>${t("pr_remove")}</button></div>`
+        : `<div class="simPick"><select id="simModel"><option value="">${t("sim_chooseModel")}</option>${models.map((m) => `<option value="${esc(m)}"${m === job.model ? " selected" : ""}>${esc(m)}</option>`).join("")}</select>
+        <button type="button" class="ghost" data-genericpick title="${esc(t("sim_generic_pick"))}">🔍</button></div>`}
+      <input type="file" ${acceptAttr(".osim")} data-genericfile hidden>
+      ${hasGeneric ? `<a href="#" class="sub simMsLink" data-mstoggle>${esc(t("sim_markerset"))}: ${esc(dropNames["scale:markerset"] || t("sim_ms_auto"))} ▾</a>` : ""}
+    </div>
+    ${hasGeneric && msOpen ? markersetHTML(t, esc) : ""}
+    ${ctx.err ? `<p class="note banner" style="margin:8px 0 0">${esc(ctx.err)}</p>` : ""}
+    <div class="simTabs" role="tablist">${tabs}</div>
+    <div class="simTools">${sectionsHTML}</div>`;
+  }
   return `${ctx.batch ? sessionHTML(ctx) : ""}<div class="simModel">
       <label for="simModel">${t("sim_generic")}</label>
       ${genericName
@@ -147,7 +177,6 @@ function section0(ctx) {
     <summary><input type="checkbox" class="simIncl" data-incl0${session.exportSkip ? "" : " checked"} title="${esc(t("sim_inRunAll"))}" aria-label="${esc(t("sim_inRunAll"))}" onclick="event.stopPropagation()"><b>0 · ${esc(t("sim_tool_c3d"))}</b> ${infoBtn(t("sim_note_c3d"), esc, true)} ${open ? `<span class="simBadge done">${esc(session.name)}</span>` : ""}</summary>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" data-sesspick>${esc(t("sim_pickC3dDir"))}</button><input type="file" webkitdirectory directory multiple data-sessdir hidden>
       <span class="sub">${open ? esc(session.name) : esc(t("sim_noC3dDir"))}</span></div>
-    <p class="note" style="margin:6px 0 0">${esc(t("sim_dirPrivacy"))}</p>
     ${open ? `<p class="sub" style="margin:8px 0 0">${esc(t("sim_c3dSummary", { c3d: session.c3ds.length, exp: (session.exported || []).length, it: session.iteration || "–" }))}</p>
       <div class="simOpts" style="margin-top:6px">
         <label class="simOpt">${esc(t("sim_s0subject"))}<input type="text" data-s0subject value="${esc(top.subject || session.subject || "")}"></label>
@@ -224,6 +253,22 @@ function slotLabel(tool, sl) {
   return sl.label;
 }
 let T = (k) => k;
+/* folder mode (v3): the open tab, the marker set's fold, and which steps the session's files allow */
+let simTab = "scale", msOpen = false, lastHave = "";
+const NEEDS = { scale: ["generic", "static"], ik: ["model", "trials"], id: ["ik"], ma: ["ik"], rra: ["ik", "id"], so: ["ik", "id"], ceinms_cal: ["ik", "id"], ceinms: ["ik", "id"] };
+function tabOk(id) {
+  const h = session.have || {};
+  return (NEEDS[id] || []).every((k) => k === "model" ? (h.scaled || h.generic) : !!h[k]);
+}
+function needsText(id, t) {
+  const h = session.have || {};
+  return (NEEDS[id] || []).filter((k) => !(k === "model" ? (h.scaled || h.generic) : h[k])).map((k) => t("sim_need_" + k)).join(", ");
+}
+function activeTab() {
+  const ids = spec.tools.map((x) => x.id);
+  if (tabOk(simTab)) return simTab;
+  return ids.find(tabOk) || simTab;
+}
 /* Browsers never reveal a file's folder, only its name: keep the name of
  * every file dropped this session so the slot can show what is in it. */
 const dropNames = {};
@@ -517,6 +562,16 @@ export function simWire(box, ctx) {
     repaint: () => ctx.act(() => client.status(id)),
   };
   box.querySelectorAll("[data-skip]").forEach((cb) => { cb.onchange = () => { const set = ctx.quick ? quick.skip : session.skip; cb.checked ? set.add(cb.dataset.skip) : set.delete(cb.dataset.skip); ctx.act(() => client.status(id)); }; });
+  if (ctx.folder) {
+    for (const b of box.querySelectorAll("[data-simtab]")) b.onclick = () => {
+      simTab = b.dataset.simtab;
+      for (const x of box.querySelectorAll("[data-simtab]")) x.classList.toggle("on", x === b);
+      for (const d of box.querySelectorAll("details.simTab")) d.classList.toggle("hidden", d.dataset.tool !== simTab);
+    };
+    const ms = box.querySelector("[data-mstoggle]"); if (ms) ms.onclick = (e) => { e.preventDefault(); msOpen = !msOpen; modeHooks.repaint(); };
+    // what the session's files allow: looked up after each paint, painted again only when it changed
+    if (session.root && session.session) refreshHave(!!(ctx.job.model || genericName)).then((h) => { const k = JSON.stringify(h); if (k !== lastHave) { lastHave = k; modeHooks.repaint(); } }).catch(() => {});
+  }
   { const ae = box.querySelector("[data-actuedit]"); if (ae) ae.onclick = async () => { if (actuOpen) actuOpen = false; else { actuText = (await readActuators()) || ""; actuOpen = true; } modeHooks.repaint(); }; }
   { const as = box.querySelector("[data-actusave]"); if (as) as.onclick = async () => { await saveActuators(box.querySelector("[data-actutext]").value); actuOpen = false; await applySelection(modeHooks); modeHooks.repaint(); }; }
   { const mb = box.querySelector("[data-emgmap]"); if (mb) mb.onclick = () => editEmgMap(ctx, modeHooks); }

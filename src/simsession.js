@@ -529,6 +529,30 @@ export async function runSelected(ctx, hooks) {
   } finally { S.batchRun = false; hooks.repaint(); }
 }
 
+/* What the open session already holds for its iteration and first trial (build 319): Simulate's tabs are
+ * enabled only when their inputs exist. Files are looked up, not read. */
+export async function refreshHave(generic = false) {
+  const h = { generic: !!generic, static: false, trials: 0, scaled: false, ik: false, id: false, so: false };
+  if (S.root && S.session) {
+    const it = S.iteration, cfg = (S.cfg.iterations || {})[it] || {}, top = S.cfg.top || {};
+    const ex = S.exported || [];
+    h.static = !!top.static_trial && ex.includes(top.static_trial);
+    h.trials = ex.filter((t) => t !== top.static_trial).length;
+    h.generic = h.generic || !!cfg.model_generic;
+    const has = async (p) => !!(p && await readFile(S.root, p));
+    if (it) {
+      h.scaled = await has(itPath(it, "model_scaled", cfg.model_scaled)) || await has(sp(`3_iterations/${it}/scaled.osim`));
+      const tr = S.trial || pickedTrials()[0];
+      if (tr) {
+        const eb = trialDir(it, tr, "external_biomechanics");
+        h.ik = await has(`${eb}/joint_angles.mot`) || await has(`${eb}/ik.mot`);
+        h.id = await has(`${eb}/inverse_dynamics.sto`);
+        h.so = await has(`${trialDir(it, tr, "static_optimisation")}/SO_StaticOptimization_force.sto`);
+      }
+    }
+  }
+  S.have = h; return h;
+}
 export async function applySelection(hooks) {
   if (!S.root || !S.session) return;
   const it = S.iteration, cfg = (S.cfg.iterations || {})[it] || {};

@@ -1524,6 +1524,14 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .hmrCtl { position:absolute; right:10px; top:44px; z-index:4; display:none; align-items:center; gap:6px; flex-wrap:wrap; max-width:60%;
             padding:5px 9px; border-radius:999px; background:rgba(0,0,0,.55); color:#fff; font-size:13px; }
   body.v3 .hmrCtl { display:flex; }
+  /* Simulate v3 (build 319): folder first, steps as tabs */
+  body.v3 #osimStep, body.v3 #osimBatch, body.v3 #osimProject { display:none !important; }
+  .simTabs { display:flex; flex-wrap:wrap; gap:6px; margin:14px 0 8px; }
+  .simTabs .simTabBtn { width:auto; margin:0; padding:7px 13px; font-size:13.5px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--ink); }
+  .simTabs .simTabBtn.on { background:var(--accent); color:var(--onAccent, #fff); border-color:var(--accent); }
+  .simTabs .simTabBtn:disabled { opacity:.38; cursor:not-allowed; }
+  details.simTab.hidden { display:none; } details.simTab > summary { list-style:none; cursor:default; pointer-events:none; } details.simTab > summary .secInfo, details.simTab > summary button { pointer-events:auto; }
+  .simMsLink { display:inline-block; margin-top:6px; font-size:12.5px; }
   .v3NextBtn { margin:0 0 12px !important; }
   /* neck dashboard (build 315) */
   .nkDash { margin:6px 0 4px; } .nkH { font-weight:600; font-size:14px; margin:14px 0 6px; }
@@ -1999,6 +2007,12 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   :root[data-layout="desktop"] body.v3 #viewRecord:not(:has(#stage.on)):has(#results > *) > #recLeftCol { grid-row:auto; }
   :root:not([data-layout="desktop"]) body.v3 #recLeftCol { display:contents; } :root:not([data-layout="desktop"]) body.v3 #recLeftCol > #stage { order:-3; } :root:not([data-layout="desktop"]) body.v3 #recLeftCol > #trainingCard { order:30; }
   body.v3 #viewRecord:has(> .lmPreview:not(.hidden)) #recLeftCol > #stage:not(.on) { display:none; }
+  /* build 318: the tracking preview inside the camera screen (lmreview.js moves it there in v3) */
+  body.v3 #viewRecord #stage:has(> .lmPreview:not(.hidden)) { display:block !important; }
+  body.v3 #stage > .lmPreview:not(.hidden) { position:absolute; inset:0; z-index:6; margin:0; display:flex; flex-direction:column; justify-content:center; background:#000; padding:8px; visibility:visible !important; }
+  body.v3 #stage > .lmPreview > .note { color:#cfd6d4; margin:0 0 6px !important; }
+  body.v3 #stage > .lmPreview > canvas { width:100%; max-width:none; height:auto; max-height:100%; object-fit:contain; flex:0 1 auto; min-height:0; }
+  body.v3 #stage:has(> .lmPreview:not(.hidden)) > #stageIdle, body.v3 #stage:has(> .lmPreview:not(.hidden)) > #envSwitch { visibility:hidden !important; }
   #stage.review video, #stage.review canvas.overlay { object-fit:contain; background:#000; } #stage.review canvas.overlay { background:transparent; }
   :root[data-layout="desktop"] #viewRecord #stage.review { max-height:min(78vh, 720px); }
   body.v3 #viewRecord > .v3Menu { order:-2; }
@@ -3423,8 +3437,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 317;
-window.BUILD_AT = "2026-12-10 17:57";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 320;
+window.BUILD_AT = "2026-12-10 18:26";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -8476,7 +8490,9 @@ function renderRtp() {
   document.body.classList.toggle("rtpMode", show);
   const row = $("activityRow"), file = $("fileBtn");
   if (show && file.nextElementSibling !== row) file.after(row);
-  else if (!show && row.previousElementSibling !== $("planNow")) $("planNow").after(row);
+  // the lab's Movement menu lives in its own card ("3. Movement and metrics"): left there (build 320 -- it jumped
+  // into the Record box after the first set, and the load row with it)
+  else if (!show && !row.closest("#recMoveCard") && row.previousElementSibling !== $("planNow")) $("planNow").after(row);
   if (!show) { box.innerHTML = ""; return; }
   const s = rtpState();
   const inj = s.injury && INJURY[s.injury];
@@ -9889,8 +9905,12 @@ function renderOsim() {
     loadSimSpec().then((sp) => { osim.spec = sp; renderOsim(); });
     return;
   }
+  // version 3 (build 319): Simulate works on a project folder -- one flow, no mode buttons
+  const folder = document.body.classList.contains("v3");
+  if (folder) { osim.batch = true; osim.quick = false; osim.scope = "project"; }
+  if (takeToSim && labSession.root && labSession.session) setTimeout(() => fileTakeToSim(), 0);   // a take waiting for the folder
   const ctx = {
-    t: tr, esc, client: osim.client, health: h, job: st, outputs: osim.toolOut, open: osim.open, err: osim.err, batch: osim.batch, quick: osim.quick, scope: osim.scope,
+    t: tr, esc, client: osim.client, health: h, job: st, outputs: osim.toolOut, open: osim.open, err: osim.err, batch: osim.batch, quick: osim.quick, scope: osim.scope, folder,
     act: (fn) => osimDo(fn),
     reset: () => simulateReset(),
     openInVisualise: (files, name) => { $("visBackSim").classList.remove("hidden"); $("visBackSim").onclick = () => { $("visBackSim").classList.add("hidden"); showView("viewSimulate"); }; showView("viewVisualise"); if (visualise) visualise.loadFiles(files, name); },
@@ -14654,6 +14674,24 @@ async function downloadSession() {
     if (st) st.textContent = tr("sd_done", { n: sessTakes.length, mb: (blob.size / 1e6).toFixed(1) });
   } catch (e) { if (st) st.textContent = "✗ " + e.message; }
 }
+/* "Open in Simulate" (build 319): the take is filed as a trial in the project folder open in Simulate and becomes
+ * the trial the steps run on; with no folder open yet, Simulate asks for one and the take is filed once it is open. */
+var takeToSim = false;   // var: renderOsim reads it before this line runs
+async function takeToSimulate() {
+  if (!labTake) return;
+  takeToSim = true;
+  showView("viewSimulate");
+  if (labSession.root && labSession.session) await fileTakeToSim();
+}
+async function fileTakeToSim() {
+  if (!takeToSim || !labTake || !labSession.root || !labSession.session) return;
+  takeToSim = false;
+  const trial = ($("labTrialName").value || "").trim().replace(/[^\w-]+/g, "_") || nextTrialName(labTake.res.activity, labTake.res.setIndex);
+  $("labTrialName").value = trial;
+  await labTrialSave();
+  labSession.trial = trial;
+  try { renderOsim(); } catch { /* Simulate not on screen yet */ }
+}
 async function labTrialSave() {
   if (!labTake) return;
   const { res, frames: fr, fps, videoBlob: vb } = labTake;
@@ -15220,6 +15258,7 @@ function render(res, fps) {
          read it, not before (Bas, 2026-11-04). -->
     <button class="ghost" id="dlBtn" style="margin-top:12px">${tr("downloadMot")}</button>
     <button class="ghost" id="procBtn" style="margin-top:8px">${tr("openInProcess")}</button>
+    ${LAB ? `<button class="ghost" id="simOpenBtn" style="margin-top:8px">${tr("openInSimulate")}</button>` : ""}
     <div class="status" id="zipStatus"></div>`;
 
   const tabs = $("repTabs");
@@ -15313,6 +15352,7 @@ function render(res, fps) {
    * upload round trip: the same .mot files the download button writes are
    * handed to Process in memory. Every rep goes, so the curves can be
    * compared there rather than one rep at a time. */
+  if ($("simOpenBtn")) $("simOpenBtn").onclick = () => takeToSimulate();
   $("procBtn").onclick = () => {
     /* The SAME writer the download uses, so Process sees everything the trial
      * produced -- angles, both inverse-dynamics flavours, the 3D ground

@@ -77,7 +77,12 @@ export function createPreview(anchor, tr) {
   const cv = box.querySelector("canvas");
   let last = 0;
   return {
-    show() { box.classList.remove("hidden"); last = 0; },
+    show() {
+      // version 3 (build 318): the preview plays inside the camera screen itself, on a phone too
+      const stage = document.getElementById("stage");
+      if (document.body.classList.contains("v3") && stage && box.parentElement !== stage) stage.appendChild(box);
+      box.classList.remove("hidden"); last = 0;
+    },
     hide() { box.classList.add("hidden"); },
     draw(src, lm, w, h, crop = null) {
       const now = performance.now(); if (now - last < 160) return; last = now;

@@ -87,3 +87,16 @@
 ### V2 build 317 (2026-12-10 17:57) -- Record v3: session table on the left, Download session, 3D replay
 - v3: #stage and #trainingCard moved into #recLeftCol (left column on a computer); the session card shows the table only (chart, New session and the result's 'Download angles' hidden in v3); 'Download session' zips every take (sessTakes, filled by labTrialReady) as bioscout trials + neck moments/muscles CSV + session_summary.csv + GPK_v4_016.osim + subject calibration.
 - Review + '3D model': review3d() poses the Record 3D model from the take's coordinates at the video's time and colours muscles from r.forces (grey unused -> red strongest of the take; osim3d musStyle 'grey'); the video sits small in the corner and drives it. Neck sets have no muscles on the GPK model (the cervical model is a separate table), so only the body moves.
+
+### V2 build 318 (2026-12-10 17:59) -- tracking preview inside the camera screen (v3, phone too)
+- lmreview.js show(): in v3 the .lmPreview box is moved into #stage; CSS lays it over the whole camera screen (stage shown while it is visible, idle buttons hidden). Phone: no separate preview card above an empty camera box.
+
+### V2 build 319 (2026-12-10 18:23) -- Simulate v3: project folder first, steps as tabs
+- renderOsim(): in v3 ctx.folder, osim.batch/scope project forced, mode buttons hidden. simHTML(folder): no folder -> only sessionHTML (Choose project folder) + note; with a folder: session card, generic model with the marker set as a link under it (shown once a generic model is chosen; opens the old marker-set row), then a tab per step (scale, ik, id, ma, rra, so, ceinms_cal, ceinms) showing one section at a time.
+- Tabs enabled from refreshHave() (simsession.js, file lookups): scale needs generic + converted static trial; ik needs a model + a converted trial; id/ma need IK of the trial; rra/so/ceinms need IK + ID. Disabled tabs say what they need (title).
+- The old 'Allow access to a .c3d or session folder' section 0 is not part of the folder flow (C3D conversion is the session card's Export button); the phone 'upload' privacy line is removed.
+- Bas: the app state (session.yaml + bioscout_web block) is saved only when the user presses Save in Settings -- not built yet.
+- 'Open in Simulate' under 'Open in Process' (lab): takeToSimulate() files the take as a trial in the open project session (labTrialSave) and selects it; with no folder open, Simulate asks for one and renderOsim files the take once it is open.
+
+### V2 build 320 (2026-12-10 18:26) -- Movement menu stays in its card
+- renderRtp() moved #activityRow back after #planNow (the Record box) on every renderTraining, i.e. after the first set; it now leaves the row alone when it sits in #recMoveCard (lab).
