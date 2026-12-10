@@ -1701,6 +1701,17 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   #viewRecord #stage.env3d.review > #rv3dBar:not(.hidden) { display:flex; visibility:visible !important; position:absolute; left:10px; right:10px; bottom:10px; z-index:8; align-items:center; gap:10px; padding:6px 10px; border-radius:10px; background:rgba(0,0,0,.55); color:#fff; }
   #rv3dBar button { width:34px; height:34px; margin:0; padding:0; border-radius:50%; flex:none; }
   #rv3dBar input { flex:1; accent-color:var(--accent, #4aa89a); } #rv3dBar span { font-variant-numeric:tabular-nums; font-size:.85em; min-width:58px; text-align:right; }
+
+  /* build 323: plot explorer */
+  .pxBar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0 6px; } .pxBar select { width:auto; margin:0; }
+  .pxModes { display:inline-flex; border:1px solid var(--line, #2a3a38); border-radius:8px; overflow:hidden; }
+  .pxModes button { margin:0; border:0; border-radius:0; padding:5px 10px; background:transparent; width:auto; font-size:.85em; }
+  .pxModes button.on { background:var(--accent, #4aa89a); color:#fff; }
+  .pxAll { font-size:.8em; } .pxAll .linkBtn { background:none; border:0; padding:0; margin:0; width:auto; color:var(--accent, #4aa89a); text-decoration:underline; cursor:pointer; }
+  .pxChips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px; }
+  .pxChip { display:inline-flex; align-items:center; gap:5px; font-size:.8em; padding:3px 8px; border:1px solid var(--line, #2a3a38); border-radius:99px; cursor:pointer; opacity:.55; }
+  .pxChip.on { opacity:1; } .pxChip input { display:none; } .pxChip span { width:10px; height:3px; border-radius:2px; }
+  .pxPlots { color:var(--muted, #9aa1ae); } .pxRead { font-size:.82em; margin:4px 0 0; min-height:1.2em; }
 </style>
 <style id="skin3">
   /* ==========================================================================
@@ -3461,8 +3472,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 322;
-window.BUILD_AT = "2026-12-10 18:42";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 323;
+window.BUILD_AT = "2026-12-10 18:44";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -10721,7 +10732,7 @@ function reviewOn(file, fr, size) {
         for (const n of Object.keys(lm)) { const p = lm[n]; ctx.beginPath(); ctx.arc(p[0] * sx, p[1] * sy, Math.max(2.5, w / 330), 0, 7); ctx.fill(); }
       }
       $("hudRight").textContent = `${video.currentTime.toFixed(2)} s`;
-      review3d(); rv3dSync();
+      review3d(); rv3dSync(); if (plotEx) plotEx.setTime(video.currentTime);
     }
     if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(paint);
   };
@@ -12195,6 +12206,32 @@ function neckDashHTML(res, hold) {
   return `<div class="nkDash">${top}${mom}${ang}${load}</div>`;
 }
 
+
+/* build 323: the neck hold's plot as an explorer (src/plotex.js): joint angles, C7/T1 moments and muscle
+ * forces; the hold's moments and forces come from one static solve, so they are flat lines unless the take
+ * carries a force time series. Clicking a plot moves the video (and the 3D replay) to that time. */
+let plotEx = null;
+async function mountNeckExplorer(res, r, sum) {
+  const box = $("chartBox"); if (!box) return;
+  const t = r.times, flat = (v) => t.map(() => v), h = res.neckHold;
+  const vars = { angles: { label: tr("px_angles"), unit: "deg", lines: [
+    [tr("colFlexExt"), sum("pitch1", "pitch2")], [tr("colSideBend"), sum("roll1", "roll2")], [tr("colRotation"), sum("yaw1", "yaw2")]] } };
+  if (h) {
+    vars.moments = { label: tr("px_moments"), unit: "N·m", lines: [
+      [tr("neckMomLateral"), flat(h.moment.lateral)], [tr("neckMomFlex"), flat(h.moment.flexion)], [tr("neckMomAxial"), flat(h.moment.axial)]] };
+    const side = (sd) => tr(sd === "L" ? "sideLeftShort" : "sideRightShort");
+    vars.forces = { label: tr("px_forces"), unit: "N", lines: r.forces && r.forceNames
+      ? r.forceNames.map((n, k) => [n, r.forces.map((row) => row[k])])
+      : h.groups.map((g) => [`${tr("nm_" + g.group)} ${side(g.side)}`, flat(g.F)]) };
+  }
+  try {
+    const { mountPlotExplorer } = await import("./src/plotex.js");
+    if (!box.isConnected) return;
+    plotEx = mountPlotExplorer(box, { t, vars, tr, esc, onSeek: (tm) => {
+      if (review.on && video.duration) { video.pause(); video.currentTime = tm; review3d(); }
+    } });
+  } catch (err) { console.warn("plot explorer:", err); }
+}
 /** The isometric-hold version of the neck results: one row, how still the
  *  head stayed, then the load, moments and muscles. */
 function neckHoldResultsHTML(res, fps) {
@@ -14864,6 +14901,7 @@ function render(res, fps) {
       ["flexion / extension", sum("pitch1", "pitch2")],
       ["lateral bend", sum("roll1", "roll2")],
       ["rotation", sum("yaw1", "yaw2")]], "deg", null, null);
+    mountNeckExplorer(res, r, sum);   // build 323: variable / lines / single-multi-stack, click to seek
     wireSetSwitcher();
     $("dlBtn").onclick = () => {
       const txt = writeMot("joint_angles", ACTIVITIES.neck.columns, r.times, r.coords);

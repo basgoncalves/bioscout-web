@@ -108,3 +108,8 @@
 - `v3ResultsShape()` (MutationObserver on #results) wraps whatever renders into `details#resFold` "4. Results" and adds `#nextCard` "5. Next" (Process → #procBtn, Simulate → takeToSimulate, Export → downloadSession). Old dl/proc/sim buttons hidden in v3.
 - `addReviewButton` puts `.lmReviewRow` after #stage in #recLeftCol (v3).
 - `#rv3dBar` in #stage: play/pause + slider + time, shown in 3D mode while a take is under review (`rv3dSync`).
+
+## Build 323 (2026-12-10 18:44) — plot explorer for the neck hold
+- New `src/plotex.js` `mountPlotExplorer(box, {t, vars, onSeek, tr, esc})` → `{setTime}`: variable menu (angles / moments / muscle forces), line chips with All/None, Single / Multiple / Stack (stacked areas), click → cursor + readout of every line + onSeek.
+- `mountNeckExplorer()` in index.html replaces the neck-hold lineChart; moments and forces are flat (one static solve) unless the take has `r.forces`. onSeek moves the review video + 3D replay; the review paint loop calls `plotEx.setTime`.
+- Added to sw.js SHELL. Not yet used for the other movements.
