@@ -1715,8 +1715,10 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 
   /* build 326: Simulate v3 source switch and the From c3d steps */
   .simSrc { display:inline-flex; border:1px solid var(--line); border-radius:10px; overflow:hidden; margin:10px 0 4px; }
-  .simSrc button { width:auto; margin:0; border:0; border-radius:0; padding:7px 16px; background:transparent; }
-  .simSrc button.on { background:var(--accent); color:#fff; }
+  .simSrc { display:flex !important; width:100%; padding:3px; gap:3px; background:color-mix(in srgb, var(--text, #e8eceb) 6%, transparent); }
+  .simSrc button { flex:1; width:auto; margin:0; border:0; border-radius:8px; padding:9px 14px; background:transparent; color:var(--text, #e8eceb); font-weight:600; box-shadow:none; }
+  .simSrc button:hover:not(.on) { background:color-mix(in srgb, var(--text, #e8eceb) 8%, transparent); }
+  .simSrc button.on { background:var(--accent); color:#06201c; }
   .simC3dStep { border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-top:10px; }
   .simC3dStep > h4 { margin:0 0 8px; font-size:14px; } .simC3dStep > details.simTool { margin:0; border:0; padding:0; }
 
@@ -3494,8 +3496,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 330;
-window.BUILD_AT = "2026-12-10 18:58";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 331;
+window.BUILD_AT = "2026-12-10 19:09";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -8518,13 +8520,13 @@ function renderRecBody() {
   const mv = recRegion ? (REC_REGION_ACTIVITIES[recRegion] || []).filter((k) => opts.has(k)) : [];
   host.innerHTML = bodyMapHTML(tr, { selected: recRegion, trained: recRegionsFor(act.value), regions: Object.keys(REC_REGION_ACTIVITIES), list: false })
     + (recRegion
-      ? `<div class="bfbChips"><b>${esc(tr("bm_" + recRegion))}</b> ${mv.map((k) =>
-          `<button type="button" class="ghost bmEx${k === act.value ? " on" : ""}" data-recmove="${k}">${esc(opts.get(k))}</button>`).join("")}</div>`
+      ? `<div class="bfbChips"><b>${esc(tr("bm_" + recRegion))}</b> ${[...act.options].map((o, i) => [o, i]).filter(([o]) => !o.hidden && !o.disabled && mv.includes(o.value)).map(([o, i]) =>
+          `<button type="button" class="ghost bmEx${i === act.selectedIndex ? " on" : ""}" data-recmove="${o.value}" data-optidx="${i}">${esc(o.textContent)}</button>`).join("")}</div>`
       : "");
 }
 $("recBody").addEventListener("click", (e) => {
   const b = e.target.closest("[data-recmove]");
-  if (b) { $("activity").value = b.dataset.recmove; $("activity").dispatchEvent(new Event("change")); return; }
+  if (b) { $("activity").selectedIndex = +b.dataset.optidx; $("activity").dispatchEvent(new Event("change")); return; }   // build 331: by index -- both neck planes share the value "neck"
   const g = e.target.closest("[data-region]");
   if (g) { recRegion = g.dataset.region === recRegion ? null : g.dataset.region; renderRecBody(); }
 });
@@ -10763,6 +10765,18 @@ async function reprocessSet(idx) {
 const review = { on: false, frames: null, url: "", w: 0, h: 0, cb: 0, res: null, fmax: 0 };
 /* build 317: the analysed take on the 3D model, at the video's time -- joint angles drive the model and each
  * muscle's force colours it, grey (unused) to red (the strongest of the take). */
+const NECK_MODEL = "Neck_model.osim";
+let envSwapping = null;
+/* build 331: change the Record 3D view's model (GPK for the body, Neck_model for neck takes), once per change */
+function swapEnvModel(name) {
+  const v = env3d.viewer; if (!v || envSwapping === name) return;
+  envSwapping = name;
+  import("./src/osim3d.js").then(async (lib) => {
+    const { model, geoms } = await env3dModel(lib, name);
+    v.setModel(model, geoms); v.resize(); v.setPose({}, false, [], null); env3dFrame(v);
+    env3d.model = name; envSwapping = null; review3d();
+  }).catch((e) => { console.warn("3D model swap:", e); envSwapping = null; env3d.model = name; });
+}
 /* build 325: the head on the 3D model follows the video's own face landmarks at the video's time -- the
  * model has no neck joint, so this turns the skull about the top of the neck. Angles are relative to the
  * take's first frames, so the model starts upright whatever the camera angle. Works with or without reps. */
@@ -10784,7 +10798,20 @@ function headAnglesAt(tm) {
 function review3d() {
   const v = env3d.viewer, res = review.res; if (!v || !env3d.on || !review.on) return;
   const actNow = res ? res.activity : ($("activity") && $("activity").value);
-  if (actNow === "neck" && v.setHead) { const a = headAnglesAt(video.currentTime); if (a) v.setHead(a.rx, a.ry, a.rz); }
+  /* build 331: a neck take replays on the bioscout Neck_model (cervical joints pitch/roll/yaw 1-2): the hold's or
+   * rep's angles when there are some, else the face landmarks at the video's time, split over the two levels. */
+  if (actNow === "neck") {
+    if (env3d.model !== NECK_MODEL) { swapEnvModel(NECK_MODEL); return; }
+    const r0 = res && res.reps && res.reps[0], q = {};
+    if (r0 && r0.coords && r0.coords.pitch1 && r0.times) {
+      let lo = 0, hi = r0.times.length - 1; const tm = video.currentTime;
+      while (lo < hi) { const m = (lo + hi) >> 1; if (r0.times[m] < tm) lo = m + 1; else hi = m; }
+      for (const c of ["pitch1", "roll1", "yaw1", "pitch2", "roll2", "yaw2"]) if (r0.coords[c]) q[c] = r0.coords[c][lo] * Math.PI / 180;
+    } else { const a = headAnglesAt(video.currentTime); if (a) { q.roll1 = q.roll2 = a.rx / 2; q.yaw1 = q.yaw2 = a.ry / 2; q.pitch1 = q.pitch2 = a.rz / 2; } }
+    v.setPose(q, false, [], {});
+    return;
+  }
+  if (env3d.model && env3d.model !== ENV_MODEL) { swapEnvModel(ENV_MODEL); return; }
   if (!res) return;
   const r = res.whole && res.whole.times ? res.whole : res.reps && res.reps[0]; if (!r || !r.times || !r.times.length) return;
   const tm = video.currentTime; let lo = 0, hi = r.times.length - 1;

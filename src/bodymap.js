@@ -42,6 +42,7 @@ export const REC_REGION_ACTIVITIES = {
   quads: ["squat", "slsquat", "lunge", "wallsit", "sj", "cmj", "run", "walk", "jumpshot", "kick", "sidestep"],
   hamstrings: ["deadlift", "bridge", "kickback", "sj", "cmj", "run", "walk", "kick", "sidestep"],
   calves: ["heelraise", "sj", "cmj", "run", "walk", "jumpshot", "sidestep"],
+  knee: ["walk", "squat"],   // build 331: the two with literature knee curves to compare against
 };
 export const recRegionsFor = (activity) => REGIONS.filter((r) => (REC_REGION_ACTIVITIES[r] || []).includes(activity));
 

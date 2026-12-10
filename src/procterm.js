@@ -265,7 +265,7 @@ export function mountTerminal(root, stage, { t, esc, download, compact = false, 
     let args;
     if (w[1] === "scale") {
       // generic model: the session's model_generic, else the app's copy of it (or the model chosen in Simulate)
-      const BUNDLED = ["GPK_v4_016.osim", "Rajagopal2015.osim", "Digital_Athlete.osim"], base = String(cfg.model_generic || "").split("/").pop();
+      const BUNDLED = ["GPK_v4_016.osim", "Rajagopal2015.osim", "Digital_Athlete.osim", "Neck_model.osim"], base = String(cfg.model_generic || "").split("/").pop();
       const gen = first(projRel + "/" + norm((top.models_dir || ".") + "/" + sub(cfg.model_generic)), projRel + "/" + sub(cfg.model_generic))
         || `/app/models/${BUNDLED.includes(base) ? base : genericModel() || "GPK_v4_016.osim"}`;
       const stat = top.static_trial, strc = stat ? first(`${s.ses}/2_experimental/${stat}/marker_experimental.trc`) : "";

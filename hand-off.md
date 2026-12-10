@@ -146,3 +146,10 @@
 - "Reprocess" in 5. Next → `reprocessSet(viewingSet)`: the set's kept frames (`res.media`, build 328) go through `finish()` with the current settings; `reprocessOf = {label, reOf}` passes to `addSet` (profiles.js stores `label`, `reOf`). The original row stays.
 - Every "setLabel" display now uses `set.label || set.index`.
 - Not possible for sets without kept frames (before a reload / before build 328) or while a video is analysing — says so.
+
+## Build 331 (2026-12-10 19:09) — Neck_model, knee on the body map, neck chips, Simulate switch style
+- `data/opensim/models/Neck_model.osim` copied from bioscout `models/generic/Neck_model`, with cerv1-6, jaw, skull, ribcage .vtp from `Lernagopal/Geometry`. Still missing (not found in bioscout/models): rotatedcerv7, tlspine, l/r scapula, l/r clavicle — those bones are not drawn.
+- Neck_model in the local engine's model list and procterm BUNDLED.
+- Record 3D: neck takes switch the view to Neck_model (`swapEnvModel`), driven by the take's pitch/roll/yaw 1-2 (degrees → rad), else by the face-landmark angles split over both levels; other movements switch back to GPK. Coupled aux joints are not driven.
+- Body map (Record): `knee: ["walk", "squat"]`; chips are built per <option> (by index), so both neck planes show; click sets selectedIndex.
+- `.simSrc` restyled as a full-width segmented control; the raw "sim_srcProject" Bas saw was a stale i18n.js (key is present; `t()` resolves it in node) — Update fixes it.
