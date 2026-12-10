@@ -58,3 +58,8 @@
 
 ### V2 build 310 (2026-12-10 15:11) -- 3D body in Live feedback too
 - Bas looked for the 3D mesh in Live feedback; 309 had it only on the Record camera view. Live feedback's camera bar now has `3D body: off / mesh / points` (#bfbHmr, v3 only); biofeedback.js frame() pushes each frame's landmarks to src/hmr.js on #bfbStage (mirrored=false: .bfbStage canvas is mirrored by CSS). hmr.push() takes the frame size, so a cropped screen source works too.
+
+### V2 build 311 (2026-12-10 17:20) -- YouTube clip: crop the picture, save the clip
+- src/ytclip.js: 'Crop picture' (drag a rectangle over the player, kept as fractions; 'Whole picture' clears). The tab recording is now drawn through a canvas that cuts out the player (when Region Capture is missing) and the crop, and the canvas stream is recorded -- so the file is already cropped and onClip gets crop=null. The crop outline is hidden while recording.
+- After recording, the window stays open with 'Analyse clip' and 'Save clip' (download as yt_<id>_<start>_<end>.webm); 'Record clip and analyse' is now 'Record clip'.
+- Not tested with a real YouTube recording here (no YouTube / screen sharing in the test browser).
