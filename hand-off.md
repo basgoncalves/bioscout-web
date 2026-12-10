@@ -80,3 +80,10 @@
 
 ### V2 build 315 (2026-12-10 17:46) -- neck dashboard
 - neckDashHTML(): ring = peak neck moment |M| at C7/T1 (N·m), arc = % of the model neck's capacity for that load direction (h.pct); muscle forces (top 6, N + % bar) beside it; then moment tiles; then angle tiles (hold: held · SD · max off). Load in one line. The long notes, the old load box and the old moment/muscle tables are folded under 'About these numbers'. Used for the hold and (with load) the moving neck sets.
+
+### V2 build 316 (2026-12-10 17:50) -- Next person above Personal details (v3)
+- placeLabCard() moves #labNewBtn just before #labCard in v3 (Record and Live feedback).
+
+### V2 build 317 (2026-12-10 17:57) -- Record v3: session table on the left, Download session, 3D replay
+- v3: #stage and #trainingCard moved into #recLeftCol (left column on a computer); the session card shows the table only (chart, New session and the result's 'Download angles' hidden in v3); 'Download session' zips every take (sessTakes, filled by labTrialReady) as bioscout trials + neck moments/muscles CSV + session_summary.csv + GPK_v4_016.osim + subject calibration.
+- Review + '3D model': review3d() poses the Record 3D model from the take's coordinates at the video's time and colours muscles from r.forces (grey unused -> red strongest of the take; osim3d musStyle 'grey'); the video sits small in the corner and drives it. Neck sets have no muscles on the GPK model (the cervical model is a separate table), so only the body moves.

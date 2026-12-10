@@ -276,7 +276,9 @@ export class Viewer3d {
         const w = P(pp.b, add(pp.p, mv(pp.R, loc))); if (w) pts.push(w);
       }
       const a = act && Number.isFinite(act[mu.name]) ? Math.max(0, Math.min(1, act[mu.name])) : null;
-      const col = a == null ? [0.75, 0.2, 0.2] : [0.15 + 0.85 * a, 0.25 * (1 - a), 0.85 * (1 - a)];   // blue (off) -> red (on), as OpenSim
+      const col = this.musStyle === "grey"     // Record's replay (build 317): grey (unused) -> red (the strongest)
+        ? (a == null ? [0.45, 0.45, 0.45] : [0.45 + 0.55 * a, 0.45 * (1 - a) + 0.05 * a, 0.45 * (1 - a) + 0.05 * a])
+        : a == null ? [0.75, 0.2, 0.2] : [0.15 + 0.85 * a, 0.25 * (1 - a), 0.85 * (1 - a)];   // blue (off) -> red (on), as OpenSim
       for (let i = 0; i < mu.pts.length - 1; i++) {
         const s0 = pts[Math.min(i, pts.length - 1)], s1 = pts[Math.min(i + 1, pts.length - 1)];
         pa.set(s0 || [0, 0, 0], k * 6); pa.set(s1 || s0 || [0, 0, 0], k * 6 + 3); ca.set(col, k * 6); ca.set(col, k * 6 + 3); k++;
