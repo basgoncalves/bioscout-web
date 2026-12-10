@@ -1261,6 +1261,10 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
     :root[data-layout="desktop"] #viewRecord > #stage { grid-column:1; grid-row:2 / span 16; position:sticky; top:12px; max-height:calc(100vh - 28px); margin:0 auto; }
     :root[data-layout="desktop"] #viewRecord > #trainingCard, :root[data-layout="desktop"] #viewRecord > #results,
     :root[data-layout="desktop"] #viewRecord > #mpResults, :root[data-layout="desktop"] #viewRecord > #shareSetBtn { grid-column:1 / -1; }
+    /* build 312 (v3): the video stays on the left with the set's results beside it; the session spans the page at the end */
+    :root[data-layout="desktop"] body.v3 #viewRecord:has(#stage.on) > #results, :root[data-layout="desktop"] body.v3 #viewRecord:has(#stage.on) > #mpResults,
+    :root[data-layout="desktop"] body.v3 #viewRecord:has(#stage.on) > #shareSetBtn { grid-column:2; }
+    :root[data-layout="desktop"] body.v3 #viewRecord > #trainingCard { grid-column:1 / -1; grid-row:auto; }
     /* Bas, 2026-12-06: on a computer the two-column layout is there from the start, with an
        empty camera screen on the left that starts the camera or opens a video. */
     :root[data-layout="desktop"] #viewRecord:not(:has(#results > *)) #stage:not(.on) { display:block; aspect-ratio:auto; width:100%; align-self:stretch; min-height:360px; }
@@ -1520,6 +1524,10 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .hmrCtl { position:absolute; right:10px; top:44px; z-index:4; display:none; align-items:center; gap:6px; flex-wrap:wrap; max-width:60%;
             padding:5px 9px; border-radius:999px; background:rgba(0,0,0,.55); color:#fff; font-size:13px; }
   body.v3 .hmrCtl { display:flex; }
+  #recCalCard, .recLoadRow, #recLoadNote { display:none; } body.v3 #recCalCard { display:block; } body.v3 .recLoadRow { display:flex; } body.v3 #recLoadNote:not(.hidden) { display:block; }
+  .recLoadRow { gap:10px; flex-wrap:wrap; align-items:end; margin-top:10px; } .recLoadRow label { display:flex; flex-direction:column; gap:4px; margin:0; font-size:13px; color:var(--muted); }
+  .recLoadRow label.hidden { display:none; } .recLoadRow select, .recLoadRow input { width:auto; min-width:7em; margin:0; }
+  #recCalCard .scBtn { width:auto; margin:0; } #recCalCard .anTbl td, #recCalCard .anTbl th { padding:3px 6px; text-align:center; }
   .bfbHmrBtn { display:none; } body.v3 .bfbHmrBtn { display:inline-block; }
   .bfbHmrMsg { position:absolute; left:50%; transform:translateX(-50%); bottom:44px; z-index:4; padding:3px 10px; border-radius:999px; background:rgba(0,0,0,.6); color:#fff; font-size:12px; pointer-events:none; }
   .hmrCtl label { display:inline-flex; align-items:center; gap:5px; margin:0; cursor:pointer; color:#fff; }
@@ -1959,6 +1967,12 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   body.v3 #viewRecord > * { min-width:0; }
   body.v3 #viewRecord > .recBar { order:-4; }
   body.v3 #viewRecord > #stage, body.v3 #viewRecord > .lmPreview { order:-3; }
+  /* build 312: the set's results next, the session (table, chart, End session) last on the page */
+  body.v3 #viewRecord > #results { order:10; } body.v3 #viewRecord > #mpResults { order:11; } body.v3 #viewRecord > #shareSetBtn { order:12; }
+  body.v3 #viewRecord > #trainingCard { order:30; }
+  #stage.review canvas.overlay { pointer-events:none; } #stage.review #stageIdle, #stage.review #envSwitch, #stage.review .hmrCtl, #stage.review .camBar { display:none !important; }
+  #stage.review video, #stage.review canvas.overlay { object-fit:contain; background:#000; } #stage.review canvas.overlay { background:transparent; }
+  :root[data-layout="desktop"] #viewRecord #stage.review { max-height:min(78vh, 720px); }
   body.v3 #viewRecord > .v3Menu { order:-2; }
   body.v3 #viewRecord > #cancelAnalysis, body.v3 #viewRecord > #restPill { align-self:flex-start; }
   :root:not([data-layout="desktop"]) body.v3 #viewRecord > #stage, :root:not([data-layout="desktop"]) body.v3 #viewRecord > .lmPreview { margin-bottom:12px; }
@@ -2979,8 +2993,21 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
     <nav class="v3Menu" id="v3Menu"><button type="button" data-door="doorProcess"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16h18"/><path d="M6.5 15.5l3.5-5 3 2.5 3.5-6.5 3 3.5"/><path d="M6.5 19v-1.5M10 19v-2.5M13 19v-1.5M16.5 19v-3"/></svg><span data-i18n="doorProcess">Process</span></button><button type="button" data-door="doorSimulate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4" r="2"/><path d="M12 6.5v6M7.5 9.5L12 8l4.5 1.5M12 12.5l-3 8M12 12.5l3 8"/><path d="M15.5 15.5l2.8 1.6M18.3 17.1l-.4-1.9M18.3 17.1l-1.9.3" /></svg><span data-i18n="doorSimulate">Simulate</span></button><button type="button" data-door="doorVisualise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span data-i18n="doorVisualise">Visualise</span></button><button type="button" data-door="doorAnalysis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><rect x="5" y="12" width="3" height="6" rx=".8"/><rect x="10.5" y="8" width="3" height="10" rx=".8"/><rect x="16" y="5" width="3" height="13" rx=".8"/><path d="M4.5 9.5l6-4 5 2 4-4"/></svg><span data-i18n="doorAnalysis">Analysis</span></button><button type="button" data-door="doorPhysics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M4 19c2.5-9 7-13 9.5-13S18 11 20 19" stroke-dasharray="2.2 2"/><circle cx="13.5" cy="6" r="2.2" fill="currentColor"/><path d="M6 4l1.5 2.5M4 7.5l2.6.4"/></svg><span data-i18n="doorPhysics">Physics playground</span></button><button type="button" class="hubBtn" data-i18n="devHubBack">‹ Developer page</button></nav>
     <div class="card hidden" id="assessBanner"></div>
     <!-- Lab demo: the same "1. Movement and metrics" card as Live feedback (body map + movement menu). -->
-    <div class="secCard trainOnly hidden" id="recMoveCard"><details class="bfbMoveFold" id="recMoveFold" open><summary><h4 data-i18n="bfb_step2" style="display:inline">2. Movement and metrics</h4> <span class="secInfo" tabindex="0" role="button" aria-label="Info">i<span class="secInfoTip" role="tooltip" data-i18n="bfb_bodyHint">Tap a muscle group to see the movements that train it, sports included. The muscles the chosen movement works are tinted.</span></span></summary>
+    <!-- build 313 (v3): subject calibration -- the participant's segment lengths from a video or the live camera
+         (src/subjectcal.js), and the 3D model scaled to them. -->
+    <div class="secCard trainOnly" id="recCalCard"><details class="bfbMoveFold" id="recCalFold"><summary><h4 data-i18n="rec_stepCal" style="display:inline">2. Subject calibration</h4> <span class="sub" id="recCalState"></span></summary>
+      <div id="recCal"></div>
+    </details></div>
+    <div class="secCard trainOnly hidden" id="recMoveCard"><details class="bfbMoveFold" id="recMoveFold" open><summary><h4 data-i18n="rec_stepMove" style="display:inline">3. Movement and metrics</h4> <span class="secInfo" tabindex="0" role="button" aria-label="Info">i<span class="secInfoTip" role="tooltip" data-i18n="bfb_bodyHint">Tap a muscle group to see the movements that train it, sports included. The muscles the chosen movement works are tinted.</span></span></summary>
       <div id="recBody" class="bfbBody"></div>
+      <!-- build 313 (v3): the load on the exercise, and for the neck where it comes from; they write the
+           load dialog's own #added / #loadDir, so everything that reads those stays as it was. -->
+      <div class="recLoadRow" id="recLoadRow">
+        <label><span data-i18n="rl_load">Load</span><select id="recLoadKg"></select></label>
+        <label class="hidden" id="recLoadOtherL"><span data-i18n="rl_other">kg</span><input id="recLoadOther" type="number" step="0.5" min="0" inputmode="decimal"></label>
+        <label class="hidden" id="recLoadFromL"><span data-i18n="rl_from">Load from</span><select id="recLoadFrom"></select></label>
+      </div>
+      <p class="note hidden" id="recLoadNote" style="margin:4px 0 0"></p>
     </details></div>
     <div class="card trainOnly" id="setup">
     <!-- Strength sessions only: pick the exercise by body part (bodymap.js). -->
@@ -3022,7 +3049,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
           <option value="wallsit" data-i18n="wallsit">Wall sit</option>
           <option value="plank" data-i18n="plank">Plank</option>
           <option value="sideplank" data-i18n="sideplank">Side plank</option>
-          <option value="neck" data-i18n="neck">Neck (close-up)</option>
+          <option value="neck" data-i18n="neck">Neck lateral flexion</option>
+          <option value="neck" data-plane="fe" data-i18n="neck_fe">Neck flexion / extension</option>
         </select>
       </div>
     </div>
@@ -3367,8 +3395,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 311;
-window.BUILD_AT = "2026-12-10 17:20";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 313;
+window.BUILD_AT = "2026-12-10 17:37";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -3717,6 +3745,7 @@ import { makeShakeTracker, grayThumb, bodyBox as camBodyBox, stabilise } from ".
 import { jcfContributions, jcfContribSVG } from "./src/jcfcontrib.js";
 import { momentContributions, momContribSVG, MOM_DOFS } from "./src/momcontrib.js";
 import { ytSupported, openYouTubeClip } from "./src/ytclip.js";
+import { mountSubjectCal, loadCal, bodyFactors, scaleModel, measureFrame as subjMeasure } from "./src/subjectcal.js";
 import { athleteSummary, taskStats, curveSummary, curveSVG, generalHTML, taskTableHTML,
          ASM_WINDOWS, ASM_METRICS, stats as asmStats, mr as asmMR } from "./src/athsummary.js";
 import { isUpperBody, defaultJoint, jointOrder, clipAngles, clipVelocities,
@@ -7305,7 +7334,7 @@ function placeLabCard(id) {
     const bar = document.querySelector("#viewBiofeedback > .card > .recBar");
     if (bar && lab.parentNode !== bar.parentNode) bar.after(lab);
   } else if (id === "viewRecord") {
-    const mv = $("recMoveCard");                     // always directly above "2. Movement and metrics"
+    const mv = $("recCalCard") || $("recMoveCard");  // directly above the calibration (v3) / movement card
     if (mv && lab.nextElementSibling !== mv) mv.before(lab);
   }
 }
@@ -8720,10 +8749,10 @@ function renderTraining() {
     <div id="peakChartBox" style="margin-top:10px">${
       peakVar ? setChart(series, peakVar, pairSeries) : ""}</div>
     ${repEditorHTML(sess)}
-    <button id="summaryBtn" style="margin-top:10px">${tr("endSession")}</button>
-    <button class="ghost" id="newSessionBtn" style="margin-top:8px">${tr("newSession")}</button>
     ${!LAB && !DEMO ? devPositionHTML(sess) : ""}
-    <div id="summaryBox"></div>`;
+    <div id="summaryBox"></div>
+    <button id="summaryBtn" style="margin-top:12px">${tr("endSession")}</button>
+    <button class="ghost" id="newSessionBtn" style="margin-top:8px">${tr("newSession")}</button>`;
   $("newSessionBtn").onclick = () => {
     // File the old one rather than dropping it: the export is only worth
     // moving between devices if there is history in it.
@@ -10187,7 +10216,7 @@ function setEnv(mode) {
   if (env3d.viewer) { env3d.viewer.resize(); return; }
   if (!env3d.loading) {
     envMsg("env_loading");
-    env3d.loading = env3dLoad().then((v) => { env3d.viewer = v; envMsg("env_hint"); if (env3d.on) v.resize(); })
+    env3d.loading = env3dLoad().then((v) => { env3d.viewer = v; envMsg("env_hint"); if (env3d.on) v.resize(); if (loadCal()) applyCal3d(); })
       .catch((err) => { console.warn("3D environment:", err); env3d.loading = null; envMsg("env_failed"); });
   }
 }
@@ -10484,7 +10513,56 @@ async function listLenses() {
   };
 }
 
+/* Review (build 312, v3): after a video file is analysed it plays in the camera screen itself, with the
+ * tracked body drawn on each frame and the player's own controls to go back and forth; the camera screen
+ * goes back to the camera when the camera starts. */
+const review = { on: false, frames: null, url: "", w: 0, h: 0, cb: 0 };
+function reviewOff() {
+  if (!review.on) return;
+  review.on = false; review.frames = null;
+  try { video.pause(); } catch { /* */ }
+  video.controls = false; video.removeAttribute("src"); video.load();
+  if (review.url) URL.revokeObjectURL(review.url); review.url = "";
+  $("stage").classList.remove("review", "on");
+  ctx.clearRect(0, 0, overlay.width, overlay.height);
+}
+function reviewOn(file, fr, size) {
+  if (running || !file || !fr || !fr.length || !document.body.classList.contains("v3")) return;
+  reviewOff();
+  Object.assign(review, { on: true, frames: fr.slice().sort((a, b) => a.t - b.t), w: size ? size.w : 0, h: size ? size.h : 0, url: URL.createObjectURL(file) });
+  video.srcObject = null; video.src = review.url; video.controls = true; video.loop = false; video.muted = true;
+  video.classList.add("rear");               // a file is never mirrored
+  $("stage").classList.add("on", "review");
+  $("hudLeft").textContent = tr("revHud", { n: fr.length });
+  $("hudRight").textContent = "";
+  const paint = () => {
+    if (!review.on) return;
+    const w = video.videoWidth, h = video.videoHeight;
+    if (w) {
+      if (overlay.width !== w) { overlay.width = w; overlay.height = h; }
+      ctx.clearRect(0, 0, w, h);
+      const F = review.frames, tm = video.currentTime * 1000;
+      let lo = 0, hi = F.length - 1;
+      while (lo < hi) { const m = (lo + hi) >> 1; if (F[m].t < tm) lo = m + 1; else hi = m; }
+      const k = lo > 0 && Math.abs(F[lo - 1].t - tm) < Math.abs(F[lo].t - tm) ? lo - 1 : lo, f = F[k];
+      if (f && Math.abs(f.t - tm) < 250) {
+        const sx = review.w ? w / review.w : 1, sy = review.h ? h / review.h : 1, lm = f.lm;
+        const P = (i) => lm[LANDMARK_NAMES[i]];
+        ctx.lineWidth = Math.max(2, w / 260); ctx.strokeStyle = "rgba(91,147,245,.95)";
+        for (const [a, b] of BONES) { const p = P(a), q = P(b); if (!p || !q) continue; ctx.beginPath(); ctx.moveTo(p[0] * sx, p[1] * sy); ctx.lineTo(q[0] * sx, q[1] * sy); ctx.stroke(); }
+        ctx.fillStyle = "#fff";
+        for (const n of Object.keys(lm)) { const p = lm[n]; ctx.beginPath(); ctx.arc(p[0] * sx, p[1] * sy, Math.max(2.5, w / 330), 0, 7); ctx.fill(); }
+      }
+      $("hudRight").textContent = `${video.currentTime.toFixed(2)} s`;
+    }
+    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(paint);
+  };
+  video.addEventListener("seeked", paint); video.addEventListener("loadeddata", paint, { once: true });
+  if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(paint);
+}
+
 async function startCamera() {
+  reviewOff();
   syncMulti();
   if (!window.isSecureContext) {
     say(tr("sayNeedsHttps"), true);
@@ -10586,6 +10664,7 @@ function loop(now, meta) {
       }
       draw(res);
       if (hmr) hmr.push(video, res.landmarks?.[0], mirrored);
+      if (subjLive.frames && res.worldLandmarks && res.worldLandmarks[0]) subjLive.frames.push(subjMeasure(res.worldLandmarks[0]));
       if (avatar && avatar.setName) {
         avatar.update(res.landmarks?.[0], res.worldLandmarks?.[0],
                       video.videoWidth, video.videoHeight, mirrored);
@@ -10678,6 +10757,70 @@ $("gestureOn").onchange = () => {
   try { localStorage.setItem(GKEY, gestureOn ? "1" : "0"); } catch { /* private window */ }
   say(tr(gestureOn ? "gestureArmed" : "gestureOff"));
 };
+
+/* Subject calibration + load row (build 313, v3) */
+const subjLive = { frames: null };
+async function applyCal3d() {
+  const v = env3d.viewer; if (!v) return;
+  try {
+    const lib = await import("./src/osim3d.js"), { model, geoms } = await env3dModel(lib, ENV_MODEL), cal = loadCal();
+    let note = "";
+    if (cal) { const bf = bodyFactors(model, cal.seg); scaleModel(model, bf.body); note = tr("sc_model3d", { k: bf.size.toFixed(2) }); }
+    v.setModel(model, geoms); v.resize(); v.setPose({}, false, [], null); env3dFrame(v);
+    if ($("recCalState")) $("recCalState").textContent = cal ? "· " + note : "";
+  } catch (err) { console.warn("subject calibration: 3D model", err); }
+}
+function initRecCal() {
+  const host = $("recCal"); if (!host || host.dataset.on) return; host.dataset.on = "1";
+  mountSubjectCal(host, { t: (k, o) => tr(k, o), esc,
+    height: () => parseFloat(($("labHeight") && $("labHeight").value) || $("height").value) || 1.75,
+    landmarker: () => landmarker, cameraOn: () => running, startCamera: () => startCamera(), live: subjLive,
+    onChange: () => { if (!env3d.viewer && !env3d.loading) { /* scaled when the 3D view first loads */ } applyCal3d(); } });
+  if (loadCal()) $("recCalState").textContent = "· " + tr("sc_saved");
+}
+const LOAD_KG = [0, 1, 2, 2.5, 3, 4, 5, 6, 7.5, 8, 10, 12, 12.5, 15, 17.5, 20, 22.5, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100, 120, 140, 160, 180, 200];
+/* where the load comes from -> the dial's direction (what the athlete pushes against: a band pulling the head
+   to the left is held by pushing to the right; a pad on the left is pushed to the left) */
+const LOAD_FROM = [["w_down", "down"], ["pull_left", "right"], ["pull_right", "left"], ["pull_fwd", "back"], ["pull_back", "forward"],
+  ["pad_left", "left"], ["pad_right", "right"], ["pad_fwd", "forward"], ["pad_back", "back"]];
+function paintRecLoad() {
+  const sel = $("recLoadKg"); if (!sel) return;
+  const kg = Math.max(0, parseFloat($("added").value) || 0), known = LOAD_KG.includes(kg);
+  sel.innerHTML = LOAD_KG.map((k) => `<option value="${k}"${k === kg ? " selected" : ""}>${k ? k + " kg" : esc(tr("rl_none"))}</option>`).join("")
+    + `<option value="other"${known ? "" : " selected"}>${esc(tr("rl_otherOpt"))}</option>`;
+  $("recLoadOtherL").classList.toggle("hidden", known); if (!known) $("recLoadOther").value = kg;
+  const neck = $("activity").value === "neck";
+  $("recLoadFromL").classList.toggle("hidden", !neck);
+  const cur = $("recLoadFrom").value, dir = normLoadDir($("loadDir").value);
+  const lbl = { w_down: tr("rl_w_down"), pull_left: tr("rl_pull_left"), pull_right: tr("rl_pull_right"), pull_fwd: tr("rl_pull_fwd"), pull_back: tr("rl_pull_back"),
+    pad_left: tr("rl_pad_left"), pad_right: tr("rl_pad_right"), pad_fwd: tr("rl_pad_fwd"), pad_back: tr("rl_pad_back") };
+  $("recLoadFrom").innerHTML = LOAD_FROM.map(([k, d]) => `<option value="${k}" data-dir="${d}">${esc(lbl[k])}</option>`).join("");
+  const keep = LOAD_FROM.find(([k, d]) => k === cur && d === dir) || LOAD_FROM.find(([, d]) => d === dir);
+  if (keep) $("recLoadFrom").value = keep[0];
+  const note = $("recLoadNote");
+  note.classList.toggle("hidden", !neck);
+  if (neck) note.textContent = tr(kg > 0 ? (dir === "down" ? "rl_neckDown" : "rl_neckHold") : "rl_neckNoLoad", { dir: tr("loadDir_" + dir) });
+}
+function wireRecLoad() {
+  if (!$("recLoadKg") || $("recLoadKg").dataset.on) return; $("recLoadKg").dataset.on = "1";
+  // right under the Movement menu, wherever that menu sits (the movement card's fold may be closed)
+  if ($("activityRow")) $("activityRow").after($("recLoadRow"), $("recLoadNote"));
+  const setKg = (kg) => { $("added").value = kg; $("added").dispatchEvent(new Event("input")); paintLoadSummary(); paintRecLoad(); };
+  $("recLoadKg").onchange = (e) => { if (e.target.value === "other") { $("recLoadOtherL").classList.remove("hidden"); $("recLoadOther").focus(); return; } setKg(+e.target.value); };
+  $("recLoadOther").onchange = (e) => setKg(Math.max(0, parseFloat(e.target.value) || 0));
+  $("recLoadFrom").onchange = (e) => { const o = e.target.selectedOptions[0]; $("loadDir").value = o.dataset.dir; paintLoadDial(); paintRecLoad(); };
+  $("activity").addEventListener("change", () => {
+    // a neck test: the usual direction for its plane (a band pulling sideways / to the front) when none is set
+    if ($("activity").value === "neck" && normLoadDir($("loadDir").value) === "down") {
+      const fe = ($("activity").selectedOptions[0] || {}).dataset?.plane === "fe";
+      $("loadDir").value = fe ? "forward" : "right"; paintLoadDial();
+    }
+    paintRecLoad();
+  });
+  $("loadDlg").addEventListener("close", paintRecLoad);
+  paintRecLoad();
+}
+setTimeout(() => { try { initRecCal(); wireRecLoad(); } catch (e) { console.warn("record v3 cards", e); } }, 0);
 
 /* 3D body (build 309): the tick on the camera view loads src/hmr.js the first time; the model files
  * (InstantHMR medium-commercial + the MHR body, from Hugging Face) are downloaded once and cached. */
@@ -11238,6 +11381,7 @@ async function analyseVideoBlob(file, opts = {}) {
   try {
     videoTracked = false;
     await analyseVideoFile(file, opts);
+    if (videoTracked && frames.length) reviewOn(file, frames, posFrameSize);   // build 312: play it back in the camera screen
     /* Not one body in the whole clip, from a clip that decoded fine: on iPhone (Safari) the fast paths -- the pose
      * model in a worker fed with createImageBitmap(video), and playing the clip frame by frame -- can come back
      * empty (students' iPhone clips, 2026-11-10). Once more on the plain path: the page's own model, a seek per frame. */
@@ -11260,6 +11404,7 @@ async function analyseVideoBlob(file, opts = {}) {
 }
 
 async function analyseVideoFile(file, { trim = true, crop = null } = {}) {
+  reviewOff();
   say(tr("sayReadingVideo"));
   showConvertHint(false);
   bar(-1);

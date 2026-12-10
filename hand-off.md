@@ -63,3 +63,13 @@
 - src/ytclip.js: 'Crop picture' (drag a rectangle over the player, kept as fractions; 'Whole picture' clears). The tab recording is now drawn through a canvas that cuts out the player (when Region Capture is missing) and the crop, and the canvas stream is recorded -- so the file is already cropped and onClip gets crop=null. The crop outline is hidden while recording.
 - After recording, the window stays open with 'Analyse clip' and 'Save clip' (download as yt_<id>_<start>_<end>.webm); 'Record clip and analyse' is now 'Record clip'.
 - Not tested with a real YouTube recording here (no YouTube / screen sharing in the test browser).
+
+### V2 build 312 -- Record dashboard (v3): review in the camera screen, session last
+- Bas (neck isometric test from a video): after a video file is analysed, it now plays in the camera screen (#stage.review) with the tracked body drawn per frame (nearest frame by time, binary search) and native controls to scrub; reviewOn() after analyseVideoBlob, reviewOff() when the camera starts or another file is analysed. v3 only.
+- Order (v3): the set's results right after the controls (beside the video on a computer), the session card last and full width; in the card, End session and New session are now the last things (after the summary box).
+- A cropped file analysis (Analyse a region) draws in the crop's coordinates: not offset yet.
+
+### V2 build 313 (2026-12-10 17:37) -- Record v3: subject calibration, load menu, neck tests
+- `2. Subject calibration` card (src/subjectcal.js, v3): segment lengths from a video (page landmarker on seeked frames, first 8 s at 15 fps) or 5 s of live camera (camera loop pushes world landmarks), bodyscale.summarise anchored to the height; table person vs from-height; kept in localStorage bioscout.subjcal.v1; the Record 3D model (env3d) is scaled per body (femur/tibia/humerus/ulna-radius/pelvis from their measured/model lengths, the rest by the leg factor) via scaleModel on the parsed model.
+- `3. Movement and metrics`: Load menu (#recLoadKg, presets + Other) and, for neck, Load from (#recLoadFrom: weight down, band pulls L/R/fwd/back, pad pushed L/R/fwd/back) -- both write the load dialog's #added / #loadDir, so analysis (neck hold, neck model) reads them unchanged. Band pulls left = athlete pushes right.
+- Neck: 'Neck (close-up)' is now 'Neck lateral flexion'; new 'Neck flexion / extension' is the same activity (value neck, data-plane=fe) -- it only presets the load direction (forward) for now; the analysis reports both planes.
