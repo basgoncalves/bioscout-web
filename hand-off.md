@@ -103,3 +103,8 @@
 
 ### V2 build 321 (2026-12-10 18:35) -- Record v3: steady layout while analysing
 - v3: 'Analyse a video file' link, the page-wide status bar and Cancel hidden; on a computer the Record view keeps its two columns at all times. bar() also drives pendingSet(): a slim row 'Set N · analysing [bar] 48% ✕' just above the session table (✕ cancels); removed when the analysis ends.
+
+## Build 322 (2026-12-10 18:42) — Record v3: 4. Results fold, 5. Next, landmark check under camera, 3D replay bar
+- `v3ResultsShape()` (MutationObserver on #results) wraps whatever renders into `details#resFold` "4. Results" and adds `#nextCard` "5. Next" (Process → #procBtn, Simulate → takeToSimulate, Export → downloadSession). Old dl/proc/sim buttons hidden in v3.
+- `addReviewButton` puts `.lmReviewRow` after #stage in #recLeftCol (v3).
+- `#rv3dBar` in #stage: play/pause + slider + time, shown in 3D mode while a take is under review (`rv3dSync`).

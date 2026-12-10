@@ -1263,7 +1263,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
     :root[data-layout="desktop"] #viewRecord > #mpResults, :root[data-layout="desktop"] #viewRecord > #shareSetBtn { grid-column:1 / -1; }
     /* build 312 (v3): the video stays on the left with the set's results beside it; the session spans the page at the end */
     :root[data-layout="desktop"] body.v3 #viewRecord > #results, :root[data-layout="desktop"] body.v3 #viewRecord > #mpResults,
-    :root[data-layout="desktop"] body.v3 #viewRecord > #shareSetBtn { grid-column:2; }
+    :root[data-layout="desktop"] body.v3 #viewRecord > #shareSetBtn, :root[data-layout="desktop"] body.v3 #viewRecord > #nextCard { grid-column:2; }
     :root[data-layout="desktop"] body.v3 #viewRecord > #trainingCard { grid-column:1 / -1; grid-row:auto; }
     /* Bas, 2026-12-06: on a computer the two-column layout is there from the start, with an
        empty camera screen on the left that starts the camera or opens a video. */
@@ -1690,6 +1690,17 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .q-poor { background:var(--warn); }
   .qline { font-size:13px; margin:2px 0 10px; }
   .qsum { margin:8px 0 0; font-size:13px; }
+
+  /* build 322 (v3): 4. Results fold, 5. Next card, landmark check under the camera, 3D replay time bar */
+  #resFold > summary { cursor:pointer; list-style:none; } #resFold > summary::-webkit-details-marker { display:none; }
+  #resFold > summary h4 { display:inline; margin:0; }
+  #nextCard .nextBtns { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; } #nextCard .nextBtns button { flex:1 1 120px; margin:0; }
+  body.v3 #results #dlBtn, body.v3 #results #procBtn, body.v3 #results #simOpenBtn { display:none !important; }
+  #recLeftCol > .lmReviewRow { margin:0; } #recLeftCol > .lmReviewRow button { width:100%; margin:0; }
+  #rv3dBar { display:none; }
+  #viewRecord #stage.env3d.review > #rv3dBar:not(.hidden) { display:flex; visibility:visible !important; position:absolute; left:10px; right:10px; bottom:10px; z-index:8; align-items:center; gap:10px; padding:6px 10px; border-radius:10px; background:rgba(0,0,0,.55); color:#fff; }
+  #rv3dBar button { width:34px; height:34px; margin:0; padding:0; border-radius:50%; flex:none; }
+  #rv3dBar input { flex:1; accent-color:var(--accent, #4aa89a); } #rv3dBar span { font-variant-numeric:tabular-nums; font-size:.85em; min-width:58px; text-align:right; }
 </style>
 <style id="skin3">
   /* ==========================================================================
@@ -2007,7 +2018,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   body.v3 #viewRecord > .recBar { order:-4; }
   body.v3 #viewRecord > #stage, body.v3 #viewRecord > .lmPreview { order:-3; }
   /* build 312: the set's results next, the session (table, chart, End session) last on the page */
-  body.v3 #viewRecord > #results { order:10; } body.v3 #viewRecord > #mpResults { order:11; } body.v3 #viewRecord > #shareSetBtn { order:12; }
+  body.v3 #viewRecord > #results { order:10; } body.v3 #viewRecord > #nextCard { order:10; } body.v3 #viewRecord > #mpResults { order:11; } body.v3 #viewRecord > #shareSetBtn { order:12; }
   body.v3 #viewRecord > #trainingCard { order:30; }
   #stage.review canvas.overlay { pointer-events:none; } #stage.review #stageIdle, #stage.review .hmrCtl, #stage.review .camBar { display:none !important; }
   /* build 317: the 3D model of a reviewed take, with the video small in a corner (its controls drive both) */
@@ -3188,6 +3199,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   <div id="stage">
     <div id="envSwitch" role="group"><button type="button" class="on" data-env="cam" aria-pressed="true" data-i18n="env_cam">Camera</button><button type="button" data-env="3d" aria-pressed="false" data-i18n="env_3d">3D model</button></div>
     <div id="env3d"><p id="env3dMsg"></p></div>
+    <div id="rv3dBar" class="hidden"><button type="button" id="rv3dPlay" aria-label="Play">▶</button><input type="range" id="rv3dSlider" min="0" max="1000" value="0" step="1"><span id="rv3dTime">0.00 s</span></div>
     <div id="stageIdle"><div style="font-size:42px;opacity:.5">&#x1F3A5;</div>
       <button type="button" data-stageclick="startBtn" data-i18n="startCamera">Start camera</button>
       <button type="button" class="ghost" data-stageclick="fileBtn" data-i18n="analyseFile">Analyse a video file</button></div>
@@ -3449,8 +3461,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 321;
-window.BUILD_AT = "2026-12-10 18:35";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 322;
+window.BUILD_AT = "2026-12-10 18:42";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -10598,6 +10610,59 @@ async function listLenses() {
   };
 }
 
+
+/* build 322: the 3D replay's own play/pause and time slider -- the video is only a corner picture there. */
+function rv3dSync() {
+  const sl = $("rv3dSlider"); if (!sl || !review.on) return;
+  const d = video.duration || 0;
+  if (!rv3dDrag) sl.value = d ? Math.round(1000 * video.currentTime / d) : 0;
+  $("rv3dTime").textContent = `${video.currentTime.toFixed(2)} s`;
+  const b = $("rv3dPlay"); b.textContent = video.paused ? "▶" : "❚❚"; b.setAttribute("aria-label", tr(video.paused ? "rv_play" : "rv_pause"));
+}
+let rv3dDrag = false;
+if ($("rv3dBar")) {
+  $("rv3dPlay").onclick = (e) => { e.stopPropagation(); if (video.paused) video.play().catch(() => {}); else video.pause(); };
+  const sl = $("rv3dSlider");
+  sl.addEventListener("input", () => { rv3dDrag = true; if (video.duration) video.currentTime = video.duration * sl.value / 1000; review3d(); $("rv3dTime").textContent = `${video.currentTime.toFixed(2)} s`; });
+  sl.addEventListener("change", () => { rv3dDrag = false; });
+  for (const ev of ["play", "pause", "timeupdate", "seeked"]) video.addEventListener(ev, rv3dSync);
+  $("rv3dBar").addEventListener("pointerdown", (e) => e.stopPropagation());
+}
+
+/* build 322 (v3): the results card is "4. Results", folds like the other steps, and is followed by
+ * "5. Next" -- Process, Simulate, Export. Whatever renders into #results is moved into the fold. */
+function v3ResultsShape() {
+  const box = $("results"); if (!box || !document.body.classList.contains("v3")) return;
+  let fold = $("resFold");
+  const loose = [...box.children].filter((n) => n !== fold);
+  if (!loose.length && !fold) {
+    for (const o of document.querySelectorAll("#recLeftCol > .lmReviewRow")) o.remove();
+    if ($("nextCard")) $("nextCard").remove();
+    return;
+  }
+  if (!fold) {
+    fold = document.createElement("details"); fold.id = "resFold"; fold.className = "bfbMoveFold"; fold.open = true;
+    fold.innerHTML = `<summary><h4>${tr("rec_stepResults")}</h4></summary><div id="resFoldBody"></div>`;
+    box.prepend(fold);
+  }
+  const body = $("resFoldBody"); for (const n of loose) body.appendChild(n);
+  if (!$("nextCard")) {
+    const c = document.createElement("div"); c.className = "card secCard"; c.id = "nextCard";
+    c.innerHTML = `<h4 style="margin:0">${tr("rec_stepNext")}</h4><div class="nextBtns">
+      <button type="button" class="ghost" data-next="process">${tr("next_process")}</button>
+      <button type="button" class="ghost" data-next="simulate">${tr("next_simulate")}</button>
+      <button type="button" class="ghost" data-next="export">${tr("next_export")}</button></div>`;
+    c.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-next]"); if (!b) return;
+      if (b.dataset.next === "process") { if ($("procBtn")) $("procBtn").click(); }
+      else if (b.dataset.next === "simulate") takeToSimulate();
+      else downloadSession();
+    });
+    box.after(c);
+  }
+}
+if ($("results") && window.MutationObserver) new MutationObserver(v3ResultsShape).observe($("results"), { childList: true });
+
 /* Review (build 312, v3): after a video file is analysed it plays in the camera screen itself, with the
  * tracked body drawn on each frame and the player's own controls to go back and forth; the camera screen
  * goes back to the camera when the camera starts. */
@@ -10624,6 +10689,7 @@ function reviewOff() {
   video.controls = false; video.removeAttribute("src"); video.load();
   if (review.url) URL.revokeObjectURL(review.url); review.url = "";
   $("stage").classList.remove("review", "on");
+  if ($("rv3dBar")) $("rv3dBar").classList.add("hidden");
   ctx.clearRect(0, 0, overlay.width, overlay.height);
 }
 function reviewOn(file, fr, size) {
@@ -10633,6 +10699,7 @@ function reviewOn(file, fr, size) {
   video.srcObject = null; video.src = review.url; video.controls = true; video.loop = false; video.muted = true;
   video.classList.add("rear");               // a file is never mirrored
   $("stage").classList.add("on", "review");
+  if ($("rv3dBar")) $("rv3dBar").classList.remove("hidden");
   $("hudLeft").textContent = tr("revHud", { n: fr.length });
   $("hudRight").textContent = "";
   const paint = () => {
@@ -10654,7 +10721,7 @@ function reviewOn(file, fr, size) {
         for (const n of Object.keys(lm)) { const p = lm[n]; ctx.beginPath(); ctx.arc(p[0] * sx, p[1] * sy, Math.max(2.5, w / 330), 0, 7); ctx.fill(); }
       }
       $("hudRight").textContent = `${video.currentTime.toFixed(2)} s`;
-      review3d();
+      review3d(); rv3dSync();
     }
     if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(paint);
   };
@@ -12333,7 +12400,9 @@ function addReviewButton(res) {
   row.innerHTML = `<button type="button" class="ghost" id="lmReviewBtn">${tr("lmReviewBtn")}</button>`;
   // Under the rep tabs, next to what it checks (Bas, 2026-12-06).
   const tabs = $("repTabs");
-  if (tabs && box.contains(tabs)) tabs.after(row); else box.prepend(row);
+  for (const o of document.querySelectorAll("#recLeftCol > .lmReviewRow")) o.remove();
+  if (document.body.classList.contains("v3") && $("recLeftCol") && $("stage")) $("stage").after(row);   // build 322: under the camera screen
+  else if (tabs && box.contains(tabs)) tabs.after(row); else box.prepend(row);
   row.querySelector("button").onclick = () => openReview({
     file: src.file, frames: fr, fw: src.fw, fh: src.fh, crop: src.crop,
     fps: src.fps, tr,
