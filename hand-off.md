@@ -136,3 +136,13 @@
 - Session rows carry `data-setrow`; click → `openSetRow(idx)`: render that set's results (pageSets, else the stored-curves path via #setSel) and, if it came from a video, `reviewOn` its file + frames (`res.media`, kept at analysis end). Selected row highlighted (`.setOn`).
 - Works during an analysis (the tracker uses its own hidden video); `#stage.peekSet` hides the live tracking preview behind the old set until the new take lands.
 - Media lives only in memory: sets from before a reload show results, no video.
+
+## Build 329 (2026-12-10 18:57) — Settings → Edit defaults
+- New `src/appdefaults.js`: CATALOG of settings (person: height/mass/sex/headSize; movement: activity, recLoadKg, recLoadFrom; recording: saveVideo, fileRoi, camMoving, gestureOn; app: lang; Simulate: simModel). Stored in `bioscout.defaults.v1`.
+- `applyDefaults()` at page start fills a control only while it is at its built-in value (a profile or a choice is kept); simModel is filled when Simulate draws it (MutationObserver). Save also applies them at once.
+- "Edit defaults" button in every Settings dialog (v3SetBody, recSetBody, bfbSetBody). To add a default: add the control id to CATALOG + `df_f_<id>` keys.
+
+## Build 330 (2026-12-10 18:58) — Reprocess a set as "Set 1b / 1c ..."
+- "Reprocess" in 5. Next → `reprocessSet(viewingSet)`: the set's kept frames (`res.media`, build 328) go through `finish()` with the current settings; `reprocessOf = {label, reOf}` passes to `addSet` (profiles.js stores `label`, `reOf`). The original row stays.
+- Every "setLabel" display now uses `set.label || set.index`.
+- Not possible for sets without kept frames (before a reload / before build 328) or while a video is analysing — says so.

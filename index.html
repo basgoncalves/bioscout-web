@@ -1725,6 +1725,15 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   #trainingCard tr[data-setrow] { cursor:pointer; } #trainingCard tr[data-setrow]:hover td { background:color-mix(in srgb, var(--accent) 8%, transparent); }
   #trainingCard tr.setOn td { background:color-mix(in srgb, var(--accent) 16%, transparent); }
   #trainingCard tr.setOn td:first-child { box-shadow:inset 3px 0 0 var(--accent); }
+
+  /* build 329: defaults window */
+  #dfDlg { max-width:560px; width:calc(100% - 24px); } #dfDlg .dfGroup { border:1px solid var(--line); border-radius:10px; padding:6px 12px 10px; margin:0 0 10px; }
+  #dfDlg legend { font-weight:600; font-size:13px; padding:0 4px; }
+  #dfDlg .dfRow { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:6px 0 0; font-size:14px; }
+  #dfDlg .dfRow > span { flex:1; } #dfDlg .dfRow select, #dfDlg .dfRow input:not([type=checkbox]) { width:50%; margin:0; }
+  #dfDlg .dfBox { justify-content:flex-start; } #dfDlg .dfBox input { width:auto; margin:0; }
+  #dfDlg .dfBtns { display:flex; gap:8px; } #dfDlg .dfBtns button { flex:1; margin:0; }
+  .dfOpen { width:100%; }
 </style>
 <style id="skin3">
   /* ==========================================================================
@@ -3485,8 +3494,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 328;
-window.BUILD_AT = "2026-12-10 18:53";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 330;
+window.BUILD_AT = "2026-12-10 18:58";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -6846,7 +6855,7 @@ function energySectionHTML(sess, { compact = false } = {}) {
         esc(tr("effortClear"))}</button>
     </div>` : "";
   const rows = e.perSet.filter((x) => x.kcal !== null).map((x) => `<tr>
-      <td>${esc(tr("setLabel", { n: x.index }))}</td><td>${esc(tr(x.activity))}</td>
+      <td>${esc(tr("setLabel", { n: x.label || x.index }))}</td><td>${esc(tr(x.activity))}</td>
       <td>${Math.round(x.seconds)} s</td>
       <td>${x.rpe ?? "—"}</td><td>${x.hr ?? "—"}</td>
       <td style="text-align:right">${esc(fmtKcal(x.kcal))}</td></tr>`).join("");
@@ -8603,7 +8612,7 @@ function renderRtp() {
 function devPositionHTML(sess) {
   const paths = sessionPaths(sess.started);
   const labels = Object.fromEntries(sess.sets.map((s) =>
-    [s.index, tr("setLabel", { n: s.index }) + " " + tr(s.activity)]));
+    [s.index, tr("setLabel", { n: s.label || s.index }) + " " + tr(s.activity)]));
   const map = pathMapSVG(paths, labels);
   const eff = sessionEffort(sess.started);
   const dist = Object.values(paths).reduce((a, p) => a + (p?.distance_m || 0), 0);
@@ -8758,7 +8767,7 @@ function endSession() {
   const totals = sessionTotals(sess, effort);
   const groups = muscleLoad(sess);
   const labels = Object.fromEntries(sess.sets.map((x) =>
-    [x.index, tr("setLabel", { n: x.index }) + " " + tr(x.activity)]));
+    [x.index, tr("setLabel", { n: x.label || x.index }) + " " + tr(x.activity)]));
   // The leaderboard record, written once per finished session.
   try { saveLeaderboardEntry(leaderboardEntry(sess, paths)); }
   catch (e) { console.warn("leaderboard entry", e); }
@@ -8845,7 +8854,7 @@ function renderTraining() {
     const pv = byIndex[s.index];
     const pp = pairSeries ? pairSeries.find((x) => x.index === s.index) : null;
     const cell = pv && pv.mean != null ? peakCell(pv, spec, pp) : "—";
-    return `<tr data-setrow="${s.index}" class="${s.index === viewingSet ? "setOn" : ""}"><td>${tr("setLabel", { n: s.index })}</td><td>${tr(s.activity)}</td>
+    return `<tr data-setrow="${s.index}" class="${s.index === viewingSet ? "setOn" : ""}"><td>${tr("setLabel", { n: s.label || s.index })}</td><td>${tr(s.activity)}</td>
       <td>${s.reps}</td><td>${s.addedKg ? esc(loadText(s, tr)).replace(" kg", "") : ""}${s.assistKg ? " −" + s.assistKg : ""}</td>
       <td>${cell}</td>
       <td>${new Date(s.at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</td></tr>`;
@@ -9452,7 +9461,7 @@ function sessionSetDetailHTML(sess, set) {
   const metricOpts = ["angle", "vel", "moment", "power"].map((m) =>
     `<option value="${m}"${m === metric ? " selected" : ""}>${tr(METRIC_META[m].title)}</option>`).join("");
   return `<div class="daybox" id="setDetail">
-    <div style="font-weight:600;margin-bottom:6px">${esc(tr("setLabel", { n: set.index }))} · ${esc(tr(task))}
+    <div style="font-weight:600;margin-bottom:6px">${esc(tr("setLabel", { n: set.label || set.index }))} · ${esc(tr(task))}
       <span class="sub">· ${esc(tr(set.reps === 1 ? "nRep" : "nRepsCount", { n: set.reps }))}${
         set.addedKg ? ` · ${esc(loadText(set, tr))}` : ""}${set.assistKg ? ` · −${set.assistKg} kg` : ""}</span></div>
     ${rows.length ? `<table class="asmTable"><thead><tr><th>${esc(tr("asmMetric"))}</th>
@@ -9486,7 +9495,7 @@ function renderSessionView() {
     const hr = eff.hr != null ? `<button type="button" class="linkish effEdit" data-set="${s.index}" data-k="hr">${eff.hr}</button>`
       : `<input class="effIn" data-set="${s.index}" data-k="hr" type="number" inputmode="numeric" min="30" max="230" step="1" placeholder="–">`;
     return `<tr class="setRow${s.index === sessionViewSet ? " on" : ""}" data-set="${s.index}">
-      <td>${tr("setLabel", { n: s.index })}</td><td>${tr(s.activity)}</td>
+      <td>${tr("setLabel", { n: s.label || s.index })}</td><td>${tr(s.activity)}</td>
       <td style="text-align:right">${en.seconds != null ? Math.round(en.seconds) + " s" : "—"}</td>
       <td style="text-align:right">${en.kcal != null ? esc(fmtKcal(en.kcal)) : "—"}</td>
       <td style="text-align:right">${rpe}</td><td style="text-align:right">${hr}</td>
@@ -10683,6 +10692,7 @@ function v3ResultsShape() {
       const b = e.target.closest("[data-next]"); if (!b) return;
       if (b.dataset.next === "process") { if ($("procBtn")) $("procBtn").click(); }
       else if (b.dataset.next === "simulate") takeToSimulate();
+      else if (b.dataset.next === "reprocess") reprocessSet(viewingSet);
       else downloadSession();
     });
     box.after(c);
@@ -10710,6 +10720,42 @@ if ($("trainingCard")) $("trainingCard").addEventListener("click", (e) => {
   const r = e.target.closest("tr[data-setrow]"); if (!r || e.target.closest("button, a, select, input")) return;
   openSetRow(+r.dataset.setrow);
 });
+
+
+/* build 329: Settings -> "Edit defaults": one window for the starting value of every setting (src/appdefaults.js) */
+import("./src/appdefaults.js").then((m) => {
+  m.applyDefaults();
+  for (const id of ["v3SetBody", "recSetBody", "bfbSetBody"]) {
+    const host = $(id); if (!host || host.querySelector(".dfOpen")) continue;
+    const b = document.createElement("button"); b.type = "button"; b.className = "ghost dfOpen"; b.dataset.i18n = "df_open"; b.textContent = tr("df_open");
+    b.style.marginTop = "10px"; b.onclick = () => { const d = b.closest("dialog"); if (d) d.close(); m.openDefaults({ tr, esc }); };
+    const dev = host.querySelector(".v3DevRow"); if (dev) host.insertBefore(b, dev); else host.appendChild(b);
+  }
+}).catch((e) => console.warn("defaults:", e));
+
+
+/* build 330: Reprocess -- the shown set's tracked frames analysed again with the CURRENT settings (load, load
+ * direction, movement, body mass), logged as a new row "Set 1b", "1c", ...; the original set stays. */
+let reprocessOf = null;
+async function reprocessSet(idx) {
+  const hit = pageSets.find((x) => x.index === idx), m = hit && hit.res.media;
+  if (!m || !m.frames || m.frames.length < 20) { say(tr("rp_noFrames"), true); return; }
+  if (vidAbort) { say(tr("rp_busy"), true); return; }
+  const sess = getSession(), orig = sess && sess.sets.find((x) => x.index === idx);
+  const base = String((orig && (orig.reOf || orig.label)) || idx).replace(/[a-z]+$/, "");
+  const used = new Set(((sess && sess.sets) || []).map((x) => String(x.label || x.index)));
+  let k = 1, label; do { label = base + String.fromCharCode(97 + k++); } while (used.has(label) && k < 26);
+  frames.length = 0; for (const f of m.frames) frames.push(f);
+  fileFps = hit.fps; posFrameSize = m.size ? { ...m.size } : posFrameSize;
+  reprocessOf = { label, reOf: base };
+  try { await finish(); }
+  finally { reprocessOf = null; }
+  if (lastResult) {
+    lastResult.media = m;
+    reviewOn(m.file, m.frames, m.size); review.res = lastResult; review.fmax = 0; review.head0 = null;
+  }
+  say(tr("rp_done", { set: label }));
+}
 
 /* Review (build 312, v3): after a video file is analysed it plays in the camera screen itself, with the
  * tracked body drawn on each frame and the player's own controls to go back and forth; the camera screen
@@ -12429,7 +12475,7 @@ async function finish() {
       try {
         const badgesBefore = myAchievements();
         const set = addSet(lastResult, fps, { profile: $("profile").value || null,
-                                             assess: assessStep });
+                                             assess: assessStep, ...(reprocessOf || {}) });
         if (!lastResult.reps.length) say(tr("sayZeroRepSet", { set: set.index }), true);
         if (!LAB) announceBadges(newlyEarned(badgesBefore, myAchievements()));
         scheduleSync();
@@ -14808,7 +14854,7 @@ function repEditorHTML(sess) {
                  ...(x.removedReps || []).map((r) => [r, true])]
       .sort((a, b) => a[0].rep - b[0].rep);
     if (!all.length) return "";
-    return `<div class="repset"><b>${tr("setLabel", { n: x.index })}</b> · ${tr(x.activity)}<br>${
+    return `<div class="repset"><b>${tr("setLabel", { n: x.label || x.index })}</b> · ${tr(x.activity)}<br>${
       all.map(([r, out]) => chip(x, r, out)).join("")}</div>`;
   }).join("");
   return `<details class="repedit"${repEditOpen ? " open" : ""}>

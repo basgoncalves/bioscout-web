@@ -1095,6 +1095,8 @@ export function addSet(result, fps, extra = {}) {
     // set is still an ordinary set -- same session, same log -- and this is
     // the one thing that distinguishes it, including on the calendar.
     assess: extra.assess || null,
+    // build 329: a reprocessed take is shown as "Set 1b", "1c"... (its own row; the original stays)
+    ...(extra.label ? { label: extra.label, reOf: extra.reOf } : {}),
     perRep: result.reps.map((r) => summariseRep(r, result.activity)),
   };
   // Mean angle/moment waveform, small enough to sync (athsummary.js).
