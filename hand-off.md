@@ -157,3 +157,8 @@
 ## Build 332 (2026-12-10 19:13) — reprocess button under the load
 - `reprocPaint()` (called from paintRecLoad, openSetRow, after a reprocess): when the shown set (viewingSet) has kept frames and its load, direction or movement differs from the current settings, `#reprocBtn` "Reprocess Set N with X kg and these settings" appears under the load note → reprocessSet().
 - The 5. Next card is rebuilt if it lacks the Reprocess button (card made by an older build).
+
+## Build 333 (2026-12-10 19:25) — Physics playground: F1 lap simulator
+- New tab "F1 lap" (`f1` in physics.js SIMS) → `src/f1sim.js` (lazy-loaded) in `#phF1`. Data: `data/f1_circuits.json` (23 circuits of the 2026 calendar, metres, from bacinger/f1-circuits, MIT).
+- Point-mass QSS lap sim: 5 m resample, smoothed centre line, curvature; corner limit from a downforce friction circle, forward (power/traction/drag) and backward (braking) passes. Defaults 750 kW, 800 kg, ClA 4.5, CdA 1.1, μ 1.8 → Albert Park 1:26.3 (centre line, no racing line).
+- Left: circuit map coloured by speed with the car, speed trace; right: dashboard (speed, gear, rpm, throttle, brake, g-g circle, lap/last/best, sectors). Car setup sliders, ×1–×20 time.

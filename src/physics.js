@@ -13,7 +13,7 @@ import { butter, filtfilt, lfilter, lfilterZi, movingAverage } from "./proc_dsp.
 const G_OPTS = { earth: 9.81, moon: 1.62, mars: 3.71 };
 
 import { initRunMsk } from "./runmsk.js";
-export const SIMS = ["proj", "spring", "pend", "multi", "coll", "filt", "robot", "run"];
+export const SIMS = ["proj", "spring", "pend", "multi", "coll", "filt", "robot", "run", "f1"];
 
 /** Projectile without drag: range, peak and flight time for v (m/s), angle (deg), g. */
 export function projectile(v, deg, g, h0 = 0) {
@@ -86,7 +86,9 @@ export function collide(m1, v1, m2, v2, e) {
 
 export function initPhysics({ $, tr }) {
   const host = $("phHost"), tabs = $("phTabs");
-  const run = initRunMsk({ host: $("phRun"), tr });          // "Biomechanics of running" lives in src/runmsk.js
+  const run = initRunMsk({ host: $("phRun"), tr });
+  let f1 = null;                                                  // build 333: F1 lap simulator (src/f1sim.js), loaded when first opened
+  const f1Get = async () => f1 || (f1 = (await import("./f1sim.js")).initF1({ host: $("phF1"), tr }));          // "Biomechanics of running" lives in src/runmsk.js
   const own = ["phCv", "phBtns", "phOut", "phCtl", "phNote"];
   let sim = "proj", raf = 0, st = null, last = 0, running = false;
   const P = {
@@ -381,8 +383,10 @@ export function initPhysics({ $, tr }) {
     if (on && !raf) { last = 0; raf = requestAnimationFrame(loop); }
   }
   function show() {
-    const isRun = sim === "run"; own.forEach((id) => $(id).classList.toggle("hidden", isRun));
-    if (isRun) run.show(); else { run.hide(); renderControls(); reset(); }
+    const isRun = sim === "run", isF1 = sim === "f1"; own.forEach((id) => $(id).classList.toggle("hidden", isRun || isF1));
+    if (!isF1 && f1) f1.hide();
+    if (isF1) { run.hide(); f1Get().then((m) => m.show()); }
+    else if (isRun) run.show(); else { run.hide(); renderControls(); reset(); }
   }
   function select(s) { sim = s; play(false); renderTabs(); show(); }
 
@@ -409,10 +413,10 @@ export function initPhysics({ $, tr }) {
   $("phCtl").addEventListener("click", (e) => { if (e.target.id === "phOptBtn") optimise(); });
   $("phPlay").onclick = () => { if (sim === "proj" && st.done) reset(); play(!running); };
   $("phReset").onclick = () => { play(false); reset(); };
-  window.addEventListener("resize", () => { if (!$("viewPhysics").classList.contains("hidden")) (sim === "run" ? run.draw() : draw()); });
+  window.addEventListener("resize", () => { if (!$("viewPhysics").classList.contains("hidden")) (sim === "run" ? run.draw() : sim === "f1" ? f1 && f1.draw() : draw()); });
 
   return {
     open() { renderTabs(); show(); },
-    leave() { play(false); run.hide(); },
+    leave() { play(false); run.hide(); if (f1) f1.hide(); },
   };
 }
