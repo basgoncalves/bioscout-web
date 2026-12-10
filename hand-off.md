@@ -113,3 +113,12 @@
 - New `src/plotex.js` `mountPlotExplorer(box, {t, vars, onSeek, tr, esc})` → `{setTime}`: variable menu (angles / moments / muscle forces), line chips with All/None, Single / Multiple / Stack (stacked areas), click → cursor + readout of every line + onSeek.
 - `mountNeckExplorer()` in index.html replaces the neck-hold lineChart; moments and forces are flat (one static solve) unless the take has `r.forces`. onSeek moves the review video + 3D replay; the review paint loop calls `plotEx.setTime`.
 - Added to sw.js SHELL. Not yet used for the other movements.
+
+## Build 324 (2026-12-10 18:48) — faster video analysis
+- Play-through paths may now run faster than real time: `MAX_RATE = min(4, max(1, 55·nativeDt))` (~55 presented frames/s, so 1.8x for 30 fps). The no-worker path adapts up to MAX_RATE from the model's cost; the worker path plays at MAX_RATE (it still pauses at 24 frames in flight).
+- If missed slots (`stats.missed`) climb on phones, lower 55.
+
+## Build 325 (2026-12-10 18:49) — 3D replay head follows the video (neck)
+- GPK has no neck joint: osim3d now hangs hat_skull/hat_jaw from `headPivot` (pivot = skull bbox bottom-centre, torso frame) and `setHead(rx, ry, rz)` turns it.
+- `headAnglesAt(t)` in index.html: lateral bend from the eye line, rotation from nose vs ear midpoint, flexion from nose height vs ears; relative to the median of the first 10 frames (`review.head0`). review3d applies it for neck takes even when no reps were found.
+- Signs set from geometry, not checked against a real take.

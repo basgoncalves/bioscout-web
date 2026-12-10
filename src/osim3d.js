@@ -237,7 +237,7 @@ export class Viewer3d {
   setModel(model, geoms) {
     for (const g of Object.values(this.groups)) this.scene.remove(g);
     for (const o of [this.mus, this.bones, this.mk]) if (o) this.scene.remove(o);
-    this.model = model; this.groups = {};
+    this.model = model; this.groups = {}; this.headPivot = null; this.headBox = null;
     const mat = new THREE.MeshStandardMaterial({ color: 0xe9dfc6, roughness: 0.75 });
     let any = 0;
     for (const b of model.bodies) { const g = new THREE.Group(); g.matrixAutoUpdate = false; this.groups[b] = g; this.scene.add(g); }
@@ -246,6 +246,12 @@ export class Viewer3d {
       const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(G.pos, 3)); geo.setIndex(new THREE.BufferAttribute(G.idx, 1)); geo.computeVertexNormals();
       const mesh = new THREE.Mesh(geo, mat); mesh.matrixAutoUpdate = false;
       const R = ms.R, s = ms.scale; mesh.matrix.set(R[0] * s[0], R[1] * s[1], R[2] * s[2], ms.p[0], R[3] * s[0], R[4] * s[1], R[5] * s[2], ms.p[1], R[6] * s[0], R[7] * s[1], R[8] * s[2], ms.p[2], 0, 0, 0, 1);
+      // build 325: skull and jaw hang from a pivot so the head can turn on a model without a neck joint
+      if (/hat_(skull|jaw)/i.test(ms.file)) {
+        if (!this.headPivot) { this.headPivot = new THREE.Group(); this.headPivot.matrixAutoUpdate = false; this.headBody = ms.b; this.headBox = new THREE.Box3(); this.groups[ms.b].add(this.headPivot); }
+        if (/skull/i.test(ms.file)) { geo.computeBoundingBox(); this.headBox.union(geo.boundingBox.clone().applyMatrix4(mesh.matrix)); }
+        this.headPivot.add(mesh); any++; continue;
+      }
       this.groups[ms.b].add(mesh); any++;
     }
     this.nMesh = any;
@@ -256,6 +262,15 @@ export class Viewer3d {
     const kg = new THREE.BufferGeometry(); kg.setAttribute("position", new THREE.BufferAttribute(new Float32Array(model.markers.length * 3), 3));
     this.mk = new THREE.Points(kg, new THREE.PointsMaterial({ color: 0xff7ad9, size: 0.018 })); this.scene.add(this.mk);
     this.fitted = false;
+  }
+  /** build 325: turn the head (skull + jaw) about the top of the neck, in the torso's frame (x forward,
+   *  y up, z right), radians: lateral bend about x, rotation about y, flexion(-)/extension(+) about z. */
+  setHead(rx = 0, ry = 0, rz = 0) {
+    const h = this.headPivot, b = this.headBox; if (!h || !b || b.isEmpty()) return false;
+    const c = new THREE.Vector3(); b.getCenter(c); const p = new THREE.Vector3(c.x, b.min.y, c.z);
+    const R = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz, "YXZ"));
+    h.matrix.makeTranslation(p.x, p.y, p.z).multiply(R).multiply(new THREE.Matrix4().makeTranslation(-p.x, -p.y, -p.z));
+    h.matrixWorldNeedsUpdate = true; this.draw(); return true;
   }
   /** q: {coordinate: value} from IK; grf: [{f:[x,y,z], p:[x,y,z]}] in N and m (ground); act: {muscle: 0..1} or null */
   setPose(qIn, inDeg, grf, act) {

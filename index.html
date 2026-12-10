@@ -3472,8 +3472,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 323;
-window.BUILD_AT = "2026-12-10 18:44";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 325;
+window.BUILD_AT = "2026-12-10 18:49";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -10680,8 +10680,29 @@ if ($("results") && window.MutationObserver) new MutationObserver(v3ResultsShape
 const review = { on: false, frames: null, url: "", w: 0, h: 0, cb: 0, res: null, fmax: 0 };
 /* build 317: the analysed take on the 3D model, at the video's time -- joint angles drive the model and each
  * muscle's force colours it, grey (unused) to red (the strongest of the take). */
+/* build 325: the head on the 3D model follows the video's own face landmarks at the video's time -- the
+ * model has no neck joint, so this turns the skull about the top of the neck. Angles are relative to the
+ * take's first frames, so the model starts upright whatever the camera angle. Works with or without reps. */
+function headAnglesAt(tm) {
+  const F = review.frames; if (!F || !F.length) return null;
+  const ang = (lm) => {
+    const n = lm.nose, le = lm.left_ear, re = lm.right_ear, ey1 = lm.left_eye, ey2 = lm.right_eye; if (!n || !le || !re || !ey1 || !ey2) return null;
+    const [a, b] = ey1[0] < ey2[0] ? [ey1, ey2] : [ey2, ey1];
+    const mx = (le[0] + re[0]) / 2, my = (le[1] + re[1]) / 2, d = Math.hypot(le[0] - re[0], le[1] - re[1]) || 1;
+    return { rx: Math.atan2(-(b[1] - a[1]), b[0] - a[0]), ry: Math.asin(Math.max(-1, Math.min(1, 2 * (n[0] - mx) / d))), rz: Math.atan2(my - n[1], 0.6 * d) };
+  };
+  if (!review.head0) { const s = F.slice(0, 10).map((f) => ang(f.lm)).filter(Boolean); if (!s.length) return null;
+    const med = (k) => s.map((o) => o[k]).sort((x, y) => x - y)[s.length >> 1]; review.head0 = { rx: med("rx"), ry: med("ry"), rz: med("rz") }; }
+  const t = tm * 1000; let lo = 0, hi = F.length - 1;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (F[m].t < t) lo = m + 1; else hi = m; }
+  const o = ang(F[lo].lm); if (!o) return null; const z = review.head0;
+  return { rx: o.rx - z.rx, ry: o.ry - z.ry, rz: o.rz - z.rz };
+}
 function review3d() {
-  const v = env3d.viewer, res = review.res; if (!v || !env3d.on || !res) return;
+  const v = env3d.viewer, res = review.res; if (!v || !env3d.on || !review.on) return;
+  const actNow = res ? res.activity : ($("activity") && $("activity").value);
+  if (actNow === "neck" && v.setHead) { const a = headAnglesAt(video.currentTime); if (a) v.setHead(a.rx, a.ry, a.rz); }
+  if (!res) return;
   const r = res.whole && res.whole.times ? res.whole : res.reps && res.reps[0]; if (!r || !r.times || !r.times.length) return;
   const tm = video.currentTime; let lo = 0, hi = r.times.length - 1;
   while (lo < hi) { const m = (lo + hi) >> 1; if (r.times[m] < tm) lo = m + 1; else hi = m; }
@@ -11568,7 +11589,7 @@ async function analyseVideoBlob(file, opts = {}) {
   try {
     videoTracked = false;
     await analyseVideoFile(file, opts);
-    if (videoTracked && frames.length) { reviewOn(file, frames, posFrameSize); review.res = lastResult; review.fmax = 0; }   // build 312: play it back in the camera screen
+    if (videoTracked && frames.length) { reviewOn(file, frames, posFrameSize); review.res = lastResult; review.fmax = 0; review.head0 = null; }   // build 312: play it back in the camera screen
     /* Not one body in the whole clip, from a clip that decoded fine: on iPhone (Safari) the fast paths -- the pose
      * model in a worker fed with createImageBitmap(video), and playing the clip frame by frame -- can come back
      * empty (students' iPhone clips, 2026-11-10). Once more on the plain path: the page's own model, a seek per frame. */
@@ -11892,6 +11913,10 @@ async function analyseVideoFile(file, { trim = true, crop = null } = {}) {
    * real time drops frames between the pause and the next play() -- at 2x
    * every slot was missed and seeked, which is the slow path again. */
   let rate = nativeDt ? Math.min(1, Math.max(0.0625, 30 * nativeDt)) : 1;
+  /* build 324: no pausing any more, so faster than real time is fine as long as the screen still presents
+   * every frame -- at most ~55 presented frames a second (a 30 fps clip plays at up to 1.8x, a 15 fps one at
+   * 3.6x), never above 4x. The rate then follows the model's own cost per frame. */
+  const MAX_RATE = nativeDt ? Math.min(4, Math.max(1, 55 * nativeDt)) : 1;
   const recent = [];
   /* Played WITHOUT pausing (Bas, 2026-10-15: a 4 s jump-shot clip took 108 s,
    * of which the pose model was 15 s and seeking 14 -- the rest was pausing
@@ -11934,7 +11959,7 @@ async function analyseVideoFile(file, { trim = true, crop = null } = {}) {
         // Media seconds the decoder may advance per wall second: one grid step
         // per tracked frame's cost, with a little headroom.
         if (tracked >= 3) {
-          const want = Math.min(1, Math.max(0.0625, (dt / (cost / tracked / 1000)) * 0.85));
+          const want = Math.min(MAX_RATE, Math.max(0.0625, (dt / (cost / tracked / 1000)) * 0.85));
           if (Math.abs(want - rate) / rate > 0.15) { rate = want; try { v.playbackRate = rate; } catch { /* ignore */ } }
         }
       }
@@ -12008,7 +12033,7 @@ async function analyseVideoFile(file, { trim = true, crop = null } = {}) {
         id = v.requestVideoFrameCallback(onFrame);
       };
       v.addEventListener("ended", end);
-      v.playbackRate = 1;
+      v.playbackRate = MAX_RATE;   // build 324: the worker keeps up (pauses at 24 frames behind), so play faster than real time
       arm();
       id = v.requestVideoFrameCallback(onFrame);
       v.currentTime = from;
