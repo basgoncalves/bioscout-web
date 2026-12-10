@@ -122,3 +122,17 @@
 - GPK has no neck joint: osim3d now hangs hat_skull/hat_jaw from `headPivot` (pivot = skull bbox bottom-centre, torso frame) and `setHead(rx, ry, rz)` turns it.
 - `headAnglesAt(t)` in index.html: lateral bend from the eye line, rotation from nose vs ear midpoint, flexion from nose height vs ears; relative to the median of the first 10 frames (`review.head0`). review3d applies it for neck takes even when no reps were found.
 - Signs set from geometry, not checked against a real take.
+
+## Build 326 (2026-12-10 18:50) — Simulate v3: "Project folder | From c3d" switch
+- `osim.v3src` ("project" default | "c3d"); renderOsim passes `ctx.c3dV3` (step mode underneath: batch=false, quick=false).
+- simHTML `ctx.c3dV3`: 1. c3d files (section0: pick the c3d folder, convert), 2. Model (generic select / own .osim, marker-set link), 3. Steps as the folder-mode tabs (tabOk via refreshHave) + Run all. simWire wires tabs for folder || c3dV3.
+
+## Build 327 (2026-12-10 18:52) — neck hold at zero load
+- A neck take whose range-of-motion finder finds nothing is re-analysed as a hold (`hold: true`), any load or none.
+- `neckHold(model, {kg, dir, massKg})`: head weight = 6.94 % of body mass (de Leva 1996, head + neck), Qgravity scaled by it; the moment at C7/T1 now includes the head's weight; with kg 0 capacity is in head-weights (`capacityKg = lo·headKg`, pct = headKg / capacity). 75 kg, no load: flexion 1.6 N·m, 2.4 % of capacity. 10 kg left: 18.3 N·m lateral, 45 %.
+- The muscle model runs for any neck hold (results card no longer says "no load: angles only" for a hold).
+
+## Build 328 (2026-12-10 18:53) — reopen old sets from the session table
+- Session rows carry `data-setrow`; click → `openSetRow(idx)`: render that set's results (pageSets, else the stored-curves path via #setSel) and, if it came from a video, `reviewOn` its file + frames (`res.media`, kept at analysis end). Selected row highlighted (`.setOn`).
+- Works during an analysis (the tracker uses its own hidden video); `#stage.peekSet` hides the live tracking preview behind the old set until the new take lands.
+- Media lives only in memory: sets from before a reload show results, no video.

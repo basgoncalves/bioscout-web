@@ -1712,6 +1712,19 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .pxChip { display:inline-flex; align-items:center; gap:5px; font-size:.8em; padding:3px 8px; border:1px solid var(--line, #2a3a38); border-radius:99px; cursor:pointer; opacity:.55; }
   .pxChip.on { opacity:1; } .pxChip input { display:none; } .pxChip span { width:10px; height:3px; border-radius:2px; }
   .pxPlots { color:var(--muted, #9aa1ae); } .pxRead { font-size:.82em; margin:4px 0 0; min-height:1.2em; }
+
+  /* build 326: Simulate v3 source switch and the From c3d steps */
+  .simSrc { display:inline-flex; border:1px solid var(--line); border-radius:10px; overflow:hidden; margin:10px 0 4px; }
+  .simSrc button { width:auto; margin:0; border:0; border-radius:0; padding:7px 16px; background:transparent; }
+  .simSrc button.on { background:var(--accent); color:#fff; }
+  .simC3dStep { border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-top:10px; }
+  .simC3dStep > h4 { margin:0 0 8px; font-size:14px; } .simC3dStep > details.simTool { margin:0; border:0; padding:0; }
+
+  /* build 328: session rows open their set */
+  #stage.peekSet > .lmPreview { display:none !important; } body.v3 #viewRecord #recLeftCol > #stage.peekSet { display:block !important; }
+  #trainingCard tr[data-setrow] { cursor:pointer; } #trainingCard tr[data-setrow]:hover td { background:color-mix(in srgb, var(--accent) 8%, transparent); }
+  #trainingCard tr.setOn td { background:color-mix(in srgb, var(--accent) 16%, transparent); }
+  #trainingCard tr.setOn td:first-child { box-shadow:inset 3px 0 0 var(--accent); }
 </style>
 <style id="skin3">
   /* ==========================================================================
@@ -3472,8 +3485,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 325;
-window.BUILD_AT = "2026-12-10 18:49";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 328;
+window.BUILD_AT = "2026-12-10 18:53";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -8832,7 +8845,7 @@ function renderTraining() {
     const pv = byIndex[s.index];
     const pp = pairSeries ? pairSeries.find((x) => x.index === s.index) : null;
     const cell = pv && pv.mean != null ? peakCell(pv, spec, pp) : "—";
-    return `<tr><td>${tr("setLabel", { n: s.index })}</td><td>${tr(s.activity)}</td>
+    return `<tr data-setrow="${s.index}" class="${s.index === viewingSet ? "setOn" : ""}"><td>${tr("setLabel", { n: s.index })}</td><td>${tr(s.activity)}</td>
       <td>${s.reps}</td><td>${s.addedKg ? esc(loadText(s, tr)).replace(" kg", "") : ""}${s.assistKg ? " −" + s.assistKg : ""}</td>
       <td>${cell}</td>
       <td>${new Date(s.at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</td></tr>`;
@@ -9961,11 +9974,12 @@ function renderOsim() {
     return;
   }
   // version 3 (build 319): Simulate works on a project folder -- one flow, no mode buttons
-  const folder = document.body.classList.contains("v3");
+  const v3 = document.body.classList.contains("v3"), c3dV3 = v3 && osim.v3src === "c3d", folder = v3 && !c3dV3;   // build 326: project folder | from c3d
   if (folder) { osim.batch = true; osim.quick = false; osim.scope = "project"; }
+  if (c3dV3) { osim.batch = false; osim.quick = false; }
   if (takeToSim && labSession.root && labSession.session) setTimeout(() => fileTakeToSim(), 0);   // a take waiting for the folder
   const ctx = {
-    t: tr, esc, client: osim.client, health: h, job: st, outputs: osim.toolOut, open: osim.open, err: osim.err, batch: osim.batch, quick: osim.quick, scope: osim.scope, folder,
+    t: tr, esc, client: osim.client, health: h, job: st, outputs: osim.toolOut, open: osim.open, err: osim.err, batch: osim.batch, quick: osim.quick, scope: osim.scope, folder, c3dV3,
     act: (fn) => osimDo(fn),
     reset: () => simulateReset(),
     openInVisualise: (files, name) => { $("visBackSim").classList.remove("hidden"); $("visBackSim").onclick = () => { $("visBackSim").classList.add("hidden"); showView("viewSimulate"); }; showView("viewVisualise"); if (visualise) visualise.loadFiles(files, name); },
@@ -9980,8 +9994,10 @@ function renderOsim() {
   box.innerHTML = `<p class="sub" style="font-size:15px;margin:0">${tr(h.local ? "sim_localOn" : "simConnected")}
       ${h.local ? "" : `<a href="#" id="osimDisconnect">${tr("osimDisconnect")}</a>`}</p>
     ${h.fake ? `<p class="note banner" style="margin:8px 0 0">${tr("osimFake")}</p>` : ""}
+    ${v3 ? `<div class="simSrc" role="group"><button type="button" data-simsrc="project" class="${c3dV3 ? "" : "on"}" aria-pressed="${!c3dV3}">${tr("sim_srcProject")}</button><button type="button" data-simsrc="c3d" class="${c3dV3 ? "on" : ""}" aria-pressed="${c3dV3}">${tr("sim_srcC3d")}</button></div>` : ""}
     ${simHTML(ctx)}
     <p class="note" style="margin:10px 0 0">${tr(h.local ? "sim_localNote" : "osimHonest")}</p>`;
+  for (const b of box.querySelectorAll("[data-simsrc]")) b.onclick = () => { osim.v3src = b.dataset.simsrc; renderOsim(); };
   if ($("osimDisconnect")) $("osimDisconnect").onclick = (e) => {
     e.preventDefault();
     clearTimeout(osim.timer);
@@ -10673,6 +10689,27 @@ function v3ResultsShape() {
   }
 }
 if ($("results") && window.MutationObserver) new MutationObserver(v3ResultsShape).observe($("results"), { childList: true });
+
+
+/* build 328: click a set in the session table to see it again -- its results on the right and, when it came
+ * from a video, that video with its tracked body in the camera screen. Works while another video is being
+ * analysed (the analysis has its own hidden player); the new set shows itself when it lands. */
+function openSetRow(idx) {
+  const hit = pageSets.find((x) => x.index === idx);
+  if (!hit) { const sel = $("setSel"); if (sel) { sel.value = String(idx); sel.onchange && sel.onchange(); } return; }
+  viewingSet = idx;
+  render(hit.res, hit.fps);
+  const m = hit.res.media;
+  if (m && m.file && m.frames && m.frames.length) {
+    reviewOn(m.file, m.frames, m.size); review.res = hit.res; review.fmax = 0; review.head0 = null;
+    if (vidAbort) $("stage").classList.add("peekSet");   // a take is still analysing: its preview waits behind this set
+  }
+  for (const r of document.querySelectorAll("#trainingCard tr[data-setrow]")) r.classList.toggle("setOn", +r.dataset.setrow === idx);
+}
+if ($("trainingCard")) $("trainingCard").addEventListener("click", (e) => {
+  const r = e.target.closest("tr[data-setrow]"); if (!r || e.target.closest("button, a, select, input")) return;
+  openSetRow(+r.dataset.setrow);
+});
 
 /* Review (build 312, v3): after a video file is analysed it plays in the camera screen itself, with the
  * tracked body drawn on each frame and the player's own controls to go back and forth; the camera screen
@@ -11589,6 +11626,8 @@ async function analyseVideoBlob(file, opts = {}) {
   try {
     videoTracked = false;
     await analyseVideoFile(file, opts);
+    $("stage").classList.remove("peekSet");
+    if (videoTracked && frames.length && lastResult) lastResult.media = { file, frames: frames.slice(), size: posFrameSize ? { ...posFrameSize } : null };   // build 328: kept for reopening the set
     if (videoTracked && frames.length) { reviewOn(file, frames, posFrameSize); review.res = lastResult; review.fmax = 0; review.head0 = null; }   // build 312: play it back in the camera screen
     /* Not one body in the whole clip, from a clip that decoded fine: on iPhone (Safari) the fast paths -- the pose
      * model in a worker fed with createImageBitmap(video), and playing the clip frame by frame -- can come back
@@ -12153,7 +12192,7 @@ const NECK_GROUP_KEYS = ["scm", "trapezius", "levator", "scalenes", "splenius_ca
 function neckMusclesHTML(res) {
   if (!res || res.activity !== "neck" || !(res.addedKg > 0)) return "";
   let h = res.neckHold;
-  if (!h && neckModel) h = res.neckHold = neckHold(neckModel, { kg: res.addedKg, dir: res.loadDir });
+  if (!h && neckModel) h = res.neckHold = neckHold(neckModel, { kg: res.addedKg || 0, dir: res.loadDir, massKg: res.massKg || parseFloat($("mass").value) || 0 });
   if (!h) return res.neckUnavailable ? `<p class="note">${esc(tr("neckModelUnavailable"))}</p>` : "";
   const side = (sd) => tr(sd === "L" ? "sideLeftShort" : "sideRightShort");
   const mom = (v, pos, neg) => Math.abs(v) < 0.05 ? "0"
@@ -12198,8 +12237,8 @@ function neckRing(val, pct, label, sub) {
 }
 function neckDashHTML(res, hold) {
   if (!res || res.activity !== "neck") return "";
-  let h = res.addedKg > 0 ? res.neckHold : null;
-  if (!h && res.addedKg > 0 && neckModel) h = res.neckHold = neckHold(neckModel, { kg: res.addedKg, dir: res.loadDir });
+  let h = res.addedKg > 0 || hold ? res.neckHold : null;
+  if (!h && (res.addedKg > 0 || hold) && neckModel) h = res.neckHold = neckHold(neckModel, { kg: res.addedKg || 0, dir: res.loadDir, massKg: res.massKg || parseFloat($("mass").value) || 0 });
   const tile = (lbl, v, sub) => `<div class="nkTile"><span class="sub">${esc(lbl)}</span><b>${v}</b>${sub ? `<span class="sub">${sub}</span>` : ""}</div>`;
   let top = "", mom = "";
   if (h) {
@@ -12343,6 +12382,10 @@ async function finish() {
     /* Auto-detect picked a movement whose rep finder found nothing (a clip
      * classified as a pull-up with no pull-up in it): try the next plausible
      * candidates, then the generic movement, before saying "none found". */
+    /* build 327: a neck take with no movement found is a hold -- against the load, or the head's own weight */
+    if (activity === "neck" && !isNeckHold && !lastResult.reps.length) {
+      try { const r = analyse(poses, fps, { heightM, activity, osimModel: OSIM_MODEL, hold: true }); if (r.reps.length) { r.detection = detection; lastResult = r; } } catch { /* stays as it was */ }
+    }
     if (detection && !lastResult.reps.length) {
       const first = activity, tried = new Set([activity]);
       const order = [...Object.entries(detection.scores || {}).sort((a, b) => b[1] - a[1])
@@ -12691,10 +12734,10 @@ async function enrich(res, poses, fps, heightM, activity) {
    * cervical model does: moments at C7/T1 and the muscle forces that hold
    * them (neckmuscles.js). Without a load there is nothing to balance. */
   if (activity === "neck") {
-    if ((res.addedKg || 0) > 0) {
+    if ((res.addedKg || 0) > 0 || res.hold) {   // build 327: a hold without a load is against the head's own weight
       try {
         neckModel = await loadNeckModel();
-        res.neckHold = neckHold(neckModel, { kg: res.addedKg, dir: res.loadDir });
+        res.neckHold = neckHold(neckModel, { kg: res.addedKg || 0, dir: res.loadDir, massKg: res.massKg || parseFloat($("mass").value) || 0 });
         for (const r of res.reps) Object.assign(r, neckRepLoad(res.neckHold));
       } catch (err) { console.warn("neck model failed", err); res.neckUnavailable = String(err.message || err); }
     }
