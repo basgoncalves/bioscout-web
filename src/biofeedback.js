@@ -2526,6 +2526,29 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     do { i = (i + 1) % TRAILS.length; } while (!trailOk(TRAILS[i]));
     cfg.trail = TRAILS[i]; save(); renderTrailBtn();
   };
+  /* 3D body on the Live feedback picture (build 310): off -> mesh -> points, src/hmr.js as in Record */
+  const hmrB = { obj: null, mode: "off", loading: null };
+  const hmrBtn = () => { const b = $("bfbHmr"); if (b) b.textContent = tr("bfb_hmr_" + hmrB.mode); };
+  const hmrMsg = (s) => { const el = $("bfbHmrMsg"); if (!el) return; el.textContent = s || ""; el.classList.toggle("hidden", !s); };
+  if ($("bfbHmr")) {
+    hmrBtn();
+    $("bfbHmr").onclick = async () => {
+      hmrB.mode = { off: "mesh", mesh: "points", points: "off" }[hmrB.mode]; hmrBtn();
+      if (hmrB.mode !== "off" && !hmrB.obj) {
+        hmrMsg(tr("hmr_loading", { p: 0 }));
+        hmrB.loading = hmrB.loading || import("./hmr.js").then((m) => m.createHMR($("bfbStage"), { onStatus(s, x) {
+          if (s === "loading") hmrMsg(tr("hmr_loading", { p: Math.round(x * 100) }));
+          else if (s === "ready") { hmrMsg(tr(x === "webgpu" ? "hmr_readyGpu" : "hmr_readyCpu")); setTimeout(() => hmrMsg(""), 4000); }
+          else if (s === "error") hmrMsg(tr("hmr_err", { msg: String(x).slice(0, 120) }));
+        } }));
+        try { hmrB.obj = await hmrB.loading; } catch (e) { hmrMsg(tr("hmr_err", { msg: e.message })); hmrB.mode = "off"; hmrBtn(); return; }
+      }
+      if (!hmrB.obj) return;
+      if (hmrB.mode !== "off") hmrB.obj.setMode(hmrB.mode);
+      hmrB.obj.setOn(hmrB.mode !== "off");
+      if (hmrB.mode === "off") hmrMsg("");
+    };
+  }
   function frame() {
     nextFrame();
     const v = $("bfbVideo"); if (!st.lm || v.readyState < 2) return;
@@ -2550,6 +2573,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     }
     const S = source(v);
     const r = st.lm.detectForVideo(S.el, ts);
+    if (hmrB.obj) hmrB.obj.push(S.el, r.landmarks && r.landmarks[0], false, S.w, S.h);   // 3D body (build 310); the page mirrors the canvases
     cv.width = S.w; cv.height = S.h;
     ctx.clearRect(0, 0, cv.width, cv.height);
     const img = r.landmarks && r.landmarks[0], w0 = r.worldLandmarks && r.worldLandmarks[0];

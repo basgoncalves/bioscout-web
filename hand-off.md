@@ -55,3 +55,6 @@
 - src/hmr.js: person box from BioScout's own pose landmarks (keypoint_box rule, no detector), one frame in flight (newest waits, older dropped); 'points' = MHR70 keypoints projected with the same pinhole, 'mesh' = three.js overlay with the matching field of view, mirrored like the video.
 - index.html: `#hmrCtl` tick + mesh/points menu on the camera view (body.v3 only), `hmr.push()` after draw(res) in the camera loop.
 - Tested in headless Chrome with dummy ONNX graphs of the same input/output names (local onnxruntime-web, WASM): load, metadata, crop, both graphs, points and mesh drawing. The real weights were not reachable from here (Hugging Face blocked), so the real model and its speed are untested. Not yet stored in the take or exported (next: per-frame 3D keypoints -> .trc for Simulate).
+
+### V2 build 310 (2026-12-10 15:11) -- 3D body in Live feedback too
+- Bas looked for the 3D mesh in Live feedback; 309 had it only on the Record camera view. Live feedback's camera bar now has `3D body: off / mesh / points` (#bfbHmr, v3 only); biofeedback.js frame() pushes each frame's landmarks to src/hmr.js on #bfbStage (mirrored=false: .bfbStage canvas is mirrored by CSS). hmr.push() takes the frame size, so a cropped screen source works too.

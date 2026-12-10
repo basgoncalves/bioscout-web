@@ -45,13 +45,13 @@ export function createHMR(stage, { onStatus = () => {} } = {}) {
     const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, hx = (x1 - x0) * 0.65 / DETECTOR_TO_GT_BOX, hy = (y1 - y0) * 0.65 / DETECTOR_TO_GT_BOX;
     return [Math.max(0, cx - hx), Math.max(0, cy - hy), Math.min(w, cx + hx), Math.min(h, cy + hy)];
   }
-  function send(job) { createImageBitmap(job.video).then((frame) => worker().postMessage({ frame, box: job.box, mesh: st.mode === "mesh", id: ++st.id }, [frame])).catch(() => { st.busy = false; }); }
+  function send(job) { (job.video.videoWidth || job.video.width ? createImageBitmap(job.video) : Promise.reject(new Error("no frame"))).then((frame) => worker().postMessage({ frame, box: job.box, mesh: st.mode === "mesh", id: ++st.id }, [frame])).catch(() => { st.busy = false; }); }
 
   /** one camera frame: the landmarks of the person to follow (player 1) */
-  function push(video, lm, mirrored) {
-    st.mirrored = mirrored;
-    if (!st.on || !st.ready || !video.videoWidth) return;
-    const box = boxOf(lm, video.videoWidth, video.videoHeight);
+  function push(video, lm, mirrored, w = video.videoWidth, h = video.videoHeight) {
+    st.mirrored = mirrored;                 // false where the page mirrors the overlay canvases itself (Live feedback)
+    if (!st.on || !st.ready || !w) return;
+    const box = boxOf(lm, w, h);
     if (!box) { st.last = null; paint(); return; }
     const job = { video, box };
     if (st.busy) { st.pending = job; return; }

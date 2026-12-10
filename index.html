@@ -1520,6 +1520,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .hmrCtl { position:absolute; right:10px; top:44px; z-index:4; display:none; align-items:center; gap:6px; flex-wrap:wrap; max-width:60%;
             padding:5px 9px; border-radius:999px; background:rgba(0,0,0,.55); color:#fff; font-size:13px; }
   body.v3 .hmrCtl { display:flex; }
+  .bfbHmrBtn { display:none; } body.v3 .bfbHmrBtn { display:inline-block; }
+  .bfbHmrMsg { position:absolute; left:50%; transform:translateX(-50%); bottom:44px; z-index:4; padding:3px 10px; border-radius:999px; background:rgba(0,0,0,.6); color:#fff; font-size:12px; pointer-events:none; }
   .hmrCtl label { display:inline-flex; align-items:center; gap:5px; margin:0; cursor:pointer; color:#fff; }
   .hmrCtl input { width:auto; margin:0; } .hmrCtl select { width:auto; margin:0; padding:2px 6px; font-size:12px; }
   .hmrCtl .hmrMsg { font-size:11.5px; opacity:.85; } canvas.hmrLayer { pointer-events:none; z-index:2; }
@@ -2842,7 +2844,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
         <canvas id="bfbSrcCv" class="hidden"></canvas>
         <canvas id="bfbCanvas"></canvas>
         <div class="bfbSeek hidden" id="bfbSeekRow"><button type="button" id="bfbPlayPause" aria-label="Play / pause">❚❚</button><input type="range" id="bfbSeek" min="0" max="1000" value="0" aria-label="Position"><span id="bfbSeekT">0:00 / 0:00</span></div>
-        <div class="bfbCamBar"><button type="button" class="bfbCamCtl" id="bfbCamBtn" data-i18n="bfb_camStart">Start camera</button><button type="button" class="bfbCamCtl" id="bfbFlip" data-i18n="bfb_flip">Flip camera</button><button type="button" class="bfbCamCtl" id="bfbTrailBtn">Path: off</button><button type="button" class="bfbCamCtl" id="bfbZero" data-i18n="bfb_zero">Zero (neutral posture)</button><button type="button" class="bfbCamCtl" id="bfbZeroReset" data-i18n="bfb_zeroReset">Clear zero</button></div>
+        <div class="bfbCamBar"><button type="button" class="bfbCamCtl" id="bfbCamBtn" data-i18n="bfb_camStart">Start camera</button><button type="button" class="bfbCamCtl" id="bfbFlip" data-i18n="bfb_flip">Flip camera</button><button type="button" class="bfbCamCtl" id="bfbTrailBtn">Path: off</button><button type="button" class="bfbCamCtl" id="bfbZero" data-i18n="bfb_zero">Zero (neutral posture)</button><button type="button" class="bfbCamCtl" id="bfbZeroReset" data-i18n="bfb_zeroReset">Clear zero</button><button type="button" class="bfbCamCtl bfbHmrBtn" id="bfbHmr">3D body: off</button></div>
+        <div class="bfbHmrMsg hidden" id="bfbHmrMsg"></div>
         <div class="bfbGuide hidden" id="bfbGuide"><b id="bfbGuideTxt"></b><div class="bfbGuideBar"><i id="bfbGuideFill"></i></div></div>
         <div class="bfbLampMsg" id="bfbLampMsg" aria-live="polite"></div>
         <div class="bfbHud"><span id="bfbValue">–</span><span class="bfbDots" data-i18n-title="bfb_lampSet" title="Lamp settings"><span id="bfbLamp" class="bfbLamp sm l1" title="Yellow"></span><span id="bfbLamp2" class="bfbLamp sm l2" title="Orange"></span><span id="bfbLamp3" class="bfbLamp sm l3" title="Red"></span></span></div>
@@ -3364,8 +3367,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 309;
-window.BUILD_AT = "2026-12-10 14:41";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 310;
+window.BUILD_AT = "2026-12-10 15:11";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
