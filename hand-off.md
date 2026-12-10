@@ -153,3 +153,7 @@
 - Record 3D: neck takes switch the view to Neck_model (`swapEnvModel`), driven by the take's pitch/roll/yaw 1-2 (degrees → rad), else by the face-landmark angles split over both levels; other movements switch back to GPK. Coupled aux joints are not driven.
 - Body map (Record): `knee: ["walk", "squat"]`; chips are built per <option> (by index), so both neck planes show; click sets selectedIndex.
 - `.simSrc` restyled as a full-width segmented control; the raw "sim_srcProject" Bas saw was a stale i18n.js (key is present; `t()` resolves it in node) — Update fixes it.
+
+## Build 332 (2026-12-10 19:13) — reprocess button under the load
+- `reprocPaint()` (called from paintRecLoad, openSetRow, after a reprocess): when the shown set (viewingSet) has kept frames and its load, direction or movement differs from the current settings, `#reprocBtn` "Reprocess Set N with X kg and these settings" appears under the load note → reprocessSet().
+- The 5. Next card is rebuilt if it lacks the Reprocess button (card made by an older build).

@@ -3496,8 +3496,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 331;
-window.BUILD_AT = "2026-12-10 19:09";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 332;
+window.BUILD_AT = "2026-12-10 19:13";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -10684,6 +10684,7 @@ function v3ResultsShape() {
     box.prepend(fold);
   }
   const body = $("resFoldBody"); for (const n of loose) body.appendChild(n);
+  if ($("nextCard") && !$("nextCard").querySelector('[data-next="reprocess"]')) $("nextCard").remove();
   if (!$("nextCard")) {
     const c = document.createElement("div"); c.className = "card secCard"; c.id = "nextCard";
     c.innerHTML = `<h4 style="margin:0">${tr("rec_stepNext")}</h4><div class="nextBtns">
@@ -10717,6 +10718,7 @@ function openSetRow(idx) {
     if (vidAbort) $("stage").classList.add("peekSet");   // a take is still analysing: its preview waits behind this set
   }
   for (const r of document.querySelectorAll("#trainingCard tr[data-setrow]")) r.classList.toggle("setOn", +r.dataset.setrow === idx);
+  reprocPaint();
 }
 if ($("trainingCard")) $("trainingCard").addEventListener("click", (e) => {
   const r = e.target.closest("tr[data-setrow]"); if (!r || e.target.closest("button, a, select, input")) return;
@@ -10756,7 +10758,7 @@ async function reprocessSet(idx) {
     lastResult.media = m;
     reviewOn(m.file, m.frames, m.size); review.res = lastResult; review.fmax = 0; review.head0 = null;
   }
-  say(tr("rp_done", { set: label }));
+  say(tr("rp_done", { set: label })); renderTraining(); reprocPaint();
 }
 
 /* Review (build 312, v3): after a video file is analysed it plays in the camera screen itself, with the
@@ -11106,9 +11108,24 @@ function paintRecLoad() {
   $("recLoadFrom").innerHTML = LOAD_FROM.map(([k, d]) => `<option value="${k}" data-dir="${d}">${esc(lbl[k])}</option>`).join("");
   const keep = LOAD_FROM.find(([k, d]) => k === cur && d === dir) || LOAD_FROM.find(([, d]) => d === dir);
   if (keep) $("recLoadFrom").value = keep[0];
+  try { reprocPaint(); } catch { /* the set list is not set up yet at page start */ }
   const note = $("recLoadNote");
   note.classList.toggle("hidden", !neck);
   if (neck) note.textContent = tr(kg > 0 ? (dir === "down" ? "rl_neckDown" : "rl_neckHold") : "rl_neckNoLoad", { dir: tr("loadDir_" + dir) });
+}
+
+/* build 332: when the shown set was analysed with a different load, direction or movement than the one now
+ * set, a "Reprocess Set N with these settings" button appears right under the load. */
+function reprocPaint() {
+  let b = $("reprocBtn");
+  if (!b && $("recLoadNote")) { b = document.createElement("button"); b.type = "button"; b.id = "reprocBtn"; b.className = "hidden";
+    b.style.cssText = "margin:8px 0 0;width:100%"; b.onclick = () => reprocessSet(viewingSet); $("recLoadNote").after(b); }
+  if (!b) return;
+  const hit = viewingSet != null && pageSets.find((x) => x.index === viewingSet), r = hit && hit.res;
+  const kg = Math.max(0, parseFloat($("added").value) || 0), dir = normLoadDir($("loadDir").value);
+  const diff = r && r.media && (Math.abs((r.addedKg || 0) - kg) > 1e-6 || (kg > 0 && normLoadDir(r.loadDir) !== dir) || r.activity !== $("activity").value);
+  b.classList.toggle("hidden", !diff);
+  if (diff) b.textContent = tr("rp_btn", { set: (getSession()?.sets.find((x) => x.index === viewingSet) || {}).label || viewingSet, kg });
 }
 function wireRecLoad() {
   if (!$("recLoadKg") || $("recLoadKg").dataset.on) return; $("recLoadKg").dataset.on = "1";
