@@ -1838,6 +1838,9 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .repDash { display:flex; gap:16px; align-items:center; flex-wrap:wrap; border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin:0 0 12px; }
   .dashRing { display:flex; flex-direction:column; align-items:center; gap:4px; flex:none; } .dashRing select { width:auto; max-width:200px; margin:0; padding:4px 8px; font-size:13px; }
   .dashFig { flex:1; min-width:220px; } .dashFig .chart { display:block; width:100%; }
+
+  /* build 352: calibration inside Personal details */
+  #labCard > #recCalCard { border:0; border-top:1px solid var(--line); border-radius:0; background:none; box-shadow:none; padding:10px 0 0; margin:4px 0 0; }
 </style>
 <style id="skin3">
   /* ==========================================================================
@@ -3615,8 +3618,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 351;
-window.BUILD_AT = "2026-12-11 15:17";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 352;
+window.BUILD_AT = "2026-12-11 15:55";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -7625,8 +7628,9 @@ function placeLabCard(id) {
   }
   // build 337 (v3): Next person, then Calibration, then Personal details
   const nb = $("labNewBtn"), cal = $("recCalCard"), v3 = document.body.classList.contains("v3");
-  if (v3 && cal && id === "viewRecord" && cal.nextElementSibling !== lab) lab.before(cal);
-  const top = v3 && cal && id === "viewRecord" ? cal : lab;
+  // build 352: Calibration lives inside Personal details (under height and mass); it folds with that card
+  if (v3 && cal && $("labBodyRow") && cal.parentNode !== lab) $("labBodyRow").after(cal);
+  const top = lab;
   if (nb && v3 && top.previousElementSibling !== nb) { top.before(nb); nb.classList.add("v3NextBtn"); }
 }
 function showView(id, push = true) {

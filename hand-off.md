@@ -246,3 +246,6 @@
 - Bas's recording (build 349, squat): standing was fine but in the squat the feet pointed into the floor — the body's overall pitch was wrong, not its height.
 - review3d, right after the first setPose: for flat-foot movements (not gait / jump / heelraise / run / walk / sidestep / kick / jumpshot) the lower calcn's pitch (asin of its x-axis' y component) is driven to 0 by changing pelvis_tilt (numeric slope from a 5° probe, two Newton steps). Then the existing grounding and stance-foot lock run.
 - Headless test, synthetic squat with a 35° pitch error: foot pitch 0.0° and heel/toe at 0.037/0.035 m through the whole rep.
+
+## Build 352 (2026-12-11 15:56) — Calibration inside Personal details
+- placeLabCard (v3): `#recCalCard` is moved into `#labCard` after `#labBodyRow` (flat style, top rule); it folds with the card and travels with it to Live feedback. "Start new session" sits directly above Personal details.
