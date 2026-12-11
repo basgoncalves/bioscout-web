@@ -204,3 +204,17 @@
 
 ## Build 343 (2026-12-11 13:47) — box picker fits one phone screen
 - playerzones.js askZones: dialog max 96dvh, smaller title/hint, picture max-height calc(96dvh - 150px), Undo / Clear / Cancel / Done in one 4-column row (`.pzBtns`). Used by calibration crop, "Box the athlete first" and multi-player zones.
+
+## Build 344 (2026-12-11 13:48) — calibration no longer hangs
+- subjectcal video loop: every seek has a 1.5 s timeout and the loop stops 0.15 s before the end (a seek near the end never fired "seeked" on Bas's phone: bar stuck at ~88 %).
+- The "· calibrated" note next to the heading follows the calibration (cleared when it is cleared).
+
+## Build 345 (2026-12-11 13:53) — live metrics while a video analyses; high-fps clips keep every frame
+- `liveMetrics` (index.html, next to pendingSet): every tracked frame (worker and page paths) pushes 2-D knee/hip flexion L/R; `#liveMx` under the "Set N · analysing" row shows the current values and a growing line plot (redrawn at most every 120 ms); reset with the row.
+- Worker path played clips at ≥1× (`MAX_RATE` floor 1), so a 120/240 fps clip presented only ~60 frames a second and the rest were holes. Now `WORKER_RATE = min(4, max(1/16, 55·frameInterval))`: high-speed clips play slower than real time and every frame is tracked at the clip's own rate.
+
+## Build 346 (2026-12-11 14:01) — muscle ranking chart, plot defaults, review screen width fix
+- Results: one "Muscles, ranked" chart (`musRankHTML`/`musRankBody`) with Metric (force-time integral / peak force / peak muscle moment = |F·arm| max over MOM_DOFS, arms from data/moment_arms.json, right-side table mirrored for left) and Side (right / left / both) menus; the choice (`musRank`) is kept across reps and sets. Replaces the impulse and peak bar charts.
+- Joint contact force table: the note under it removed.
+- Line plots: JCF defaults to the knee (L and R); muscle forces to the strongest muscle only. Ticks set by the user stay (per movement) when the plot menu changes.
+- Bug from build 341: the review screen had `width:auto` and collapsed to zero width after analysis (video "disappeared"); now `width:min(100%, 72vh × aspect)`.

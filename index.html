@@ -1799,6 +1799,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 
   /* build 340: calibration task and status dot */
   .pzBtns button { width:auto !important; margin:0 !important; padding:9px 4px !important; font-size:14px; min-height:0; }
+  .mrCtl { display:flex; gap:8px; margin:0 0 6px; } .mrCtl select { width:auto; margin:0; flex:1; min-width:0; }
   .scTask { display:flex; align-items:center; gap:10px; margin:0 0 8px; } .scTask select { width:auto; margin:0; flex:1; max-width:320px; }
   .scState { display:flex; align-items:center; gap:8px; margin:8px 0 0; font-size:13px; color:var(--muted); }
   .scDot { width:10px; height:10px; border-radius:50%; flex:none; } .scDot.no { background:#e5484d; } .scDot.ok { background:#30a46c; }
@@ -1806,9 +1807,15 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   /* build 341: buttons under the screen only after a take; From URL on the empty screen; screen keeps the video's shape */
   body.v3:not(.v3HasTake) #recLeftCol > #stageBar { display:none !important; }
   #stageIdle .idleLink { background:none; border:0; text-decoration:underline; color:var(--accent); font-size:14px; padding:2px; width:auto; }
-  body.v3 #recLeftCol > #stage.review:not(.env3d) { aspect-ratio:var(--vidAR, 16 / 9); max-height:72vh; width:auto; max-width:100%; margin:0 auto; }
+  /* build 346: an explicit width -- "width:auto" with only absolutely placed children collapsed the screen to nothing */
+  body.v3 #recLeftCol > #stage.review:not(.env3d) { aspect-ratio:var(--vidAR, 16 / 9); width:min(100%, calc(72vh * var(--vidARn, 1.78))); height:auto; max-height:none; margin:0 auto; }
   body.v3 #recLeftCol > #stage.review:not(.env3d) video { object-fit:contain; }
   body.v3 #recLeftCol > .setPending { margin:-4px 0 0; }
+
+  /* build 345: live metrics while analysing */
+  #liveMx { border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin-top:-4px; }
+  #liveMx .lmxVals { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:13px; color:var(--muted); } #liveMx .lmxVals i { display:inline-block; width:10px; height:3px; margin-right:5px; vertical-align:middle; }
+  #liveMx .lmxVals b { color:var(--text); font-variant-numeric:tabular-nums; } #liveMx .lmxCv { width:100%; height:90px; display:block; margin-top:6px; }
 </style>
 <style id="skin3">
   /* ==========================================================================
@@ -3585,8 +3592,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 343;
-window.BUILD_AT = "2026-12-11 13:47";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 346;
+window.BUILD_AT = "2026-12-11 13:59";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -3933,7 +3940,7 @@ import { startMotion } from "./src/phonemotion.js";
 import { screenRecSupported, openScreenRecorder } from "./src/screenrec.js";
 import { makeShakeTracker, grayThumb, bodyBox as camBodyBox, stabilise } from "./src/camshake.js";
 import { jcfContributions, jcfContribSVG } from "./src/jcfcontrib.js";
-import { momentContributions, momContribSVG, MOM_DOFS } from "./src/momcontrib.js";
+import { momentContributions, momContribSVG, MOM_DOFS, armAt } from "./src/momcontrib.js";
 import { ytSupported, openYouTubeClip } from "./src/ytclip.js";
 import { mountSubjectCal, loadCal, bodyFactors, scaleModel, measureFrame as subjMeasure } from "./src/subjectcal.js";
 import { athleteSummary, taskStats, curveSummary, curveSVG, generalHTML, taskTableHTML,
@@ -4205,9 +4212,44 @@ const bar = (frac) => {
 /* build 321 (v3): the analysis in progress as the next set's row -- "Set 3 · analysing" with a slim bar -- right
  * where the set will appear, instead of a progress bar that pushed the page around. */
 
+
+/* build 345: live metrics while a video is analysed -- knee and hip flexion of both sides drawn as the frames come
+ * back from the pose model, with the current values, in the analysing row under the screen. The full results
+ * (moments, muscles) still come at the end; this is the same picture Live feedback gives while it plays. */
+const liveMetrics = {
+  t: [], s: { kr: [], kl: [], hr: [], hl: [] }, last: 0,
+  reset() { this.t = []; for (const k in this.s) this.s[k] = []; const b = $("liveMx"); if (b) b.remove(); },
+  ang(a, b, c) { if (!a || !b || !c) return NaN; const v1 = [a[0] - b[0], a[1] - b[1]], v2 = [c[0] - b[0], c[1] - b[1]];
+    const d = Math.hypot(...v1) * Math.hypot(...v2); return d ? 180 - Math.acos(Math.max(-1, Math.min(1, (v1[0] * v2[0] + v1[1] * v2[1]) / d))) * 180 / Math.PI : NaN; },
+  push(t, lm) {
+    if (!document.body.classList.contains("v3") || !lm) return;
+    this.t.push(t);
+    this.s.kr.push(this.ang(lm.right_hip, lm.right_knee, lm.right_ankle)); this.s.kl.push(this.ang(lm.left_hip, lm.left_knee, lm.left_ankle));
+    this.s.hr.push(this.ang(lm.right_shoulder, lm.right_hip, lm.right_knee)); this.s.hl.push(this.ang(lm.left_shoulder, lm.left_hip, lm.left_knee));
+    const now = performance.now(); if (now - this.last < 120) return; this.last = now; this.draw();
+  },
+  draw() {
+    let box = $("liveMx");
+    if (!box) { const row = $("setPending"); if (!row) return; box = document.createElement("div"); box.id = "liveMx";
+      box.innerHTML = `<div class="lmxVals"></div><canvas class="lmxCv"></canvas>`; row.after(box); }
+    const L = [["kr", "#4e8cf7", tr("lmx_kneeR")], ["kl", "#4e8cf7", tr("lmx_kneeL"), true], ["hr", "#f08a24", tr("lmx_hipR")], ["hl", "#f08a24", tr("lmx_hipL"), true]];
+    const fmt = (a) => { const v = a[a.length - 1]; return Number.isFinite(v) ? Math.round(v) + "°" : "—"; };
+    box.querySelector(".lmxVals").innerHTML = L.map(([k, c, n]) => `<span><i style="background:${c}"></i>${n} <b>${fmt(this.s[k])}</b></span>`).join("");
+    const cv = box.querySelector(".lmxCv"), r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+    if (!r.width) return;
+    cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
+    const g = cv.getContext("2d"); g.scale(d, d); const W = r.width, H = r.height, t0 = this.t[0], t1 = Math.max(t0 + 1, this.t[this.t.length - 1]);
+    g.strokeStyle = "rgba(128,128,128,.25)"; g.lineWidth = 1; for (const a of [0, 45, 90, 135]) { const y = H - 4 - (H - 8) * a / 150; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    for (const [k, c, , dash] of L) { const a = this.s[k]; g.strokeStyle = c; g.lineWidth = 1.6; g.setLineDash(dash ? [3, 3] : []); g.beginPath(); let on = false;
+      for (let i = 0; i < a.length; i++) { if (!Number.isFinite(a[i])) { on = false; continue; } const x = W * (this.t[i] - t0) / (t1 - t0), y = H - 4 - (H - 8) * Math.max(0, Math.min(150, a[i])) / 150; on ? g.lineTo(x, y) : g.moveTo(x, y); on = true; }
+      g.stroke(); }
+    g.setLineDash([]);
+  },
+};
 function pendingSet(frac) {
   let el = document.getElementById("setPending");
-  if (frac == null || !document.body.classList.contains("v3")) { if (el) el.remove(); return; }
+  if (frac == null || !document.body.classList.contains("v3")) { if (el) el.remove(); liveMetrics.reset(); return; }
+  if (!el) liveMetrics.reset();
   if (!el) {
     el = document.createElement("div"); el.id = "setPending"; el.className = "setPending";
     el.innerHTML = `<b></b><span class="spLbl"></span><div class="spBar"><i></i></div><span class="spPct"></span><button type="button" class="ghost spX" aria-label="Cancel">✕</button>`;
@@ -10960,7 +11002,7 @@ function reviewOff() {
   try { video.pause(); } catch { /* */ }
   video.controls = false; video.removeAttribute("src"); video.load();
   if (review.url) URL.revokeObjectURL(review.url); review.url = "";
-  $("stage").classList.remove("review", "on"); $("stage").style.removeProperty("--vidAR");
+  $("stage").classList.remove("review", "on"); $("stage").style.removeProperty("--vidAR"); $("stage").style.removeProperty("--vidARn");
   if ($("rv3dBar")) $("rv3dBar").classList.add("hidden");
   ctx.clearRect(0, 0, overlay.width, overlay.height);
 }
@@ -11002,7 +11044,7 @@ function reviewOn(file, fr, size) {
   };
   video.addEventListener("seeked", paint); video.addEventListener("loadeddata", paint, { once: true });
   // build 341: the screen takes the video's own shape (capped in height), so it is never stretched
-  video.addEventListener("loadedmetadata", () => { if (review.on && video.videoWidth) $("stage").style.setProperty("--vidAR", `${video.videoWidth} / ${video.videoHeight}`); }, { once: true });
+  video.addEventListener("loadedmetadata", () => { if (review.on && video.videoWidth) { $("stage").style.setProperty("--vidAR", `${video.videoWidth} / ${video.videoHeight}`); $("stage").style.setProperty("--vidARn", String(video.videoWidth / video.videoHeight)); } }, { once: true });
   // a frame loop as well as the video-frame callback: some phones stop the callback while the picture still moves
   const raf = () => { if (!review.on) return; if (Math.abs((review.drawnT ?? -1) - video.currentTime) > 1e-3) paint("raf"); requestAnimationFrame(raf); };
   requestAnimationFrame(raf);
@@ -11225,7 +11267,7 @@ function initRecCal() {
     landmarker: () => landmarker, cameraOn: () => running, startCamera: () => startCamera(), live: subjLive,
     pickCrop: async (v) => { const roiKeys = { mpZonesTitle: "roiTitle", mpZonesHint: "roiHint", mpZonesAll: "roiAll" };
       const z = await askZones({ src: v, n: 1, zones: [], tr: (k, p) => tr(roiKeys[k] || k, p) }); return z && z.length ? z[0] : null; },
-    onChange: () => { if (!env3d.viewer && !env3d.loading) { /* scaled when the 3D view first loads */ } applyCal3d(); } });
+    onChange: (c) => { applyCal3d(); if ($("recCalState")) $("recCalState").textContent = c ? "· " + tr("sc_saved") : ""; } });
   if (loadCal()) $("recCalState").textContent = "· " + tr("sc_saved");
 }
 const LOAD_KG = [0, 1, 2, 2.5, 3, 4, 5, 6, 7.5, 8, 10, 12, 12.5, 15, 17.5, 20, 22.5, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100, 120, 140, 160, 180, 200];
@@ -12190,6 +12232,9 @@ async function analyseVideoFile(file, { trim = true, crop = null } = {}) {
    * every frame -- at most ~55 presented frames a second (a 30 fps clip plays at up to 1.8x, a 15 fps one at
    * 3.6x), never above 4x. The rate then follows the model's own cost per frame. */
   const MAX_RATE = nativeDt ? Math.min(4, Math.max(1, 55 * nativeDt)) : 1;
+  // build 345: a high-speed clip (60-240 fps) is played SLOWER than real time on the worker path so the screen
+  // presents every one of its frames (at most ~55 a second) -- all frames are tracked, it just takes longer
+  const WORKER_RATE = nativeDt ? Math.min(4, Math.max(0.0625, 55 * nativeDt)) : 1;
   const recent = [];
   /* Played WITHOUT pausing (Bas, 2026-10-15: a 4 s jump-shot clip took 108 s,
    * of which the pose model was 15 s and seeking 14 -- the rest was pausing
@@ -12306,7 +12351,7 @@ async function analyseVideoFile(file, { trim = true, crop = null } = {}) {
         id = v.requestVideoFrameCallback(onFrame);
       };
       v.addEventListener("ended", end);
-      v.playbackRate = MAX_RATE;   // build 324: the worker keeps up (pauses at 24 frames behind), so play faster than real time
+      v.playbackRate = WORKER_RATE;   // build 324/345: the worker keeps up (pauses at 24 frames behind), so play faster than real time
       arm();
       id = v.requestVideoFrameCallback(onFrame);
       v.currentTime = from;
@@ -13444,7 +13489,7 @@ function musclePlot(rep, res) {
   const kept = muscleTicks[res.activity] || {};
   const avail = groups.map((g) => g.base);
   let picked = (kept.muscles || []).filter((b) => avail.includes(b));
-  if (!picked.length && !kept.muscles) picked = avail.slice(0, 2);
+  if (!picked.length && !kept.muscles) picked = avail.slice(0, 1);   // build 346: the strongest muscle only, until ticked otherwise
   const sides = kept.sides || ["l", "r"];
   const series = [], bands = [], peaks = [];
   groups.forEach((g, k) => {
@@ -13493,7 +13538,7 @@ function jrfPlot(rep, res) {
   const kept = jrfTicks[res.activity] || {};
   const avail = groups.map((g) => g.base);
   let picked = (kept.joints || []).filter((b) => avail.includes(b));
-  if (!picked.length && !kept.joints) picked = avail.slice(0, 3);
+  if (!picked.length && !kept.joints) picked = avail.includes("knee") ? ["knee"] : avail.slice(0, 1);   // build 346: knee L and R by default
   const sides = kept.sides || ["l", "r"];
   const col = {};
   groups.forEach((g, k) => { col[g.base] = JOINT_COLOR[g.base] || COLORS[k % COLORS.length]; });
@@ -14846,15 +14891,12 @@ function forcePanel(rep, res) {
       r2: r2 == null ? "—" : r2.toFixed(2),
       r2j: r2j == null ? "—" : r2j.toFixed(2) })} ${limitsLink()}</p>`)}</h1>
     <div class="forceGrid">
-    ${impulseBars ? `<div class="fgCol">${impulseBars}</div>` : ""}
-    <div class="fgCol"><h1 style="font-size:14px;margin:14px 0 2px">${tr("musclePeakTitle")}</h1>
-    ${peakBars}</div>
+    <div class="fgCol">${musRankHTML(rep, groups, inSeconds ? integrate : null)}</div>
     <div class="fgCol"><h1 style="font-size:14px;margin:14px 0 2px">${tr("jointContactForce")}</h1>
     <table class="jcf"><thead><tr><th>${tr("joint")}</th><th>${tr("right")}</th><th>${tr("left")}</th>
       <th class="ref">${refCondT ? tr("refSuffix", { cond: refCondT }) : tr("squatRef")}</th>
       <th class="ref">${tr("walking")}</th><th class="ref">${tr("running")}</th></tr></thead>
-      <tbody>${jrows}</tbody></table>
-    <p class="note">${tr("noteContactRefs")}</p></div></div>
+      <tbody>${jrows}</tbody></table></div></div>
     <p class="note">${tr("noteMissingCoords", {
       missing: rep.forceMissing?.length || 0,
       total: fm ? new Set(fm.feat.filter((f) => f.startsWith("q_"))).size : "?",
@@ -14862,6 +14904,56 @@ function forcePanel(rep, res) {
                                              max: MAX_PLAUSIBLE_FORCE_N }) : "",
     })}</p>`;
 }
+
+
+/* build 346: one ranked muscle chart instead of the impulse and peak charts -- the metric (force-time integral,
+ * peak force, peak muscle moment = force x moment arm about the joint it turns most) and the side (right, left,
+ * both) are picked from two menus; the choice is kept for every rep and set. */
+const musRank = { metric: "impulse", side: "r", data: new Map(), n: 0 };
+function musRankHTML(rep, groups, integrate) {
+  const tt = rep.times ? Array.from(rep.times) : null, col = (g, side) => g[side] ? rep.forces.map((r) => r[g[side].index]) : null;
+  const momOf = (g, side) => {
+    if (!momentArms || !g[side]) return null; const f = col(g, side); let best = 0;
+    for (const d of MOM_DOFS) { const tab = momentArms.joints && momentArms.joints[d.key]; if (!tab) continue;
+      const ang = rep.coords && rep.coords[`${d.coord}_${side}`], A = Array.isArray(ang) && ang.length === f.length ? ang : new Array(f.length).fill(0);
+      const arm = armAt(tab, g[side].name, A) || armAt(tab, g.base + "_r", A); if (!arm) continue;   // the table holds the right side; the left mirrors it
+      for (let k = 0; k < f.length; k++) best = Math.max(best, Math.abs(f[k] * arm[k])); }
+    return best || null;
+  };
+  const rows = groups.map((g) => {
+    const o = { name: g.base };
+    for (const side of ["r", "l"]) {
+      const f = col(g, side);
+      o["peak_" + side] = f ? Math.max(...f.map(Math.abs)) : null;
+      o["impulse_" + side] = f && integrate && tt ? integrate(f, tt) : null;
+      o["moment_" + side] = momOf(g, side);
+    }
+    return o;
+  });
+  const id = "mr" + (++musRank.n); musRank.data.set(id, rows); if (musRank.data.size > 50) musRank.data.delete(musRank.data.keys().next().value);
+  const opt = (v, cur, lab) => `<option value="${v}"${v === cur ? " selected" : ""}>${lab}</option>`;
+  return `<h1 style="font-size:14px;margin:14px 0 4px">${tr("mr_title")}</h1>
+    <div class="mrCtl" data-mr="${id}"><select data-mrmetric>${opt("impulse", musRank.metric, tr("mr_impulse"))}${opt("peak", musRank.metric, tr("mr_peak"))}${opt("moment", musRank.metric, tr("mr_moment"))}</select>
+      <select data-mrside>${opt("r", musRank.side, tr("rightLeg"))}${opt("l", musRank.side, tr("leftLeg"))}${opt("b", musRank.side, tr("mr_both"))}</select></div>
+    <div class="mrBody" data-mrbody="${id}">${musRankBody(rows)}</div>`;
+}
+function musRankBody(rows) {
+  const m = musRank.metric, sd = musRank.side, unit = { impulse: "N·s", peak: "N", moment: "N·m" }[m];
+  const val = (r) => sd === "b" ? ((r[m + "_r"] || 0) + (r[m + "_l"] || 0)) || null : r[m + "_" + sd];
+  const list = rows.map((r) => ({ n: r.name, v: val(r) })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v).slice(0, 10);
+  if (!list.length) return `<p class="note">${tr(m === "moment" ? "mr_noMoment" : "mr_none")}</p>`;
+  const mx = list[0].v, sideTxt = sd === "r" ? tr("rightLeg") : sd === "l" ? tr("leftLeg") : tr("mr_bothSum");
+  return `<div class="sumRows">${list.map((x) => `<div class="sumRow"><span class="sumName">${x.n}</span>
+      <span class="sumBar"><i style="width:${Math.max(3, Math.round(100 * x.v / mx))}%"></i></span><span class="sumVal">${x.v.toFixed(m === "moment" ? 1 : 0)}</span></div>`).join("")}</div>
+    <p class="jmpeaks">${esc(sideTxt)} · ${unit}</p>`;
+}
+document.addEventListener("change", (e) => {
+  const c = e.target.closest && e.target.closest(".mrCtl"); if (!c) return;
+  if (e.target.matches("[data-mrmetric]")) musRank.metric = e.target.value;
+  if (e.target.matches("[data-mrside]")) musRank.side = e.target.value;
+  const rows = musRank.data.get(c.dataset.mr), b = document.querySelector(`[data-mrbody="${c.dataset.mr}"]`);
+  if (rows && b) b.innerHTML = musRankBody(rows);
+});
 
 /* The arm tasks' muscle panel: peak per muscle (per arm -- the moments are
  * the two arms' average) and the force-time integral, under a banner that
