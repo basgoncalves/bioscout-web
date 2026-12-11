@@ -238,3 +238,6 @@
 - liveMetrics is per movement: neck → side bend / rotation / flexion from the face points; else knee/hip.
 - Tested in headless Chrome with synthetic reps (dashboard, path click, COM popup, ring menu, stage 633×475 in idle/on/review, neck live panel, Digital Athlete pose: hand overhead at 1.94 m, feet on floor). `_t_index.html` is a test copy (git-excluded locally); delete it when convenient.
 - Movement definitions are scattered: ACTIVITIES (src/kinematics.js), MOVES (src/biofeedback.js), REC_REGION_ACTIVITIES (src/bodymap.js), PEAK_VARS / DASH_DEF / ARM_ACTS (index.html). Bas asked about one file per movement — proposed src/movements/<id>.js, not built.
+
+## Build 350 — phone: ring left, metrics beside it
+- ≤560 px: `.nkTop` stays two columns (112 px ring | muscle forces, force values no longer wrap); `.repDash` likewise (ring | figure). CSS only, not viewed on a phone.
