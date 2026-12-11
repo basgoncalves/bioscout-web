@@ -249,3 +249,8 @@
 
 ## Build 352 (2026-12-11 15:56) — Calibration inside Personal details
 - placeLabCard (v3): `#recCalCard` is moved into `#labCard` after `#labBodyRow` (flat style, top rule); it folds with the card and travels with it to Live feedback. "Start new session" sits directly above Personal details.
+
+## Build 353 (2026-12-11 16:01) — shot-path click seeks; 3D view aligned with the video
+- kinematics.js: `shot_path.t` (video time of each point, i/fps); the dashboard path click seeks the review video and 3D replay there (sets analysed before this build have no `t`).
+- `alignView3d()`: camera placed where the video's camera stood — sagittal ±z by facing side (nose vs ear midpoint), frontal +x, oblique ±45°; run once per take when first shown in 3D and from the ⌖ button (`#rv3dAlign`) in the time bar. Camera positions checked headless.
+- Known limit: the 3D replay is a fixed-floor, stance-locked reconstruction; it does not reproduce walking across the court or flight in a jump shot.

@@ -3029,7 +3029,7 @@ export function shotMetrics(F, rep, fps, pxPerM, cfg = DEFAULT_SHOT_CFG) {
   /* The shot path: the shooting wrist from the dip to just past release, as
    * height above the floor against horizontal distance from the release point,
    * positive in the direction the athlete faces (toward the basket). Metres. */
-  const path = { x: [], y: [], rel: 0 };
+  const path = { x: [], y: [], t: [], rel: 0 };   // t: the video time of each point (build 353), so a click can go there
   if (pxPerM > 0) {
     const fc = F._facing || 1, stop = Math.min(F._n - 1, rel + Math.round(0.1 * fps));
     for (let i = dip; i <= stop; i++) {
@@ -3037,6 +3037,7 @@ export function shotMetrics(F, rep, fps, pxPerM, cfg = DEFAULT_SHOT_CFG) {
       if (i === rel) path.rel = path.x.length;
       path.x.push(+(fc * (wx[i] - wx[rel]) / pxPerM).toFixed(3));
       path.y.push(+((F._floorY - wristY[i]) / pxPerM).toFixed(3));
+      path.t.push(+(i / fps).toFixed(3));
     }
   }
   const extras = {

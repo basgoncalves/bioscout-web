@@ -3355,7 +3355,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   <div id="stage">
     <div id="envSwitch" role="group"><button type="button" class="on" data-env="cam" aria-pressed="true" data-i18n="env_cam">Camera</button><button type="button" data-env="3d" aria-pressed="false" data-i18n="env_3d">3D model</button></div>
     <div id="env3d"><p id="env3dMsg"></p></div>
-    <div id="rv3dBar" class="hidden"><button type="button" id="rv3dPlay" aria-label="Play">▶</button><input type="range" id="rv3dSlider" min="0" max="1000" value="0" step="1"><span id="rv3dTime">0.00 s</span></div>
+    <div id="rv3dBar" class="hidden"><button type="button" id="rv3dPlay" aria-label="Play">▶</button><input type="range" id="rv3dSlider" min="0" max="1000" value="0" step="1"><span id="rv3dTime">0.00 s</span><button type="button" class="ghost" id="rv3dAlign" data-i18n-title="env_align" title="Align the 3D view with the video" aria-label="Align the 3D view with the video">⌖</button></div>
     <div id="stageIdle"><div style="font-size:42px;opacity:.5">&#x1F3A5;</div>
       <button type="button" data-stageclick="startBtn" data-i18n="startCamera">Start camera</button>
       <button type="button" class="ghost" data-stageclick="fileBtn" data-i18n="analyseFile">Analyse a video file</button>
@@ -3618,8 +3618,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 352;
-window.BUILD_AT = "2026-12-11 15:55";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 353;
+window.BUILD_AT = "2026-12-11 16:01";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -10836,6 +10836,7 @@ if ($("rv3dBar")) {
   sl.addEventListener("change", () => { rv3dDrag = false; });
   for (const ev of ["play", "pause", "timeupdate", "seeked"]) video.addEventListener(ev, rv3dSync);
   $("rv3dBar").addEventListener("pointerdown", (e) => e.stopPropagation());
+  $("rv3dAlign").onclick = (e) => { e.stopPropagation(); if (!env3d.on) setEnv("3d"); alignView3d(); }; $("rv3dAlign").title = tr("env_align");
 }
 
 /* build 322 (v3): the results card is "4. Results", folds like the other steps, and is followed by
@@ -10967,6 +10968,20 @@ document.addEventListener("click", (e) => {
 const review = { on: false, frames: null, url: "", w: 0, h: 0, cb: 0, res: null, fmax: 0 };
 /* build 317: the analysed take on the 3D model, at the video's time -- joint angles drive the model and each
  * muscle's force colours it, grey (unused) to red (the strongest of the take). */
+/* build 353: the 3D view from where the video's camera stood -- side-on from the side the athlete faces, front-on
+ * for a frontal view, between the two for an oblique one -- so both pictures show the body the same way round.
+ * Done when a take is first shown in 3D, and again from the "align" button after the view was dragged about. */
+function alignView3d() {
+  const v = env3d.viewer; if (!v || !v.orb) return;
+  const F = review.frames || [], d = [];
+  for (let i = 0; i < F.length; i += Math.max(1, Math.floor(F.length / 60))) { const lm = F[i].lm || {}, le = lm.left_ear, re = lm.right_ear; if (lm.nose && le && re) d.push(lm.nose[0] - (le[0] + re[0]) / 2); }
+  d.sort((a, b) => a - b); const face = d.length && d[d.length >> 1] < 0 ? -1 : 1;                 // +1: faces the picture's right
+  const view = (review.res && review.res.view && review.res.view.view) || "sagittal";
+  v.orb.th = view === "frontal" ? 0 : face * (view === "oblique" ? Math.PI / 4 : Math.PI / 2);
+  v.orb.ph = Math.PI / 2 - 0.1; v.orb.r = 3.6;
+  const pv = v.groups.pelvis; if (pv) v.orb.tg.set(pv.matrix.elements[12], 0.9, pv.matrix.elements[14]);
+  review.aligned = true; v.draw();
+}
 const NECK_MODEL = "Neck_model.osim", ARM_MODEL = "Digital_Athlete.osim";
 const ARM_ACTS = new Set(["jumpshot", "stroke", "pushup", "pullup", "dip", "ohpress", "raise", "curl", "row", "plank", "sideplank"]);
 /* build 349: shoulder and elbow angles (deg) for the arm model from the tracked 2-D points at the video's time:
@@ -11067,6 +11082,7 @@ function review3d() {
     act = {}; const row = r.forces[lo] || []; r.forceNames.forEach((n, k) => { act[n] = review.fmax > 0 ? row[k] / review.fmax : 0; });
   } else act = {};
   v.musStyle = "grey"; v.setPose(q, true, [], act);
+  if (review.alignedFor !== res) { review.alignedFor = res; setTimeout(alignView3d, 0); }
   /* build 351: the standing foot lies FLAT. The body's overall pitch from one camera is the least certain number
    * there is (pelvis tilt, hip, knee and ankle errors add up), and it showed as feet pointing into the floor in
    * a squat. For movements done on flat feet the whole body is turned (pelvis tilt) until the lower foot's sole
@@ -15131,7 +15147,7 @@ function dashCurveFig(live) {
 }
 function dashPathFig(live) {
   const shots = live.filter((r) => r.shot_path && r.shot_path.x && r.shot_path.x.length > 2); if (!shots.length) return "";
-  const N = 30, paths = shots.map((r) => ({ rep: r.rep, x: Array.from(r.shot_path.x), y: Array.from(r.shot_path.y) }));
+  const N = 30, paths = shots.map((r) => ({ rep: r.rep, x: Array.from(r.shot_path.x), y: Array.from(r.shot_path.y), t: r.shot_path.t ? Array.from(r.shot_path.t) : null }));
   const rs = paths.map((p) => ({ x: dashRs(p.x, N), y: dashRs(p.y, N) }));
   const mean = { x: Array.from({ length: N }, (_, i) => rs.reduce((a, p) => a + p.x[i], 0) / rs.length), y: Array.from({ length: N }, (_, i) => rs.reduce((a, p) => a + p.y[i], 0) / rs.length) };
   const xs = paths.flatMap((p) => p.x), ys = paths.flatMap((p) => p.y);
@@ -15186,12 +15202,14 @@ document.addEventListener("click", (e) => {
   const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const q = pt.matrixTransform(svg.getScreenCTM().inverse());
   const X = (x) => d.P.l + (d.W - d.P.l - d.P.r - d.k * (Math.max(...d.paths.flatMap((p) => p.x)) + 0.08 - d.x0)) / 2 + (x - d.x0) * d.k, Y = (y) => d.H - d.P.b - (y - d.y0) * d.k;
   let best = null;
-  [...d.paths.map((p, i) => ({ p, i })), { p: d.mean, i: -1 }].forEach(({ p, i }) => p.x.forEach((x, k) => { const dd = Math.hypot(X(x) - q.x, Y(p.y[k]) - q.y); if (!best || dd < best.dd) best = { dd, i, x, y: p.y[k] }; }));
+  [...d.paths.map((p, i) => ({ p, i })), { p: d.mean, i: -1 }].forEach(({ p, i }) => p.x.forEach((x, k) => { const dd = Math.hypot(X(x) - q.x, Y(p.y[k]) - q.y); if (!best || dd < best.dd) best = { dd, i, x, y: p.y[k], t: p.t ? p.t[k] : null }; }));
   if (!best) return;
   for (const l of svg.querySelectorAll("[data-shot]")) { const on = +l.dataset.shot === best.i; l.setAttribute("stroke", on ? "var(--accent)" : "#8a8f99"); l.setAttribute("stroke-width", on ? 2.4 : 1.2); }
   const dot = svg.querySelector(".dpDot"); dot.style.display = ""; dot.setAttribute("cx", X(best.x)); dot.setAttribute("cy", Y(best.y));
   const rd = svg.parentNode.querySelector(".dpRead");
-  rd.textContent = (best.i < 0 ? tr("dash_meanLine") : tr("shotN") + " " + d.paths[best.i].rep) + " · " + tr("dash_xy", { x: best.x.toFixed(2), y: best.y.toFixed(2) });
+  rd.textContent = (best.i < 0 ? tr("dash_meanLine") : tr("shotN") + " " + d.paths[best.i].rep) + " · " + tr("dash_xy", { x: best.x.toFixed(2), y: best.y.toFixed(2) }) + (best.t != null ? " · " + best.t.toFixed(2) + " s" : "");
+  // build 353: the video and the 3D replay go to that frame
+  if (best.t != null && review.on && video.duration) { video.pause(); video.currentTime = Math.min(video.duration, best.t); try { review3d(); } catch { /* */ } }
 });
 
 /* The arm tasks' muscle panel: peak per muscle (per arm -- the moments are
