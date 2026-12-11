@@ -1754,6 +1754,28 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .f1Pedal { display:flex; align-items:center; gap:8px; font-size:13px; } .f1Pedal > span:first-child { width:64px; } .f1Pedal b { width:40px; text-align:right; font-variant-numeric:tabular-nums; }
   .f1G { width:96px; height:96px; flex:none; color:var(--text); } .f1Gs { display:flex; flex-direction:column; gap:3px; font-size:13px; }
   .f1Laps { width:100%; font-size:13px; } .f1Laps td { padding:3px 0; } .f1Laps td:last-child { text-align:right; font-variant-numeric:tabular-nums; }
+
+  /* build 334: interactive results charts */
+  svg.lcI { cursor:crosshair; touch-action:pan-y; } svg.lcI .lcSel { fill:var(--accent); opacity:.18; } svg.lcI .lcCur { stroke:var(--text); stroke-width:1; stroke-dasharray:3 2; opacity:.7; }
+  #lcPop { position:fixed; z-index:9999; width:260px; background:var(--card, #142321); border:1px solid var(--line); border-radius:10px; padding:8px 10px; box-shadow:0 6px 24px rgba(0,0,0,.35); font-size:13px; }
+  #lcPop .lcHead { display:flex; justify-content:space-between; align-items:center; gap:8px; } #lcPop .lcHead button { width:auto; margin:0; padding:2px 8px; }
+  #lcPop table, .lcTbl table { width:100%; margin-top:4px; } #lcPop td, .lcTbl td, .lcTbl th { padding:2px 4px; } #lcPop td:last-child, .lcTbl td:not(:first-child), .lcTbl th:not(:first-child) { text-align:right; font-variant-numeric:tabular-nums; }
+  #lcPop .swatch, .lcTbl .swatch { display:inline-block; width:10px; height:3px; margin-right:6px; vertical-align:middle; border-radius:2px; }
+  .lcTbl { border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin:8px 0; font-size:13px; }
+  .lcTHead { display:flex; flex-wrap:wrap; gap:8px; align-items:center; } .lcStats { display:flex; gap:10px; flex:1; } .lcStats label { display:flex; gap:4px; align-items:center; margin:0; } .lcStats input { width:auto; margin:0; }
+  .lcTHead .lcClr { width:auto; margin:0; padding:3px 10px; }
+
+  /* build 337: buttons inside the camera screen */
+  #stageBar { display:none; } body.v3 #stage > #stageBar { position:absolute; left:50%; bottom:12px; transform:translateX(-50%); z-index:9; display:flex; flex-direction:column; align-items:center; gap:4px;
+    visibility:visible !important; padding:6px 8px; border-radius:12px; background:rgba(0,0,0,.45); backdrop-filter:blur(6px); max-width:calc(100% - 24px); }
+  body.v3 #stageBar .sbBtns { display:flex; gap:6px; }
+  body.v3 #stageBar:not(.camOn) #recBtn, body.v3 #stageBar:not(.camOn) .sbRec { display:none !important; }
+  body.v3 #stageBar button { width:auto !important; margin:0 !important; padding:7px 16px; font-size:14px; min-height:0; display:inline-block; }
+  body.v3 #stageBar button.hidden, body.v3 #stageBar #startBtn.hidden + .v3LoadVid { display:none !important; }
+  body.v3 #stageBar .v3LoadVid { background:rgba(255,255,255,.08); color:#fff; border-color:rgba(255,255,255,.35); }
+  body.v3 #stageBar .recLinks { display:flex; gap:12px; } body.v3 #stageBar .recLink { padding:0 !important; font-size:12px; color:#dfe; background:none; border:0; text-decoration:underline; }
+  body.v3 #stage.review > #stageBar { bottom:64px; }   /* clear of the video's own controls */
+  body.v3 .v3Empty { padding:0 !important; margin:0 !important; border:0 !important; background:none !important; box-shadow:none !important; min-height:0 !important; }
 </style>
 <style id="skin3">
   /* ==========================================================================
@@ -3086,7 +3108,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       <div class="labHead"><b data-i18n="labTitle">Lab demo</b>
         <button type="button" class="ghost labBackBtn" data-i18n="labBack" aria-label="Back">‹ Back</button><button type="button" class="ghost labHomeBtn" data-i18n="labHome">Home</button></div>
       <p class="note" style="margin:4px 0 10px" data-i18n="labNote">Record a movement and read its joint angles, moments and estimated loads. No account, nothing uploaded: it all stays on this device. The numbers are estimates from video, not measurements, and this is not a medical device.</p>
-      <h4 class="secHead" data-i18n="sec_personal">1. Personal details</h4>
+      <h4 class="secHead" data-i18n="sec_personal">Personal details</h4>
       <div class="row" id="labBodyRow" style="margin-bottom:11px">
         <div>
           <label for="labHeight" data-i18n="height">Height (m)</label>
@@ -3114,10 +3136,10 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
     <!-- Lab demo: the same "1. Movement and metrics" card as Live feedback (body map + movement menu). -->
     <!-- build 313 (v3): subject calibration -- the participant's segment lengths from a video or the live camera
          (src/subjectcal.js), and the 3D model scaled to them. -->
-    <div class="secCard trainOnly" id="recCalCard"><details class="bfbMoveFold" id="recCalFold"><summary><h4 data-i18n="rec_stepCal" style="display:inline">2. Subject calibration</h4> <span class="sub" id="recCalState"></span></summary>
+    <div class="secCard trainOnly" id="recCalCard"><details class="bfbMoveFold" id="recCalFold"><summary><h4 data-i18n="rec_stepCal" style="display:inline">Calibration</h4> <span class="sub" id="recCalState"></span></summary>
       <div id="recCal"></div>
     </details></div>
-    <div class="secCard trainOnly hidden" id="recMoveCard"><details class="bfbMoveFold" id="recMoveFold" open><summary><h4 data-i18n="rec_stepMove" style="display:inline">3. Movement and metrics</h4> <span class="secInfo" tabindex="0" role="button" aria-label="Info">i<span class="secInfoTip" role="tooltip" data-i18n="bfb_bodyHint">Tap a muscle group to see the movements that train it, sports included. The muscles the chosen movement works are tinted.</span></span></summary>
+    <div class="secCard trainOnly hidden" id="recMoveCard"><details class="bfbMoveFold" id="recMoveFold" open><summary><h4 data-i18n="rec_stepMove" style="display:inline">Movement and metrics</h4> <span class="secInfo" tabindex="0" role="button" aria-label="Info">i<span class="secInfoTip" role="tooltip" data-i18n="bfb_bodyHint">Tap a muscle group to see the movements that train it, sports included. The muscles the chosen movement works are tinted.</span></span></summary>
       <div id="recBody" class="bfbBody"></div>
       <!-- build 313 (v3): the load on the exercise, and for the neck where it comes from; they write the
            load dialog's own #added / #loadDir, so everything that reads those stays as it was. -->
@@ -3515,8 +3537,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 333;
-window.BUILD_AT = "2026-12-10 19:25";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 337;
+window.BUILD_AT = "2026-12-11 12:00";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -7474,12 +7496,14 @@ function placeLabCard(id) {
     const bar = document.querySelector("#viewBiofeedback > .card > .recBar");
     if (bar && lab.parentNode !== bar.parentNode) bar.after(lab);
   } else if (id === "viewRecord") {
-    const mv = $("recCalCard") || $("recMoveCard");  // directly above the calibration (v3) / movement card
+    const mv = $("recMoveCard") || $("recCalCard");  // directly above the movement card
     if (mv && lab.nextElementSibling !== mv) mv.before(lab);
   }
-  // build 316 (v3): "Next person" sits above the Personal details card, not inside it
-  const nb = $("labNewBtn");
-  if (nb && document.body.classList.contains("v3") && lab.previousElementSibling !== nb) { lab.before(nb); nb.classList.add("v3NextBtn"); }
+  // build 337 (v3): Next person, then Calibration, then Personal details
+  const nb = $("labNewBtn"), cal = $("recCalCard"), v3 = document.body.classList.contains("v3");
+  if (v3 && cal && id === "viewRecord" && cal.nextElementSibling !== lab) lab.before(cal);
+  const top = v3 && cal && id === "viewRecord" ? cal : lab;
+  if (nb && v3 && top.previousElementSibling !== nb) { top.before(nb); nb.classList.add("v3NextBtn"); }
 }
 function showView(id, push = true) {
   if (LAB && (!LAB_VIEWS.includes(id) || (id === "viewDevHub" && !hubOpen()))) id = "viewHome";   // the lab demo: home + its doors
@@ -10780,6 +10804,25 @@ async function reprocessSet(idx) {
   say(tr("rp_done", { set: label })); renderTraining(); reprocPaint();
 }
 
+
+/* build 337 (v3): Record / Load video and the From URL / Screen record links sit inside the camera screen as a
+ * small bar at its foot; the card they came from folds away when nothing else in it is showing. */
+function v3StageBar() {
+  if (!document.body.classList.contains("v3") || !$("stage") || $("stageBar")) return;
+  const bar = document.createElement("div"); bar.id = "stageBar";
+  const btns = document.createElement("div"); btns.className = "sbBtns";
+  for (const id of ["startBtn", "recBtn"]) { const b = $(id); if (!b) continue; const lv = b.nextElementSibling && b.nextElementSibling.matches("[data-loadvid]") ? b.nextElementSibling : null; btns.append(b); if (lv) { btns.append(lv); if (id === "recBtn") lv.classList.add("sbRec"); } }
+  bar.append(btns);
+  const links = document.querySelector(".recLinks"); if (links) bar.append(links);
+  $("stage").append(bar);
+  // the record button belongs to the running camera: shown only while its old card (#controls) would be
+  const sync = () => bar.classList.toggle("camOn", !!$("controls") && !$("controls").classList.contains("hidden"));
+  if ($("controls")) new MutationObserver(sync).observe($("controls"), { attributes: true, attributeFilter: ["class"] }); sync();
+  const fold = (card) => { if (!card || !window.ResizeObserver) return;
+    const chk = () => card.classList.toggle("v3Empty", ![...card.children].some((c) => c.offsetHeight > 0)); new ResizeObserver(chk).observe(card); for (const c of card.children) new ResizeObserver(chk).observe(c); chk(); };
+  fold($("setup")); fold($("controls"));
+}
+
 /* Review (build 312, v3): after a video file is analysed it plays in the camera screen itself, with the
  * tracked body drawn on each frame and the player's own controls to go back and forth; the camera screen
  * goes back to the camera when the camera starts. */
@@ -10844,6 +10887,16 @@ function review3d() {
     act = {}; const row = r.forces[lo] || []; r.forceNames.forEach((n, k) => { act[n] = review.fmax > 0 ? row[k] / review.fmax : 0; });
   } else act = {};
   v.musStyle = "grey"; v.setPose(q, true, [], act);
+  /* build 336: keep the feet on the floor. The video gives the pelvis height only roughly (camera scale and
+   * perspective), so each frame the model is lifted or lowered until its lowest foot sits where it does when
+   * standing. Takes off the floor only when both feet are clearly up for a jump (more than 8 cm above). */
+  const footY = () => { let m = Infinity; for (const b of ["calcn_r", "calcn_l", "toes_r", "toes_l"]) { const g = v.groups[b]; if (g && g.visible) m = Math.min(m, g.matrix.elements[13]); } return m; };
+  if (v.footRef == null || v.footRefModel !== v.model) { const keep = q; v.setPose({}, true, [], act); v.footRef = footY(); v.footRefModel = v.model; v.setPose(keep, true, [], act); }
+  const fy = footY();
+  if (Number.isFinite(fy) && Number.isFinite(v.footRef)) {
+    const lift = fy - v.footRef, air = res.activity && ACTIVITIES[res.activity] && ACTIVITIES[res.activity].jump && lift > 0.08 && review.airOk;
+    if (!air && Math.abs(lift) > 0.002) { q.pelvis_ty = (q.pelvis_ty || 0) - lift; v.setPose(q, true, [], act); }
+  }
 }
 function reviewOff() {
   if (!review.on) return;
@@ -11171,6 +11224,7 @@ setTimeout(() => {
   // build 317 (v3): the camera screen and the session table share the left column
   if (document.body.classList.contains("v3") && !$("recLeftCol") && $("stage") && $("trainingCard")) {
     const col = document.createElement("div"); col.id = "recLeftCol"; $("stage").before(col); col.append($("stage"), $("trainingCard"));
+    v3StageBar();
   }
   if ($("labNewBtn")) $("labNewBtn").addEventListener("click", () => { sessTakes.length = 0; });
 }, 0);
@@ -12698,7 +12752,9 @@ async function enrich(res, poses, fps, heightM, activity) {
   res.assistKg = assistKg;
   // A horizontal load (a neck strap pulled sideways) is a force, not weight:
   // it stays out of the system mass every vertical model below is built on.
-  res.loadDir = normLoadDir($("loadDir").value);
+  // build 335: the load direction is a neck-test setting; every other movement's load is weight (down) --
+  // a "push right" left over from a neck set made a 100 kg squat count as no load at all.
+  res.loadDir = activity === "neck" ? normLoadDir($("loadDir").value) : "down";
   res.externalKg = netVerticalKg(res);
 
   // Inverse dynamics: squats only. A pull-up has no ground reaction, so the
@@ -12907,6 +12963,15 @@ async function enrich(res, poses, fps, heightM, activity) {
       }
       const out = predictForces(fm, solidCoords(mc), r.times.length,
         { massKg, heightM, times: r.times });
+      /* build 335: the force surrogate was trained on unloaded movement, so it never sees a bar. Scale its
+       * muscle and joint-contact forces by the system weight (body + net external load) over body weight --
+       * to first order the same movement with a load on the body needs that much more force. */
+      const ls = massKg > 0 && res.externalKg ? (massKg + res.externalKg) / massKg : 1;
+      if (ls !== 1) {
+        out.forces = out.forces.map((row) => Array.from(row, (x) => x * ls));
+        out.jrf = out.jrf.map((row) => Array.from(row, (x) => x * ls));
+        r.loadScale = ls;
+      }
       r.forces = out.forces;
       r.forceNames = out.muscleNames;
       r.jrf = out.jrf;
@@ -13961,6 +14026,95 @@ function bandPath(t, mean, sd, sx, sy, color) {
   return `<polygon points="${up.concat(dn).join(" ")}" fill="${color}" fill-opacity=".15" stroke="none"/>`;
 }
 
+
+/* build 334: interactive results charts. lineChart() registers each chart's data under data-lc. Click a chart:
+ * a box with every curve's value at that frame (and the review video jumps there). Drag across it: the range is
+ * shaded and a table under the chart gives each curve's mean, max, min and sum over the range (columns can be
+ * switched off). */
+const LC = new Map(); let lcSeq = 0;
+const LC_STATS = { mean: true, max: true, min: true, sum: true };
+const LC_LAB = () => ({ mean: tr("lc_mean"), max: tr("lc_max"), min: tr("lc_min"), sum: tr("lc_sum") });
+function lcIndex(d, svg, clientX) {
+  const r = svg.getBoundingClientRect(), vx = (clientX - r.left) / r.width * d.W;
+  const t0 = d.t[0], t1 = d.t[d.t.length - 1], tm = t0 + (vx - d.P.l) / (d.W - d.P.l - d.P.r) * (t1 - t0);
+  let lo = 0, hi = d.t.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (d.t[m] < tm) lo = m + 1; else hi = m; }
+  if (lo > 0 && Math.abs(d.t[lo - 1] - tm) < Math.abs(d.t[lo] - tm)) lo--;
+  return lo;
+}
+const lcX = (d, i) => d.P.l + (d.t[i] - d.t[0]) / ((d.t[d.t.length - 1] - d.t[0]) || 1) * (d.W - d.P.l - d.P.r);
+const lcFmt = (v) => !Number.isFinite(v) ? "—" : Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2);
+function lcMark(svg, cls, attrs) {
+  let el = svg.querySelector("." + cls);
+  if (!el) { el = document.createElementNS("http://www.w3.org/2000/svg", cls === "lcSel" ? "rect" : "line"); el.setAttribute("class", cls); svg.appendChild(el); }
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  return el;
+}
+function lcPop(d, i, x, y) {
+  let box = $("lcPop");
+  if (!box) { box = document.createElement("div"); box.id = "lcPop"; box.setAttribute("role", "dialog"); document.body.appendChild(box);
+    box.addEventListener("click", (e) => { if (e.target.closest("[data-lcx]")) box.remove(); }); }
+  box.innerHTML = `<div class="lcHead"><b>${tr("lc_frame", { n: i + 1 })} · ${d.t[i].toFixed(3)} s</b><button type="button" class="ghost" data-lcx aria-label="Close">✕</button></div>
+    <table>${d.series.map((s) => `<tr><td><i class="swatch" style="background:${s.col}"></i>${s.n}</td><td>${lcFmt(s.v[i])}</td></tr>`).join("")}</table>
+    <p class="sub">${esc(d.unit || "")}</p>`;
+  const w = 260; box.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, x + 14)) + "px"; box.style.top = Math.max(8, Math.min(window.innerHeight - box.offsetHeight - 8, y + 14)) + "px";
+}
+function lcTable(svg, d, a, b) {
+  const [i0, i1] = a <= b ? [a, b] : [b, a];
+  let host = svg.parentNode.querySelector(`.lcTbl[data-for="${svg.dataset.lc}"]`);
+  if (!host) { host = document.createElement("div"); host.className = "lcTbl"; host.dataset.for = svg.dataset.lc;
+    const leg = svg.nextElementSibling && svg.nextElementSibling.classList.contains("legend") ? svg.nextElementSibling : svg; leg.after(host); }
+  host.dataset.i0 = i0; host.dataset.i1 = i1;
+  const cols = Object.keys(LC_STATS).filter((k) => LC_STATS[k]);
+  const rows = d.series.map((s) => {
+    const v = s.v.slice(i0, i1 + 1).filter(Number.isFinite), sum = v.reduce((p, q) => p + q, 0);
+    const st = { mean: v.length ? sum / v.length : NaN, max: v.length ? Math.max(...v) : NaN, min: v.length ? Math.min(...v) : NaN, sum: v.length ? sum : NaN };
+    return `<tr><td><i class="swatch" style="background:${s.col}"></i>${s.n}</td>${cols.map((k) => `<td>${lcFmt(st[k])}</td>`).join("")}</tr>`;
+  }).join("");
+  host.innerHTML = `<div class="lcTHead"><b>${tr("lc_range", { a: d.t[i0].toFixed(2), b: d.t[i1].toFixed(2), n: i1 - i0 + 1 })}</b>
+      <span class="lcStats">${Object.keys(LC_STATS).map((k) => `<label><input type="checkbox" data-lcstat="${k}"${LC_STATS[k] ? " checked" : ""}> ${LC_LAB()[k]}</label>`).join("")}</span>
+      <button type="button" class="ghost lcClr" data-lcclear>${tr("lc_clear")}</button></div>
+    <table><thead><tr><th></th>${cols.map((k) => `<th>${LC_LAB()[k]}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table><p class="sub">${esc(d.unit || "")}</p>`;
+}
+{
+  let drag = null;
+  document.addEventListener("pointerdown", (e) => {
+    const svg = e.target.closest && e.target.closest("svg.lcI"); if (!svg || e.button) return;
+    const d = LC.get(svg.dataset.lc); if (!d) return;
+    drag = { svg, d, x: e.clientX, i: lcIndex(d, svg, e.clientX), moved: false };
+    try { svg.setPointerCapture(e.pointerId); } catch { /* fine */ }
+  });
+  document.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    if (Math.abs(e.clientX - drag.x) > 4) drag.moved = true;
+    if (!drag.moved) return;
+    const { svg, d } = drag, j = lcIndex(d, svg, e.clientX), xa = lcX(d, drag.i), xb = lcX(d, j);
+    const H = svg.viewBox.baseVal.height;
+    lcMark(svg, "lcSel", { x: Math.min(xa, xb), y: d.P.t, width: Math.abs(xb - xa), height: H - d.P.t - d.P.b });
+    lcTable(svg, d, drag.i, j);
+  });
+  document.addEventListener("pointerup", (e) => {
+    if (!drag) return;
+    const { svg, d, i, moved } = drag; drag = null;
+    if (moved) return;
+    const H = svg.viewBox.baseVal.height, x = lcX(d, i);
+    lcMark(svg, "lcCur", { x1: x, x2: x, y1: d.P.t, y2: H - d.P.b });
+    lcPop(d, i, e.clientX, e.clientY);
+    if (typeof review !== "undefined" && review.on && video.duration) { video.pause(); video.currentTime = d.t[i]; try { review3d(); } catch { /* */ } }
+  });
+  document.addEventListener("change", (e) => {
+    const k = e.target.dataset && e.target.dataset.lcstat; if (!k) return;
+    LC_STATS[k] = e.target.checked;
+    for (const h of document.querySelectorAll(".lcTbl")) { const svg = document.querySelector(`svg[data-lc="${h.dataset.for}"]`), d = svg && LC.get(svg.dataset.lc); if (d) lcTable(svg, d, +h.dataset.i0, +h.dataset.i1); }
+  });
+  document.addEventListener("click", (e) => {
+    const c = e.target.closest && e.target.closest("[data-lcclear]"); if (!c) return;
+    const h = c.closest(".lcTbl"), svg = document.querySelector(`svg[data-lc="${h.dataset.for}"]`);
+    if (svg) for (const el of svg.querySelectorAll(".lcSel, .lcCur")) el.remove();
+    h.remove();
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("lcPop")) $("lcPop").remove(); });
+}
+
 function lineChart(t, series, unit, palette, bandsIn, opts) {
   // A series may carry a third element of options: {dash, color}. Reference
   // curves use it so they read as a reference and not as another measurement.
@@ -14044,7 +14198,11 @@ function lineChart(t, series, unit, palette, bandsIn, opts) {
     + (sopt.some((o) => o.dot) ? `<span>${tr("solidRightDottedLeft")}</span>` : "")
     + (hlines.length ? `<span><i class="swatch" style="${
         swatchStyle(REF_COLOR, { dot: true })}"></i>${tr("gaitLevel")}</span>` : "");
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:170px">${g}</svg>
+  // build 334: every results chart is interactive (click: values of all curves at that frame; drag: a range with mean/max/min/sum)
+  const lcId = "lc" + (++lcSeq);
+  LC.set(lcId, { t, unit, W, P, series: series.map(([n, v], i) => ({ n, v, col: sopt[i].color || pal[i % pal.length], ref: !!sopt[i].dash })) });
+  if (LC.size > 300) LC.delete(LC.keys().next().value);
+  return `<svg class="chart lcI" data-lc="${lcId}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:170px">${g}</svg>
           <div class="legend">${legend}<span>${unit}</span>${
             bands ? `<span>${tr("sdBetweenReps")}</span>` : ""}</div>`;
 }

@@ -162,3 +162,17 @@
 - New tab "F1 lap" (`f1` in physics.js SIMS) → `src/f1sim.js` (lazy-loaded) in `#phF1`. Data: `data/f1_circuits.json` (23 circuits of the 2026 calendar, metres, from bacinger/f1-circuits, MIT).
 - Point-mass QSS lap sim: 5 m resample, smoothed centre line, curvature; corner limit from a downforce friction circle, forward (power/traction/drag) and backward (braking) passes. Defaults 750 kW, 800 kg, ClA 4.5, CdA 1.1, μ 1.8 → Albert Park 1:26.3 (centre line, no racing line).
 - Left: circuit map coloured by speed with the car, speed trace; right: dashboard (speed, gear, rpm, throttle, brake, g-g circle, lap/last/best, sectors). Car setup sliders, ×1–×20 time.
+
+## Build 334 (2026-12-11 11:23) — interactive results charts
+- `lineChart()` registers each chart's data in `LC` (svg `data-lc`, class `lcI`; capped at 300 charts). Document-level pointer handlers: click → `#lcPop` box with every curve's value at the nearest frame + dashed cursor (and the review video jumps there); drag → shaded range + `.lcTbl` under the legend with Mean / Max / Min / Sum per curve (checkboxes hide columns, `LC_STATS`), Clear removes it. Reference curves are listed too.
+
+## Build 335 (2026-12-11 11:24) — load now changes squat forces
+- `enrich`: `res.loadDir` is the dial only for neck; every other movement is "down" (a leftover "push right" made the squat load horizontal → externalKg 0).
+- The force surrogate is trained unloaded: its muscle forces and JRF (×BW) are scaled by (body + net external)/body (`r.loadScale`). First-order approximation; ID moments and GRF already used systemKg.
+
+## Build 336 (2026-12-11 11:58) — 3D replay keeps the feet on the floor
+- review3d: after setPose, the lowest of calcn/toes (both sides) is compared with its height in the model's default standing pose (`v.footRef`, per model); pelvis_ty is shifted by the difference and the pose set again. Always grounded for now (`review.airOk` hook unused, so jumps stay on the floor too).
+
+## Build 337 (2026-12-11 12:00) — Record v3 order and buttons in the camera screen
+- Headings without numbers (sec_personal, rec_step*); "Subject calibration" → "Calibration". Order: Next person, Calibration, Personal details, Movement and metrics (placeLabCard).
+- `v3StageBar()` moves #startBtn/#recBtn with their Load video buttons and `.recLinks` into `#stage > #stageBar` (small overlay bar at the foot; above the video controls in review). #recBtn shows only while #controls is not hidden (`.camOn`). #setup / #controls get `.v3Empty` (no box) when nothing inside shows.
