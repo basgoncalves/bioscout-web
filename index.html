@@ -1832,7 +1832,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   /* build 349: the Record screen (desktop, v3) is always the 4:3 camera-view size -- camera, tracking preview,
    * review video and 3D alike -- so nothing a video brings can stretch it */
   :root[data-layout="desktop"] body.v3 #recLeftCol > #stage { aspect-ratio:4 / 3 !important; width:100% !important; height:auto !important; max-height:none !important; overflow:hidden; display:block; }
-  :root[data-layout="desktop"] body.v3 #recLeftCol > #stage > video { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+  :root[data-layout="desktop"] body.v3 #recLeftCol > #stage > video, :root[data-layout="desktop"] body.v3 #recLeftCol > #stage > canvas.overlay { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+  /* build 354: the drawn skeleton sits in exactly the box the video does (it was offset after build 349 fixed the screen to 4:3) */
   body.v3 #stage > .lmPreview > canvas { width:auto; max-width:100%; margin:0 auto; }
   #recLoadRow #reprocBtn { width:auto; margin:0; padding:8px 12px; font-size:13px; align-self:flex-end; white-space:nowrap; }
   .repDash { display:flex; gap:16px; align-items:center; flex-wrap:wrap; border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin:0 0 12px; }
@@ -3618,8 +3619,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 353;
-window.BUILD_AT = "2026-12-11 16:01";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 354;
+window.BUILD_AT = "2026-12-11 16:21";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -4244,7 +4245,7 @@ const bar = (frac) => {
  * (moments, muscles) still come at the end; this is the same picture Live feedback gives while it plays. */
 const liveMetrics = {
   t: [], s: [], defs: null, last: 0, z: null,
-  reset() { this.t = []; this.s = []; this.defs = null; this.z = null; const b = $("liveMx"); if (b) b.remove(); },
+  reset() { this.t = []; this.s = []; this.defs = null; this.z = null; this.marks = []; this.w = []; const b = $("liveMx"); if (b) b.remove(); },
   ang(a, b, c) { if (!a || !b || !c) return NaN; const v1 = [a[0] - b[0], a[1] - b[1]], v2 = [c[0] - b[0], c[1] - b[1]];
     const d = Math.hypot(...v1) * Math.hypot(...v2); return d ? 180 - Math.acos(Math.max(-1, Math.min(1, (v1[0] * v2[0] + v1[1] * v2[1]) / d))) * 180 / Math.PI : NaN; },
   /* build 349: the lines belong to the movement -- a neck test shows the head's side bend, rotation and
@@ -4253,6 +4254,11 @@ const liveMetrics = {
     const [a, b] = e1[0] < e2[0] ? [e1, e2] : [e2, e1], mx = (le[0] + re[0]) / 2, my = (le[1] + re[1]) / 2, d = Math.hypot(le[0] - re[0], le[1] - re[1]) || 1, D = 180 / Math.PI;
     return [Math.atan2(-(b[1] - a[1]), b[0] - a[0]) * D, Math.asin(Math.max(-1, Math.min(1, 2 * (n[0] - mx) / d))) * D, Math.atan2(my - n[1], 0.6 * d) * D]; },
   make() {
+    /* build 354: a jump shot shows both elbows and marks each release (the shooting elbow's straightest point
+     * with the wrist above the head) with a vertical line and the release angle of the wrist's path */
+    if ($("activity") && $("activity").value === "jumpshot") return { lo: 0, hi: 160, grid: [0, 45, 90, 135], jump: true,
+      L: [["#e5484d", tr("lmx_elbowR")], ["#4e8cf7", tr("lmx_elbowL")]],
+      f: (lm) => { this.w.push(lm); return [this.ang(lm.right_shoulder, lm.right_elbow, lm.right_wrist), this.ang(lm.left_shoulder, lm.left_elbow, lm.left_wrist)]; } };
     if ($("activity") && $("activity").value === "neck") return { lo: -45, hi: 45, grid: [-30, 0, 30], L: [["#f08a24", tr("colSideBend")], ["#2e9a52", tr("colRotation")], ["#4e8cf7", tr("colFlexExt")]],
       f: (lm) => { const h = this.head(lm); if (!h) return [NaN, NaN, NaN]; if (!this.z) this.z = h; return h.map((v, i) => v - this.z[i]); } };
     return { lo: 0, hi: 150, grid: [0, 45, 90, 135], L: [["#4e8cf7", tr("lmx_kneeR")], ["#4e8cf7", tr("lmx_kneeL"), true], ["#f08a24", tr("lmx_hipR")], ["#f08a24", tr("lmx_hipL"), true]],
@@ -4262,7 +4268,17 @@ const liveMetrics = {
     if (!document.body.classList.contains("v3") || !lm) return;
     if (!this.defs) { this.defs = this.make(); this.s = this.defs.L.map(() => []); }
     this.t.push(t); this.defs.f(lm).forEach((v, i) => this.s[i].push(v));
+    if (this.defs.jump) this.release();
     const now = performance.now(); if (now - this.last < 120) return; this.last = now; this.draw();
+  },
+  release() {
+    const n = this.t.length; if (n < 3) return;
+    const k = n - 2, W = this.w, sd = (W[k].right_wrist && W[k].left_wrist && W[k].left_wrist[1] < W[k].right_wrist[1]) ? 1 : 0;
+    const e = this.s[sd], wr = (i) => W[i][sd ? "left_wrist" : "right_wrist"], nose = W[k].nose;
+    if (!(e[k] <= e[k - 1] && e[k] < e[k + 1] && e[k] < 45) || !wr(k) || !nose || !(wr(k)[1] < nose[1])) return;
+    if (this.marks.length && this.t[k] - this.marks[this.marks.length - 1].t < 1) return;
+    const a = k >= 2 ? wr(k - 2) : null, b = wr(k); if (!a || !b) return;   // the wrist's travel INTO release
+    this.marks.push({ t: this.t[k], ang: Math.atan2(a[1] - b[1], Math.abs(b[0] - a[0])) * 180 / Math.PI });
   },
   draw() {
     let box = $("liveMx"); const D = this.defs; if (!D) return;
@@ -4280,6 +4296,9 @@ const liveMetrics = {
       for (let i = 0; i < a.length; i++) { if (!Number.isFinite(a[i])) { on = false; continue; } const x = W * (this.t[i] - t0) / (t1 - t0), y = Y(a[i]); on ? g.lineTo(x, y) : g.moveTo(x, y); on = true; }
       g.stroke(); });
     g.setLineDash([]);
+    if (D.jump) { g.font = "11px system-ui"; g.fillStyle = g.strokeStyle = "#e0a040";
+      for (const m of this.marks || []) { const x = W * (m.t - t0) / (t1 - t0); g.setLineDash([2, 2]); g.beginPath(); g.moveTo(x, 2); g.lineTo(x, H); g.stroke(); g.setLineDash([]);
+        g.fillText(tr("lmx_rel", { a: Math.round(m.ang) }), Math.min(W - 70, x + 3), 12); } }
   },
 };
 function pendingSet(frac) {
@@ -10973,12 +10992,24 @@ const review = { on: false, frames: null, url: "", w: 0, h: 0, cb: 0, res: null,
  * Done when a take is first shown in 3D, and again from the "align" button after the view was dragged about. */
 function alignView3d() {
   const v = env3d.viewer; if (!v || !v.orb) return;
-  const F = review.frames || [], d = [];
-  for (let i = 0; i < F.length; i += Math.max(1, Math.floor(F.length / 60))) { const lm = F[i].lm || {}, le = lm.left_ear, re = lm.right_ear; if (lm.nose && le && re) d.push(lm.nose[0] - (le[0] + re[0]) / 2); }
-  d.sort((a, b) => a - b); const face = d.length && d[d.length >> 1] < 0 ? -1 : 1;                 // +1: faces the picture's right
-  const view = (review.res && review.res.view && review.res.view.view) || "sagittal";
-  v.orb.th = view === "frontal" ? 0 : face * (view === "oblique" ? Math.PI / 4 : Math.PI / 2);
-  v.orb.ph = Math.PI / 2 - 0.1; v.orb.r = 3.6;
+  /* build 354: the body's turn to the camera from the video itself -- how wide the shoulders look against the
+   * trunk (wide = facing the camera, narrow = side-on), which shoulder is nearer the picture's left (facing the
+   * camera or away), and the nose against the ears (turned to the picture's left or right). 0 = facing the camera,
+   * +90 = facing the picture's right; the 3D camera is put at that angle so the model faces the same way. */
+  const F = review.frames || [], yaws = [];
+  for (let i = 0; i < F.length; i += Math.max(1, Math.floor(F.length / 80))) {
+    const L = F[i].lm || {}, ls = L.left_shoulder, rs = L.right_shoulder, lh = L.left_hip, rh = L.right_hip; if (!ls || !rs || !lh || !rh) continue;
+    const trunk = Math.hypot((ls[0] + rs[0] - lh[0] - rh[0]) / 2, (ls[1] + rs[1] - lh[1] - rh[1]) / 2); if (!(trunk > 0)) continue;
+    let yaw = Math.acos(Math.min(1, Math.abs(ls[0] - rs[0]) / (0.8 * trunk))) * 180 / Math.PI;
+    let sgn = 0; if (L.nose && L.left_ear && L.right_ear) sgn = Math.sign(L.nose[0] - (L.left_ear[0] + L.right_ear[0]) / 2);
+    if (!sgn) sgn = 1;
+    const away = rs[0] > ls[0];                       // facing the camera, the right shoulder is on the picture's left
+    yaws.push(sgn * (away ? 180 - yaw : yaw));
+  }
+  let yaw = 0;
+  if (yaws.length) { const c = yaws.reduce((a, y) => [a[0] + Math.cos(y * Math.PI / 180), a[1] + Math.sin(y * Math.PI / 180)], [0, 0]); yaw = Math.atan2(c[1], c[0]) * 180 / Math.PI; }
+  review.yaw = yaw;
+  v.orb.th = yaw * Math.PI / 180; v.orb.ph = Math.PI / 2 - 0.1; v.orb.r = 3.6;
   const pv = v.groups.pelvis; if (pv) v.orb.tg.set(pv.matrix.elements[12], 0.9, pv.matrix.elements[14]);
   review.aligned = true; v.draw();
 }
@@ -15112,7 +15143,7 @@ document.addEventListener("change", (e) => {
  * task's own default; any other from the menu under it), with a tick on the ring for every rep. Beside it the
  * task's own figure -- the shot paths for a jump shot, the centre of mass (pelvis height) for everything else --
  * every rep as a thin grey line and the mean as a thick red one; click it for the values. */
-const dashSel = {}, DASH_DEF = { squat: "peak_conc_power_w", slsquat: "peak_conc_power_w", deadlift: "peak_conc_power_w", jumpshot: "release_height_m", cmj: "height_flight_m", sj: "height_flight_m" };
+const dashSel = {}, DASH_DEF = { squat: "peak_conc_power_w", slsquat: "peak_conc_power_w", deadlift: "peak_conc_power_w", jumpshot: "release_angle_deg", cmj: "height_flight_m", sj: "height_flight_m" };
 const DPATH = new Map(); let dashSeq = 0;
 function dashConcPower(r) {
   if (!r || !r.jm) return null;

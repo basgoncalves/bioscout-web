@@ -254,3 +254,9 @@
 - kinematics.js: `shot_path.t` (video time of each point, i/fps); the dashboard path click seeks the review video and 3D replay there (sets analysed before this build have no `t`).
 - `alignView3d()`: camera placed where the video's camera stood — sagittal ±z by facing side (nose vs ear midpoint), frontal +x, oblique ±45°; run once per take when first shown in 3D and from the ⌖ button (`#rv3dAlign`) in the time bar. Camera positions checked headless.
 - Known limit: the 3D replay is a fixed-floor, stance-locked reconstruction; it does not reproduce walking across the court or flight in a jump shot.
+
+## Build 354 (2026-12-11 16:20) — jump shot live elbows + releases; ring default; align by body turn
+- liveMetrics jumpshot: elbow R/L flexion; a release = shooting elbow's straightest frame (<45° flexion, wrist above nose, ≥1 s apart); dashed vertical line + "release N°" (wrist travel over the 2 frames into release).
+- DASH_DEF.jumpshot = release_angle_deg.
+- alignView3d: body yaw from shoulder width vs trunk length (0.8×trunk = facing), which shoulder is on the picture's left (facing / away), nose vs ears (left/right); circular mean over the take → orb.th. Headless: front 0°, ¾ left −54°, side right 88°, back 180°.
+- Overlay canvases get the same absolute 100%/contain box as the video on the 4:3 desktop screen (skeleton was offset from the player).
