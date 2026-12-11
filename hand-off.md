@@ -222,3 +222,10 @@
 ## Build 347 (2026-12-11 14:11) — stance foot locked in the 3D replay; muscle ranking R+L
 - review3d: after grounding, the lower calcn (within 3 cm of the floor) is the stance foot; it is locked where it landed (`review.lock` {sd,x,z,t}) and pelvis_tx/tz are shifted each frame to keep it there. Re-locks when the other foot becomes the stance foot, the foot lifts, or the time jumps > 0.25 s (seeks).
 - Muscle ranking: right and left bars per muscle (SIDE_R / SIDE_L), ranked by their sum (shown at the end); Top 5 / Top 10 / All; "Group muscle parts" sums numbered parts (glmax1/2/3 → glmax (3)). Side menu removed. State in `musRank` {metric, count, group}.
+
+## Build 348 (2026-12-11 14:33)
+- The live-metrics hooks from build 345 never landed (the replace missed on indentation): `liveMetrics.push` now sits after both `frames.push` calls (page and worker paths).
+- Interactive charts: `chart()` and `curveChart()` (joint angles, moments, power…) now register with `lcReg()` like lineChart, so click / drag-range works on them too.
+- Desktop review screen keeps the default camera-view size (4:3, full column; video contained); phones keep the video-shaped screen.
+- Live feedback: "Load a video (plays like the camera)" link under Demo → opens the Demo player and its Load video picker.
+- Not yet: Record using Live feedback's full live layout (lamp/rings/rep list) while analysing — only the knee/hip live panel.
