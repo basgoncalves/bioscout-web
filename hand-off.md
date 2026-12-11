@@ -241,3 +241,8 @@
 
 ## Build 350 — phone: ring left, metrics beside it
 - ≤560 px: `.nkTop` stays two columns (112 px ring | muscle forces, force values no longer wrap); `.repDash` likewise (ring | figure). CSS only, not viewed on a phone.
+
+## Build 351 (2026-12-11 15:17) — 3D replay: the standing foot lies flat
+- Bas's recording (build 349, squat): standing was fine but in the squat the feet pointed into the floor — the body's overall pitch was wrong, not its height.
+- review3d, right after the first setPose: for flat-foot movements (not gait / jump / heelraise / run / walk / sidestep / kick / jumpshot) the lower calcn's pitch (asin of its x-axis' y component) is driven to 0 by changing pelvis_tilt (numeric slope from a 5° probe, two Newton steps). Then the existing grounding and stance-foot lock run.
+- Headless test, synthetic squat with a 35° pitch error: foot pitch 0.0° and heel/toe at 0.037/0.035 m through the whole rep.
