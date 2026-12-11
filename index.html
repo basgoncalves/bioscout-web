@@ -1816,6 +1816,12 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   #liveMx { border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin-top:-4px; }
   #liveMx .lmxVals { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:13px; color:var(--muted); } #liveMx .lmxVals i { display:inline-block; width:10px; height:3px; margin-right:5px; vertical-align:middle; }
   #liveMx .lmxVals b { color:var(--text); font-variant-numeric:tabular-nums; } #liveMx .lmxCv { width:100%; height:90px; display:block; margin-top:6px; }
+
+  /* build 347: muscle ranking, right and left */
+  .mrCtl { flex-wrap:wrap; align-items:center; } .mrGrp { display:flex; align-items:center; gap:6px; margin:0; font-size:13px; white-space:nowrap; } .mrGrp input { width:auto; margin:0; }
+  .mrRows { display:flex; flex-direction:column; gap:6px; } .mrRow { display:grid; grid-template-columns:minmax(70px, 28%) 1fr auto; gap:8px; align-items:center; font-size:13px; }
+  .mrBars { display:flex; flex-direction:column; gap:2px; } .mrB { display:flex; align-items:center; gap:6px; } .mrB i { display:block; height:7px; border-radius:4px; } .mrB em { font-style:normal; font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .mrSum { font-weight:600; font-variant-numeric:tabular-nums; min-width:44px; text-align:right; }
 </style>
 <style id="skin3">
   /* ==========================================================================
@@ -3592,8 +3598,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 346;
-window.BUILD_AT = "2026-12-11 13:59";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 347;
+window.BUILD_AT = "2026-12-11 14:11";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -10995,6 +11001,22 @@ function review3d() {
     const lift = fy - v.footRef, air = res.activity && ACTIVITIES[res.activity] && ACTIVITIES[res.activity].jump && lift > 0.08 && review.airOk;
     if (!air && Math.abs(lift) > 0.002) { q.pelvis_ty = (q.pelvis_ty || 0) - lift; v.setPose(q, true, [], act); }
   }
+  /* build 347: a foot that stands on the floor stays where it is. The pelvis position from one camera drifts,
+   * so each frame the stance foot (the lower one, within 3 cm of the floor) is held at the spot where it landed
+   * and the whole body is shifted to keep it there; when the other foot takes over it is locked where it lands. */
+  const footAt = (sd) => { const g = v.groups["calcn_" + sd]; return g && g.visible ? { x: g.matrix.elements[12], y: g.matrix.elements[13], z: g.matrix.elements[14] } : null; };
+  const fr = footAt("r"), fl = footAt("l");
+  if (fr && fl) {
+    const sd = fr.y <= fl.y ? "r" : "l", f = sd === "r" ? fr : fl, tm = video.currentTime;
+    const L = review.lock;
+    const fresh = !L || L.sd !== sd || Math.abs(tm - L.t) > 0.25 || f.y - v.footRef > 0.03;
+    if (fresh) review.lock = { sd, x: f.x, z: f.z, t: tm };
+    else {
+      L.t = tm;
+      const dx = L.x - f.x, dz = L.z - f.z;
+      if (Math.hypot(dx, dz) > 0.002) { q.pelvis_tx = (q.pelvis_tx || 0) + dx; q.pelvis_tz = (q.pelvis_tz || 0) + dz; v.setPose(q, true, [], act); }
+    }
+  }
 }
 function reviewOff() {
   if (!review.on) return;
@@ -14909,7 +14931,7 @@ function forcePanel(rep, res) {
 /* build 346: one ranked muscle chart instead of the impulse and peak charts -- the metric (force-time integral,
  * peak force, peak muscle moment = force x moment arm about the joint it turns most) and the side (right, left,
  * both) are picked from two menus; the choice is kept for every rep and set. */
-const musRank = { metric: "impulse", side: "r", data: new Map(), n: 0 };
+const musRank = { metric: "impulse", count: 10, group: false, data: new Map(), n: 0 };
 function musRankHTML(rep, groups, integrate) {
   const tt = rep.times ? Array.from(rep.times) : null, col = (g, side) => g[side] ? rep.forces.map((r) => r[g[side].index]) : null;
   const momOf = (g, side) => {
@@ -14931,26 +14953,40 @@ function musRankHTML(rep, groups, integrate) {
     return o;
   });
   const id = "mr" + (++musRank.n); musRank.data.set(id, rows); if (musRank.data.size > 50) musRank.data.delete(musRank.data.keys().next().value);
-  const opt = (v, cur, lab) => `<option value="${v}"${v === cur ? " selected" : ""}>${lab}</option>`;
+  const opt = (v, cur, lab) => `<option value="${v}"${String(v) === String(cur) ? " selected" : ""}>${lab}</option>`;
   return `<h1 style="font-size:14px;margin:14px 0 4px">${tr("mr_title")}</h1>
     <div class="mrCtl" data-mr="${id}"><select data-mrmetric>${opt("impulse", musRank.metric, tr("mr_impulse"))}${opt("peak", musRank.metric, tr("mr_peak"))}${opt("moment", musRank.metric, tr("mr_moment"))}</select>
-      <select data-mrside>${opt("r", musRank.side, tr("rightLeg"))}${opt("l", musRank.side, tr("leftLeg"))}${opt("b", musRank.side, tr("mr_both"))}</select></div>
+      <select data-mrcount>${opt(5, musRank.count, tr("mr_top5"))}${opt(10, musRank.count, tr("mr_top10"))}${opt(0, musRank.count, tr("mr_all"))}</select>
+      <label class="mrGrp"><input type="checkbox" data-mrgroup${musRank.group ? " checked" : ""}> ${tr("mr_group")}</label></div>
     <div class="mrBody" data-mrbody="${id}">${musRankBody(rows)}</div>`;
 }
-function musRankBody(rows) {
-  const m = musRank.metric, sd = musRank.side, unit = { impulse: "N·s", peak: "N", moment: "N·m" }[m];
-  const val = (r) => sd === "b" ? ((r[m + "_r"] || 0) + (r[m + "_l"] || 0)) || null : r[m + "_" + sd];
-  const list = rows.map((r) => ({ n: r.name, v: val(r) })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v).slice(0, 10);
-  if (!list.length) return `<p class="note">${tr(m === "moment" ? "mr_noMoment" : "mr_none")}</p>`;
-  const mx = list[0].v, sideTxt = sd === "r" ? tr("rightLeg") : sd === "l" ? tr("leftLeg") : tr("mr_bothSum");
-  return `<div class="sumRows">${list.map((x) => `<div class="sumRow"><span class="sumName">${x.n}</span>
-      <span class="sumBar"><i style="width:${Math.max(3, Math.round(100 * x.v / mx))}%"></i></span><span class="sumVal">${x.v.toFixed(m === "moment" ? 1 : 0)}</span></div>`).join("")}</div>
-    <p class="jmpeaks">${esc(sideTxt)} · ${unit}</p>`;
+function musRankBody(rows0) {
+  /* build 347: right and left side by side in their own colours, ranked by their sum; 5, 10 or all; and muscle
+   * parts merged into one muscle on request (glmax1/2/3 -> glmax, the summed force of its parts) */
+  const m = musRank.metric, unit = { impulse: "N·s", peak: "N", moment: "N·m" }[m];
+  let rows = rows0;
+  if (musRank.group) {
+    const by = new Map();
+    for (const r of rows0) { const b = r.name.replace(/\d+$/, ""), o = by.get(b) || { name: b, n: 0 }; o.n++;
+      for (const k of Object.keys(r)) if (k !== "name" && r[k] != null) o[k] = (o[k] || 0) + r[k]; by.set(b, o); }
+    rows = [...by.values()];
+  }
+  const list = rows.map((r) => ({ n: r.name + (r.n > 1 ? ` (${r.n})` : ""), r: r[m + "_r"] || 0, l: r[m + "_l"] || 0 })).filter((x) => x.r + x.l > 0)
+    .sort((a, b) => (b.r + b.l) - (a.r + a.l));
+  const shown = musRank.count ? list.slice(0, musRank.count) : list;
+  if (!shown.length) return `<p class="note">${tr(m === "moment" ? "mr_noMoment" : "mr_none")}</p>`;
+  const mx = Math.max(...shown.map((x) => Math.max(x.r, x.l))), dp = m === "moment" ? 1 : 0;
+  return `<div class="mrRows">${shown.map((x) => `<div class="mrRow"><span class="mrName">${esc(x.n)}</span><span class="mrBars">
+      <span class="mrB"><i style="width:${Math.max(2, Math.round(100 * x.r / mx))}%;background:${SIDE_R}"></i><em>${x.r.toFixed(dp)}</em></span>
+      <span class="mrB"><i style="width:${Math.max(2, Math.round(100 * x.l / mx))}%;background:${SIDE_L}"></i><em>${x.l.toFixed(dp)}</em></span></span>
+      <span class="mrSum">${(x.r + x.l).toFixed(dp)}</span></div>`).join("")}</div>
+    <p class="jmpeaks"><span class="lgd"><i class="swatch" style="background:${SIDE_R}"></i>${tr("rightLeg")}</span> <span class="lgd"><i class="swatch" style="background:${SIDE_L}"></i>${tr("leftLeg")}</span> · ${tr("mr_sumNote")} · ${unit}</p>`;
 }
 document.addEventListener("change", (e) => {
   const c = e.target.closest && e.target.closest(".mrCtl"); if (!c) return;
   if (e.target.matches("[data-mrmetric]")) musRank.metric = e.target.value;
-  if (e.target.matches("[data-mrside]")) musRank.side = e.target.value;
+  if (e.target.matches("[data-mrcount]")) musRank.count = +e.target.value;
+  if (e.target.matches("[data-mrgroup]")) musRank.group = e.target.checked;
   const rows = musRank.data.get(c.dataset.mr), b = document.querySelector(`[data-mrbody="${c.dataset.mr}"]`);
   if (rows && b) b.innerHTML = musRankBody(rows);
 });

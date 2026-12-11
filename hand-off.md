@@ -218,3 +218,7 @@
 - Joint contact force table: the note under it removed.
 - Line plots: JCF defaults to the knee (L and R); muscle forces to the strongest muscle only. Ticks set by the user stay (per movement) when the plot menu changes.
 - Bug from build 341: the review screen had `width:auto` and collapsed to zero width after analysis (video "disappeared"); now `width:min(100%, 72vh × aspect)`.
+
+## Build 347 (2026-12-11 14:11) — stance foot locked in the 3D replay; muscle ranking R+L
+- review3d: after grounding, the lower calcn (within 3 cm of the floor) is the stance foot; it is locked where it landed (`review.lock` {sd,x,z,t}) and pelvis_tx/tz are shifted each frame to keep it there. Re-locks when the other foot becomes the stance foot, the foot lifts, or the time jumps > 0.25 s (seeks).
+- Muscle ranking: right and left bars per muscle (SIDE_R / SIDE_L), ranked by their sum (shown at the end); Top 5 / Top 10 / All; "Group muscle parts" sums numbered parts (glmax1/2/3 → glmax (3)). Side menu removed. State in `musRank` {metric, count, group}.
