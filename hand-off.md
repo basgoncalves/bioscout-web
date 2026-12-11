@@ -196,3 +196,8 @@
 - Freeze: review `paint` re-armed requestVideoFrameCallback on every "seeked"/"loadeddata" too, so each seek (slider drags) added another chain; now only the callback itself re-arms (`typeof src === "number"`), plus a rAF loop (`paint("raf")`) draws when the time moved but no frame callback came.
 - 3D: floor target fixed at 3.5 cm for the foot bodies (the old reference from setPose({}) put the pelvis at floor level); pelvis_tilt/list minus the take's first-second median (camera tilt).
 - #stageBar hidden until a take exists (`body.v3HasTake`, cleared by Start new session); From URL link on the empty screen; analysing row sits under the screen; the review screen uses the video's aspect ratio (`--vidAR`, max 72vh).
+
+## Build 342 (2026-12-11 13:40) — calibration crop, keep-calibration question
+- subjectcal "From a video": first frame → `o.pickCrop(v)` (askZones, the same box picker as "Box the athlete first"; "whole frame" keeps it all); frames are drawn cropped (upscaled to 512 px) into a canvas for detectForVideo.
+- Start new session: if a calibration exists, confirm(sc_keepAsk) — Cancel deletes it, rebuilds the card and resets the 3D model.
+- Speed question (not changed): Record's video path is already ~real time (5.7 s clip in ~6 s: pose model on every 1/30 s grid frame + seeks); Live feedback only looks the same because it shows the numbers while the video plays. Options offered: show results live during tracking, or a 15 fps grid.

@@ -3584,8 +3584,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 341;
-window.BUILD_AT = "2026-12-11 13:24";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 342;
+window.BUILD_AT = "2026-12-11 13:40";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -11222,6 +11222,8 @@ function initRecCal() {
   mountSubjectCal(host, { t: (k, o) => tr(k, o), esc,
     height: () => parseFloat(($("labHeight") && $("labHeight").value) || $("height").value) || 1.75,
     landmarker: () => landmarker, cameraOn: () => running, startCamera: () => startCamera(), live: subjLive,
+    pickCrop: async (v) => { const roiKeys = { mpZonesTitle: "roiTitle", mpZonesHint: "roiHint", mpZonesAll: "roiAll" };
+      const z = await askZones({ src: v, n: 1, zones: [], tr: (k, p) => tr(roiKeys[k] || k, p) }); return z && z.length ? z[0] : null; },
     onChange: () => { if (!env3d.viewer && !env3d.loading) { /* scaled when the 3D view first loads */ } applyCal3d(); } });
   if (loadCal()) $("recCalState").textContent = "· " + tr("sc_saved");
 }
@@ -11289,7 +11291,12 @@ setTimeout(() => {
     const col = document.createElement("div"); col.id = "recLeftCol"; $("stage").before(col); col.append($("stage"), $("trainingCard"));
     v3StageBar();
   }
-  if ($("labNewBtn")) $("labNewBtn").addEventListener("click", () => { sessTakes.length = 0; document.body.classList.remove("v3HasTake"); });
+  if ($("labNewBtn")) $("labNewBtn").addEventListener("click", () => {
+    sessTakes.length = 0; document.body.classList.remove("v3HasTake");
+    // build 342: a new session may be a new person -- ask whether the calibration stays
+    if (loadCal() && !confirm(tr("sc_keepAsk"))) { try { localStorage.removeItem("bioscout.subjcal.v1"); } catch { /* */ }
+      const h = $("recCal"); if (h) { delete h.dataset.on; h.innerHTML = ""; initRecCal(); } if ($("recCalState")) $("recCalState").textContent = ""; applyCal3d(); }
+  });
 }, 0);
 setTimeout(() => { try { initRecCal(); wireRecLoad(); } catch (e) { console.warn("record v3 cards", e); } }, 0);
 
