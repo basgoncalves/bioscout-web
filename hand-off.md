@@ -229,3 +229,12 @@
 - Desktop review screen keeps the default camera-view size (4:3, full column; video contained); phones keep the video-shaped screen.
 - Live feedback: "Load a video (plays like the camera)" link under Demo → opens the Demo player and its Load video picker.
 - Not yet: Record using Live feedback's full live layout (lamp/rings/rep list) while analysing — only the knee/hip live panel.
+
+## Build 349 (2026-12-11 15:04) — set dashboard, arm model in 3D, fixed Record screen, small reprocess button
+- `repDashHTML(res)` above the results table (v3): ring = mean of a metric over the live reps with a tick per rep; menu under it (PEAK_VARS keys present + derived `peak_conc_power_w` = peak of summed joint power after the lowest pelvis point). Defaults in `DASH_DEF` (squat/slsquat/deadlift: concentric power; jumpshot: release height; cmj/sj: flight height). Figure: jumpshot → `dashPathFig` (all shot paths grey, mean red, click → nearest point readout); others → `dashCurveFig` (pelvis_ty as COM, 0–100 %, registered in LC so click/drag works).
+- 3D replay: `ARM_ACTS` replay on Digital_Athlete.osim (`ARM_MODEL`), arms from 2-D landmarks (`armAnglesAt`: arm_flex in side views, arm_add in frontal, elbow_flex), lumbar_extension → flex_extension. The rep under the video time is used (was always reps[0]). Camera-tilt baseline = the take's most upright 15 % of frames (was the first second → jump shot leaned back).
+- Desktop v3 `#stage` is always 4:3 (`!important`), video absolutely contained: tracking preview / review can no longer stretch it.
+- Reprocess button: small, in `#recLoadRow` beside Load ("Reprocess Set N", full text as tooltip).
+- liveMetrics is per movement: neck → side bend / rotation / flexion from the face points; else knee/hip.
+- Tested in headless Chrome with synthetic reps (dashboard, path click, COM popup, ring menu, stage 633×475 in idle/on/review, neck live panel, Digital Athlete pose: hand overhead at 1.94 m, feet on floor). `_t_index.html` is a test copy (git-excluded locally); delete it when convenient.
+- Movement definitions are scattered: ACTIVITIES (src/kinematics.js), MOVES (src/biofeedback.js), REC_REGION_ACTIVITIES (src/bodymap.js), PEAK_VARS / DASH_DEF / ARM_ACTS (index.html). Bas asked about one file per movement — proposed src/movements/<id>.js, not built.

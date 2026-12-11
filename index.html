@@ -1824,6 +1824,16 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .mrRows { display:flex; flex-direction:column; gap:6px; } .mrRow { display:grid; grid-template-columns:minmax(70px, 28%) 1fr auto; gap:8px; align-items:center; font-size:13px; }
   .mrBars { display:flex; flex-direction:column; gap:2px; } .mrB { display:flex; align-items:center; gap:6px; } .mrB i { display:block; height:7px; border-radius:4px; } .mrB em { font-style:normal; font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums; }
   .mrSum { font-weight:600; font-variant-numeric:tabular-nums; min-width:44px; text-align:right; }
+
+  /* build 349: the Record screen (desktop, v3) is always the 4:3 camera-view size -- camera, tracking preview,
+   * review video and 3D alike -- so nothing a video brings can stretch it */
+  :root[data-layout="desktop"] body.v3 #recLeftCol > #stage { aspect-ratio:4 / 3 !important; width:100% !important; height:auto !important; max-height:none !important; overflow:hidden; display:block; }
+  :root[data-layout="desktop"] body.v3 #recLeftCol > #stage > video { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+  body.v3 #stage > .lmPreview > canvas { width:auto; max-width:100%; margin:0 auto; }
+  #recLoadRow #reprocBtn { width:auto; margin:0; padding:8px 12px; font-size:13px; align-self:flex-end; white-space:nowrap; }
+  .repDash { display:flex; gap:16px; align-items:center; flex-wrap:wrap; border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin:0 0 12px; }
+  .dashRing { display:flex; flex-direction:column; align-items:center; gap:4px; flex:none; } .dashRing select { width:auto; max-width:200px; margin:0; padding:4px 8px; font-size:13px; }
+  .dashFig { flex:1; min-width:220px; } .dashFig .chart { display:block; width:100%; }
 </style>
 <style id="skin3">
   /* ==========================================================================
@@ -3601,8 +3611,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 348;
-window.BUILD_AT = "2026-12-11 14:33";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 349;
+window.BUILD_AT = "2026-12-11 15:04";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -4226,32 +4236,42 @@ const bar = (frac) => {
  * back from the pose model, with the current values, in the analysing row under the screen. The full results
  * (moments, muscles) still come at the end; this is the same picture Live feedback gives while it plays. */
 const liveMetrics = {
-  t: [], s: { kr: [], kl: [], hr: [], hl: [] }, last: 0,
-  reset() { this.t = []; for (const k in this.s) this.s[k] = []; const b = $("liveMx"); if (b) b.remove(); },
+  t: [], s: [], defs: null, last: 0, z: null,
+  reset() { this.t = []; this.s = []; this.defs = null; this.z = null; const b = $("liveMx"); if (b) b.remove(); },
   ang(a, b, c) { if (!a || !b || !c) return NaN; const v1 = [a[0] - b[0], a[1] - b[1]], v2 = [c[0] - b[0], c[1] - b[1]];
     const d = Math.hypot(...v1) * Math.hypot(...v2); return d ? 180 - Math.acos(Math.max(-1, Math.min(1, (v1[0] * v2[0] + v1[1] * v2[1]) / d))) * 180 / Math.PI : NaN; },
+  /* build 349: the lines belong to the movement -- a neck test shows the head's side bend, rotation and
+   * flexion (from the face points, relative to the first frames); everything else knee and hip flexion. */
+  head(lm) { const n = lm.nose, le = lm.left_ear, re = lm.right_ear, e1 = lm.left_eye, e2 = lm.right_eye; if (!n || !le || !re || !e1 || !e2) return null;
+    const [a, b] = e1[0] < e2[0] ? [e1, e2] : [e2, e1], mx = (le[0] + re[0]) / 2, my = (le[1] + re[1]) / 2, d = Math.hypot(le[0] - re[0], le[1] - re[1]) || 1, D = 180 / Math.PI;
+    return [Math.atan2(-(b[1] - a[1]), b[0] - a[0]) * D, Math.asin(Math.max(-1, Math.min(1, 2 * (n[0] - mx) / d))) * D, Math.atan2(my - n[1], 0.6 * d) * D]; },
+  make() {
+    if ($("activity") && $("activity").value === "neck") return { lo: -45, hi: 45, grid: [-30, 0, 30], L: [["#f08a24", tr("colSideBend")], ["#2e9a52", tr("colRotation")], ["#4e8cf7", tr("colFlexExt")]],
+      f: (lm) => { const h = this.head(lm); if (!h) return [NaN, NaN, NaN]; if (!this.z) this.z = h; return h.map((v, i) => v - this.z[i]); } };
+    return { lo: 0, hi: 150, grid: [0, 45, 90, 135], L: [["#4e8cf7", tr("lmx_kneeR")], ["#4e8cf7", tr("lmx_kneeL"), true], ["#f08a24", tr("lmx_hipR")], ["#f08a24", tr("lmx_hipL"), true]],
+      f: (lm) => [this.ang(lm.right_hip, lm.right_knee, lm.right_ankle), this.ang(lm.left_hip, lm.left_knee, lm.left_ankle), this.ang(lm.right_shoulder, lm.right_hip, lm.right_knee), this.ang(lm.left_shoulder, lm.left_hip, lm.left_knee)] };
+  },
   push(t, lm) {
     if (!document.body.classList.contains("v3") || !lm) return;
-    this.t.push(t);
-    this.s.kr.push(this.ang(lm.right_hip, lm.right_knee, lm.right_ankle)); this.s.kl.push(this.ang(lm.left_hip, lm.left_knee, lm.left_ankle));
-    this.s.hr.push(this.ang(lm.right_shoulder, lm.right_hip, lm.right_knee)); this.s.hl.push(this.ang(lm.left_shoulder, lm.left_hip, lm.left_knee));
+    if (!this.defs) { this.defs = this.make(); this.s = this.defs.L.map(() => []); }
+    this.t.push(t); this.defs.f(lm).forEach((v, i) => this.s[i].push(v));
     const now = performance.now(); if (now - this.last < 120) return; this.last = now; this.draw();
   },
   draw() {
-    let box = $("liveMx");
+    let box = $("liveMx"); const D = this.defs; if (!D) return;
     if (!box) { const row = $("setPending"); if (!row) return; box = document.createElement("div"); box.id = "liveMx";
       box.innerHTML = `<div class="lmxVals"></div><canvas class="lmxCv"></canvas>`; row.after(box); }
-    const L = [["kr", "#4e8cf7", tr("lmx_kneeR")], ["kl", "#4e8cf7", tr("lmx_kneeL"), true], ["hr", "#f08a24", tr("lmx_hipR")], ["hl", "#f08a24", tr("lmx_hipL"), true]];
     const fmt = (a) => { const v = a[a.length - 1]; return Number.isFinite(v) ? Math.round(v) + "°" : "—"; };
-    box.querySelector(".lmxVals").innerHTML = L.map(([k, c, n]) => `<span><i style="background:${c}"></i>${n} <b>${fmt(this.s[k])}</b></span>`).join("");
+    box.querySelector(".lmxVals").innerHTML = D.L.map(([c, n], i) => `<span><i style="background:${c}"></i>${n} <b>${fmt(this.s[i])}</b></span>`).join("");
     const cv = box.querySelector(".lmxCv"), r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
     if (!r.width) return;
     cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
     const g = cv.getContext("2d"); g.scale(d, d); const W = r.width, H = r.height, t0 = this.t[0], t1 = Math.max(t0 + 1, this.t[this.t.length - 1]);
-    g.strokeStyle = "rgba(128,128,128,.25)"; g.lineWidth = 1; for (const a of [0, 45, 90, 135]) { const y = H - 4 - (H - 8) * a / 150; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
-    for (const [k, c, , dash] of L) { const a = this.s[k]; g.strokeStyle = c; g.lineWidth = 1.6; g.setLineDash(dash ? [3, 3] : []); g.beginPath(); let on = false;
-      for (let i = 0; i < a.length; i++) { if (!Number.isFinite(a[i])) { on = false; continue; } const x = W * (this.t[i] - t0) / (t1 - t0), y = H - 4 - (H - 8) * Math.max(0, Math.min(150, a[i])) / 150; on ? g.lineTo(x, y) : g.moveTo(x, y); on = true; }
-      g.stroke(); }
+    const Y = (a) => H - 4 - (H - 8) * (Math.max(D.lo, Math.min(D.hi, a)) - D.lo) / (D.hi - D.lo);
+    g.strokeStyle = "rgba(128,128,128,.25)"; g.lineWidth = 1; for (const a of D.grid) { g.beginPath(); g.moveTo(0, Y(a)); g.lineTo(W, Y(a)); g.stroke(); }
+    D.L.forEach(([c, , dash], k) => { const a = this.s[k]; g.strokeStyle = c; g.lineWidth = 1.6; g.setLineDash(dash ? [3, 3] : []); g.beginPath(); let on = false;
+      for (let i = 0; i < a.length; i++) { if (!Number.isFinite(a[i])) { on = false; continue; } const x = W * (this.t[i] - t0) / (t1 - t0), y = Y(a[i]); on ? g.lineTo(x, y) : g.moveTo(x, y); on = true; }
+      g.stroke(); });
     g.setLineDash([]);
   },
 };
@@ -10939,7 +10959,24 @@ document.addEventListener("click", (e) => {
 const review = { on: false, frames: null, url: "", w: 0, h: 0, cb: 0, res: null, fmax: 0 };
 /* build 317: the analysed take on the 3D model, at the video's time -- joint angles drive the model and each
  * muscle's force colours it, grey (unused) to red (the strongest of the take). */
-const NECK_MODEL = "Neck_model.osim";
+const NECK_MODEL = "Neck_model.osim", ARM_MODEL = "Digital_Athlete.osim";
+const ARM_ACTS = new Set(["jumpshot", "stroke", "pushup", "pullup", "dip", "ohpress", "raise", "curl", "row", "plank", "sideplank"]);
+/* build 349: shoulder and elbow angles (deg) for the arm model from the tracked 2-D points at the video's time:
+ * upper arm against the trunk (flexion in a side view, abduction in a front view) and the elbow's own bend. */
+function armAnglesAt(tm, view) {
+  const F = review.frames; if (!F || !F.length) return {};
+  const t = tm * 1000; let lo = 0, hi = F.length - 1;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (F[m].t < t) lo = m + 1; else hi = m; }
+  const lm = F[lo].lm, out = {};
+  const ang = (a, b, c) => { if (!a || !b || !c) return NaN; const u = [a[0] - b[0], a[1] - b[1]], w = [c[0] - b[0], c[1] - b[1]], d = Math.hypot(...u) * Math.hypot(...w);
+    return d ? Math.acos(Math.max(-1, Math.min(1, (u[0] * w[0] + u[1] * w[1]) / d))) * 180 / Math.PI : NaN; };
+  for (const [sd, S] of [["r", "right"], ["l", "left"]]) {
+    const sh = ang(lm[S + "_hip"], lm[S + "_shoulder"], lm[S + "_elbow"]), el = 180 - ang(lm[S + "_shoulder"], lm[S + "_elbow"], lm[S + "_wrist"]);
+    if (Number.isFinite(sh)) { if (view === "frontal") out["arm_add_" + sd] = -Math.min(120, sh); else out["arm_flex_" + sd] = sh; }
+    if (Number.isFinite(el)) out["elbow_flex_" + sd] = Math.max(0, Math.min(150, el));
+  }
+  return out;
+}
 let envSwapping = null;
 /* build 331: change the Record 3D view's model (GPK for the body, Neck_model for neck takes), once per change */
 function swapEnvModel(name) {
@@ -10985,18 +11022,37 @@ function review3d() {
     v.setPose(q, false, [], {});
     return;
   }
-  if (env3d.model && env3d.model !== ENV_MODEL) { swapEnvModel(ENV_MODEL); return; }
+  /* build 349: tasks that use the arms replay on the Digital Athlete (it has shoulders and elbows); the others on GPK */
+  const wantModel = ARM_ACTS.has(actNow) ? ARM_MODEL : ENV_MODEL;
+  if ((env3d.model || ENV_MODEL) !== wantModel) { swapEnvModel(wantModel); return; }
   if (!res) return;
-  const r = res.whole && res.whole.times ? res.whole : res.reps && res.reps[0]; if (!r || !r.times || !r.times.length) return;
-  const tm = video.currentTime; let lo = 0, hi = r.times.length - 1;
+  const tm = video.currentTime;
+  /* the rep the video is in (before build 349 always the first rep, so the model froze after it) */
+  const cands = res.whole && res.whole.times ? [res.whole] : (res.reps || []).filter((x) => x.times && x.times.length && x.coords);
+  let r = null, bestD = Infinity;
+  for (const c of cands) { const a = c.times[0], b = c.times[c.times.length - 1], d = tm < a ? a - tm : tm > b ? tm - b : 0; if (d < bestD) { bestD = d; r = c; } }
+  if (!r) return;
+  let lo = 0, hi = r.times.length - 1;
   while (lo < hi) { const m = (lo + hi) >> 1; if (r.times[m] < tm) lo = m + 1; else hi = m; }
   const q = {}; for (const c of res.columns || Object.keys(r.coords || {})) if (r.coords[c]) q[c] = r.coords[c][lo];
   /* build 341: a phone held at an angle tips the whole body forward or sideways in the 3D view; the take's
    * first second is taken as the camera's own tilt and removed from the pelvis (the movement is kept). */
-  if (!review.tilt0 || review.tilt0.r !== r) { const n0 = Math.max(1, Math.min(r.times.length, 30)), med = (c) => { const a = (r.coords[c] || []).slice(0, n0).filter(Number.isFinite).sort((x, y) => x - y); return a.length ? a[a.length >> 1] : 0; };
-    review.tilt0 = { r, tilt: med("pelvis_tilt"), list: med("pelvis_list") }; }
+  /* build 349: the reference is the take's most UPRIGHT frames (least hip + knee flexion), not its first second --
+   * a take that starts in a crouch (a jump shot loading) made the standing body lean back. */
+  if (!review.tilt0 || review.tilt0.res !== res) {
+    const rows = [];
+    for (const c of cands) for (let i = 0; i < c.times.length; i++) { const h = c.coords.hip_flexion_r, k = c.coords.knee_angle_r;
+      rows.push([Math.abs(h ? h[i] : 0) + Math.abs(k ? k[i] : 0), c.coords.pelvis_tilt ? c.coords.pelvis_tilt[i] : 0, c.coords.pelvis_list ? c.coords.pelvis_list[i] : 0]); }
+    const up = rows.filter((x) => x.every(Number.isFinite)).sort((x, y) => x[0] - y[0]).slice(0, Math.max(3, Math.ceil(rows.length * 0.15)));
+    const med = (j) => { const a = up.map((x) => x[j]).sort((x, y) => x - y); return a.length ? a[a.length >> 1] : 0; };
+    review.tilt0 = { res, tilt: med(1), list: med(2) };
+  }
   if (Number.isFinite(q.pelvis_tilt)) q.pelvis_tilt -= review.tilt0.tilt;
   if (Number.isFinite(q.pelvis_list)) q.pelvis_list -= review.tilt0.list;
+  if (wantModel === ARM_MODEL) {            // the arm model: its own lumbar name, and the arms from the video's landmarks
+    if (Number.isFinite(q.lumbar_extension)) q.flex_extension = q.lumbar_extension;
+    Object.assign(q, armAnglesAt(tm, res.view && res.view.view));
+  }
   let act = null;
   if (r.forces && r.forceNames) {
     if (!review.fmax) for (const row of r.forces) for (const x of row) if (x > review.fmax) review.fmax = x;
@@ -11333,13 +11389,14 @@ function paintRecLoad() {
 function reprocPaint() {
   let b = $("reprocBtn");
   if (!b && $("recLoadNote")) { b = document.createElement("button"); b.type = "button"; b.id = "reprocBtn"; b.className = "hidden";
-    b.style.cssText = "margin:8px 0 0;width:100%"; b.onclick = () => reprocessSet(viewingSet); $("recLoadNote").after(b); }
+    b.onclick = () => reprocessSet(viewingSet); ($("recLoadRow") || $("recLoadNote")).append(b); }   // build 349: small, beside the load
   if (!b) return;
   const hit = viewingSet != null && pageSets.find((x) => x.index === viewingSet), r = hit && hit.res;
   const kg = Math.max(0, parseFloat($("added").value) || 0), dir = normLoadDir($("loadDir").value);
   const diff = r && r.media && (Math.abs((r.addedKg || 0) - kg) > 1e-6 || (kg > 0 && normLoadDir(r.loadDir) !== dir) || r.activity !== $("activity").value);
   b.classList.toggle("hidden", !diff);
-  if (diff) b.textContent = tr("rp_btn", { set: (getSession()?.sets.find((x) => x.index === viewingSet) || {}).label || viewingSet, kg });
+  if (diff) { const set = (getSession()?.sets.find((x) => x.index === viewingSet) || {}).label || viewingSet;
+    b.textContent = tr("rp_btnShort", { set }); b.title = tr("rp_btn", { set, kg }); }
 }
 function wireRecLoad() {
   if (!$("recLoadKg") || $("recLoadKg").dataset.on) return; $("recLoadKg").dataset.on = "1";
@@ -14214,7 +14271,7 @@ function lcPop(d, i, x, y) {
   let box = $("lcPop");
   if (!box) { box = document.createElement("div"); box.id = "lcPop"; box.setAttribute("role", "dialog"); document.body.appendChild(box);
     box.addEventListener("click", (e) => { if (e.target.closest("[data-lcx]")) box.remove(); }); }
-  box.innerHTML = `<div class="lcHead"><b>${tr("lc_frame", { n: i + 1 })} · ${d.t[i].toFixed(3)} s</b><button type="button" class="ghost" data-lcx aria-label="Close">✕</button></div>
+  box.innerHTML = `<div class="lcHead"><b>${tr("lc_frame", { n: i + 1 })} · ${d.xu ? d.t[i].toFixed(0) + " " + d.xu : d.t[i].toFixed(3) + " s"}</b><button type="button" class="ghost" data-lcx aria-label="Close">✕</button></div>
     <table>${d.series.map((s) => `<tr><td><i class="swatch" style="background:${s.col}"></i>${s.n}</td><td>${lcFmt(s.v[i])}</td></tr>`).join("")}</table>
     <p class="sub">${esc(d.unit || "")}</p>`;
   const w = 260; box.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, x + 14)) + "px"; box.style.top = Math.max(8, Math.min(window.innerHeight - box.offsetHeight - 8, y + 14)) + "px";
@@ -15008,6 +15065,109 @@ document.addEventListener("change", (e) => {
   if (e.target.matches("[data-mrgroup]")) musRank.group = e.target.checked;
   const rows = musRank.data.get(c.dataset.mr), b = document.querySelector(`[data-mrbody="${c.dataset.mr}"]`);
   if (rows && b) b.innerHTML = musRankBody(rows);
+});
+
+
+/* build 349: the set's dashboard above the results table. A ring: the mean of all reps for one metric (the
+ * task's own default; any other from the menu under it), with a tick on the ring for every rep. Beside it the
+ * task's own figure -- the shot paths for a jump shot, the centre of mass (pelvis height) for everything else --
+ * every rep as a thin grey line and the mean as a thick red one; click it for the values. */
+const dashSel = {}, DASH_DEF = { squat: "peak_conc_power_w", slsquat: "peak_conc_power_w", deadlift: "peak_conc_power_w", jumpshot: "release_height_m", cmj: "height_flight_m", sj: "height_flight_m" };
+const DPATH = new Map(); let dashSeq = 0;
+function dashConcPower(r) {
+  if (!r || !r.jm) return null;
+  const ks = Object.keys(r.jm).filter((k) => /_power(_[lr])?$/.test(k) && Array.isArray(r.jm[k]) && !/elbow|shoulder/.test(k));
+  if (!ks.length) return null;
+  const n = r.jm[ks[0]].length, py = r.coords && r.coords.pelvis_ty; let i0 = 0;
+  if (py && py.length) { let m = Infinity, im = 0; py.forEach((v, i) => { if (v < m) { m = v; im = i; } }); i0 = Math.min(n - 1, Math.round(im / py.length * n)); }
+  let best = null;
+  for (let i = i0; i < n; i++) { let sum = 0; for (const k of ks) { const v = r.jm[k][i]; if (Number.isFinite(v)) sum += v; } if (best == null || sum > best) best = sum; }
+  return best;
+}
+const dashVal = (r, key) => key === "peak_conc_power_w" ? dashConcPower(r) : r[key];
+const dashSpec = (key) => key === "peak_conc_power_w" ? { label: tr("dash_pcp"), unit: "W", dp: 0 } : varSpec(key);
+const dashRs = (a, n) => Array.from({ length: n }, (_, i) => { const x = i / (n - 1) * (a.length - 1), k = Math.floor(x), f = x - k; return a[k] + ((a[Math.min(a.length - 1, k + 1)] ?? a[k]) - a[k]) * f; });
+function dashCurveFig(live) {
+  const reps = live.filter((r) => r.coords && r.coords.pelvis_ty && r.coords.pelvis_ty.length > 3); if (!reps.length) return "";
+  const N = 51, t = Array.from({ length: N }, (_, i) => i * 2);
+  const cur = reps.map((r) => { const y = Array.from(r.coords.pelvis_ty).map((v) => Number.isFinite(v) ? v : 0); return dashRs(y, N).map((v) => (v - y[0]) * 100); });
+  const mean = t.map((_, i) => cur.reduce((a, c) => a + c[i], 0) / cur.length);
+  const W = 320, H = 150, P = { l: 34, r: 6, t: 8, b: 18 }, all = cur.flat().concat(mean);
+  const lo0 = Math.min(...all), hi0 = Math.max(...all), pad = (hi0 - lo0) * 0.08 || 1, lo = lo0 - pad, hi = hi0 + pad;
+  const sx = (v) => P.l + v / 100 * (W - P.l - P.r), sy = (v) => H - P.b - (v - lo) / (hi - lo) * (H - P.t - P.b);
+  let g = "";
+  for (let k = 0; k <= 3; k++) { const v = hi - (hi - lo) * k / 3, y = sy(v); g += `<line x1="${P.l}" x2="${W - P.r}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width=".8"/><text x="${P.l - 4}" y="${y + 3}" font-size="9" text-anchor="end" fill="var(--muted)">${v.toFixed(0)}</text>`; }
+  const pl = (y, col, w) => `<polyline fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" points="${y.map((v, i) => sx(t[i]).toFixed(1) + "," + sy(v).toFixed(1)).join(" ")}"/>`;
+  g += cur.map((c) => pl(c, "#8a8f99", 1)).join("") + pl(mean, "#e5484d", 2.6);
+  g += `<text x="${P.l}" y="${H - 4}" font-size="9" fill="var(--muted)">0%</text><text x="${W - P.r}" y="${H - 4}" font-size="9" text-anchor="end" fill="var(--muted)">100%</text>`;
+  const id = "lc" + (++lcSeq);
+  LC.set(id, { t, unit: "cm", xu: "%", W, P, series: [{ n: tr("dash_meanLine"), v: mean, col: "#e5484d" }, ...cur.map((c, i) => ({ n: tr("repN", { n: reps[i].rep }), v: c, col: "#8a8f99" }))] });
+  return `<div class="dashFig"><div class="nkH">${esc(tr("dash_com"))}</div><svg class="chart lcI" data-lc="${id}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:150px">${g}</svg>
+    <p class="sub" style="margin:2px 0 0">${esc(tr("dash_legend"))} · cm</p></div>`;
+}
+function dashPathFig(live) {
+  const shots = live.filter((r) => r.shot_path && r.shot_path.x && r.shot_path.x.length > 2); if (!shots.length) return "";
+  const N = 30, paths = shots.map((r) => ({ rep: r.rep, x: Array.from(r.shot_path.x), y: Array.from(r.shot_path.y) }));
+  const rs = paths.map((p) => ({ x: dashRs(p.x, N), y: dashRs(p.y, N) }));
+  const mean = { x: Array.from({ length: N }, (_, i) => rs.reduce((a, p) => a + p.x[i], 0) / rs.length), y: Array.from({ length: N }, (_, i) => rs.reduce((a, p) => a + p.y[i], 0) / rs.length) };
+  const xs = paths.flatMap((p) => p.x), ys = paths.flatMap((p) => p.y);
+  const x0 = Math.min(...xs) - 0.08, x1 = Math.max(...xs) + 0.08, y0 = Math.min(...ys) - 0.08, y1 = Math.max(...ys) + 0.08;
+  const W = 320, H = 190, P = { l: 34, r: 8, t: 8, b: 20 };
+  const k = Math.min((W - P.l - P.r) / (x1 - x0), (H - P.t - P.b) / (y1 - y0));           // one scale for both axes: a true picture of the path
+  const X = (x) => P.l + (W - P.l - P.r - k * (x1 - x0)) / 2 + (x - x0) * k, Y = (y) => H - P.b - (y - y0) * k;
+  let g = `<rect x="${P.l}" y="${P.t}" width="${W - P.l - P.r}" height="${H - P.t - P.b}" fill="none" stroke="var(--line)"/>`;
+  for (let v = Math.ceil(y0 * 4) / 4; v <= y1; v += 0.25) g += `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width=".6"/><text x="${P.l - 4}" y="${Y(v) + 3}" font-size="9" text-anchor="end" fill="var(--muted)">${v.toFixed(2)}</text>`;
+  const pl = (p, col, w, extra = "") => `<polyline ${extra} fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" points="${p.x.map((x, i) => X(x).toFixed(1) + "," + Y(p.y[i]).toFixed(1)).join(" ")}"/>`;
+  g += paths.map((p, i) => pl(p, "#8a8f99", 1.2, `data-shot="${i}"`)).join("") + pl(mean, "#e5484d", 3);
+  g += `<text x="${W / 2}" y="${H - 5}" font-size="9" text-anchor="middle" fill="var(--muted)">m</text><circle class="dpDot" r="4" fill="#fff" stroke="#e5484d" stroke-width="1.5" style="display:none"/>`;
+  const id = "dp" + (++dashSeq); DPATH.set(id, { paths, mean, x0, y0, k, W, H, P }); if (DPATH.size > 40) DPATH.delete(DPATH.keys().next().value);
+  return `<div class="dashFig"><div class="nkH">${esc(tr("dash_path"))}</div><svg class="chart dashPath" data-dp="${id}" viewBox="0 0 ${W} ${H}" style="height:190px;width:100%;cursor:crosshair">${g}</svg>
+    <p class="sub dpRead" style="margin:2px 0 0">${esc(tr("dash_legend"))} · ${esc(tr("dash_click"))}</p></div>`;
+}
+function repDashHTML(res) {
+  if (!document.body.classList.contains("v3") || !res || !res.reps) return "";
+  const live = res.reps.filter((r) => !r.removed); if (!live.length) return "";
+  const keys = [];
+  if (live.some((r) => Number.isFinite(dashConcPower(r)))) keys.push("peak_conc_power_w");
+  for (const [k, sp] of Object.entries(PEAK_VARS)) if (!sp.hidden && !sp.supersededBy && !keys.includes(k) && live.some((r) => Number.isFinite(r[k]))) keys.push(k);
+  let ring = "";
+  if (keys.length) {
+    let key = dashSel[res.activity] || DASH_DEF[res.activity]; if (!keys.includes(key)) key = keys[0];
+    const sp = dashSpec(key), vals = live.map((r) => dashVal(r, key)).filter(Number.isFinite);
+    const mean = vals.reduce((a, b) => a + b, 0) / vals.length, sd = vals.length > 1 ? Math.sqrt(vals.reduce((a, b) => a + (b - mean) ** 2, 0) / (vals.length - 1)) : null;
+    const lo = Math.min(0, Math.min(...vals) * 1.2), hi = Math.max(0, Math.max(...vals) * 1.2) || 1, fr = (v) => Math.max(0, Math.min(1, (v - lo) / (hi - lo)));
+    const R = 44, C = 2 * Math.PI * R, tick = (v) => { const a = 2 * Math.PI * fr(v) - Math.PI / 2, c = Math.cos(a), s2 = Math.sin(a);
+      return `<line x1="${60 + (R - 8) * c}" y1="${60 + (R - 8) * s2}" x2="${60 + (R + 8) * c}" y2="${60 + (R + 8) * s2}" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"><title>${v.toFixed(sp.dp ?? 1)} ${esc(sp.unit || "")}</title></line>`; };
+    ring = `<div class="dashRing"><svg viewBox="0 0 120 120" width="150" height="150" role="img" aria-label="${esc(sp.label)}">
+        <circle cx="60" cy="60" r="${R}" fill="none" stroke="color-mix(in srgb, var(--text, #ddd) 12%, transparent)" stroke-width="9"/>
+        <circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--accent)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(C * fr(mean)).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/>
+        ${vals.map(tick).join("")}
+        <text x="60" y="60" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)">${mean.toFixed(sp.dp ?? 1)}</text>
+        <text x="60" y="76" text-anchor="middle" font-size="10" fill="var(--muted)">${esc(sp.unit || "")}${sd != null ? " ±" + sd.toFixed(sp.dp ?? 1) : ""}</text></svg>
+      <select data-dashsel aria-label="${esc(tr("dash_metric"))}">${keys.map((k) => `<option value="${k}"${k === key ? " selected" : ""}>${esc(dashSpec(k).label)}</option>`).join("")}</select>
+      <span class="sub">${esc(tr("dash_meanOf", { n: vals.length }))}</span></div>`;
+  }
+  const fig = (res.activity === "jumpshot" && dashPathFig(live)) || dashCurveFig(live);
+  if (!ring && !fig) return "";
+  return `<div class="repDash" data-act="${esc(res.activity)}">${ring}${fig}</div>`;
+}
+document.addEventListener("change", (e) => {
+  if (!e.target.matches || !e.target.matches("[data-dashsel]")) return;
+  const box = e.target.closest(".repDash"); dashSel[box.dataset.act] = e.target.value;
+  if (shownRes) box.outerHTML = repDashHTML(shownRes);
+});
+document.addEventListener("click", (e) => {
+  const svg = e.target.closest && e.target.closest("svg.dashPath"); if (!svg) return;
+  const d = DPATH.get(svg.dataset.dp); if (!d) return;
+  const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const q = pt.matrixTransform(svg.getScreenCTM().inverse());
+  const X = (x) => d.P.l + (d.W - d.P.l - d.P.r - d.k * (Math.max(...d.paths.flatMap((p) => p.x)) + 0.08 - d.x0)) / 2 + (x - d.x0) * d.k, Y = (y) => d.H - d.P.b - (y - d.y0) * d.k;
+  let best = null;
+  [...d.paths.map((p, i) => ({ p, i })), { p: d.mean, i: -1 }].forEach(({ p, i }) => p.x.forEach((x, k) => { const dd = Math.hypot(X(x) - q.x, Y(p.y[k]) - q.y); if (!best || dd < best.dd) best = { dd, i, x, y: p.y[k] }; }));
+  if (!best) return;
+  for (const l of svg.querySelectorAll("[data-shot]")) { const on = +l.dataset.shot === best.i; l.setAttribute("stroke", on ? "var(--accent)" : "#8a8f99"); l.setAttribute("stroke-width", on ? 2.4 : 1.2); }
+  const dot = svg.querySelector(".dpDot"); dot.style.display = ""; dot.setAttribute("cx", X(best.x)); dot.setAttribute("cy", Y(best.y));
+  const rd = svg.parentNode.querySelector(".dpRead");
+  rd.textContent = (best.i < 0 ? tr("dash_meanLine") : tr("shotN") + " " + d.paths[best.i].rep) + " · " + tr("dash_xy", { x: best.x.toFixed(2), y: best.y.toFixed(2) });
 });
 
 /* The arm tasks' muscle panel: peak per muscle (per arm -- the moments are
@@ -15916,6 +16076,7 @@ function render(res, fps) {
       ${tr("viewLabel", { view: tr("view_" + (res.view?.view ?? "unknown")) })} ·
       ${tr("motSignedFor", { model: res.osimModel })}</p>
     ${setSwitcher(res)}
+    ${repDashHTML(res)}
     <table><thead>${head}</thead><tbody>${
       isStroke ? strokeRows : isShot ? shotRows : isDip ? dipRows : isSL ? slRows : isRun ? runRows
              : isKick ? kickRows : isFoot ? footRows : isHR ? hrRows
