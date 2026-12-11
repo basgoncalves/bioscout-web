@@ -176,3 +176,18 @@
 ## Build 337 (2026-12-11 12:00) — Record v3 order and buttons in the camera screen
 - Headings without numbers (sec_personal, rec_step*); "Subject calibration" → "Calibration". Order: Next person, Calibration, Personal details, Movement and metrics (placeLabCard).
 - `v3StageBar()` moves #startBtn/#recBtn with their Load video buttons and `.recLinks` into `#stage > #stageBar` (small overlay bar at the foot; above the video controls in review). #recBtn shows only while #controls is not hidden (`.camOn`). #setup / #controls get `.v3Empty` (no box) when nothing inside shows.
+
+## Build 338 (2026-12-11 12:23) — bars under the screen, edit icon, Start new session, About flow
+- v3: the review video has no native controls; `#rv3dBar` (play/pause, slider, time) and `#stageBar` (Start camera / Record / Load video + links) are moved out of #stage to sit right under it in #recLeftCol (order -3 on phone).
+- "Check landmarks frame by frame" is a ✎ icon in the time bar (v3).
+- labNew → "Start new session" (en/pt/de).
+- About: new section `#abFlow` (Session → Person → Sets pipeline → Outputs) above "What the numbers mean"; HTML/CSS boxes, stacks on phone; keys abf_*.
+
+## Build 339 (2026-12-11 12:26) — phone fixes
+- Start-up error box ignores the browser's "ResizeObserver loop completed with undelivered notifications" notice; the v3Empty card check is deferred to the next animation frame so it no longer feeds that loop.
+- hmr_worker: a frame that fails on WebGPU (Android: "ceil() in shape computation is not yet supported for MaxPool") rebuilds both sessions on WebAssembly and retries (`run` → `run1`, posts {epChange}).
+- The button overlay in Bas's screenshot was build 337; build 338 already moves the buttons under the screen.
+
+## Build 340 (2026-12-11 12:30) — calibration from any task
+- subjectcal.js: "Task" menu (standing still, squat, walking, running, jump, neck test, any other movement; saved as `cal.task`). Moving tasks read up to 20 s of video / 10 s live; lengths are still the median of MediaPipe 3-D world segment lengths (summarise), which movement does not foreshorten.
+- Intro paragraph removed; a status line with a red (not calibrated) / green (calibrated) dot sits right under the buttons (`.scState`, `.scDot`).

@@ -77,21 +77,30 @@ const saveCal = (c) => { try { if (c) localStorage.setItem(KEY, JSON.stringify(c
  */
 export function mountSubjectCal(host, o) {
   const { t, esc } = o;
-  host.innerHTML = `<p class="note" style="margin:0 0 8px">${t("sc_intro")}</p>
+  /* build 340: any task can calibrate -- the segment lengths are the median over many frames of MediaPipe's
+   * 3-D world landmarks, which a moving limb does not shorten the way a 2-D projection would. A movement
+   * takes longer (up to 20 s of video, 10 s live) so every segment is seen often enough. */
+  const TASKS = [["stand", t("sc_tStand")], ["squat", t("sc_tSquat")], ["walk", t("sc_tWalk")], ["run", t("sc_tRun")], ["jump", t("sc_tJump")], ["neck", t("sc_tNeck")], ["other", t("sc_tOther")]];
+  host.innerHTML = `<label class="scTask"><span>${t("sc_task")}</span><select data-sctask>${TASKS.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join("")}</select></label>
     <div class="anBtns" style="display:flex;gap:8px;flex-wrap:wrap">
       <button type="button" class="ghost scBtn" data-scpick>${t("sc_fromVideo")}</button><input type="file" accept="video/*" data-scfile hidden>
       <button type="button" class="ghost scBtn" data-sclive>${t("sc_live")}</button>
       <button type="button" class="ghost scBtn" data-scclear>${t("sc_clear")}</button></div>
+    <p class="scState" data-scstate></p>
     <div class="sbar hidden" data-scbar style="margin-top:8px"><span data-scfill></span></div>
     <p class="status" data-scmsg style="margin:8px 0 0"></p>
     <div data-sctbl></div>`;
   const q = (s) => host.querySelector(s), msg = (s) => { q("[data-scmsg]").textContent = s || ""; };
   const bar = (x) => { const b = q("[data-scbar]"); b.classList.toggle("hidden", x == null); if (x != null) q("[data-scfill]").style.width = Math.round(x * 100) + "%"; };
   let cal = loadCal();
+  const task = () => q("[data-sctask]").value, moving = () => task() !== "stand";
+  if (cal && cal.task) q("[data-sctask]").value = cal.task;
 
   const paint = () => {
     q("[data-scclear]").disabled = !cal;
-    if (!cal) { q("[data-sctbl]").innerHTML = `<p class="note" style="margin:6px 0 0">${t("sc_none")}</p>`; return; }
+    q("[data-scstate]").innerHTML = `<i class="scDot ${cal ? "ok" : "no"}"></i>${esc(t(cal ? "sc_ok" : "sc_none"))}`;
+    q("[data-sclive]").textContent = t(moving() ? "sc_liveMove" : "sc_live");
+    if (!cal) { q("[data-sctbl]").innerHTML = ""; return; }
     const gen = (k) => SEGS[k].frac * cal.heightM, keys = Object.keys(SEGS);
     q("[data-sctbl]").innerHTML = `<p class="note" style="margin:6px 0 4px">${esc(t("sc_made", { date: (cal.made || "").slice(0, 16).replace("T", " "), src: t(cal.src === "live" ? "sc_srcLive" : "sc_srcVideo"), n: cal.frames, h: cal.heightM.toFixed(2) }))}</p>
       <table class="anTbl" style="font-size:13px"><thead><tr><th></th>${keys.map((k) => `<th>${esc(t("bfb_seg_" + k))}</th>`).join("")}</tr></thead><tbody>
@@ -104,7 +113,7 @@ export function mountSubjectCal(host, o) {
     bar(null);
     if (frames.length < 15) { msg(t("sc_few", { n: frames.length })); return; }
     const p = summarise(frames, o.height());
-    cal = { ...p, src, frames: frames.length };
+    cal = { ...p, src, frames: frames.length, task: task() };
     saveCal(cal); paint(); msg(t("sc_done")); o.onChange(cal);
   };
 
@@ -116,7 +125,7 @@ export function mountSubjectCal(host, o) {
     const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.src = URL.createObjectURL(f);
     try {
       await new Promise((res, rej) => { v.onloadedmetadata = res; v.onerror = () => rej(new Error(t("sc_badVideo"))); });
-      const dur = Math.min(v.duration || 0, 8), step = 1 / 15, frames = [];
+      const dur = Math.min(v.duration || 0, moving() ? 20 : 8), step = 1 / 15, frames = [];
       let ts = performance.now();
       for (let x = 0.05; x < dur; x += step) {
         v.currentTime = x; await new Promise((r) => { v.onseeked = r; });
@@ -131,8 +140,8 @@ export function mountSubjectCal(host, o) {
   };
   q("[data-sclive]").onclick = async () => {
     if (!o.cameraOn()) { msg(t("sc_starting")); await o.startCamera(); if (!o.cameraOn()) { msg(t("sc_noCam")); return; } }
-    o.live.frames = []; const T = 5000, t0 = performance.now();
-    msg(t("sc_hold"));
+    o.live.frames = []; const T = moving() ? 10000 : 5000, t0 = performance.now();
+    msg(t(moving() ? "sc_holdMove" : "sc_hold"));
     const tick = () => {
       const el = performance.now() - t0; bar(Math.min(1, el / T));
       if (el < T) { requestAnimationFrame(tick); return; }
@@ -141,6 +150,7 @@ export function mountSubjectCal(host, o) {
     tick();
   };
   q("[data-scclear]").onclick = () => { cal = null; saveCal(null); paint(); msg(""); o.onChange(null); };
+  q("[data-sctask]").onchange = () => paint();
   paint();
   return { get: () => cal };
 }

@@ -14,7 +14,8 @@
       (document.body || document.documentElement).appendChild(d); }
     d.textContent = (d.textContent ? d.textContent + "\n" : "Start-up error (please send this text):\n") + msg;
   }
-  window.addEventListener("error", function (e) { show((e.message || "error") + (e.filename ? "  @ " + e.filename.split("/").pop() + ":" + e.lineno : "")); });
+  window.addEventListener("error", function (e) { if (/ResizeObserver loop/.test(e.message || "")) return;   /* harmless browser notice, not an error */
+    show((e.message || "error") + (e.filename ? "  @ " + e.filename.split("/").pop() + ":" + e.lineno : "")); });
   window.addEventListener("unhandledrejection", function (e) { var r = e.reason || {}; show("(promise) " + (r.message || r) + (r.stack ? "\n" + String(r.stack).split("\n").slice(1, 3).join("\n") : "")); });
 })();
 </script>
@@ -1776,6 +1777,30 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   body.v3 #stageBar .recLinks { display:flex; gap:12px; } body.v3 #stageBar .recLink { padding:0 !important; font-size:12px; color:#dfe; background:none; border:0; text-decoration:underline; }
   body.v3 #stage.review > #stageBar { bottom:64px; }   /* clear of the video's own controls */
   body.v3 .v3Empty { padding:0 !important; margin:0 !important; border:0 !important; background:none !important; box-shadow:none !important; min-height:0 !important; }
+
+  /* build 338: time bar and record buttons under the camera screen; edit icon; About flow */
+  body.v3 #recLeftCol > #rv3dBar:not(.hidden) { display:flex; position:static; align-items:center; gap:10px; padding:6px 10px; margin-top:-6px; border:1px solid var(--line); border-radius:10px; background:color-mix(in srgb, var(--text, #ddd) 4%, transparent); }
+  body.v3 #recLeftCol > #rv3dBar button { width:32px; height:32px; margin:0; padding:0; border-radius:50%; flex:none; }
+  body.v3 #rv3dBar .lmReviewRow { margin:0; display:contents; }
+  body.v3 #recLeftCol > #stageBar { position:static; transform:none; display:flex; flex-direction:row; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px 16px; background:none; backdrop-filter:none; padding:0; margin:-4px auto 0; max-width:none; }
+  body.v3 #recLeftCol > #stageBar .recLink { color:var(--accent); }
+  body.v3 #recLeftCol > #stageBar .v3LoadVid { background:transparent; color:var(--text); border-color:var(--line); }
+  :root:not([data-layout="desktop"]) body.v3 #recLeftCol > #rv3dBar, :root:not([data-layout="desktop"]) body.v3 #recLeftCol > #stageBar { order:-3; }
+  #abFlow .abfFlow { display:flex; align-items:stretch; gap:8px; margin-top:12px; }
+  #abFlow .abfCol { flex:1; display:flex; flex-direction:column; gap:5px; padding:12px; border-radius:12px; border:1px solid var(--line); font-size:13px; color:var(--muted); min-width:0; }
+  #abFlow .abfCol b { color:var(--text); font-size:15px; margin-bottom:2px; }
+  #abFlow .abfC1 { border-top:3px solid #4e8cf7; } #abFlow .abfC2 { border-top:3px solid #9a6cf0; } #abFlow .abfC3 { flex:1.6; border-top:3px solid var(--accent); } #abFlow .abfC4 { border-top:3px solid #f08a24; }
+  #abFlow .abfArr { flex:none; width:14px; align-self:center; height:14px; border-top:2px solid var(--muted); border-right:2px solid var(--muted); transform:rotate(45deg); opacity:.6; }
+  #abFlow .abfPipe { list-style:none; padding:0; margin:6px 0 0; display:flex; flex-direction:column; gap:4px; counter-reset:p; }
+  #abFlow .abfPipe li { counter-increment:p; padding:4px 8px; border-radius:8px; background:color-mix(in srgb, var(--accent) 12%, transparent); color:var(--text); }
+  #abFlow .abfPipe li::before { content:counter(p) " "; color:var(--accent); font-weight:700; margin-right:4px; }
+  #abFlow .abfGo { margin-top:auto; color:var(--text); font-weight:600; }
+  @media (max-width:760px) { #abFlow .abfFlow { flex-direction:column; } #abFlow .abfArr { transform:rotate(135deg); } }
+
+  /* build 340: calibration task and status dot */
+  .scTask { display:flex; align-items:center; gap:10px; margin:0 0 8px; } .scTask select { width:auto; margin:0; flex:1; max-width:320px; }
+  .scState { display:flex; align-items:center; gap:8px; margin:8px 0 0; font-size:13px; color:var(--muted); }
+  .scDot { width:10px; height:10px; border-radius:50%; flex:none; } .scDot.no { background:#e5484d; } .scDot.ok { background:#30a46c; }
 </style>
 <style id="skin3">
   /* ==========================================================================
@@ -2720,6 +2745,20 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
           <li data-i18n="ab_lfL4">Everything runs on this device. Nothing is uploaded.</li></ul>
         <button type="button" class="heroCta" data-abgo="feedback"><span data-i18n="ab_lfGo">Open Live feedback</span></button>
       </section>
+      <section class="secCard abSec" id="abFlow">
+        <h2 data-i18n="abf_T">How a recording session is organised</h2>
+        <p class="note" data-i18n="abf_P">One session holds one person. Each set is a video (recorded or loaded) that runs through the same pipeline, and everything it produces can be downloaded together or opened in Process and Simulate.</p>
+        <div class="abfFlow">
+          <div class="abfCol abfC1"><b data-i18n="abf_sess">Session</b><span data-i18n="abf_sessD">date, movement, sets in order</span></div>
+          <i class="abfArr" aria-hidden="true"></i>
+          <div class="abfCol abfC2"><b data-i18n="abf_subj">Person</b><span data-i18n="abf_subj1">calibration: segment lengths</span><span data-i18n="abf_subj2">personal details: height, mass, sex</span><span data-i18n="abf_subj3">scaled model (.osim)</span></div>
+          <i class="abfArr" aria-hidden="true"></i>
+          <div class="abfCol abfC3"><b data-i18n="abf_sets">Sets</b><span data-i18n="abf_sets1">Set 1, Set 2, … (reprocessed: 1b, 1c)</span>
+            <ol class="abfPipe"><li data-i18n="abf_p1">Video</li><li data-i18n="abf_p2">Pose (33 points)</li><li data-i18n="abf_p3">Joint angles</li><li data-i18n="abf_p4">Joint moments</li><li data-i18n="abf_p5">Muscle forces</li><li data-i18n="abf_p6">Joint contact forces</li></ol></div>
+          <i class="abfArr" aria-hidden="true"></i>
+          <div class="abfCol abfC4"><b data-i18n="abf_out">Outputs</b><span data-i18n="abf_out1">angles .mot · moments .sto</span><span data-i18n="abf_out2">muscle and contact forces .csv</span><span data-i18n="abf_out3">session table and summary</span><span class="abfGo" data-i18n="abf_out4">Download session (.zip) → Process · Simulate</span></div>
+        </div>
+      </section>
       <section class="secCard abSec">
         <h2 data-i18n="ab_outT">What the numbers mean</h2>
         <p class="note" data-i18n="ab_outP">Estimates from video, scaled to the person's height and mass. The ranges are the published values BioScout compares against (peak ±1 SD unless noted); they are context, not targets.</p>
@@ -3119,7 +3158,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
           <input id="labMass" type="number" step="0.1" inputmode="decimal" placeholder="75">
         </div>
       </div>
-      <button type="button" class="ghost" id="labNewBtn" data-i18n="labNew">Next person (clear results)</button>
+      <button type="button" class="ghost" id="labNewBtn" data-i18n="labNew">Start new session</button>
       <!-- The last recording as ONE bioscout trial (labtrial.js): a .zip to download, or written
            into the session folder open in Simulate's Batch mode. Nothing is kept in the browser. -->
       <div id="labTrialBar" class="hidden" style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px">
@@ -3537,8 +3576,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 337;
-window.BUILD_AT = "2026-12-11 12:00";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 340;
+window.BUILD_AT = "2026-12-11 12:30";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -10814,12 +10853,13 @@ function v3StageBar() {
   for (const id of ["startBtn", "recBtn"]) { const b = $(id); if (!b) continue; const lv = b.nextElementSibling && b.nextElementSibling.matches("[data-loadvid]") ? b.nextElementSibling : null; btns.append(b); if (lv) { btns.append(lv); if (id === "recBtn") lv.classList.add("sbRec"); } }
   bar.append(btns);
   const links = document.querySelector(".recLinks"); if (links) bar.append(links);
-  $("stage").append(bar);
+  $("stage").after(bar);                                   // build 338: under the screen, not over the video
+  if ($("rv3dBar")) $("stage").after($("rv3dBar"));       // the time bar right under the screen
   // the record button belongs to the running camera: shown only while its old card (#controls) would be
   const sync = () => bar.classList.toggle("camOn", !!$("controls") && !$("controls").classList.contains("hidden"));
   if ($("controls")) new MutationObserver(sync).observe($("controls"), { attributes: true, attributeFilter: ["class"] }); sync();
   const fold = (card) => { if (!card || !window.ResizeObserver) return;
-    const chk = () => card.classList.toggle("v3Empty", ![...card.children].some((c) => c.offsetHeight > 0)); new ResizeObserver(chk).observe(card); for (const c of card.children) new ResizeObserver(chk).observe(c); chk(); };
+    let q = 0; const chk = () => { if (q) return; q = requestAnimationFrame(() => { q = 0; card.classList.toggle("v3Empty", ![...card.children].some((c) => c.offsetHeight > 0)); }); }; new ResizeObserver(chk).observe(card); for (const c of card.children) new ResizeObserver(chk).observe(c); chk(); };
   fold($("setup")); fold($("controls"));
 }
 
@@ -10912,7 +10952,7 @@ function reviewOn(file, fr, size) {
   if (running || !file || !fr || !fr.length || !document.body.classList.contains("v3")) return;
   reviewOff();
   Object.assign(review, { on: true, frames: fr.slice().sort((a, b) => a.t - b.t), w: size ? size.w : 0, h: size ? size.h : 0, url: URL.createObjectURL(file) });
-  video.srcObject = null; video.src = review.url; video.controls = true; video.loop = false; video.muted = true;
+  video.srcObject = null; video.src = review.url; video.controls = !document.body.classList.contains("v3"); video.loop = false; video.muted = true;   // v3: its own bar under the screen
   video.classList.add("rear");               // a file is never mirrored
   $("stage").classList.add("on", "review");
   if ($("rv3dBar")) $("rv3dBar").classList.remove("hidden");
@@ -12669,7 +12709,11 @@ function addReviewButton(res) {
   // Under the rep tabs, next to what it checks (Bas, 2026-12-06).
   const tabs = $("repTabs");
   for (const o of document.querySelectorAll("#recLeftCol > .lmReviewRow")) o.remove();
-  if (document.body.classList.contains("v3") && $("recLeftCol") && $("stage")) $("stage").after(row);   // build 322: under the camera screen
+  if (document.body.classList.contains("v3") && $("rv3dBar")) {   // build 338: a small edit icon in the time bar
+    for (const o of document.querySelectorAll("#rv3dBar .lmReviewRow")) o.remove();
+    row.className = "lmReviewRow rvIcon"; const b0 = row.querySelector("button"); b0.textContent = "✎"; b0.title = tr("lmReviewBtn"); b0.setAttribute("aria-label", tr("lmReviewBtn"));
+    $("rv3dBar").appendChild(row);
+  }
   else if (tabs && box.contains(tabs)) tabs.after(row); else box.prepend(row);
   row.querySelector("button").onclick = () => openReview({
     file: src.file, frames: fr, fw: src.fw, fh: src.fh, crop: src.crop,
