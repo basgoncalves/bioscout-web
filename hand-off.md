@@ -191,3 +191,8 @@
 ## Build 340 (2026-12-11 12:30) — calibration from any task
 - subjectcal.js: "Task" menu (standing still, squat, walking, running, jump, neck test, any other movement; saved as `cal.task`). Moving tasks read up to 20 s of video / 10 s live; lengths are still the median of MediaPipe 3-D world segment lengths (summarise), which movement does not foreshorten.
 - Intro paragraph removed; a status line with a red (not calibrated) / green (calibrated) dot sits right under the buttons (`.scState`, `.scDot`).
+
+## Build 341 (2026-12-11 13:24) — Record v3 phone fixes
+- Freeze: review `paint` re-armed requestVideoFrameCallback on every "seeked"/"loadeddata" too, so each seek (slider drags) added another chain; now only the callback itself re-arms (`typeof src === "number"`), plus a rAF loop (`paint("raf")`) draws when the time moved but no frame callback came.
+- 3D: floor target fixed at 3.5 cm for the foot bodies (the old reference from setPose({}) put the pelvis at floor level); pelvis_tilt/list minus the take's first-second median (camera tilt).
+- #stageBar hidden until a take exists (`body.v3HasTake`, cleared by Start new session); From URL link on the empty screen; analysing row sits under the screen; the review screen uses the video's aspect ratio (`--vidAR`, max 72vh).
