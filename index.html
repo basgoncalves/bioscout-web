@@ -1842,6 +1842,27 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 
   /* build 352: calibration inside Personal details */
   #labCard > #recCalCard { border:0; border-top:1px solid var(--line); border-radius:0; background:none; box-shadow:none; padding:10px 0 0; margin:4px 0 0; }
+
+  /* build 356: C3D viewer (Visualise, v3) */
+  .c3v { display:grid; grid-template-columns:3fr 1fr; gap:12px; } @media (max-width:760px) { .c3v { grid-template-columns:1fr; } }
+  .c3vStage { position:relative; aspect-ratio:16 / 10; border-radius:12px; overflow:hidden; background:#0b1716; } .c3vStage canvas { width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  .c3vTitle { position:absolute; left:10px; top:8px; color:#cfe; font-size:12px; pointer-events:none; } .c3vReset { position:absolute; right:8px; top:8px; width:auto; margin:0; padding:4px 10px; }
+  .c3vLabels { position:absolute; inset:0; pointer-events:none; } .c3vLabels span { position:absolute; transform:translate(6px,-50%); font-size:10px; color:#fff; text-shadow:0 0 3px #000; white-space:nowrap; }
+  .c3vBar { display:flex; gap:10px; align-items:center; margin-top:8px; } .c3vBar input[type=range] { flex:1; } .c3vBar button, .c3vBar select { width:auto; margin:0; }
+  .c3vT { font-variant-numeric:tabular-nums; font-size:13px; min-width:120px; text-align:right; }
+  .c3vSide { border:1px solid var(--line); border-radius:12px; padding:8px 10px; max-height:78vh; overflow:auto; font-size:13px; }
+  .c3vHead { display:flex; justify-content:space-between; align-items:center; } .c3vHead button { width:auto; margin:0; padding:2px 8px; }
+  .c3vSide details { border-top:1px solid var(--line); padding:6px 0; } .c3vSide summary { cursor:pointer; font-weight:600; }
+  .c3vInfo td { padding:1px 4px; } .c3vInfo td:last-child { text-align:right; }
+  .c3vList { display:flex; flex-direction:column; gap:1px; max-height:260px; overflow:auto; margin-top:4px; }
+  .c3vList label, .c3vList button { display:flex; gap:6px; align-items:center; margin:0; padding:2px 4px; border-radius:6px; cursor:pointer; width:auto; background:none; border:0; text-align:left; font-size:13px; color:var(--text); }
+  .c3vList label input { width:auto; margin:0; } .c3vList .on { background:color-mix(in srgb, var(--accent) 20%, transparent); }
+  .c3vTools { font-size:12px; display:flex; gap:4px; align-items:center; flex-wrap:wrap; } .c3vTools .linkBtn { background:none; border:0; padding:0; width:auto; margin:0; color:var(--accent); text-decoration:underline; } .c3vTools input { width:auto; margin:0; }
+
+  /* build 357: phone -- the tracking preview takes the video's height (no black bands); buttons clear of the screen */
+  :root:not([data-layout="desktop"]) body.v3 #stage:has(> .lmPreview:not(.hidden)) { aspect-ratio:auto !important; height:auto !important; }
+  :root:not([data-layout="desktop"]) body.v3 #stage > .lmPreview:not(.hidden) { position:relative; inset:auto; }
+  body.v3 #recLeftCol > #stageBar { margin:10px auto 2px !important; }
 </style>
 <style id="skin3">
   /* ==========================================================================
@@ -3173,6 +3194,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
         <button type="button" class="ghost" id="visClear" data-i18n="vi_clearAll">Clear</button>
         <button type="button" class="ghost labHomeBtn" data-i18n="labHome">Home</button></span></div>
       <div id="visHost"></div>
+      <div id="c3vHost" class="hidden"></div>
     </div>
   </section>
 
@@ -3619,8 +3641,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 355;
-window.BUILD_AT = "2026-12-11 16:48";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 357;
+window.BUILD_AT = "2026-12-11 17:06";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -4259,6 +4281,14 @@ const liveMetrics = {
     if ($("activity") && $("activity").value === "jumpshot") return { lo: 0, hi: 160, grid: [0, 45, 90, 135], jump: true,
       L: [["#e5484d", tr("lmx_elbowR")], ["#4e8cf7", tr("lmx_elbowL")]],
       f: (lm) => { this.w.push(lm); return [this.ang(lm.right_shoulder, lm.right_elbow, lm.right_wrist), this.ang(lm.left_shoulder, lm.left_elbow, lm.left_wrist)]; } };
+    /* build 356: generic -- every big joint is followed; from frame 100 only the joint (both sides) with the
+     * largest range so far is drawn */
+    if ($("activity") && ["generic", "movement", "auto"].includes($("activity").value)) { const A = (a, b, c) => this.ang(a, b, c);
+      return { lo: 0, hi: 180, grid: [0, 45, 90, 135], gen: true,
+      L: [["#4e8cf7", tr("lmx_kneeR")], ["#4e8cf7", tr("lmx_kneeL"), true], ["#f08a24", tr("lmx_hipR")], ["#f08a24", tr("lmx_hipL"), true],
+          ["#e5484d", tr("lmx_elbowR")], ["#e5484d", tr("lmx_elbowL"), true], ["#9a6cf0", tr("lmx_shR")], ["#9a6cf0", tr("lmx_shL"), true]],
+      f: (lm) => [A(lm.right_hip, lm.right_knee, lm.right_ankle), A(lm.left_hip, lm.left_knee, lm.left_ankle), A(lm.right_shoulder, lm.right_hip, lm.right_knee), A(lm.left_shoulder, lm.left_hip, lm.left_knee),
+        A(lm.right_shoulder, lm.right_elbow, lm.right_wrist), A(lm.left_shoulder, lm.left_elbow, lm.left_wrist), 180 - A(lm.right_hip, lm.right_shoulder, lm.right_elbow), 180 - A(lm.left_hip, lm.left_shoulder, lm.left_elbow)] }; }
     if ($("activity") && $("activity").value === "neck") return { lo: -45, hi: 45, grid: [-30, 0, 30], L: [["#f08a24", tr("colSideBend")], ["#2e9a52", tr("colRotation")], ["#4e8cf7", tr("colFlexExt")]],
       f: (lm) => { const h = this.head(lm); if (!h) return [NaN, NaN, NaN]; if (!this.z) this.z = h; return h.map((v, i) => v - this.z[i]); } };
     return { lo: 0, hi: 150, grid: [0, 45, 90, 135], L: [["#4e8cf7", tr("lmx_kneeR")], ["#4e8cf7", tr("lmx_kneeL"), true], ["#f08a24", tr("lmx_hipR")], ["#f08a24", tr("lmx_hipL"), true]],
@@ -4285,14 +4315,20 @@ const liveMetrics = {
     if (!box) { const row = $("setPending"); if (!row) return; box = document.createElement("div"); box.id = "liveMx";
       box.innerHTML = `<div class="lmxVals"></div><canvas class="lmxCv"></canvas>`; row.after(box); }
     const fmt = (a) => { const v = a[a.length - 1]; return Number.isFinite(v) ? Math.round(v) + "°" : "—"; };
-    box.querySelector(".lmxVals").innerHTML = D.L.map(([c, n], i) => `<span><i style="background:${c}"></i>${n} <b>${fmt(this.s[i])}</b></span>`).join("");
+    let vis = D.L.map((_, i) => i);
+    if (D.gen && this.t.length >= 100) {          // the joint pair with the largest range of motion so far
+      const rom = (a) => { const v = a.filter(Number.isFinite); return v.length ? Math.max(...v) - Math.min(...v) : 0; };
+      let best = 0, bv = -1; for (let j = 0; j < D.L.length; j += 2) { const r = Math.max(rom(this.s[j]), rom(this.s[j + 1])); if (r > bv) { bv = r; best = j; } }
+      vis = [best, best + 1];
+    }
+    box.querySelector(".lmxVals").innerHTML = vis.map((i) => { const [c, n] = D.L[i]; return `<span><i style="background:${c}"></i>${n} <b>${fmt(this.s[i])}</b></span>`; }).join("");
     const cv = box.querySelector(".lmxCv"), r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
     if (!r.width) return;
     cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
     const g = cv.getContext("2d"); g.scale(d, d); const W = r.width, H = r.height, t0 = this.t[0], t1 = Math.max(t0 + 1, this.t[this.t.length - 1]);
     const Y = (a) => H - 4 - (H - 8) * (Math.max(D.lo, Math.min(D.hi, a)) - D.lo) / (D.hi - D.lo);
     g.strokeStyle = "rgba(128,128,128,.25)"; g.lineWidth = 1; for (const a of D.grid) { g.beginPath(); g.moveTo(0, Y(a)); g.lineTo(W, Y(a)); g.stroke(); }
-    D.L.forEach(([c, , dash], k) => { const a = this.s[k]; g.strokeStyle = c; g.lineWidth = 1.6; g.setLineDash(dash ? [3, 3] : []); g.beginPath(); let on = false;
+    D.L.forEach(([c, , dash], k) => { if (!vis.includes(k)) return; const a = this.s[k]; g.strokeStyle = c; g.lineWidth = 1.6; g.setLineDash(dash ? [3, 3] : []); g.beginPath(); let on = false;
       for (let i = 0; i < a.length; i++) { if (!Number.isFinite(a[i])) { on = false; continue; } const x = W * (this.t[i] - t0) / (t1 - t0), y = Y(a[i]); on ? g.lineTo(x, y) : g.moveTo(x, y); on = true; }
       g.stroke(); });
     g.setLineDash([]);
@@ -10981,6 +11017,25 @@ document.addEventListener("click", (e) => {
   if ($("bfbDemoLoad")) $("bfbDemoLoad").click();
 });
 
+
+/* build 356 (v3): one .c3d dropped or picked in Visualise opens the Mokka-like C3D viewer (src/c3dview.js) */
+{
+  const vv = $("viewVisualise");
+  const openC3d = async (file) => {
+    try {
+      const { mountC3dView } = await import("./src/c3dview.js");
+      $("visHost").classList.add("hidden"); $("c3vHost").classList.remove("hidden");
+      mountC3dView($("c3vHost"), { buf: await file.arrayBuffer(), name: file.name, tr, esc,
+        onClose: () => { $("c3vHost").classList.add("hidden"); $("visHost").classList.remove("hidden"); } });
+    } catch (err) { say(String(err.message || err), true); $("c3vHost").classList.add("hidden"); $("visHost").classList.remove("hidden"); }
+  };
+  const one = (list) => document.body.classList.contains("v3") && list && list.length === 1 && /\.c3d$/i.test(list[0].name) ? list[0] : null;
+  if (vv) {
+    vv.addEventListener("change", (e) => { const f = e.target.type === "file" && one(e.target.files); if (!f) return; e.stopImmediatePropagation(); e.target.value = ""; openC3d(f); }, true);
+    vv.addEventListener("drop", (e) => { const f = one(e.dataTransfer && e.dataTransfer.files); if (!f) return; e.preventDefault(); e.stopImmediatePropagation(); openC3d(f); }, true);
+  }
+}
+
 /* Review (build 312, v3): after a video file is analysed it plays in the camera screen itself, with the
  * tracked body drawn on each frame and the player's own controls to go back and forth; the camera screen
  * goes back to the camera when the camera starts. */
@@ -11012,6 +11067,29 @@ function alignView3d() {
   v.orb.th = yaw * Math.PI / 180; v.orb.ph = Math.PI / 2 - 0.1; v.orb.r = 3.6;
   const pv = v.groups.pelvis; if (pv) v.orb.tg.set(pv.matrix.elements[12], 0.9, pv.matrix.elements[14]);
   review.aligned = true; v.draw();
+}
+function tiltFromVideo(tm, q) {
+  const F = review.frames; if (!F || !F.length) return null;
+  if (review.faceFor !== F) { const d = []; for (const f of F) { const L = f.lm || {}; if (L.nose && L.left_ear && L.right_ear) d.push(L.nose[0] - (L.left_ear[0] + L.right_ear[0]) / 2); }
+    d.sort((a, b) => a - b); review.face = d.length && d[d.length >> 1] < 0 ? -1 : 1; review.faceFor = F; }
+  const t = tm * 1000; let lo = 0, hi = F.length - 1;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (F[m].t < t) lo = m + 1; else hi = m; }
+  const L = F[lo].lm || {}, est = [];
+  for (const [sd, S] of [["r", "right"], ["l", "left"]]) {
+    const h = L[S + "_hip"], k = L[S + "_knee"], hf = q["hip_flexion_" + sd];
+    if (!h || !k || !Number.isFinite(hf)) continue;
+    est.push(Math.atan2(review.face * (k[0] - h[0]), k[1] - h[1]) * 180 / Math.PI - hf);
+  }
+  if (!est.length) return null;
+  const v = est.reduce((a, b) => a + b, 0) / est.length;
+  if (!Number.isFinite(v)) return null;
+  const tilt = Math.max(-80, Math.min(40, v));
+  /* the trunk too: its lean in the picture (hip midpoint -> shoulder midpoint, forward positive) is -(tilt + lumbar),
+   * so the lumbar angle is what is left after the pelvis -- otherwise the lean was counted twice (build 357) */
+  const sh = L.left_shoulder && L.right_shoulder ? [(L.left_shoulder[0] + L.right_shoulder[0]) / 2, (L.left_shoulder[1] + L.right_shoulder[1]) / 2] : null;
+  const hp = L.left_hip && L.right_hip ? [(L.left_hip[0] + L.right_hip[0]) / 2, (L.left_hip[1] + L.right_hip[1]) / 2] : null;
+  if (sh && hp) { const lean = Math.atan2(review.face * (sh[0] - hp[0]), hp[1] - sh[1]) * 180 / Math.PI; q.lumbar_extension = Math.max(-90, Math.min(30, -lean - tilt)); }
+  return tilt;
 }
 const NECK_MODEL = "Neck_model.osim", ARM_MODEL = "Digital_Athlete.osim";
 const ARM_ACTS = new Set(["jumpshot", "stroke", "pushup", "pullup", "dip", "ohpress", "raise", "curl", "row", "plank", "sideplank"]);
@@ -11101,7 +11179,14 @@ function review3d() {
     const med = (j) => { const a = up.map((x) => x[j]).sort((x, y) => x - y); return a.length ? a[a.length >> 1] : 0; };
     review.tilt0 = { res, tilt: med(1), list: med(2) };
   }
-  if (Number.isFinite(q.pelvis_tilt)) q.pelvis_tilt -= review.tilt0.tilt;
+  /* build 357: the pelvis tilt from the video itself. The analysis writes no pelvis_tilt for these movements, so the
+   * pelvis stood upright and the hip flexion lifted the thighs instead of tipping the trunk forward. In a side or
+   * oblique view the thigh's angle in the picture is pelvis tilt + hip flexion, so tilt = thigh angle - hip flexion
+   * (averaged over both legs). Checked on Bas's single-leg squat: both legs agree within 4 deg (about -35 at the bottom). */
+  const vt = (!res.view || res.view.view !== "frontal") ? tiltFromVideo(tm, q) : null;
+  review.videoTilt = vt != null;
+  if (vt != null) q.pelvis_tilt = vt;
+  else if (Number.isFinite(q.pelvis_tilt)) q.pelvis_tilt -= review.tilt0.tilt;
   if (Number.isFinite(q.pelvis_list)) q.pelvis_list -= review.tilt0.list;
   if (wantModel === ARM_MODEL) {            // the arm model: its own lumbar name, and the arms from the video's landmarks
     if (Number.isFinite(q.lumbar_extension)) q.flex_extension = q.lumbar_extension;
@@ -11119,7 +11204,7 @@ function review3d() {
    * a squat. For movements done on flat feet the whole body is turned (pelvis tilt) until the lower foot's sole
    * is level -- found numerically, two steps. Not for gait, running, jumps or heel raises, where the foot really rolls. */
   const aspec3 = ACTIVITIES[res.activity] || {};
-  if (!aspec3.gait && !aspec3.jump && !["heelraise", "run", "walk", "sidestep", "kick", "jumpshot"].includes(res.activity)) {
+  if (!review.videoTilt && !aspec3.gait && !aspec3.jump && !["heelraise", "run", "walk", "sidestep", "kick", "jumpshot"].includes(res.activity)) {
     const pitch = () => { let best = null; for (const sd of ["r", "l"]) { const g = v.groups["calcn_" + sd]; if (g && g.visible && (!best || g.matrix.elements[13] < best.y)) best = { y: g.matrix.elements[13], p: Math.asin(Math.max(-1, Math.min(1, g.matrix.elements[1]))) * 180 / Math.PI }; } return best ? best.p : null; };
     const p0 = pitch();
     if (p0 != null && Math.abs(p0) > 0.5) {

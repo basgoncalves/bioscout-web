@@ -264,3 +264,14 @@
 ## Build 355 — fixes from Bas's single-leg squat recording
 - Flat-foot pitch correction capped at ±15° pelvis tilt (it tipped the body ~45° forward on a single-leg squat).
 - Chart value box (#lcPop) closes on page scroll and on any click elsewhere (it stayed fixed on screen and stacked over other panels).
+
+## Build 356 (2026-12-11 16:58) — C3D viewer in Visualise; generic live joint
+- New `src/c3dview.js` `mountC3dView(host,{buf,name,tr,esc,onClose})`: three.js 3D space (3/4 width) with markers (Z-up lab → Y-up), plate outlines, GRF arrows at COP (−My/Fz, Mx/Fz from the plate centre; sign so Fz is positive), grid; play/slider/speed under it; side panel (1/4): file facts, markers (tick/highlight/names), plates (GRF toggle, Fz readout), events (click → frame), analog channels (click → plot with cursor; click plot → frame). Orbit drag / shift-pan / wheel, ⌖ reset.
+- index.html: in v3, a single .c3d picked or dropped anywhere in #viewVisualise is caught (capture phase) and opened in `#c3vHost`; ✕ returns to the normal Visualise.
+- liveMetrics generic (generic/movement/auto): knee, hip, elbow, shoulder L/R followed; from frame 100 only the pair with the largest ROM is drawn.
+- Not tested with a real .c3d (none reachable here) — please test on 11_05_06's 1_c3dfiles.
+
+## Build 357 (2026-12-11 17:05) — 3D replay matches the video (tested end-to-end here)
+- The full app now runs in the cloud test browser (wasm + pose_landmarker_full.task copied into /home/claude/v3); Bas's single-leg squat (50577) analysed and the 3D replay screenshotted at 5 times.
+- Cause: the analysis writes no pelvis_tilt for these movements, so the pelvis stayed upright and hip flexion lifted the thighs. `tiltFromVideo(tm, q)`: pelvis_tilt = thigh angle in the picture − hip flexion (mean of both legs; legs agreed within 4°, ~−35° at the bottom); lumbar_extension = −trunk lean in the picture − tilt (lean was counted twice). Not used in frontal views; the flat-foot pitch fix is skipped when the video tilt is used.
+- Phone: the tracking preview takes the video's height (no black bands); the record/load bar has a 10 px gap under the screen.
