@@ -201,3 +201,6 @@
 - subjectcal "From a video": first frame → `o.pickCrop(v)` (askZones, the same box picker as "Box the athlete first"; "whole frame" keeps it all); frames are drawn cropped (upscaled to 512 px) into a canvas for detectForVideo.
 - Start new session: if a calibration exists, confirm(sc_keepAsk) — Cancel deletes it, rebuilds the card and resets the 3D model.
 - Speed question (not changed): Record's video path is already ~real time (5.7 s clip in ~6 s: pose model on every 1/30 s grid frame + seeks); Live feedback only looks the same because it shows the numbers while the video plays. Options offered: show results live during tracking, or a 15 fps grid.
+
+## Build 343 (2026-12-11 13:47) — box picker fits one phone screen
+- playerzones.js askZones: dialog max 96dvh, smaller title/hint, picture max-height calc(96dvh - 150px), Undo / Clear / Cancel / Done in one 4-column row (`.pzBtns`). Used by calibration crop, "Box the athlete first" and multi-player zones.

@@ -1798,6 +1798,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   @media (max-width:760px) { #abFlow .abfFlow { flex-direction:column; } #abFlow .abfArr { transform:rotate(135deg); } }
 
   /* build 340: calibration task and status dot */
+  .pzBtns button { width:auto !important; margin:0 !important; padding:9px 4px !important; font-size:14px; min-height:0; }
   .scTask { display:flex; align-items:center; gap:10px; margin:0 0 8px; } .scTask select { width:auto; margin:0; flex:1; max-width:320px; }
   .scState { display:flex; align-items:center; gap:8px; margin:8px 0 0; font-size:13px; color:var(--muted); }
   .scDot { width:10px; height:10px; border-radius:50%; flex:none; } .scDot.no { background:#e5484d; } .scDot.ok { background:#30a46c; }
@@ -3584,8 +3585,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 342;
-window.BUILD_AT = "2026-12-11 13:40";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 343;
+window.BUILD_AT = "2026-12-11 13:47";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.

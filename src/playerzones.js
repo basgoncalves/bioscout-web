@@ -25,15 +25,16 @@ export function askZones({ src, n, zones = [], tr }) {
     const sw = src.videoWidth || src.width, sh = src.videoHeight || src.height;
     if (!sw || !sh) { resolve(null); return; }
     const dlg = document.createElement("dialog");
-    dlg.style.cssText = "width:min(96vw,960px);max-width:none";
-    dlg.innerHTML = `<h2 style="margin:0 0 6px">${tr("mpZonesTitle")}</h2>
-      <p class="note" id="pzHint" style="margin:0 0 8px"></p>
-      <div style="position:relative"><canvas id="pzCv" style="max-width:100%;max-height:68vh;width:auto;height:auto;margin:0 auto;display:block;touch-action:none;border-radius:8px;cursor:crosshair"></canvas></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+    // build 343: everything fits one phone screen -- the picture takes what is left after the title and one row of buttons
+    dlg.style.cssText = "width:min(96vw,960px);max-width:none;max-height:96dvh;padding:12px 14px;overflow:hidden";
+    dlg.innerHTML = `<h2 style="margin:0 0 4px;font-size:18px">${tr("mpZonesTitle")}</h2>
+      <p class="note" id="pzHint" style="margin:0 0 6px;font-size:13px"></p>
+      <div style="position:relative"><canvas id="pzCv" style="max-width:100%;max-height:calc(96dvh - 150px);width:auto;height:auto;margin:0 auto;display:block;touch-action:none;border-radius:8px;cursor:crosshair"></canvas></div>
+      <div class="pzBtns" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px">
         <button type="button" class="ghost" id="pzUndo">${tr("mpZonesUndo")}</button>
         <button type="button" class="ghost" id="pzClear">${tr("mpZonesClear")}</button>
         <button type="button" class="ghost" id="pzCancel">${tr("cancel")}</button>
-        <button type="button" id="pzDone" style="margin-left:auto">${tr("mpZonesDone")}</button>
+        <button type="button" id="pzDone">${tr("mpZonesDone")}</button>
       </div>`;
     document.body.appendChild(dlg);
     const cv = dlg.querySelector("#pzCv"), cx = cv.getContext("2d");
