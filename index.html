@@ -3619,8 +3619,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 354;
-window.BUILD_AT = "2026-12-11 16:21";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 355;
+window.BUILD_AT = "2026-12-11 16:48";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -11125,8 +11125,10 @@ function review3d() {
     if (p0 != null && Math.abs(p0) > 0.5) {
       const t0 = q.pelvis_tilt || 0; q.pelvis_tilt = t0 + 5; v.setPose(q, true, [], act);
       const p1 = pitch(), k = (p1 - p0) / 5;                       // how the foot's pitch answers to pelvis tilt (about +-1)
-      if (Math.abs(k) > 0.2) { q.pelvis_tilt = t0 - p0 / k; v.setPose(q, true, [], act);
-        const p2 = pitch(); if (p2 != null && Math.abs(p2) > 0.5) { q.pelvis_tilt -= p2 / k; v.setPose(q, true, [], act); } }
+      // build 355: at most 15 deg -- on a single-leg squat the flat-foot rule tipped the whole body ~45 deg forward
+      const cap = (x) => t0 + Math.max(-15, Math.min(15, x - t0));
+      if (Math.abs(k) > 0.2) { q.pelvis_tilt = cap(t0 - p0 / k); v.setPose(q, true, [], act);
+        const p2 = pitch(); if (p2 != null && Math.abs(p2) > 0.5) { q.pelvis_tilt = cap(q.pelvis_tilt - p2 / k); v.setPose(q, true, [], act); } }
       else { q.pelvis_tilt = t0; v.setPose(q, true, [], act); }
     }
   }
@@ -14402,6 +14404,9 @@ function lcTable(svg, d, a, b) {
     h.remove();
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("lcPop")) $("lcPop").remove(); });
+  // build 355: the value box belongs to the place it was clicked -- it goes when the page scrolls or another click lands
+  window.addEventListener("scroll", () => { if ($("lcPop")) $("lcPop").remove(); }, { passive: true });
+  document.addEventListener("pointerdown", (e) => { const p = $("lcPop"); if (p && !p.contains(e.target)) p.remove(); }, true);
 }
 
 function lineChart(t, series, unit, palette, bandsIn, opts) {

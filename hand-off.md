@@ -260,3 +260,7 @@
 - DASH_DEF.jumpshot = release_angle_deg.
 - alignView3d: body yaw from shoulder width vs trunk length (0.8×trunk = facing), which shoulder is on the picture's left (facing / away), nose vs ears (left/right); circular mean over the take → orb.th. Headless: front 0°, ¾ left −54°, side right 88°, back 180°.
 - Overlay canvases get the same absolute 100%/contain box as the video on the 4:3 desktop screen (skeleton was offset from the player).
+
+## Build 355 — fixes from Bas's single-leg squat recording
+- Flat-foot pitch correction capped at ±15° pelvis tilt (it tipped the body ~45° forward on a single-leg squat).
+- Chart value box (#lcPop) closes on page scroll and on any click elsewhere (it stayed fixed on screen and stacked over other panels).
