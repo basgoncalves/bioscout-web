@@ -289,3 +289,6 @@
 
 ### V2 build 361 (2026-12-12 13:53) -- Results: no notes under the curves and force tables
 - CSS hides p.note in #chartBox and #forceBox (curve explanations, gait-level note, mean/phase note, missing-coordinates note). Kept: banners and the 'nothing ticked' / 'no muscle forces' messages (class keep).
+
+### V2 build 362 (2026-12-12 13:57) -- Terms: recording and processing tool, not a medical specialist
+- termsBody (en/pt/de, and the inline fallback in index.html) and privacy.html: BioScout is a recording and processing tool, not a medical device and not a medical specialist; its figures can contain errors and should be inspected case by case before conclusions are drawn. TKEY bumped to bioscout.terms.v6, so everyone is asked to agree again.
