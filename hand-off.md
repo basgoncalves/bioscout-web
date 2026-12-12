@@ -286,3 +286,6 @@
 
 ### V2 build 360 (2026-12-12 13:40) -- Results curves: right red / left green, one subplot per joint or muscle
 - `sidedSubplots(series, bands, hlines, render)`: when the curves have sides, right is SIDE_R (red) and left SIDE_L (green), as in the ranked-muscle bars (no dotted left any more), and each ticked structure gets its own subplot: hip on top, knee, ankle (SUB_ORDER), muscles in their ranked order. Reference curves and gait levels go to their joint's subplot. Used by `lineChart` (joint contact force; old body is `lineChart1`) and the muscle-force plot (`curveChart`). jrfPlot/musclePlot pass `side` in the series options.
+
+### V2 build 361 (2026-12-12 13:53) -- Results: no notes under the curves and force tables
+- CSS hides p.note in #chartBox and #forceBox (curve explanations, gait-level note, mean/phase note, missing-coordinates note). Kept: banners and the 'nothing ticked' / 'no muscle forces' messages (class keep).
