@@ -3658,8 +3658,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 362;
-window.BUILD_AT = "2026-12-12 13:57";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 363;
+window.BUILD_AT = "2026-12-12 17:47";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -11094,16 +11094,39 @@ function tiltFromVideo(tm, q) {
     d.sort((a, b) => a - b); review.face = d.length && d[d.length >> 1] < 0 ? -1 : 1; review.faceFor = F; }
   const t = tm * 1000; let lo = 0, hi = F.length - 1;
   while (lo < hi) { const m = (lo + hi) >> 1; if (F[m].t < t) lo = m + 1; else hi = m; }
-  const L = F[lo].lm || {}, est = [];
+  const L = F[lo].lm || {}, est = [], legs = [], D = 180 / Math.PI;
   for (const [sd, S] of [["r", "right"], ["l", "left"]]) {
     const h = L[S + "_hip"], k = L[S + "_knee"], hf = q["hip_flexion_" + sd];
-    if (!h || !k || !Number.isFinite(hf)) continue;
-    est.push(Math.atan2(review.face * (k[0] - h[0]), k[1] - h[1]) * 180 / Math.PI - hf);
+    if (!h || !k) continue;
+    const th = Math.atan2(review.face * (k[0] - h[0]), k[1] - h[1]) * D;     // thigh in the picture, knee forward +
+    legs.push({ sd, S, th, k });
+    if (Number.isFinite(hf)) est.push(th - hf);
   }
   if (!est.length) return null;
   const v = est.reduce((a, b) => a + b, 0) / est.length;
   if (!Number.isFinite(v)) return null;
   const tilt = Math.max(-80, Math.min(40, v));
+  /* build 363: the whole leg from the picture, not only the pelvis. With the tilt fixed, each hip is what its own
+   * thigh needs (thigh = tilt + hip flexion), the knee is the shank's angle against the thigh and the ankle the
+   * foot's against the shank -- so thigh, shank and foot lie as they do in the video. The analysis' own knee and
+   * ankle angles put the standing foot on its toes and the shank off the video's (Bas's video 50723). The foot
+   * that stands on the floor lies flat, except where it really rolls (gait, jumps, heel raises). */
+  const a3 = (review.res && ACTIVITIES[review.res.activity]) || {}, actId = review.res && review.res.activity;
+  const rolls = a3.gait || a3.jump || ["heelraise", "run", "walk", "sidestep", "kick", "jumpshot"].includes(actId);
+  let low = null; for (const g of legs) { const a = L[g.S + "_ankle"]; if (a && (!low || a[1] > low.y)) low = { sd: g.sd, y: a[1] }; }
+  const hgt = (() => { const sh0 = L.left_shoulder || L.right_shoulder, an = L.left_ankle || L.right_ankle; return sh0 && an ? Math.abs(an[1] - sh0[1]) : 0; })();
+  for (const g of legs) {
+    q["hip_flexion_" + g.sd] = Math.max(-60, Math.min(150, g.th - tilt));
+    const a = L[g.S + "_ankle"]; if (!a) continue;
+    const sk = Math.atan2(review.face * (a[0] - g.k[0]), a[1] - g.k[1]) * D;   // shank in the picture, ankle forward +
+    let kn = sk - g.th; while (kn > 180) kn -= 360; while (kn < -180) kn += 360;
+    q["knee_angle_" + g.sd] = Math.max(-160, Math.min(10, kn));
+    const he = L[g.S + "_heel"], to = L[g.S + "_foot_index"];
+    const onFloor = !rolls && low && (g.sd === low.sd || (hgt > 0 && low.y - a[1] < 0.04 * hgt));
+    let ft = onFloor ? 0 : he && to ? Math.atan2(-(to[1] - he[1]), review.face * (to[0] - he[0])) * D : null;   // foot, toes up +
+    if (ft != null) { if (ft > 90) ft -= 180; if (ft < -90) ft += 180;
+      q["ankle_angle_" + g.sd] = Math.max(-60, Math.min(45, ft - sk)); }
+  }
   /* the trunk too: its lean in the picture (hip midpoint -> shoulder midpoint, forward positive) is -(tilt + lumbar),
    * so the lumbar angle is what is left after the pelvis -- otherwise the lean was counted twice (build 357) */
   const sh = L.left_shoulder && L.right_shoulder ? [(L.left_shoulder[0] + L.right_shoulder[0]) / 2, (L.left_shoulder[1] + L.right_shoulder[1]) / 2] : null;

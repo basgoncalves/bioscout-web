@@ -292,3 +292,6 @@
 
 ### V2 build 362 (2026-12-12 13:57) -- Terms: recording and processing tool, not a medical specialist
 - termsBody (en/pt/de, and the inline fallback in index.html) and privacy.html: BioScout is a recording and processing tool, not a medical device and not a medical specialist; its figures can contain errors and should be inspected case by case before conclusions are drawn. TKEY bumped to bioscout.terms.v6, so everyone is asked to agree again.
+
+### V2 build 363 (2026-12-12 17:47) -- 3D replay: the whole leg from the video
+- `tiltFromVideo` (side/oblique views) now also sets each hip (thigh angle - tilt), knee (shank against thigh) and ankle (foot against shank) from the tracked points, so thigh, shank and foot lie as in the picture; the foot on the floor is flat except in gait, jumps and heel raises. Before, knee and ankle came from the analysis and the standing foot was on its toes with the shank off the video. Checked headless on the single-leg squat take, facing right and mirrored (facing left).
