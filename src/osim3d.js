@@ -308,6 +308,23 @@ export class Viewer3d {
       A.position.set(...g.p); A.setDirection(F.normalize()); A.setLength(L, Math.min(0.08, L * 0.25), Math.min(0.04, L * 0.12));
     });
     for (let i = (grf || []).length; i < this.arrows.length; i++) this.arrows[i].visible = false;
+    /* build 364: where each force acts (a ring on the floor at the centre of pressure, in the arrow's colour) and
+     * the foot's contact points (heel, ball, toe tip): lit while they press on the floor, dim while they are off it */
+    this.cops = this.cops || []; this.cdots = this.cdots || [];
+    (grf || []).forEach((g, i) => {
+      if (!this.cops[i]) { const m = new THREE.Mesh(new THREE.RingGeometry(0.016, 0.03, 24), new THREE.MeshBasicMaterial({ color: 0x37d67a, side: THREE.DoubleSide, depthTest: false })); m.rotation.x = -Math.PI / 2; m.renderOrder = 5; this.scene.add(m); this.cops[i] = m; }
+      const C = this.cops[i], A = this.arrows[i]; C.visible = !!(A && A.visible); if (!C.visible) return;
+      C.position.set(g.p[0], g.p[1] + 0.003, g.p[2]);
+      if (g.color != null) { C.material.color.setHex(g.color); A.setColor(g.color); }
+    });
+    for (let i = (grf || []).length; i < this.cops.length; i++) this.cops[i].visible = false;
+    const cts = (arguments[4] || []);
+    cts.forEach((c, i) => {
+      if (!this.cdots[i]) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.012, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false, transparent: true })); m.renderOrder = 6; this.scene.add(m); this.cdots[i] = m; }
+      const D = this.cdots[i]; D.visible = c.p.every(Number.isFinite); D.position.set(...c.p);
+      D.material.color.setHex(c.on ? (c.color != null ? c.color : 0x37d67a) : 0x7a8a86); D.material.opacity = c.on ? 1 : 0.45;
+    });
+    for (let i = cts.length; i < this.cdots.length; i++) this.cdots[i].visible = false;
     if (!this.fitted) { const pv = T[M.joints[0]?.C.b]; if (pv) { this.orb.tg.set(pv.p[0], Math.max(0.4, pv.p[1] - 0.3), pv.p[2]); this.orb.r = 2.6; } this.fitted = true; }
     this.draw();
   }

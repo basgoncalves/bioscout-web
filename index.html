@@ -3394,7 +3394,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   <div id="stage">
     <div id="envSwitch" role="group"><button type="button" class="on" data-env="cam" aria-pressed="true" data-i18n="env_cam">Camera</button><button type="button" data-env="3d" aria-pressed="false" data-i18n="env_3d">3D model</button></div>
     <div id="env3d"><p id="env3dMsg"></p></div>
-    <div id="rv3dBar" class="hidden"><button type="button" id="rv3dPlay" aria-label="Play">▶</button><input type="range" id="rv3dSlider" min="0" max="1000" value="0" step="1"><span id="rv3dTime">0.00 s</span><button type="button" class="ghost" id="rv3dAlign" data-i18n-title="env_align" title="Align the 3D view with the video" aria-label="Align the 3D view with the video">⌖</button></div>
+    <div id="rv3dBar" class="hidden"><button type="button" id="rv3dPlay" aria-label="Play">▶</button><input type="range" id="rv3dSlider" min="0" max="1000" value="0" step="1"><span id="rv3dTime">0.00 s</span><button type="button" class="ghost" id="rv3dGrf" aria-pressed="true" data-i18n-title="env_grf" title="Ground reaction force and foot contact" aria-label="Ground reaction force and foot contact">↥</button><button type="button" class="ghost" id="rv3dAlign" data-i18n-title="env_align" title="Align the 3D view with the video" aria-label="Align the 3D view with the video">⌖</button></div>
     <div id="stageIdle"><div style="font-size:42px;opacity:.5">&#x1F3A5;</div>
       <button type="button" data-stageclick="startBtn" data-i18n="startCamera">Start camera</button>
       <button type="button" class="ghost" data-stageclick="fileBtn" data-i18n="analyseFile">Analyse a video file</button>
@@ -3658,8 +3658,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 363;
-window.BUILD_AT = "2026-12-12 17:47";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 364;
+window.BUILD_AT = "2026-12-12 17:57";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -10911,6 +10911,7 @@ if ($("rv3dBar")) {
   sl.addEventListener("change", () => { rv3dDrag = false; });
   for (const ev of ["play", "pause", "timeupdate", "seeked"]) video.addEventListener(ev, rv3dSync);
   $("rv3dBar").addEventListener("pointerdown", (e) => e.stopPropagation());
+  $("rv3dGrf").onclick = (e) => { e.stopPropagation(); review.grfOff = !review.grfOff; $("rv3dGrf").setAttribute("aria-pressed", String(!review.grfOff)); $("rv3dGrf").style.opacity = review.grfOff ? 0.45 : 1; if (!env3d.on) setEnv("3d"); review3d(); }; $("rv3dGrf").title = tr("env_grf");
   $("rv3dAlign").onclick = (e) => { e.stopPropagation(); if (!env3d.on) setEnv("3d"); alignView3d(); }; $("rv3dAlign").title = tr("env_align");
 }
 
@@ -11286,6 +11287,48 @@ function review3d() {
       if (Math.hypot(dx, dz) > 0.002) { q.pelvis_tx = (q.pelvis_tx || 0) + dx; q.pelvis_tz = (q.pelvis_tz || 0) + dz; v.setPose(q, true, [], act); }
     }
   }
+  /* build 364: foot contact model and ground reaction force on the 3D model.
+   * Contact: each foot has three points on its sole (heel, ball, toe tip); a point presses on the floor while it is
+   * within 2.5 cm of it. Force: the analysis' vertical reaction force under each foot (Newton's second law on the
+   * centre of mass, src/grf.js), body weight when the rep has none. A foot the model holds off the floor carries
+   * nothing and the other takes its share; with both down and no split from the video, the lever rule about the
+   * centre of mass. Point of application: the model's centre of mass (segment masses after Winter) dropped onto
+   * the floor and held inside the foot's pressed part, heel to toe -- the quasi-static centre of pressure.
+   * Vertical only: one camera cannot see friction. */
+  if (review.grfOff) return;
+  const wp = (b, l) => { const g = v.groups[b]; if (!g) return null; const e = g.matrix.elements;
+    return [e[0] * l[0] + e[4] * l[1] + e[8] * l[2] + e[12], e[1] * l[0] + e[5] * l[1] + e[9] * l[2] + e[13], e[2] * l[0] + e[6] * l[1] + e[10] * l[2] + e[14]]; };
+  let cm = [0, 0, 0], cmW = 0;
+  for (const [b, l, w] of [["pelvis", [-0.07, 0, 0], 0.142], ["torso", [0, 0.3, 0], 0.536], ["femur_r", [0, -0.17, 0], 0.1], ["femur_l", [0, -0.17, 0], 0.1],
+    ["tibia_r", [0, -0.19, 0], 0.0465], ["tibia_l", [0, -0.19, 0], 0.0465], ["calcn_r", [0.1, 0.03, 0], 0.0145], ["calcn_l", [0.1, 0.03, 0], 0.0145]]) {
+    const pt = wp(b, l); if (!pt) continue; cm = [cm[0] + pt[0] * w, cm[1] + pt[1] * w, cm[2] + pt[2] * w]; cmW += w; }
+  if (!(cmW > 0.5)) return;
+  cm = cm.map((x) => x / cmW);
+  const SC = { r: 0xd1493f, l: 0x2f9e5f }, feet = {}, dots = [];
+  for (const sd of ["r", "l"]) {
+    const pts = [wp("calcn_" + sd, [0.02, 0, 0]), wp("toes_" + sd, [0, 0, 0]), wp("toes_" + sd, [0.065, 0, 0])].filter(Boolean);
+    const on = pts.filter((pt) => pt[1] - v.footRef < 0.025);
+    for (const pt of pts) dots.push({ p: [pt[0], Math.max(0.004, pt[1] - v.footRef), pt[2]], on: on.includes(pt), color: SC[sd] });
+    if (!on.length) continue;
+    const A = on[0], B = on[on.length - 1], dx = B[0] - A[0], dz = B[2] - A[2], d2 = dx * dx + dz * dz;
+    const tt = d2 > 1e-8 ? Math.max(0, Math.min(1, ((cm[0] - A[0]) * dx + (cm[2] - A[2]) * dz) / d2)) : 0;
+    feet[sd] = { cop: [A[0] + tt * dx, 0, A[2] + tt * dz] };
+  }
+  const jmv = (sd) => { const a = r.jm && r.jm["feet_grf_" + sd]; if (!a || !a.length) return NaN;
+    const x = a[Math.round(lo / Math.max(1, r.times.length - 1) * (a.length - 1))]; return Number.isFinite(x) ? Math.max(0, x) : NaN; };
+  const fR = jmv("r"), fL = jmv("l");
+  let tot = (Number.isFinite(fR) ? fR : 0) + (Number.isFinite(fL) ? fL : 0);
+  if (!(tot > 1)) tot = ((Number(res.massKg) || 70) + (Number(res.externalKg) || 0)) * 9.80665;
+  const grf = [];
+  if (feet.r && feet.l) {
+    let sr = 0.5;
+    if (r.jm && r.jm.feet_grf_split && Number.isFinite(fR) && Number.isFinite(fL) && fR + fL > 1) sr = fR / (fR + fL);
+    else { const a = feet.l.cop, b = feet.r.cop, dx = b[0] - a[0], dz = b[2] - a[2], d2 = dx * dx + dz * dz;
+      if (d2 > 0.0004) sr = Math.max(0, Math.min(1, ((cm[0] - a[0]) * dx + (cm[2] - a[2]) * dz) / d2)); }
+    grf.push({ f: [0, tot * sr, 0], p: feet.r.cop, color: SC.r }, { f: [0, tot * (1 - sr), 0], p: feet.l.cop, color: SC.l });
+  } else for (const sd of ["r", "l"]) if (feet[sd]) grf.push({ f: [0, tot, 0], p: feet[sd].cop, color: SC[sd] });
+  review.grfNow = { grf, cm, tot, dots: dots.map((d) => d.on) };
+  v.setPose(q, true, grf, act, dots);
 }
 function reviewOff() {
   if (!review.on) return;

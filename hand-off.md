@@ -295,3 +295,7 @@
 
 ### V2 build 363 (2026-12-12 17:47) -- 3D replay: the whole leg from the video
 - `tiltFromVideo` (side/oblique views) now also sets each hip (thigh angle - tilt), knee (shank against thigh) and ankle (foot against shank) from the tracked points, so thigh, shank and foot lie as in the picture; the foot on the floor is flat except in gait, jumps and heel raises. Before, knee and ankle came from the analysis and the standing foot was on its toes with the shank off the video. Checked headless on the single-leg squat take, facing right and mirrored (facing left).
+
+### V2 build 364 (2026-12-12 17:57) -- 3D replay: foot contact model, GRF vectors and point of application
+- review3d (end): three contact points per foot (heel, ball, toe tip; pressed within 2.5 cm of the floor), vertical GRF per foot from rep.jm.feet_grf_l/r (src/grf.js; body weight when absent; a foot off the floor carries nothing; lever rule about the centre of mass when both are down and the video gave no split), applied at the quasi-static centre of pressure (model COM from Winter segment masses, dropped on the floor, held inside the pressed part of the foot). Vertical only.
+- osim3d.js setPose(q, inDeg, grf, act, contacts): arrows take g.color, a ring marks each point of application, contact dots light up when pressed. Right red, left green. Toggle: #rv3dGrf in the time bar (review.grfOff). i18n env_grf.
