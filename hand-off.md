@@ -275,3 +275,14 @@
 - The full app now runs in the cloud test browser (wasm + pose_landmarker_full.task copied into /home/claude/v3); Bas's single-leg squat (50577) analysed and the 3D replay screenshotted at 5 times.
 - Cause: the analysis writes no pelvis_tilt for these movements, so the pelvis stayed upright and hip flexion lifted the thighs. `tiltFromVideo(tm, q)`: pelvis_tilt = thigh angle in the picture − hip flexion (mean of both legs; legs agreed within 4°, ~−35° at the bottom); lumbar_extension = −trunk lean in the picture − tilt (lean was counted twice). Not used in frontal views; the flat-foot pitch fix is skipped when the video tilt is used.
 - Phone: the tracking preview takes the video's height (no black bands); the record/load bar has a 10 px gap under the screen.
+
+### V2 build 358 (2026-12-12 13:23) -- Live feedback settings icon, Record button with REC badge, delete per rep
+- Live feedback: the feedback settings (type, range, lamps/thresholds, hysteresis, sound) moved out of the main Settings into their own dialog `#bfbFbDlg`, opened by a sliders icon `.bfbFbGear` at the top left of the Live Feedback card (`#bfbFbBox` is moved into `#bfbFbBody` at start). The lamp dots still open one lamp's row.
+- Record (v3): `#stageBar` shows as soon as the camera runs (`.camOn`), so Record is there before the first take. While recording, `body.isRec` turns the button red and shows `#recBadge` (blinking dot, "REC", mm:ss) on the picture.
+- Live feedback rep table (`renderTables`, biofeedback.js): a last column with × deletes that rep (`dropRep`), same as the trial summary.
+
+### V2 build 359 (2026-12-12 13:28) -- Centre of mass height in absolute metres
+- Results dashboard figure (`dashCurveFig`): pelvis_ty is plotted as stored, the height above the floor in m (axis from >= 0, 2 decimals, popup/table unit m), not cm relative to the rep start (which went negative). The range table header shows % instead of s on %-axis charts.
+
+### V2 build 360 (2026-12-12 13:40) -- Results curves: right red / left green, one subplot per joint or muscle
+- `sidedSubplots(series, bands, hlines, render)`: when the curves have sides, right is SIDE_R (red) and left SIDE_L (green), as in the ranked-muscle bars (no dotted left any more), and each ticked structure gets its own subplot: hip on top, knee, ankle (SUB_ORDER), muscles in their ranked order. Reference curves and gait levels go to their joint's subplot. Used by `lineChart` (joint contact force; old body is `lineChart1`) and the muscle-force plot (`curveChart`). jrfPlot/musclePlot pass `side` in the series options.

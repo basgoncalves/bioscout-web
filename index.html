@@ -653,6 +653,11 @@ try {
   /* Settings pop-up, tidied (Bas, 2026-12-06): headed groups; the lamp's on/off tick sits on its title line. */
   #bfbSetBody .bfbSetH { margin:16px 0 6px; font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
   #bfbSetBody .bfbSetH:first-child { margin-top:0; }
+  #bfbFbBody .bfbSetH { margin:16px 0 6px; font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  #bfbFbBody .bfbSetH:first-child, #bfbFbBox > .bfbSetH:first-child { margin-top:0; }
+  .subH { margin:10px 0 2px; font-size:12.5px; font-weight:700; color:var(--muted); text-transform:capitalize; }
+  .bfbFeedHead { display:flex; align-items:center; gap:8px; margin:0 0 8px; }
+  .bfbFbGear { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; padding:0; border-radius:8px; flex:none; }
   #bfbSetBody details#bfbSettings { border:0; padding:0; margin:0; }
   .bfbThrRow .bfbThrLbl { display:flex !important; align-items:center; gap:8px; }
   .bfbThrRow .bfbThrLbl input[type=checkbox] { width:18px !important; height:18px; margin:0 !important; accent-color:var(--accent); flex:none; }
@@ -1809,7 +1814,13 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .scDot { width:10px; height:10px; border-radius:50%; flex:none; } .scDot.no { background:#e5484d; } .scDot.ok { background:#30a46c; }
 
   /* build 341: buttons under the screen only after a take; From URL on the empty screen; screen keeps the video's shape */
-  body.v3:not(.v3HasTake) #recLeftCol > #stageBar { display:none !important; }
+  body.v3:not(.v3HasTake) #recLeftCol > #stageBar:not(.camOn) { display:none !important; }   /* build 358: the camera's Record button shows as soon as the camera runs */
+  #recBadge { position:absolute; top:52px; right:12px; z-index:6; display:none; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; background:rgba(0,0,0,.6); color:#fff; font:700 13px/1 system-ui,sans-serif; letter-spacing:.08em; pointer-events:none; }
+  #recBadge i { width:10px; height:10px; border-radius:50%; background:#e53935; animation:recBlink 1s steps(2,start) infinite; }
+  body.isRec #recBadge { display:inline-flex; }
+  body.isRec #recBtn { background:#e53935 !important; color:#fff !important; border-color:#e53935 !important; }
+  @keyframes recBlink { to { visibility:hidden; } }
+  @media (prefers-reduced-motion: reduce) { #recBadge i { animation:none; } }
   #stageIdle .idleLink { background:none; border:0; text-decoration:underline; color:var(--accent); font-size:14px; padding:2px; width:auto; }
   /* build 346: an explicit width -- "width:auto" with only absolutely placed children collapsed the screen to nothing */
   /* build 348: after analysis the screen keeps the default camera-view size; the video fits inside it */
@@ -2885,6 +2896,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
          everything that is set once lives behind Settings (2026-12-05). -->
     <div class="recBar"><div class="recMode" role="tablist"><button type="button" data-recmode="record" data-i18n="recModeRecord">Record</button><button type="button" class="on" data-recmode="feedback" data-i18n="recModeFeedback">Live feedback</button></div><button type="button" class="ghost recGear" data-opendlg="bfbSetDlg" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span data-i18n="recSettings">Settings</span></button></div>
     <dialog id="bfbSetDlg" class="recSetDlg"><div class="lmHead"><b data-i18n="recSettings">Settings</b><button type="button" class="ghost lmX" data-closedlg aria-label="Close">✕</button></div><div class="recSetBody" id="bfbSetBody"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" data-closedlg data-i18n="bfb_done" style="min-width:8em;width:auto">Done</button></div></dialog>
+    <dialog id="bfbFbDlg" class="recSetDlg"><div class="lmHead"><b data-i18n="bfb_fbSetTitle">Feedback settings</b><button type="button" class="ghost lmX" data-closedlg aria-label="Close">✕</button></div><div class="recSetBody" id="bfbFbBody"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" data-closedlg data-i18n="bfb_done" style="min-width:8em;width:auto">Done</button></div></dialog>
       <p class="note hidden bad" id="bfbNoSerial" data-i18n="bfb_noSerial">This browser cannot talk to USB devices. Use Chrome or Edge on a computer; the lamp is still shown on screen.</p>
 
       <dialog id="bfbDevDlg" class="bfbDevDlg">
@@ -2985,6 +2997,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
         <label><span data-i18n="bfb_loadR">Right load (kg)</span><input type="number" id="bfbLoadR" min="0" max="300" step="0.5"></label>
         <small class="note" id="bfbLoadNote"></small>
       </div>
+      <div id="bfbFbBox">
       <h4 class="bfbSetH" data-i18n="bfb_setFeedback">Feedback</h4>
       <div class="row bfbRow">
         <label><span data-i18n="bfb_fbType">Feedback type</span><select id="bfbFbType"><option value="thr" data-i18n="bfb_fbThr">Thresholds (up to 3 lamps)</option><option value="range" data-i18n="bfb_fbRange">Range (green inside)</option></select></label>
@@ -3028,6 +3041,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
           <input type="range" id="bfbThr3" min="0" max="180" step="1" aria-label="Red threshold">
           <input type="number" id="bfbThrN3" min="0" max="180" step="1" aria-label="Red threshold">
         </div>
+      </div>
       </div>
       </details>
 
@@ -3109,7 +3123,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       </div>
       <div class="secCard bfbTrialSec"><h4 data-i18n="bfb_trialSum" style="margin:0 0 8px">Trial summary</h4>
       <aside id="bfbQuick" class="bfbQuick" aria-label="Trials"></aside></div>
-      <div class="secCard bfbFeedSec"><h4 data-i18n="bfb_liveSec" style="margin:0 0 8px">Live Feedback</h4>
+      <div class="secCard bfbFeedSec"><div class="bfbFeedHead"><button type="button" class="ghost bfbFbGear" data-opendlg="bfbFbDlg" aria-haspopup="dialog" data-i18n-title="bfb_fbSetTitle" title="Feedback settings" aria-label="Feedback settings"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 3v18M12 3v18M18 3v18"/><rect x="4" y="7" width="4" height="3" rx=".5" fill="var(--bg,#111)"/><rect x="10" y="13" width="4" height="3" rx=".5" fill="var(--bg,#111)"/><rect x="16" y="6" width="4" height="3" rx=".5" fill="var(--bg,#111)"/></svg></button><h4 data-i18n="bfb_liveSec" style="margin:0">Live Feedback</h4></div>
       <div id="bfbBars"></div>
       <div class="bfbPlotBar"><div class="bfbSegSm" id="bfbPlotMode" role="group" aria-label="Plot style"><button type="button" data-pm="line" aria-pressed="true" data-i18n="bfb_pmLine">Line</button><button type="button" data-pm="rings" aria-pressed="false" data-i18n="bfb_pmRings">Rings</button></div><div class="bfbSegSm" id="bfbSideSel" role="group" aria-label="Side"><button type="button" data-ts="L" data-i18n="leftShort">L</button><button type="button" data-ts="both" data-i18n="bfb_both">Both</button><button type="button" data-ts="R" data-i18n="rightShort">R</button></div>
         <label class="bfbBarKg hidden" id="bfbBarKgWrap"><span data-i18n="bfb_barKg">Bar weight (kg)</span><input type="number" id="bfbBarKg" min="0" max="400" step="0.5" inputmode="decimal"></label>
@@ -3410,6 +3424,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
     </div>
     <!-- Camera controls on the picture itself: switch, lens (only when there
          is more than one) and zoom (only when the track reports a range). -->
+    <div id="recBadge" role="status" aria-live="polite"><i></i><span data-i18n="recBadge">REC</span> <span id="recBadgeT"></span></div>
     <div class="camBar">
       <button type="button" class="ghost" id="switchBtn" data-i18n="switchCamera">Switch camera</button>
       <div id="lensRow" class="hidden"><select id="lensSel" aria-label="Lens"></select></div>
@@ -3641,8 +3656,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 357;
-window.BUILD_AT = "2026-12-11 17:06";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 360;
+window.BUILD_AT = "2026-12-12 13:40";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -7748,6 +7763,9 @@ for (const el of [$("bfbBodyRow"), $("bfbQuickNRow"), $("bfbSettings"), document
   if (el) $("bfbSetBody").appendChild(el);
 }
 if ($("bfbSettings")) $("bfbSettings").open = true;
+// Feedback settings (type, range, thresholds, sound) open from the sliders icon on the Live Feedback
+// card, not from the main Settings (Bas, 2026-12-12).
+if ($("bfbFbBox") && $("bfbFbBody")) $("bfbFbBody").appendChild($("bfbFbBox"));
 // Settings pop-up in headed groups (Bas, 2026-12-06).
 for (const [sel, key] of [["#bfbQuickNRow", "bfb_setDisplay"], ["#viewBiofeedback .bfbThrRow", "bfb_setLamps"], ["#bfbSetBody .bfbScale", "bfb_setBody"]]) {
   const el = document.querySelector(sel); if (!el) continue;
@@ -11757,6 +11775,13 @@ async function startCameraQuiet() {
 let fileFps = null;      // the grid a video file was sampled on
 let leadDone = false;          // the countdown for this take has already run
 
+/* build 358: the REC badge's clock (mm:ss since Record was pressed). */
+function recBadgeTick() {
+  const t0 = performance.now(), el = $("recBadgeT"); if (!el) return;
+  const step = () => { if (!document.body.classList.contains("isRec")) { el.textContent = ""; return; }
+    const s = Math.floor((performance.now() - t0) / 1000); el.textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; setTimeout(step, 250); };
+  step();
+}
 $("recBtn").onclick = () => {
   if (!recording) {
     /* Only the tests the athlete has to walk away for get counted in.
@@ -11825,6 +11850,7 @@ $("recBtn").onclick = () => {
       } catch { recorder = null; }
     }
     $("recBtn").textContent = assessStep ? tr("assessStopTest") : tr("stopAndAnalyse");
+    document.body.classList.add("isRec"); recBadgeTick();   // build 358: REC badge on the picture
     $("results").classList.add("hidden");
     say(tr("sayRecordingNow"));
     // A test counts itself as it runs: the athlete needs to know whether the
@@ -11868,6 +11894,7 @@ $("recBtn").onclick = () => {
   } else {
     recording = false;
     gesture.reset();
+    document.body.classList.remove("isRec");
     clearInterval(assessTimer);
     liveHudStop();
     $("recBtn").textContent = assessStep ? tr("assessStartTest") : tr("trackSet");
@@ -13749,7 +13776,7 @@ function musclePlot(rep, res) {
       if (!sides.includes(side) || !g[side]) continue;
       const label = `${g.base} ${tr(side === "l" ? "leftShort" : "rightShort")}`;
       series.push([label, rep.forces.map((r) => Math.abs(r[g[side].index])),
-                   sideOpt(col, side, first)]);
+                   { ...sideOpt(col, side, first), side }]);
       bands.push(null);
       peaks.push(`${label} ${g[side].peak.toFixed(0)} N`);
       first = false;
@@ -13758,7 +13785,7 @@ function musclePlot(rep, res) {
   const ticks = groups.map((g, k) => tickLabel("mtick", g.base, picked.includes(g.base),
     MCOLORS[k % MCOLORS.length], g.base)).join("");
   const body = series.length
-    ? curveChart(rep, res.activity, series, bands, { unit: "N", zero: true })
+    ? sidedSubplots(series, bands, [], (sr, bd) => curveChart(rep, res.activity, sr, bd, { unit: "N", zero: true }))
     : `<p class="note">${tr("jmNoneTicked")}</p>`;
   return `<h2>${tr("jmMuscleTitle")}</h2>
     <div class="jmpick" role="group" aria-label="${tr("jmMuscleTitle")}">${ticks}</div>
@@ -13798,7 +13825,7 @@ function jrfPlot(rep, res) {
     for (const side of ["r", "l"]) {
       if (!sides.includes(side) || !g[side]) continue;
       const label = `${prettyBase(g.base)} ${tr(side === "l" ? "leftShort" : "rightShort")}`;
-      series.push([label, rep.jrf.map((r) => r[g[side].index]), sideOpt(col[g.base], side, first)]);
+      series.push([label, rep.jrf.map((r) => r[g[side].index]), { ...sideOpt(col[g.base], side, first), side }]);
       bands.push(null);
       peaks.push(`${label} ${g[side].peak.toFixed(2)}`);
       first = false;
@@ -14446,7 +14473,7 @@ function lcTable(svg, d, a, b) {
     const st = { mean: v.length ? sum / v.length : NaN, max: v.length ? Math.max(...v) : NaN, min: v.length ? Math.min(...v) : NaN, sum: v.length ? sum : NaN };
     return `<tr><td><i class="swatch" style="background:${s.col}"></i>${s.n}</td>${cols.map((k) => `<td>${lcFmt(st[k])}</td>`).join("")}</tr>`;
   }).join("");
-  host.innerHTML = `<div class="lcTHead"><b>${tr("lc_range", { a: d.t[i0].toFixed(2), b: d.t[i1].toFixed(2), n: i1 - i0 + 1 })}</b>
+  host.innerHTML = `<div class="lcTHead"><b>${d.xu ? tr("lc_range", { a: d.t[i0].toFixed(0), b: d.t[i1].toFixed(0), n: i1 - i0 + 1 }).replace(/ s /, " " + d.xu + " ") : tr("lc_range", { a: d.t[i0].toFixed(2), b: d.t[i1].toFixed(2), n: i1 - i0 + 1 })}</b>
       <span class="lcStats">${Object.keys(LC_STATS).map((k) => `<label><input type="checkbox" data-lcstat="${k}"${LC_STATS[k] ? " checked" : ""}> ${LC_LAB()[k]}</label>`).join("")}</span>
       <button type="button" class="ghost lcClr" data-lcclear>${tr("lc_clear")}</button></div>
     <table><thead><tr><th></th>${cols.map((k) => `<th>${LC_LAB()[k]}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table><p class="sub">${esc(d.unit || "")}</p>`;
@@ -14494,7 +14521,34 @@ function lcTable(svg, d, a, b) {
   document.addEventListener("pointerdown", (e) => { const p = $("lcPop"); if (p && !p.contains(e.target)) p.remove(); }, true);
 }
 
+/* build 360: right red / left green as in the ranked-muscle bars, and one subplot per structure (hip on top,
+ * knee, ankle under it; muscles in the given order) when sided curves of more than one structure are ticked.
+ * render(series, bands, hlines) draws one plot. */
+const SUB_ORDER = ["hip", "knee", "patell", "ankle", "subtalar", "mtp"];
+function sidedSubplots(series, bandsIn, hl, render) {
+  const nm = (x) => String(x).trim();
+  const sdOf = (n, o) => (o && o.side) || (/(?:_|\s)r$/i.test(nm(n)) ? "r" : /(?:_|\s)l$/i.test(nm(n)) ? "l" : null);
+  const base = (x) => nm(x).replace(/\s*\(.*\)$/, "").replace(/(?:_|\s)\S{1,2}$/i, "").trim().toLowerCase();
+  const key = (x) => { const b = base(x), j = SUB_ORDER.find((k) => b.startsWith(k)); return j || b; };
+  if (!series.some(([n, , o]) => sdOf(n, o) && !(o && o.dash))) return render(series, bandsIn, hl);
+  const ser = series.map(([n, v, o0]) => { const o = { ...(o0 || {}) }, s2 = sdOf(n, o0);
+    if (s2 && !o.dash) { o.color = s2 === "r" ? SIDE_R : SIDE_L; delete o.dot; } return [n, v, o]; });
+  const keys = [];
+  for (const [n, , o] of ser) if (!o.dash) { const k = key(n); if (!keys.includes(k)) keys.push(k); }
+  keys.sort((a, b) => { const ia = SUB_ORDER.indexOf(a), ib = SUB_ORDER.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
+  if (keys.length < 2) return render(ser, bandsIn, hl);
+  return keys.map((k, gi) => {
+    const idx = ser.map((x, i) => i).filter((i) => { const [n, , o] = ser[i], kk = key(n);
+      return o.dash ? (kk === k || (!keys.includes(kk) && gi === 0)) : kk === k; });
+    const bands = bandsIn ? idx.map((i) => bandsIn[i]) : null;
+    const hls = (hl || []).filter((h) => { const lk = SUB_ORDER.find((j) => String(h.label || "").toLowerCase().includes(j)); return lk ? lk === k : gi === 0; });
+    return `<div class="subH">${esc(k)}</div>` + render(idx.map((i) => ser[i]), bands, hls);
+  }).join("");
+}
 function lineChart(t, series, unit, palette, bandsIn, opts) {
+  return sidedSubplots(series, bandsIn, (opts && opts.hlines) || [], (sr, bd, hls) => lineChart1(t, sr, unit, palette, bd, { ...(opts || {}), hlines: hls }));
+}
+function lineChart1(t, series, unit, palette, bandsIn, opts) {
   // A series may carry a third element of options: {dash, color}. Reference
   // curves use it so they read as a reference and not as another measurement.
   const sopt = series.map((x) => x[2] || {});
@@ -15251,20 +15305,20 @@ const dashRs = (a, n) => Array.from({ length: n }, (_, i) => { const x = i / (n 
 function dashCurveFig(live) {
   const reps = live.filter((r) => r.coords && r.coords.pelvis_ty && r.coords.pelvis_ty.length > 3); if (!reps.length) return "";
   const N = 51, t = Array.from({ length: N }, (_, i) => i * 2);
-  const cur = reps.map((r) => { const y = Array.from(r.coords.pelvis_ty).map((v) => Number.isFinite(v) ? v : 0); return dashRs(y, N).map((v) => (v - y[0]) * 100); });
+  const cur = reps.map((r) => { const y = Array.from(r.coords.pelvis_ty).map((v) => Number.isFinite(v) ? v : 0); return dashRs(y, N); });   // build 359: absolute height above the floor in m (was cm from the start, negative)
   const mean = t.map((_, i) => cur.reduce((a, c) => a + c[i], 0) / cur.length);
   const W = 320, H = 150, P = { l: 34, r: 6, t: 8, b: 18 }, all = cur.flat().concat(mean);
-  const lo0 = Math.min(...all), hi0 = Math.max(...all), pad = (hi0 - lo0) * 0.08 || 1, lo = lo0 - pad, hi = hi0 + pad;
+  const lo0 = Math.min(...all), hi0 = Math.max(...all), pad = (hi0 - lo0) * 0.08 || 0.05, lo = Math.max(0, lo0 - pad), hi = hi0 + pad;
   const sx = (v) => P.l + v / 100 * (W - P.l - P.r), sy = (v) => H - P.b - (v - lo) / (hi - lo) * (H - P.t - P.b);
   let g = "";
-  for (let k = 0; k <= 3; k++) { const v = hi - (hi - lo) * k / 3, y = sy(v); g += `<line x1="${P.l}" x2="${W - P.r}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width=".8"/><text x="${P.l - 4}" y="${y + 3}" font-size="9" text-anchor="end" fill="var(--muted)">${v.toFixed(0)}</text>`; }
+  for (let k = 0; k <= 3; k++) { const v = hi - (hi - lo) * k / 3, y = sy(v); g += `<line x1="${P.l}" x2="${W - P.r}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width=".8"/><text x="${P.l - 4}" y="${y + 3}" font-size="9" text-anchor="end" fill="var(--muted)">${v.toFixed(2)}</text>`; }
   const pl = (y, col, w) => `<polyline fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" points="${y.map((v, i) => sx(t[i]).toFixed(1) + "," + sy(v).toFixed(1)).join(" ")}"/>`;
   g += cur.map((c) => pl(c, "#8a8f99", 1)).join("") + pl(mean, "#e5484d", 2.6);
   g += `<text x="${P.l}" y="${H - 4}" font-size="9" fill="var(--muted)">0%</text><text x="${W - P.r}" y="${H - 4}" font-size="9" text-anchor="end" fill="var(--muted)">100%</text>`;
   const id = "lc" + (++lcSeq);
-  LC.set(id, { t, unit: "cm", xu: "%", W, P, series: [{ n: tr("dash_meanLine"), v: mean, col: "#e5484d" }, ...cur.map((c, i) => ({ n: tr("repN", { n: reps[i].rep }), v: c, col: "#8a8f99" }))] });
+  LC.set(id, { t, unit: "m", xu: "%", W, P, series: [{ n: tr("dash_meanLine"), v: mean, col: "#e5484d" }, ...cur.map((c, i) => ({ n: tr("repN", { n: reps[i].rep }), v: c, col: "#8a8f99" }))] });
   return `<div class="dashFig"><div class="nkH">${esc(tr("dash_com"))}</div><svg class="chart lcI" data-lc="${id}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:150px">${g}</svg>
-    <p class="sub" style="margin:2px 0 0">${esc(tr("dash_legend"))} · cm</p></div>`;
+    <p class="sub" style="margin:2px 0 0">${esc(tr("dash_legend"))} · m</p></div>`;
 }
 function dashPathFig(live) {
   const shots = live.filter((r) => r.shot_path && r.shot_path.x && r.shot_path.x.length > 2); if (!shots.length) return "";

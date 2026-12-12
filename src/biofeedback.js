@@ -3006,6 +3006,9 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     paint();
   }
   $("bfbTables").addEventListener("click", (e) => {
+    /* One-tap delete of a single rep from the full table too (Bas, 2026-12-12). */
+    const del = e.target.closest("[data-qdel]");
+    if (del) { e.stopPropagation(); dropRep(del.dataset.move, +del.dataset.qdel); return; }
     const tr_ = e.target.closest("tr[data-row]"); if (!tr_) return;
     openRep(tr_.dataset.move, +tr_.dataset.row);
   });
@@ -3037,11 +3040,11 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
       const rc = Object.keys(REPCOLS).filter((k) => rows.some((r) => k in r));
       const head = `<tr><th>#</th><th>t (s)</th>${rows[0].dur != null ? `<th>${esc(tr("bfb_dur"))}</th>` : ""}${rc.map((k) =>
         `<th>${esc(tr(REPCOLS[k][0]))} <small>(${REPCOLS[k][1]})</small></th>`).join("")}${cols.map((k) =>
-        `<th>${esc(short(k))}${METRICS[k].pair ? " <small>L / R</small>" : ""} <small>(${esc(METRICS[k].unit)})</small></th>`).join("")}<th>✓</th></tr>`;
+        `<th>${esc(short(k))}${METRICS[k].pair ? " <small>L / R</small>" : ""} <small>(${esc(METRICS[k].unit)})</small></th>`).join("")}<th>✓</th><th></th></tr>`;
       const body = rows.map((r, i) => `<tr data-move="${move}" data-row="${i}" class="${r.hit ? "hit" : ""}" title="${esc(tr("bfb_repOpen"))}"><td>${i + 1}</td><td>${r.t.toFixed(1)}</td>${r.dur != null ? `<td>${r.dur.toFixed(1)}</td>` : ""}${rc.map((k) => `<td>${repCell(k, r[k])}</td>`).join("")}${cols.map((k) => {
         const u = METRICS[k].unit;
         return `<td>${METRICS[k].pair ? `${cell(r[k + "_L"], u)} / ${cell(r[k + "_R"], u)}` : cell(r[k], u)}</td>`;
-      }).join("")}<td>${r.hit ? "✓" : r.hit === false ? "✗" : ""}</td></tr>`).join("");
+      }).join("")}<td>${r.hit ? "✓" : r.hit === false ? "✗" : ""}</td><td style="width:1%"><button type="button" class="ghost qdel" data-qdel="${i}" data-move="${esc(move)}" aria-label="${esc(tr("bfb_repDelete"))}" title="${esc(tr("bfb_repDelete"))}">&times;</button></td></tr>`).join("");
       return `<div class="bfbTbl"><b>${esc(tr(MOVES[move].label))}</b> <span class="note">${esc(tr("bfb_nCycles", { n: rows.length }))}</span>
         <div class="tableScroll"><table><thead>${head}</thead><tbody>${body}</tbody></table></div></div>`;
     }).join("");
