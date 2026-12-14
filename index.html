@@ -591,13 +591,20 @@ try {
   #labCard > .labHead { display:none; }                        /* no "Lab demo" title, no (i) */
   #labCard > .secHead { margin:0 0 10px; cursor:pointer; user-select:none; }
   #labCard > .secHead::before { content:"\25BE\00a0"; font-size:.9em; }          /* ▾ open, ▸ folded: like the other sections */
-  #labCard.fold > .secHead::before { content:"\25B8\00a0"; }
-  #labCard.fold > .secHead { margin:0; }
-  #labCard.fold > :not(.secHead):not(.labHead) { display:none !important; }
+  body.v3 #labCard.fold > .secHead::before { content:"\25B8\00a0"; }
+  body.v3 #labCard.fold > .secHead { margin:0; }
+  body.v3 #labCard.fold > :not(.secHead):not(.labHead) { display:none !important; }
   /* Phone (Bas, 2026-12-06): the empty camera box is there too, with its buttons, before the camera starts. */
-  :root:not([data-layout="desktop"]) #viewRecord:not(:has(#results > *)) #stage:not(.on) { display:block; aspect-ratio:4/3; }
-  :root:not([data-layout="desktop"]) #viewRecord #stage:not(.on) > :not(#stageIdle) { visibility:hidden; }
-  :root:not([data-layout="desktop"]) #viewRecord #stage:not(.on) #stageIdle { display:flex; }
+  :root:not([data-layout="desktop"]) body.v3 #viewRecord:not(:has(#results > *)) #stage:not(.on) { display:block; aspect-ratio:4/3; }
+  :root:not([data-layout="desktop"]) body.v3 #viewRecord #stage:not(.on) > :not(#stageIdle) { visibility:hidden; }
+  :root:not([data-layout="desktop"]) body.v3 #viewRecord #stage:not(.on) #stageIdle { display:flex; }
+  /* build 366: the main app (V2, not developer mode) keeps the build 268 Record layout: Personal details open with
+   * height, mass and Start new session, "2. Movement and metrics", the Record card, and no empty camera box until
+   * the camera starts (Bas, 2026-12-14). The camera box, folded sections and new headings are developer mode only. */
+  body:not(.v3) #labCard > .secHead { cursor:default; }
+  body:not(.v3) #labCard > .secHead::before { content:none !important; }
+  :root:not([data-layout="desktop"]) body:not(.v3) #viewRecord #stage:not(.on) { display:none !important; }
+  body:not(.v3) #recMoveFold h4::before { content:"2.\00a0"; }
   :root:not([data-layout="desktop"]) #viewBiofeedback:has(#bfbLiveWrap.hidden) #bfbIdle { display:flex; min-height:260px; margin:0 0 12px; }
   body.labMode #bfbBodyRow { display:none; }                   /* height and mass: the card above */
   body.labMode button.ghost.recLink { width:auto; margin:0; padding:0; min-height:0; background:none; border:0; box-shadow:none; color:var(--accent); font-size:13px; text-decoration:underline; }
@@ -1873,8 +1880,12 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .c3vTools { font-size:12px; display:flex; gap:4px; align-items:center; flex-wrap:wrap; } .c3vTools .linkBtn { background:none; border:0; padding:0; width:auto; margin:0; color:var(--accent); text-decoration:underline; } .c3vTools input { width:auto; margin:0; }
 
   /* build 357: phone -- the tracking preview takes the video's height (no black bands); buttons clear of the screen */
-  :root:not([data-layout="desktop"]) body.v3 #stage:has(> .lmPreview:not(.hidden)) { aspect-ratio:auto !important; height:auto !important; }
-  :root:not([data-layout="desktop"]) body.v3 #stage > .lmPreview:not(.hidden) { position:relative; inset:auto; }
+  /* build 365: phone -- the stage keeps the camera's 4:3 box while a video is tracked and replayed; a portrait video
+   * sits in the middle with black at the sides instead of making the screen long (Bas, 2026-12-13) */
+  :root:not([data-layout="desktop"]) body.v3 #recLeftCol > #stage, :root:not([data-layout="desktop"]) body.v3 #viewRecord #stage { aspect-ratio:4 / 3 !important; width:100% !important; height:auto !important; max-height:none !important; overflow:hidden; }
+  :root:not([data-layout="desktop"]) body.v3 #stage > video, :root:not([data-layout="desktop"]) body.v3 #stage > canvas.overlay { position:absolute; inset:0; width:100% !important; height:100% !important; object-fit:contain; }
+  :root:not([data-layout="desktop"]) body.v3 #stage > .lmPreview:not(.hidden) { position:absolute; inset:0; margin:0; display:flex; flex-direction:column; }
+  :root:not([data-layout="desktop"]) body.v3 #stage > .lmPreview:not(.hidden) canvas { flex:1; min-height:0; width:100%; max-width:none; height:100%; object-fit:contain; border-radius:0; }
   body.v3 #recLeftCol > #stageBar { margin:10px auto 2px !important; }
 </style>
 <style id="skin3">
@@ -3658,8 +3669,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 364;
-window.BUILD_AT = "2026-12-12 17:57";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 366;
+window.BUILD_AT = "2026-12-14 12:50";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.

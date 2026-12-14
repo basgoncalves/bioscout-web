@@ -299,3 +299,9 @@
 ### V2 build 364 (2026-12-12 17:57) -- 3D replay: foot contact model, GRF vectors and point of application
 - review3d (end): three contact points per foot (heel, ball, toe tip; pressed within 2.5 cm of the floor), vertical GRF per foot from rep.jm.feet_grf_l/r (src/grf.js; body weight when absent; a foot off the floor carries nothing; lever rule about the centre of mass when both are down and the video gave no split), applied at the quasi-static centre of pressure (model COM from Winter segment masses, dropped on the floor, held inside the pressed part of the foot). Vertical only.
 - osim3d.js setPose(q, inDeg, grf, act, contacts): arrows take g.color, a ring marks each point of application, contact dots light up when pressed. Right red, left green. Toggle: #rv3dGrf in the time bar (review.grfOff). i18n env_grf.
+
+### V2 build 365 (2026-12-13 17:15) -- Phone: video stage keeps the camera's 4:3 box
+- Phone CSS: #stage stays 4:3 while a loaded video is tracked (lmPreview) and replayed; video, overlay and preview canvas use object-fit:contain, so a portrait video gets black at the sides instead of a long screen. Replaces the build 357 'preview takes the video height' rule.
+
+### V2 build 366 (2026-12-14 12:50) -- Main app (V2, not developer mode) Record back to the build 268 layout
+- CSS: the build 269 phone changes (empty camera box before the camera starts, Personal details folded with a caret) now apply only in developer mode (body.v3). Outside it: Personal details open with height, mass and Start new session; '2. Movement and metrics'; the Record card with its links; no empty camera box on the phone. Wide desktop keeps its idle camera box as in 268.
