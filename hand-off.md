@@ -318,3 +318,6 @@
 ### V2 build 370 (2026-12-16 18:18) -- Single-leg squat table and dashboard figure menu
 - slsquat rep table: Down, Up, Peak knee flexion (stance leg), Peak hip flexion (stance leg); the L-R difference column is gone.
 - dashCurveFig(live, key): a menu (.dashVar) picks centre of mass height or the stance leg's hip / knee / ankle angle, pelvis tilt or lumbar extension (DASH_VARS, dashSeries uses each rep's stance_side); window.__dashCurve redraws. i18n dash_var, dash_vHip/Knee/Ankle/Tilt/Lumbar.
+
+### V2 build 371 (2026-12-16 18:31) -- Record: several videos at once
+- #fileInput is multiple; analyseVideoQueue(files) analyses them one after the other in the picked order (each its own set), saying 'Video i of n: name'; drag-and-drop takes several too. i18n vidQueue. Checked headless: two clips -> two sets.
