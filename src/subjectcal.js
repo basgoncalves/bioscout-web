@@ -126,15 +126,18 @@ export function mountSubjectCal(host, o) {
     try {
       await new Promise((res, rej) => { v.onloadedmetadata = res; v.onerror = () => rej(new Error(t("sc_badVideo"))); });
       // build 342: crop to the person first (or keep the whole frame), as for an analysed video
-      v.currentTime = 0.05; await new Promise((r) => { v.onseeked = r; });
+      await new Promise((r) => { const to = setTimeout(r, 1500); v.onseeked = () => { clearTimeout(to); r(); }; v.currentTime = 0.05; });
       const z = o.pickCrop ? await o.pickCrop(v) : null;
       const W = v.videoWidth, H = v.videoHeight, cr = z ? { x: z.x * W, y: z.y * H, w: z.w * W, h: z.h * H } : null;
       let cv = null, cx = null;
       if (cr && cr.w > 8 && cr.h > 8) { const up = Math.max(1, 512 / Math.max(cr.w, cr.h)); cv = document.createElement("canvas"); cv.width = Math.round(cr.w * up); cv.height = Math.round(cr.h * up); cx = cv.getContext("2d"); }
       const dur = Math.min(v.duration || 0, moving() ? 20 : 8), step = 1 / 15, frames = [];
       let ts = performance.now();
-      for (let x = 0.05; x < dur; x += step) {
-        v.currentTime = x; await new Promise((r) => { v.onseeked = r; });
+      // build 344: a seek that never lands (near the end, some phone decoders) must not hang the calibration
+      const seek = (x) => new Promise((r) => { const to = setTimeout(r, 1500); v.onseeked = () => { clearTimeout(to); r(); }; v.currentTime = x; });
+      const end = Math.max(0.1, (v.duration || dur) - 0.15);
+      for (let x = 0.05; x < Math.min(dur, end); x += step) {
+        await seek(x);
         ts = Math.max(ts + 1, performance.now());
         if (cv) cx.drawImage(v, cr.x, cr.y, cr.w, cr.h, 0, 0, cv.width, cv.height);
         const r = lm.detectForVideo(cv || v, ts), w = r.worldLandmarks && r.worldLandmarks[0];

@@ -601,6 +601,8 @@ try {
   /* build 366: the main app (V2, not developer mode) keeps the build 268 Record layout: Personal details open with
    * height, mass and Start new session, "2. Movement and metrics", the Record card, and no empty camera box until
    * the camera starts (Bas, 2026-12-14). The camera box, folded sections and new headings are developer mode only. */
+  .tryV3 { display:inline-flex; align-items:center; width:auto; min-height:0; margin:0 4px 0 0; padding:4px 12px; border-radius:999px; font-size:13px; font-weight:700; background:var(--accent); color:var(--accentInk, #0b1716); border:0; }
+  body.v3 .tryV3 { display:none !important; }
   body:not(.v3) #labCard > .secHead { cursor:default; }
   body:not(.v3) #labCard > .secHead::before { content:none !important; }
   :root:not([data-layout="desktop"]) body:not(.v3) #viewRecord #stage:not(.on) { display:none !important; }
@@ -2352,7 +2354,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       <img src="assets/icons/logo.png" alt="" width="34" height="34">
       <h1>BioScout Web</h1>
     </a>
-    <div class="brandLinks"><span class="blRow"><a href="#viewAbout" id="aboutLinkBtn" class="note aboutLink" data-i18n="aboutLink">About</a><a href="#" id="termsLinkBtn" class="note" data-i18n="termsLink">Terms</a><a href="#" class="note labOnly" data-opendlg="dpDlg" data-i18n="dpLink">Data protection</a><a href="./glossary/" class="note labOnly" target="_blank" rel="noopener" data-i18n="doorGlossary">Glossary</a></span>
+    <div class="brandLinks"><span class="blRow"><button type="button" id="tryV3Btn" class="tryV3" data-i18n="tryV3">Try V3</button><a href="#viewAbout" id="aboutLinkBtn" class="note aboutLink" data-i18n="aboutLink">About</a><a href="#" id="termsLinkBtn" class="note" data-i18n="termsLink">Terms</a><a href="#" class="note labOnly" data-opendlg="dpDlg" data-i18n="dpLink">Data protection</a><a href="./glossary/" class="note labOnly" target="_blank" rel="noopener" data-i18n="doorGlossary">Glossary</a></span>
       <div class="devBox"><button type="button" class="ghost" id="devModeBtn" data-i18n="devModeBtn">Developer mode</button>
         <div class="devPop"><form id="devForm" class="hidden row" style="align-items:end">
           <div><label for="devPw" data-i18n="devPwLabel">Password</label>
@@ -3669,8 +3671,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 366;
-window.BUILD_AT = "2026-12-14 12:50";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 368;
+window.BUILD_AT = "2026-12-16 17:35";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -4006,6 +4008,7 @@ import { LANDMARK_NAMES, analyse, writeMot, ACTIVITIES, KNEE_SIGN,
          buildSquatFeatures, buildJumpFeatures, computePxPerM, travelScale, jointPositionsTravel,
          jointPositionsM } from "./src/kinematics.js";
 import { inverseDynamics } from "./src/dynamics.js";
+import { legOpenChain } from "./src/legid.js";
 import { gradeReps } from "./src/repquality.js";
 import { floorPath, savePath, sessionPaths, pathMapSVG, liftReport,
          leaderboardEntry, saveLeaderboardEntry } from "./src/postrack.js";
@@ -10494,6 +10497,9 @@ function enterLab() {
   const want = linked ? "viewSimulate" : ENTRY_VIEW;
   const land = LAB_VIEWS.includes(want) ? want : "viewHome";   // showView turns home into the stage in version 3
   $("devHubV3Name").textContent = tr("devHubV3", { v: window.VERSION });
+  /* build 367: "Try V3" in the top right of the V2 app opens the version 3 view of the same page (Bas, 2026-12-16) */
+  if ($("tryV3Btn")) $("tryV3Btn").onclick = () => { try { sessionStorage.setItem(V3_KEY, "1"); } catch { /* private mode */ }
+    const v = currentView && currentView !== "viewHome" ? currentView : "viewRecord"; location.hash = v; location.reload(); };
   $("devHubV3").onclick = () => { try { sessionStorage.setItem(V3_KEY, "1"); } catch { /* private mode */ } location.hash = "viewRecord"; location.reload(); };
   $("devHubProfile").onclick = () => { try { sessionStorage.removeItem(V3_KEY); } catch { /* private mode */ } location.replace(location.pathname + "#viewLogin"); };
   $("devHubConsole").onclick = () => { sessionStorage.setItem(DEV_KEY, "1"); location.href = "console.html"; };
@@ -13302,6 +13308,25 @@ async function enrich(res, poses, fps, heightM, activity) {
                                  { systemKg: massKg + res.externalKg });
       } catch (err) { console.warn("arm dynamics failed", err); }
     }
+    const fillGaps = (v) => { const o = [...v], ok = o.map((q, i) => (Number.isFinite(q) ? i : -1)).filter((i) => i >= 0);
+      for (let i = 0; i < o.length; i++) if (!Number.isFinite(o[i])) { const b = ok.findLast((k) => k < i), c = ok.find((k) => k > i);
+        o[i] = b == null ? o[c] : c == null ? o[b] : o[b] + (o[c] - o[b]) * (i - b) / (c - b); } return o; };
+    let legPrep = null;
+    if (spec.kickback) try {
+      const { pxPerM } = computePxPerM(poses, heightM);
+      const fr = Object.keys(poses).map(Number).sort((x, y) => x - y), lo0 = fr[0], nn = fr[fr.length - 1] - lo0 + 1;
+      const tr2 = (nm) => { const x = new Array(nn).fill(NaN), y = new Array(nn).fill(NaN);
+        for (const fi of fr) { const q = poses[fi][nm]; if (q && Number.isFinite(q[0]) && Number.isFinite(q[1])) { x[fi - lo0] = q[0]; y[fi - lo0] = q[1]; } }
+        if (!x.some(Number.isFinite)) return null; const X = fillGaps(x), Y = fillGaps(y);
+        return X.map((v, i) => [v / pxPerM, -Y[i] / pxPerM]); };
+      legPrep = {};
+      for (const [sd, S] of [["l", "left"], ["r", "right"]]) {
+        const hp = tr2(S + "_hip"), kn = tr2(S + "_knee"), an = tr2(S + "_ankle"), to = tr2(S + "_foot_index") || an;
+        if (hp && kn && an && pxPerM > 0) legPrep[sd] = { hip: hp, knee: kn, ankle: an, toe: to };
+      }
+      const no = tr2("nose"), hpm = legPrep.l?.hip || legPrep.r?.hip;   // the head is the way the athlete faces
+      if (no && hpm) { const d = no.map((q, i) => q[0] - hpm[i][0]).filter(Number.isFinite).sort((x, y) => x - y); legPrep.face = Math.sign(d[d.length >> 1]) || 1; }
+    } catch (err) { console.warn("kick back legs failed", err); legPrep = null; }
     /* Vertical reaction force per foot and per hand -- see src/grf.js. Same
      * gate as the moments on travel: a drifting scale fakes acceleration. */
     let grfClip = null;
@@ -13319,6 +13344,19 @@ async function enrich(res, poses, fps, heightM, activity) {
         for (const j of ["hip", "knee", "ankle"]) {
           if (r.dyn[j + "_moment"]) jm[j + "_moment"] = r.dyn[j + "_moment"];
         }
+      }
+      /* build 368: the kick back's working leg swings free -- its hip, knee and ankle moments come from
+       * open-chain inverse dynamics (src/legid.js), with an added load hanging at the ankle. */
+      if (spec.kickback && legPrep) {
+        const sd = r.stance_side === "r" ? "r" : "l", P = legPrep[sd];
+        if (P) try {
+          const pad = 9, a0 = Math.max(0, r.bounds[0] - pad), a1 = Math.min(P.hip.length - 1, r.bounds[2] + pad);
+          const cut = (k) => P[k].slice(a0, a1 + 1);
+          const d = legOpenChain({ hip: cut("hip"), knee: cut("knee"), ankle: cut("ankle"), toe: cut("toe") }, massKg, fps,
+            { loadKg: Math.max(0, Number(res.externalKg) || 0), facing: legPrep.face });
+          const back = (x) => x.slice(r.bounds[0] - a0, r.bounds[2] - a0 + 1);
+          for (const j of ["hip", "knee", "ankle"]) jm[j + "_moment"] = back(d[j + "_moment"]);
+        } catch (err) { console.warn("kick back dynamics failed", err); }
       }
       const arm = armMomentsForRep(armPrep, r.bounds, massKg, fps);
       if (arm) {
@@ -13576,7 +13614,7 @@ function viewNote(res) {
   if (res.activity === "slsquat" && res.refused === "bothFeetDown") {
     bits.push(tr("bothFeetDown"));
   }
-  if (spec.kickback) bits.push(tr("kickbackNoKinetics"));
+  // build 368: the kick back now has open-chain moments (src/legid.js); its no-kinetics note is retired
   if (spec.kick) bits.push(tr("kickNote"));
   if (spec.generic) bits.push(tr("moreNoKinetics"));
   return bits.length

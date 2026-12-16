@@ -166,7 +166,12 @@ export function muscleGroup(name) {
  * and side, ok (the model can hold it), capacityKg (the most it can hold in
  * this direction), pct (load as % of that), saturated (muscles at >= 98 %). }
  */
-export function neckHold(model, { kg, dir }) {
+/* build 327: massKg scales the head's own weight to the participant (head + neck = 6.94 % of body mass,
+ * de Leva 1996), and the head's weight is part of the moment at C7/T1. With no added load the hold is
+ * against the head alone and capacity is how many head-weights the neck could hold. */
+export const HEAD_FRACTION = 0.0694;
+export function neckHold(model, { kg, dir, massKg }) {
+  const headKg = massKg > 0 ? HEAD_FRACTION * massKg : (model.headKg || 4.3), gs = headKg / (model.headKg || 4.3);
   const forceN = Math.max(0, Number(kg) || 0) * G;
   const u = loadVector(dir);
   const Fv = u.map((x) => x * forceN);
@@ -176,27 +181,31 @@ export function neckHold(model, { kg, dir }) {
   const A = Array.from({ length: dofs }, (_, k) => model.muscles.map((m) => m.r[k] * m.fmax));
   const bFor = (s) => {
     const Qe = Jt(Fv.map((x) => x * s));
-    return Qe.map((q, k) => -(q + model.Qgravity[k]));
+    return Qe.map((q, k) => -(q + gs * model.Qgravity[k]));
   };
   // Moment of the load about C7/T1 (head weight excluded: it is the same
   // whatever the test, and the page is about the test).
-  const M = cross(model.loadPoint.fromT1, Fv);
+  const Wh = [0, -headKg * G, 0];
+  const M = cross(model.loadPoint.fromT1, Fv.map((x, i) => x + Wh[i]));
   const moment = { lateral: M[0], flexion: -M[2], axial: M[1] };
 
-  let sol = minActivation(A, bFor(1));
+  const noLoad = !(forceN > 0);
+  const bHead = (s) => model.Qgravity.map((q) => -s * gs * q);   // no load: scale the head's weight itself
+  const bAt = noLoad ? bHead : bFor;
+  let sol = minActivation(A, bAt(1));
   // Capacity: the largest multiple of this load the model can hold, found by
   // bisection. Reported either way -- "you used 60 % of it" is as useful as
   // "this is 140 % of it".
   let lo = 0, hi = 1;
-  if (sol.ok) { while (minActivation(A, bFor(hi * 2)).ok && hi < 64) hi *= 2; lo = hi; hi *= 2; }
+  if (sol.ok) { while (minActivation(A, bAt(hi * 2)).ok && hi < 64) hi *= 2; lo = hi; hi *= 2; }
   for (let i = 0; i < 24; i++) {
     const mid = (lo + hi) / 2;
-    if (minActivation(A, bFor(mid)).ok) lo = mid; else hi = mid;
+    if (minActivation(A, bAt(mid)).ok) lo = mid; else hi = mid;
   }
-  const capacityKg = forceN > 0 ? lo * forceN / G : null;
+  const capacityKg = noLoad ? lo * headKg : lo * forceN / G;
   // Past capacity, show the muscles at the capacity solution -- what the model
   // does at its limit -- rather than a non-converged guess.
-  if (!sol.ok && lo > 0) sol = { ...minActivation(A, bFor(lo)), ok: false };
+  if (!sol.ok && lo > 0) sol = { ...minActivation(A, bAt(lo)), ok: false };
 
   const muscles = model.muscles.map((m, i) => {
     const [group, side] = muscleGroup(m.name);
@@ -213,7 +222,7 @@ export function neckHold(model, { kg, dir }) {
   const groups = [...gmap.values()].filter((g) => g.F > 0.5).sort((x, y) => y.F - x.F);
   return {
     forceN, moment, muscles, groups, ok: sol.ok,
-    capacityKg, pct: capacityKg ? (100 * (Number(kg) || 0)) / capacityKg : null,
+    capacityKg, headKg, pct: capacityKg ? (100 * (noLoad ? headKg : (Number(kg) || 0))) / capacityKg : null,
     saturated: muscles.filter((m) => m.a >= 0.98).length,
     totalF: muscles.reduce((s, m) => s + m.F, 0),
     leverM: Math.hypot(...model.loadPoint.fromT1),

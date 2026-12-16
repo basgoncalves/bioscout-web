@@ -80,11 +80,26 @@ async function init(base) {
   };
   try { if (!navigator.gpu || !(await navigator.gpu.requestAdapter())) ep = "wasm"; } catch { ep = "wasm"; }   // no WebGPU: WebAssembly on the CPU
   net = await make(a); body = await make(bb);
+  // build 339: some graphs build on WebGPU but fail on the first frame (e.g. "ceil() in shape computation is not
+  // yet supported for MaxPool"); keep the bytes so run() can rebuild both on WebAssembly and carry on
+  bufs = { a, bb, ep };
   post({ ready: true, ep, faces }, [faces.buffer]);
   void base;
 }
 
-async function run({ frame, box, mesh, id }) {
+let bufs = null;
+async function run(arg) {
+  try { return await run1(arg); }
+  catch (e) {
+    if (!bufs || bufs.ep !== "webgpu") throw e;
+    bufs.ep = "wasm";
+    net = await ort.InferenceSession.create(bufs.a, { executionProviders: ["wasm"], graphOptimizationLevel: "all" });
+    body = await ort.InferenceSession.create(bufs.bb, { executionProviders: ["wasm"], graphOptimizationLevel: "all" });
+    post({ epChange: "wasm" });
+    return run1(arg);
+  }
+}
+async function run1({ frame, box, mesh, id }) {
   const W = frame.width, H = frame.height, f = FOCAL_DIAG * Math.hypot(W, H);
   const [x1, y1, x2, y2] = box, cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, size = Math.max(x2 - x1, y2 - y1);
   const cliff = cliffFocal ? [Math.atan((cx - W / 2) / f), Math.atan((cy - H / 2) / f), size / f] : [2 * cx / W - 1, 2 * cy / H - 1, size / Math.max(W, H)];

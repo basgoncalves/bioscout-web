@@ -305,3 +305,9 @@
 
 ### V2 build 366 (2026-12-14 12:50) -- Main app (V2, not developer mode) Record back to the build 268 layout
 - CSS: the build 269 phone changes (empty camera box before the camera starts, Personal details folded with a caret) now apply only in developer mode (body.v3). Outside it: Personal details open with height, mass and Start new session; '2. Movement and metrics'; the Record card with its links; no empty camera box on the phone. Wide desktop keeps its idle camera box as in 268.
+
+### V2 build 367 (2026-12-16 17:30) -- Try V3 button
+- #tryV3Btn at the start of the header links (top right) in the V2 app: sets sessionStorage bioscout.v3.v1 and reloads on the same view (Home -> Record). Hidden in V3. i18n tryV3.
+
+### V2 build 368 (2026-12-16 17:35) -- Glute kick back: hip, knee and ankle moments by open-chain inverse dynamics
+- src/legid.js legOpenChain(): the working leg (rep.stance_side) solved from the free foot inwards (Winter segments, measured accelerations, gravity) with the set's added load (res.externalKg) hanging at the ankle; facing from nose vs hip. Wired in the joint-metrics loop (legPrep); fills jm.hip/knee/ankle_moment, so power follows. kickbackNoKinetics note no longer shown. Check: leg held horizontal behind, 80 kg: hip extension 49 N m, +5 kg at the ankle 92 N m.
