@@ -667,6 +667,13 @@ try {
   /* build 361: no explanatory text under the results curves or the force tables (Bas, 2026-12-12) */
   #chartBox p.note:not(.keep):not(.banner), #forceBox p.note:not(.keep):not(.banner) { display:none !important; }
   .dashVar { width:auto; max-width:100%; margin:0 0 6px; padding:6px 10px; font-size:13px; font-weight:600; }
+  .mus3dSw { display:inline-flex; gap:2px; padding:3px; border-radius:999px; background:var(--card2, rgba(127,127,127,.12)); margin:6px 0 8px; }
+  .mus3dSw button { width:auto; margin:0; padding:6px 14px; border-radius:999px; border:0; background:none; color:var(--muted); font-weight:600; font-size:13px; min-height:0; }
+  .mus3dSw button.on { background:var(--accent); color:var(--accentInk, #0b1716); }
+  .mus3dHost { position:relative; width:100%; aspect-ratio:4 / 3; max-height:62vh; border-radius:12px; overflow:hidden; background:#0b1716; display:grid; place-items:center; color:#9aa1ae; }
+  .mus3dHost > div, .mus3dHost canvas { position:absolute; inset:0; width:100% !important; height:100% !important; }
+  .mus3dBar { display:flex; align-items:center; gap:10px; margin:8px 0 2px; } .mus3dBar input { flex:1; margin:0; } .mus3dTxt { font-size:13px; color:var(--muted); min-width:4.5em; text-align:right; }
+  .mus3dLeg { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); } .mus3dLeg i { flex:1; max-width:220px; height:8px; border-radius:4px; background:linear-gradient(90deg, #737373, #f20d0d); }
   .subH { margin:10px 0 2px; font-size:12.5px; font-weight:700; color:var(--muted); text-transform:capitalize; }
   .bfbFeedHead { display:flex; align-items:center; gap:8px; margin:0 0 8px; }
   .bfbFbGear { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; padding:0; border-radius:8px; flex:none; }
@@ -3672,8 +3679,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 371;
-window.BUILD_AT = "2026-12-16 18:31";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 372;
+window.BUILD_AT = "2026-12-16 19:25";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -13767,7 +13774,7 @@ function chart(rep, activity, res) {
   }
   allSeries.forEach(([, vals, o], i) => {
     const col = (o && o.color) || COLORS[i % COLORS.length];
-    const dash = o && o.dash ? ' stroke-dasharray="4 3"'
+    const dash = o && o.da ? ` stroke-dasharray="${o.da}"` : o && o.dash ? ' stroke-dasharray="4 3"'
                : o && o.dot ? ` stroke-dasharray="${SIDE_DASH}"` : "";
     g += `<polyline fill="none" stroke="${col}" stroke-width="${o && o.dash ? 1.4 : 1.9}"${
       dash} stroke-linejoin="round" points="${
@@ -13870,10 +13877,14 @@ const tickLabel = (cls, value, on, colour, text) =>
  * on these plots means WHICH MUSCLE, and the leg is carried by the dash
  * pattern (Bas, 2026-09-19). A swatch has to be drawn in its line's own style
  * or it describes a line that is not there. */
+/* build 372: tick swatches show the line type of the structure (grey) and the side's colour */
+const tickLabelLt = (cls, value, on, da, text) =>
+  `<label class="${on ? "on" : ""}"><input type="checkbox" class="${cls}" value="${value}"${
+    on ? " checked" : ""}><i class="swatch" style="${swatchStyle("var(--muted)", { da: da || undefined })};margin:0"></i>${text}</label>`;
 const sideTicks = (sides) => `<div class="jmpick" role="group" aria-label="${tr("sideLabel")}">` +
   ["r", "l"].map((d) => `<label class="${sides.includes(d) ? "on" : ""}">
     <input type="checkbox" class="stick" value="${d}"${sides.includes(d) ? " checked" : ""}>
-    <i class="swatch" style="${swatchStyle("var(--ink)", { dot: d === "l" })};margin:0"></i>${
+    <i class="swatch" style="background:${d === "l" ? SIDE_L : SIDE_R};margin:0"></i>${
     tr(d === "l" ? "leftShort" : "rightShort")}</label>`).join("") + `</div>`;
 
 /**
@@ -13903,14 +13914,14 @@ function musclePlot(rep, res) {
       if (!sides.includes(side) || !g[side]) continue;
       const label = `${g.base} ${tr(side === "l" ? "leftShort" : "rightShort")}`;
       series.push([label, rep.forces.map((r) => Math.abs(r[g[side].index])),
-                   { ...sideOpt(col, side, first), side }]);
+                   { color: side === "l" ? SIDE_L : SIDE_R, da: LINE_TYPES[k % LINE_TYPES.length] || undefined, side }]);
       bands.push(null);
       peaks.push(`${label} ${g[side].peak.toFixed(0)} N`);
       first = false;
     }
   });
-  const ticks = groups.map((g, k) => tickLabel("mtick", g.base, picked.includes(g.base),
-    MCOLORS[k % MCOLORS.length], g.base)).join("");
+  const ticks = groups.map((g, k) => tickLabelLt("mtick", g.base, picked.includes(g.base),
+    LINE_TYPES[k % LINE_TYPES.length], g.base)).join("");
   const body = series.length
     ? sidedSubplots(series, bands, [], (sr, bd) => curveChart(rep, res.activity, sr, bd, { unit: "N", zero: true }))
     : `<p class="note keep">${tr("jmNoneTicked")}</p>`;
@@ -13952,7 +13963,7 @@ function jrfPlot(rep, res) {
     for (const side of ["r", "l"]) {
       if (!sides.includes(side) || !g[side]) continue;
       const label = `${prettyBase(g.base)} ${tr(side === "l" ? "leftShort" : "rightShort")}`;
-      series.push([label, rep.jrf.map((r) => r[g[side].index]), { ...sideOpt(col[g.base], side, first), side }]);
+      series.push([label, rep.jrf.map((r) => r[g[side].index]), { color: side === "l" ? SIDE_L : SIDE_R, da: LINE_TYPES[STRUCT_LT[g.base] ?? 0] || undefined, side }]);
       bands.push(null);
       peaks.push(`${label} ${g[side].peak.toFixed(2)}`);
       first = false;
@@ -13974,8 +13985,8 @@ function jrfPlot(rep, res) {
     .filter((L) => L.variable === "joint_contact_force" && L.unit === "xBW"
                    && picked.includes(L.entity))
     .map((L) => ({ y: L.value, label: `${L.entity} ${L.label}` }));
-  const ticks = groups.map((g) => tickLabel("jtick", g.base, picked.includes(g.base),
-    col[g.base], prettyBase(g.base))).join("");
+  const ticks = groups.map((g) => tickLabelLt("jtick", g.base, picked.includes(g.base),
+    LINE_TYPES[STRUCT_LT[g.base] ?? 0], prettyBase(g.base))).join("");
   const body = series.length
     ? lineChart(rep.times, series, tr("unitBodyweight"), COLORS, bands, { hlines: hl })
     : `<p class="note keep">${tr("jmNoneTicked")}</p>`;
@@ -14144,6 +14155,7 @@ function metricPlot(rep, res, metric) {
   const gait = !!aspec.gait;
   const sdj = rep.sd && rep.sd.jm;
   const series = [], bands = [], peaks = [];
+  const jsides = jointSideSel[res.activity] || ["r", "l"];
   for (const o of opts) {
     if (!sel.includes(o.joint)) continue;
     const name = tr(JOINT_LABEL[o.joint]);
@@ -14154,10 +14166,11 @@ function metricPlot(rep, res, metric) {
         opt = { color: sd === "l" ? SIDE_L : SIDE_R, ...JOINT_STYLE[o.joint] };
         label += " " + tr(sd === "l" ? "leftLeg" : "rightLeg");
       } else if (side) {
-        opt = { color: JOINT_COLOR[o.joint], dot: side === "l" };
+        if (!jsides.includes(side)) continue;
+        opt = { color: side === "l" ? SIDE_L : SIDE_R, side, da: LINE_TYPES[STRUCT_LT[o.joint] ?? 0] || undefined };
         label += " " + tr(side === "l" ? "leftShort" : "rightShort");
       } else {
-        opt = { color: JOINT_COLOR[o.joint] };
+        opt = { color: "#8a8f99", da: LINE_TYPES[STRUCT_LT[o.joint] ?? 0] || undefined };
       }
       series.push([label, jm[k], opt]);
       bands.push((sdj && sdj[k]) || null);
@@ -14192,9 +14205,9 @@ function metricPlot(rep, res, metric) {
     }
   }
 
-  // One leg joint ticked on the moment plot: its muscles, on the same axis.
+  // build 372: no muscles on the moment plot any more -- they have their own section (Bas, 2026-12-16).
   let extra = "";
-  if (mkey === "moment" && rep.forces) {
+  if (false) {
     const legSel = sel.filter((j) => JOINTS.some((x) => x.key === j));
     if (sel.length === 1 && legSel.length === 1) {
       const mc = muscleContrib(rep, res, legSel[0]);
@@ -14210,9 +14223,9 @@ function metricPlot(rep, res, metric) {
   const ticks = opts.map((o) => {
     const on = sel.includes(o.joint);
     return `<label class="${on ? "on" : ""}"><input type="checkbox" value="${o.joint}"${
-      on ? " checked" : ""}><i class="swatch" style="background:${
-      gait ? "var(--muted)" : JOINT_COLOR[o.joint]};margin:0"></i>${tr(JOINT_LABEL[o.joint])}</label>`;
-  }).join("");
+      on ? " checked" : ""}><i class="swatch" style="${swatchStyle("var(--muted)", gait ? JOINT_STYLE[o.joint] : { da: LINE_TYPES[STRUCT_LT[o.joint] ?? 0] })};margin:0"></i>${tr(JOINT_LABEL[o.joint])}</label>`;
+  }).join("") + (!gait && opts.some((o) => o.keys.some(([, sd]) => sd)) ? ["r", "l"].map((sd) => { const on = jsides.includes(sd);
+    return `<label class="${on ? "on" : ""}"><input type="checkbox" class="jside" value="${sd}"${on ? " checked" : ""}><i class="swatch" style="background:${sd === "l" ? SIDE_L : SIDE_R};margin:0"></i>${tr(sd === "l" ? "leftShort" : "rightShort")}</label>`; }).join("") : "");
   const body = series.length
     ? curveChart(rep, res.activity, series, bands, { unit: meta.unit, zero: meta.zero })
     : `<p class="note keep">${tr("jmNoneTicked")}</p>`;
@@ -14237,6 +14250,7 @@ function metricPlot(rep, res, metric) {
  * jointmetrics.js still computes it; the export still contains it. */
 const PLOT_METRICS = ["angle", "vel", "moment", "power", "grf", "muscle", "jrf", "contrib", "contribmom"];
 const metricSel = {};   // activity -> the metric last picked
+const jointSideSel = {};   // build 372: activity -> sides ticked on the joint plots
 
 function drawMetric(box, rep, res) {
   /* A box with data-metrics is the interactive one: it draws a menu and
@@ -14298,7 +14312,8 @@ function drawMetric(box, rep, res) {
     box.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
       cb.onchange = () => {
         jointSel[`${res.activity}|${metric}`] =
-          [...box.querySelectorAll('input[type="checkbox"]:checked')].map((x) => x.value);
+          [...box.querySelectorAll('input[type="checkbox"]:not(.jside):checked')].map((x) => x.value);
+        if (box.querySelector("input.jside")) jointSideSel[res.activity] = [...box.querySelectorAll("input.jside:checked")].map((x) => x.value);
         drawMetric(box, rep, res);
       };
     });
@@ -14519,7 +14534,7 @@ function curveChart(rep, activity, allSeries, allBandsIn, { unit = "", zero = fa
   }
   allSeries.forEach(([, vals, o], i) => {
     const col = (o && o.color) || COLORS[i % COLORS.length];
-    const dash = o && o.dash ? ' stroke-dasharray="4 3"'
+    const dash = o && o.da ? ` stroke-dasharray="${o.da}"` : o && o.dash ? ' stroke-dasharray="4 3"'
                : o && o.dot ? ` stroke-dasharray="${SIDE_DASH}"` : "";
     g += `<polyline fill="none" stroke="${col}" stroke-width="${o && o.dash ? 1.4 : 1.9}"${
       dash} stroke-linejoin="round" points="${
@@ -14652,25 +14667,23 @@ function lcTable(svg, d, a, b) {
  * knee, ankle under it; muscles in the given order) when sided curves of more than one structure are ticked.
  * render(series, bands, hlines) draws one plot. */
 const SUB_ORDER = ["hip", "knee", "patell", "ankle", "subtalar", "mtp"];
+/* build 372: one plot, the same format everywhere -- right red, left green, and each joint or muscle its own line
+ * type (solid, dashed, dotted, dash-dot ...). Replaces build 360's one subplot per structure (Bas, 2026-12-16). */
+const LINE_TYPES = [null, "7 4", "1.6 3", "9 3 2 3", "3 2", "12 4", "1.6 3 6 3"];
+const STRUCT_LT = { knee: 0, hip: 1, ankle: 2, elbow: 4, shoulder: 3 };
 function sidedSubplots(series, bandsIn, hl, render) {
   const nm = (x) => String(x).trim();
   const sdOf = (n, o) => (o && o.side) || (/(?:_|\s)r$/i.test(nm(n)) ? "r" : /(?:_|\s)l$/i.test(nm(n)) ? "l" : null);
   const base = (x) => nm(x).replace(/\s*\(.*\)$/, "").replace(/(?:_|\s)\S{1,2}$/i, "").trim().toLowerCase();
   const key = (x) => { const b = base(x), j = SUB_ORDER.find((k) => b.startsWith(k)); return j || b; };
   if (!series.some(([n, , o]) => sdOf(n, o) && !(o && o.dash))) return render(series, bandsIn, hl);
-  const ser = series.map(([n, v, o0]) => { const o = { ...(o0 || {}) }, s2 = sdOf(n, o0);
-    if (s2 && !o.dash) { o.color = s2 === "r" ? SIDE_R : SIDE_L; delete o.dot; } return [n, v, o]; });
   const keys = [];
-  for (const [n, , o] of ser) if (!o.dash) { const k = key(n); if (!keys.includes(k)) keys.push(k); }
-  keys.sort((a, b) => { const ia = SUB_ORDER.indexOf(a), ib = SUB_ORDER.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
-  if (keys.length < 2) return render(ser, bandsIn, hl);
-  return keys.map((k, gi) => {
-    const idx = ser.map((x, i) => i).filter((i) => { const [n, , o] = ser[i], kk = key(n);
-      return o.dash ? (kk === k || (!keys.includes(kk) && gi === 0)) : kk === k; });
-    const bands = bandsIn ? idx.map((i) => bandsIn[i]) : null;
-    const hls = (hl || []).filter((h) => { const lk = SUB_ORDER.find((j) => String(h.label || "").toLowerCase().includes(j)); return lk ? lk === k : gi === 0; });
-    return `<div class="subH">${esc(k)}</div>` + render(idx.map((i) => ser[i]), bands, hls);
-  }).join("");
+  for (const [n, , o] of series) if (!(o && o.dash)) { const k = key(n); if (!keys.includes(k)) keys.push(k); }
+  const ltOf = (k) => { const fixed = STRUCT_LT[k]; return LINE_TYPES[(fixed != null ? fixed : keys.indexOf(k)) % LINE_TYPES.length]; };
+  const ser = series.map(([n, v, o0]) => { const o = { ...(o0 || {}) }, s2 = sdOf(n, o0);
+    if (!o.dash) { if (s2) o.color = s2 === "r" ? SIDE_R : SIDE_L; delete o.dot; const lt = keys.length > 1 ? ltOf(key(n)) : null; if (lt && !o.da) o.da = lt; }
+    return [n, v, o]; });
+  return render(ser, bandsIn, hl);
 }
 function lineChart(t, series, unit, palette, bandsIn, opts) {
   return sidedSubplots(series, bandsIn, (opts && opts.hlines) || [], (sr, bd, hls) => lineChart1(t, sr, unit, palette, bd, { ...(opts || {}), hlines: hls }));
@@ -14713,7 +14726,7 @@ function lineChart1(t, series, unit, palette, bandsIn, opts) {
   }
   series.forEach(([, vals], i) => {
     const o = sopt[i], col = o.color || pal[i % pal.length];
-    const dash = o.dash ? ' stroke-dasharray="4 3"'
+    const dash = o.da ? ` stroke-dasharray="${o.da}"` : o.dash ? ' stroke-dasharray="4 3"'
                : o.dot ? ` stroke-dasharray="${SIDE_DASH}"` : "";
     /* One polyline per unbroken run of measured points. A single polyline
      * would either bridge a gap -- drawing a straight line through frames
@@ -14880,6 +14893,7 @@ const sideOpt = (color, side, first) =>
  * unexplained and gets read as whatever the reader assumes it is. */
 function swatchStyle(color, o) {
   o = o || {};
+  if (o.da) { const d = String(o.da).split(/\s+/).map(Number); return `background:repeating-linear-gradient(90deg,${color} 0 ${d[0]}px,transparent ${d[0]}px ${d[0] + (d[1] || 3)}px)`; }
   if (o.dash) return `background:repeating-linear-gradient(90deg,${color} 0 5px,transparent 5px 8px)`;
   if (o.dot) return `background:repeating-linear-gradient(90deg,${color} 0 2px,transparent 2px 4.5px)`;
   return `background:${color}`;
@@ -15192,7 +15206,7 @@ function momentNotes(rep, res) {
     ${arms ? `<p class="note">${tr(res.activity === "jumpshot"
                                    ? "noteArmDynamicsShot" : "noteArmDynamicsHang")}</p>` : ""}
     ${arms && !armSideOn(res) ? `<p class="note banner">${tr("noteArmFaceOn")}</p>` : ""}
-    ${legs && rep.forces ? `<p class="note banner">${momentArms
+    ${false && legs && rep.forces ? `<p class="note banner">${momentArms
       ? tr("noteContribArms", { model: momentArms.model || "OpenSim" })
       : tr("noteContribNoArms")}</p>` : ""}`;
 }
@@ -15327,12 +15341,16 @@ function forcePanel(rep, res) {
   const r2j = fm?.report?.["JRF magnitude"]?.r2_within_trial_median;
 
   return `
-    <h1 class="hasTip" style="font-size:16px;margin:16px 0 2px">${tr("muscleAndJointForces")}${infoTip(`<p class="note">${tr("noteSurrogate", {
+    <h1 class="hasTip" style="font-size:16px;margin:16px 0 2px">${tr("muscleForcesH")}${infoTip(`<p class="note">${tr("noteSurrogate", {
       r2: r2 == null ? "—" : r2.toFixed(2),
       r2j: r2j == null ? "—" : r2j.toFixed(2) })} ${limitsLink()}</p>`)}</h1>
-    <div class="forceGrid">
-    <div class="fgCol">${musRankHTML(rep, groups, inSeconds ? integrate : null)}</div>
-    <div class="fgCol"><h1 style="font-size:14px;margin:14px 0 2px">${tr("jointContactForce")}</h1>
+    ${mus3dHTML(rep, res)}
+    <div class="musPane" data-muspane="rank">${musRankHTML(rep, groupBySide(rep.forceNames, (n) => allPeaks.get(n) || 0), inSeconds ? integrate : null)}</div>
+    <div class="musPane hidden" data-muspane="3d"><div class="mus3dHost"></div>
+      <div class="mus3dBar"><input type="range" class="mus3dT" min="0" max="${Math.max(0, (rep.times || []).length - 1)}" value="0" aria-label="${esc(tr("mus3dTime"))}"><span class="mus3dTxt"></span></div>
+      <div class="mus3dLeg"><span>0</span><i></i><span class="mus3dMax"></span></div></div>
+    <h1 style="font-size:16px;margin:18px 0 2px">${tr("jointContactForce")}</h1>
+    <div class="forceGrid"><div class="fgCol">
     <table class="jcf"><thead><tr><th>${tr("joint")}</th><th>${tr("right")}</th><th>${tr("left")}</th>
       <th class="ref">${refCondT ? tr("refSuffix", { cond: refCondT }) : tr("squatRef")}</th>
       <th class="ref">${tr("walking")}</th><th class="ref">${tr("running")}</th></tr></thead>
@@ -15346,6 +15364,45 @@ function forcePanel(rep, res) {
 }
 
 
+/* build 372: Muscle forces has its own section with two views -- the ranked bars, and the athlete in 3D with each
+ * muscle lit from grey (no load) to red (the rep's largest load), in body weights, through the rep (Bas, 2026-12-16). */
+const MUS3D = new Map(); let mus3dSeq = 0;
+function mus3dHTML(rep, res) {
+  const id = "m3" + (++mus3dSeq);
+  MUS3D.set(id, { rep, res });
+  return `<div class="mus3dSw" data-m3="${id}" role="tablist"><button type="button" class="on" data-musview="rank">${esc(tr("mus3dRank"))}</button><button type="button" data-musview="3d">${esc(tr("mus3dView"))}</button></div>`;
+}
+function mus3dPaint(box, st, i) {
+  const { rep, res } = st, v = st.viewer; if (!v || !rep.forces || !rep.forceNames) return;
+  i = Math.max(0, Math.min(rep.forces.length - 1, i | 0));
+  const q = {}; for (const c of Object.keys(rep.coords || {})) if (rep.coords[c] && Number.isFinite(rep.coords[c][i])) q[c] = rep.coords[c][i];
+  const act = {}, row = rep.forces[i] || [];
+  rep.forceNames.forEach((n, k) => { act[n] = st.mx > 0 ? Math.abs(row[k] || 0) / st.bw / st.mx : 0; });
+  v.musStyle = "grey"; v.setPose(q, true, [], act);
+  const t = rep.times && rep.times[i]; box.querySelector(".mus3dTxt").textContent = Number.isFinite(t) ? t.toFixed(2) + " " + (rep.timeUnit || "s") : "";
+}
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest && e.target.closest("[data-musview]"); if (!b) return;
+  const sw = b.closest(".mus3dSw"), st = MUS3D.get(sw.dataset.m3), sec = sw.parentElement; if (!st) return;
+  for (const x of sw.querySelectorAll("button")) x.classList.toggle("on", x === b);
+  for (const pn of sec.querySelectorAll("[data-muspane]")) pn.classList.toggle("hidden", pn.dataset.muspane !== b.dataset.musview);
+  if (b.dataset.musview !== "3d") return;
+  const box = sec.querySelector('[data-muspane="3d"]'), host = box.querySelector(".mus3dHost");
+  if (!st.viewer) {
+    host.textContent = tr("env_loading");
+    try {
+      st.bw = Math.max(1, (Number(st.res && st.res.massKg) || 70) * 9.80665);
+      st.mx = 0; for (const row of st.rep.forces || []) for (const x of row) st.mx = Math.max(st.mx, Math.abs(x) / st.bw);
+      host.textContent = "";
+      st.viewer = await env3dLoad(host, () => !box.classList.contains("hidden") && box.isConnected, ENV_MODEL);
+      box.querySelector(".mus3dMax").textContent = st.mx.toFixed(2) + " × " + tr("bwShort");
+      const sl = box.querySelector(".mus3dT");
+      let pk = 0, best = -1; (st.rep.forces || []).forEach((row, k) => { const s2 = row.reduce((a, x) => a + Math.abs(x), 0); if (s2 > best) { best = s2; pk = k; } });
+      sl.value = pk; sl.oninput = () => mus3dPaint(box, st, +sl.value);
+    } catch (err) { host.textContent = String(err.message || err); return; }
+  }
+  st.viewer.resize(); mus3dPaint(box, st, +box.querySelector(".mus3dT").value);
+});
 /* build 346: one ranked muscle chart instead of the impulse and peak charts -- the metric (force-time integral,
  * peak force, peak muscle moment = force x moment arm about the joint it turns most) and the side (right, left,
  * both) are picked from two menus; the choice is kept for every rep and set. */
@@ -15378,6 +15435,17 @@ function musRankHTML(rep, groups, integrate) {
       <label class="mrGrp"><input type="checkbox" data-mrgroup${musRank.group ? " checked" : ""}> ${tr("mr_group")}</label></div>
     <div class="mrBody" data-mrbody="${id}">${musRankBody(rows)}</div>`;
 }
+/* build 372: grouping is anatomical, not only numbered parts -- all the vasti and rectus femoris are the
+ * quadriceps, the biceps femoris heads and semis the hamstrings, and so on (Bas, 2026-12-16). Showing "All" ranks
+ * every muscle the model predicts (before, the panel only got the eight drawn on the curve plot). */
+const MUS_GROUPS = [[/^(vas|recfem|rf$|vl$|vm$|vi$)/, "quadriceps"], [/^(bf|semimem|semiten|bflh|bfsh)/, "hamstrings"],
+  [/^glmax|^glut_max|^gmax/, "gluteus maximus"], [/^glmed|^glut_med|^gmed/, "gluteus medius"], [/^glmin|^glut_min|^gmin/, "gluteus minimus"],
+  [/^add|^grac/, "adductors"], [/^(gas|soleus|sol$)/, "triceps surae"], [/^(iliacus|psoas|iliopsoas)/, "iliopsoas"],
+  [/^(tibant|extdig|exthal|edl|ehl|perter)/, "dorsiflexors"], [/^(per(brev|long)|perl|perb)/, "peroneals"], [/^(tibpost|flexdig|flexhal|fdl|fhl)/, "deep plantar flexors"]];
+function musGroupOf(name) {
+  const b = String(name).toLowerCase().replace(/_[rl]$/, "").replace(/\d+$/, "");
+  const g = MUS_GROUPS.find(([re]) => re.test(b)); return g ? g[1] : b;
+}
 function musRankBody(rows0) {
   /* build 347: right and left side by side in their own colours, ranked by their sum; 5, 10 or all; and muscle
    * parts merged into one muscle on request (glmax1/2/3 -> glmax, the summed force of its parts) */
@@ -15385,7 +15453,7 @@ function musRankBody(rows0) {
   let rows = rows0;
   if (musRank.group) {
     const by = new Map();
-    for (const r of rows0) { const b = r.name.replace(/\d+$/, ""), o = by.get(b) || { name: b, n: 0 }; o.n++;
+    for (const r of rows0) { const b = musGroupOf(r.name), o = by.get(b) || { name: b, n: 0 }; o.n++;
       for (const k of Object.keys(r)) if (k !== "name" && r[k] != null) o[k] = (o[k] || 0) + r[k]; by.set(b, o); }
     rows = [...by.values()];
   }

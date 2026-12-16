@@ -321,3 +321,9 @@
 
 ### V2 build 371 (2026-12-16 18:31) -- Record: several videos at once
 - #fileInput is multiple; analyseVideoQueue(files) analyses them one after the other in the picked order (each its own set), saying 'Video i of n: name'; drag-and-drop takes several too. i18n vidQueue. Checked headless: two clips -> two sets.
+
+### V2 build 372 (2026-12-16 19:25) -- One curve format; Muscle forces section with ranked and 3D views; anatomical muscle groups
+- Curves (joint angle/velocity/moment/power, muscle forces, joint contact force): right red (SIDE_R), left green (SIDE_L), and each joint or muscle its own line type (LINE_TYPES; joints fixed by STRUCT_LT: knee solid, hip dashed, ankle dotted). sidedSubplots no longer splits into subplots. Tick swatches show the line type (grey); side ticks red/green. Joint plots get R/L ticks (jointSideSel) when the joint is sided.
+- Joint moments: the muscle overlays and muscle chips are gone, and so is the moment-contribution note.
+- forcePanel: 'Muscle forces' section with a Ranked | 3D switch (mus3dHTML, MUS3D). 3D loads the athlete (env3dLoad, ENV_MODEL) posed through the rep (slider, starts at the frame of largest total force); each muscle grey -> red by force in body weights, scaled to the rep's largest (legend 0 .. x BW). 'Joint contact force' is its own section below.
+- Ranked muscles: 'All' now ranks every predicted muscle (was only the 8 drawn on the curve plot); Group muscle parts groups anatomically (musGroupOf / MUS_GROUPS: quadriceps = vasti + rectus femoris, hamstrings, glutei, adductors, triceps surae, iliopsoas, dorsiflexors, peroneals, deep plantar flexors).
