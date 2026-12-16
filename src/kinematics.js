@@ -1750,11 +1750,11 @@ export function jumpReferencePositions(F) {
 /** Which leg is on the floor: the one whose foot sits nearest the floor line
  *  for the largest share of the clip. Returns "l", "r", or null when neither
  *  side is clearly loaded (a two-legged movement mislabelled as single-leg). */
-export function stanceSide(F, band = 0.10) {
+export function stanceSide(F, band = 0.10, i0 = 0, i1 = null) {
   const fl = interpNan(F.foot_y_l), fr = interpNan(F.foot_y_r);
   const tol = band * F._scale;
   let nl = 0, nr = 0, both = 0, n = 0;
-  for (let i = 0; i < F._n; i++) {
+  for (let i = Math.max(0, i0); i <= Math.min(F._n - 1, i1 == null ? F._n - 1 : i1); i++) {
     if (!isNum(fl[i]) || !isNum(fr[i])) continue;
     n++;
     const dl = F._floorY - fl[i], dr = F._floorY - fr[i];
@@ -1785,9 +1785,10 @@ export function findSLSquatReps(F, cfg = DEFAULT_SLSQUAT_CFG) {
     return { reps: [], depth: F.depth,
              refused: "bothFeetDown", stanceSide: null };
   }
-  const knee = interpNan(F["knee_flex_" + side]);
-  const hip = interpNan(F["hip_flex_" + side]);
+  /* build 369: the stance leg is decided PER REP. A set of five on the right and then five on the left was
+   * all labelled right, because one side was picked for the whole clip (Bas, 2026-12-16). */
   const depth = smooth(interpNan(F.depth), cfg.smoothWin);
+  const sides = [];
   const bottoms = localMaxima(depth, cfg.minRepFrames, cfg.minDepthFrac);
   const reps = [];
   for (let k = 0; k < bottoms.length; k++) {
@@ -1796,13 +1797,17 @@ export function findSLSquatReps(F, cfg = DEFAULT_SLSQUAT_CFG) {
     const right = k < bottoms.length - 1 ? bottoms[k + 1] : F._n - 1;
     const t0 = bot > left ? argmin(depth, left, bot) : left;
     const t1 = right > bot ? argmin(depth, bot, right) : right;
+    const sd = stanceSide(F, 0.10, t0, t1) || side;
+    const knee = interpNan(F["knee_flex_" + sd]), hip = interpNan(F["hip_flex_" + sd]);
     if ((knee[bot] - Math.min(knee[t0], knee[t1])) < cfg.minKneeFlexionDeg) continue;
     if ((hip[bot] - Math.min(hip[t0], hip[t1])) < cfg.minHipFlexionDeg) continue;
     if ((t1 - t0) < cfg.minRepFrames) continue;
     if ((bot - t0) < 3 || (t1 - bot) < 3) continue;
-    reps.push([t0, bot, t1]);
+    reps.push([t0, bot, t1]); sides.push(sd);
   }
-  return { reps, depth, stanceSide: side };
+  const nL = sides.filter((x) => x === "l").length;
+  return { reps, depth, stanceSide: sides.length ? (nL * 2 > sides.length ? "l" : nL * 2 < sides.length ? "r" : side) : side,
+           repSides: sides };
 }
 
 /* Foot contact, per side. A foot is down when it is within `band` shank lengths
@@ -3770,7 +3775,7 @@ function restJointSeries(activity, F, found, i) {
   if (activity === "pullup" || activity === "dip" || activity === "pushup") return interpNan(F.elbow).map((v) => 180 - v);
   if (activity === "squat") return interpNan(F.knee_flex);
   if (activity === "slsquat") {
-    const sd = found.stanceSide === "l" ? "l" : "r";
+    const sd = (found.repSides && found.repSides[i]) || (found.stanceSide === "l" ? "l" : "r");
     return F["knee_flex_" + sd] ? interpNan(F["knee_flex_" + sd]) : null;
   }
   return null;
@@ -3923,11 +3928,11 @@ export function analyse(poses, fps, { heightM = 1.75, activity = "pullup",
           +Math.abs(s.knee_flex_max_l_deg - s.knee_flex_max_r_deg).toFixed(1);
       }
       if (activity === "slsquat") {
-        s.stance_side = found.stanceSide || null;
+        s.stance_side = (found.repSides && found.repSides[i]) || found.stanceSide || null;
         // Peak knee flexion of the leg that was actually working. Reporting the
         // averaged figure for a single-leg squat is how a 20 deg swinging leg
         // turns a 70 deg rep into a 45 deg one.
-        const st = found.stanceSide === "l" ? "l" : "r";
+        const st = s.stance_side === "l" ? "l" : "r";
         s.stance_knee_flex_max_deg =
           Math.max(...coords["knee_angle_" + st].map(Math.abs));
         s.stance_hip_flex_max_deg = Math.max(...coords["hip_flexion_" + st]);

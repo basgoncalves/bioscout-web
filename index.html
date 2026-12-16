@@ -666,6 +666,7 @@ try {
   #bfbFbBody .bfbSetH:first-child, #bfbFbBox > .bfbSetH:first-child { margin-top:0; }
   /* build 361: no explanatory text under the results curves or the force tables (Bas, 2026-12-12) */
   #chartBox p.note:not(.keep):not(.banner), #forceBox p.note:not(.keep):not(.banner) { display:none !important; }
+  .dashVar { width:auto; max-width:100%; margin:0 0 6px; padding:6px 10px; font-size:13px; font-weight:600; }
   .subH { margin:10px 0 2px; font-size:12.5px; font-weight:700; color:var(--muted); text-transform:capitalize; }
   .bfbFeedHead { display:flex; align-items:center; gap:8px; margin:0 0 8px; }
   .bfbFbGear { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; padding:0; border-radius:8px; flex:none; }
@@ -3671,8 +3672,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 368;
-window.BUILD_AT = "2026-12-16 17:35";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 370;
+window.BUILD_AT = "2026-12-16 18:18";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -15419,23 +15420,44 @@ function dashConcPower(r) {
 const dashVal = (r, key) => key === "peak_conc_power_w" ? dashConcPower(r) : r[key];
 const dashSpec = (key) => key === "peak_conc_power_w" ? { label: tr("dash_pcp"), unit: "W", dp: 0 } : varSpec(key);
 const dashRs = (a, n) => Array.from({ length: n }, (_, i) => { const x = i / (n - 1) * (a.length - 1), k = Math.floor(x), f = x - k; return a[k] + ((a[Math.min(a.length - 1, k + 1)] ?? a[k]) - a[k]) * f; });
-function dashCurveFig(live) {
-  const reps = live.filter((r) => r.coords && r.coords.pelvis_ty && r.coords.pelvis_ty.length > 3); if (!reps.length) return "";
+/* build 370: the figure beside the ring has a menu of variables -- centre of mass height, or the stance leg's hip,
+ * knee and ankle angles, pelvis tilt and lumbar extension -- each per rep and as the mean (Bas, 2026-12-16). */
+const DASH_VARS = [["com", "dash_com", "m"], ["hip", "dash_vHip", "°"], ["knee", "dash_vKnee", "°"], ["ankle", "dash_vAnkle", "°"],
+  ["tilt", "dash_vTilt", "°"], ["lumbar", "dash_vLumbar", "°"]];
+const DASH_LIVE = new Map();
+function dashSeries(r, k) {
+  const c = r.coords || {}, sd = r.stance_side === "l" ? "l" : r.stance_side === "r" ? "r" : null;
+  const side = (b) => c[b + "_" + (sd || "r")] || c[b + "_r"] || c[b + "_l"];
+  const a = k === "com" ? c.pelvis_ty : k === "hip" ? side("hip_flexion") : k === "knee" ? side("knee_angle")
+    : k === "ankle" ? side("ankle_angle") : k === "tilt" ? c.pelvis_tilt : k === "lumbar" ? c.lumbar_extension : null;
+  if (!a || a.length < 4) return null;
+  return Array.from(a).map((v) => (Number.isFinite(v) ? (k === "knee" ? Math.abs(v) : v) : NaN));
+}
+window.__dashCurve = (sel) => { const box = sel.closest(".dashFig"), live = DASH_LIVE.get(box && box.dataset.live);
+  if (live) box.outerHTML = dashCurveFig(live, sel.value); };
+function dashCurveFig(live, key = "com") {
+  const vars = DASH_VARS.filter(([k]) => live.some((r) => dashSeries(r, k)));
+  if (!vars.length) return "";
+  if (!vars.some(([k]) => k === key)) key = vars[0][0];
+  const [, lab, unit] = DASH_VARS.find(([k]) => k === key);
+  const reps = live.filter((r) => dashSeries(r, key)); if (!reps.length) return "";
+  const lid = "dl" + (++lcSeq); DASH_LIVE.set(lid, live);
   const N = 51, t = Array.from({ length: N }, (_, i) => i * 2);
-  const cur = reps.map((r) => { const y = Array.from(r.coords.pelvis_ty).map((v) => Number.isFinite(v) ? v : 0); return dashRs(y, N); });   // build 359: absolute height above the floor in m (was cm from the start, negative)
+  const cur = reps.map((r) => { const y0 = dashSeries(r, key), f = y0.find(Number.isFinite) ?? 0; return dashRs(y0.map((v) => (Number.isFinite(v) ? v : f)), N); });   // build 359: absolute height above the floor in m (was cm from the start, negative)
   const mean = t.map((_, i) => cur.reduce((a, c) => a + c[i], 0) / cur.length);
   const W = 320, H = 150, P = { l: 34, r: 6, t: 8, b: 18 }, all = cur.flat().concat(mean);
-  const lo0 = Math.min(...all), hi0 = Math.max(...all), pad = (hi0 - lo0) * 0.08 || 0.05, lo = Math.max(0, lo0 - pad), hi = hi0 + pad;
+  const lo0 = Math.min(...all), hi0 = Math.max(...all), pad = (hi0 - lo0) * 0.08 || 0.05, lo = key === "com" ? Math.max(0, lo0 - pad) : lo0 - pad, hi = hi0 + pad;
   const sx = (v) => P.l + v / 100 * (W - P.l - P.r), sy = (v) => H - P.b - (v - lo) / (hi - lo) * (H - P.t - P.b);
   let g = "";
-  for (let k = 0; k <= 3; k++) { const v = hi - (hi - lo) * k / 3, y = sy(v); g += `<line x1="${P.l}" x2="${W - P.r}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width=".8"/><text x="${P.l - 4}" y="${y + 3}" font-size="9" text-anchor="end" fill="var(--muted)">${v.toFixed(2)}</text>`; }
+  for (let k = 0; k <= 3; k++) { const v = hi - (hi - lo) * k / 3, y = sy(v); g += `<line x1="${P.l}" x2="${W - P.r}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width=".8"/><text x="${P.l - 4}" y="${y + 3}" font-size="9" text-anchor="end" fill="var(--muted)">${v.toFixed(unit === "m" ? 2 : 0)}</text>`; }
   const pl = (y, col, w) => `<polyline fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" points="${y.map((v, i) => sx(t[i]).toFixed(1) + "," + sy(v).toFixed(1)).join(" ")}"/>`;
   g += cur.map((c) => pl(c, "#8a8f99", 1)).join("") + pl(mean, "#e5484d", 2.6);
   g += `<text x="${P.l}" y="${H - 4}" font-size="9" fill="var(--muted)">0%</text><text x="${W - P.r}" y="${H - 4}" font-size="9" text-anchor="end" fill="var(--muted)">100%</text>`;
   const id = "lc" + (++lcSeq);
-  LC.set(id, { t, unit: "m", xu: "%", W, P, series: [{ n: tr("dash_meanLine"), v: mean, col: "#e5484d" }, ...cur.map((c, i) => ({ n: tr("repN", { n: reps[i].rep }), v: c, col: "#8a8f99" }))] });
-  return `<div class="dashFig"><div class="nkH">${esc(tr("dash_com"))}</div><svg class="chart lcI" data-lc="${id}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:150px">${g}</svg>
-    <p class="sub" style="margin:2px 0 0">${esc(tr("dash_legend"))} · m</p></div>`;
+  LC.set(id, { t, unit, xu: "%", W, P, series: [{ n: tr("dash_meanLine"), v: mean, col: "#e5484d" }, ...cur.map((c, i) => ({ n: tr("repN", { n: reps[i].rep }), v: c, col: "#8a8f99" }))] });
+  const menu = `<select class="dashVar" onchange="window.__dashCurve(this)" aria-label="${esc(tr("dash_var"))}">${vars.map(([k, l]) => `<option value="${k}"${k === key ? " selected" : ""}>${esc(tr(l))}</option>`).join("")}</select>`;
+  return `<div class="dashFig" data-live="${lid}">${menu}<svg class="chart lcI" data-lc="${id}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:150px">${g}</svg>
+    <p class="sub" style="margin:2px 0 0">${esc(tr("dash_legend"))} · ${unit}</p></div>`;
 }
 function dashPathFig(live) {
   const shots = live.filter((r) => r.shot_path && r.shot_path.x && r.shot_path.x.length > 2); if (!shots.length) return "";
@@ -16071,7 +16093,7 @@ function render(res, fps) {
       <td>${sideName(r.stance_side)}</td>
       <td>${nn(r.eccentric_s)}</td><td>${nn(r.concentric_s)}</td>
       <td>${nn(r.stance_knee_flex_max_deg, 0)}°</td>
-      <td>${nn(r.knee_asymmetry_deg, 0)}°</td></tr>`).join("");
+      <td>${nn(r.stance_hip_flex_max_deg, 0)}°</td></tr>`).join("");
   const runRows = !isRun ? "" : res.reps.map((r) => `<tr><td>${r.rep}${qDot(r)}${rmBtn(r)}</td>
       <td>${sideName(r.stance_side)}</td>
       <td>${nn(r.stride_s, 3)}</td><td>${nn(r.contact_s, 3)}</td>
@@ -16232,7 +16254,7 @@ function render(res, fps) {
         <th>${tr("elbow")}</th><th>${tr("shoulder")}</th><th>${tr("depthM")}</th></tr>`
     : isSL
     ? `<tr><th>${tr("rep")}</th><th>${tr("stance")}</th><th>${tr("down")}</th>
-        <th>${tr("up")}</th><th>${tr("stanceKnee")}</th><th>${tr("lrDiff")}</th></tr>`
+        <th>${tr("up")}</th><th>${tr("peakKneeFlex")}</th><th>${tr("peakHipFlex")}</th></tr>`
     : isRun
     ? `<tr><th>${tr("stride")}</th><th>${tr("colFoot")}</th><th>${tr("strideS")}</th>
         <th>${tr("contactS")}</th><th>${tr("flightS")}</th><th>${tr("dutyFactor")}</th>
@@ -16350,7 +16372,7 @@ function render(res, fps) {
     ? `<tr class="meanrow"><td>${tr("mean")}</td><td>—</td>
          <td>${ms("eccentric_s")}</td><td>${ms("concentric_s")}</td>
          <td>${ms("stance_knee_flex_max_deg", 0)}°</td>
-         <td>${ms("knee_asymmetry_deg", 0)}°</td></tr>`
+         <td>${ms("stance_hip_flex_max_deg", 0)}°</td></tr>`
     // Gait has no mean row here: its per-foot means are their own table above,
     // where a left row and a right row can be read against each other. This
     // branch was already unreachable (meanRep is null for gait) and referred to

@@ -311,3 +311,10 @@
 
 ### V2 build 368 (2026-12-16 17:35) -- Glute kick back: hip, knee and ankle moments by open-chain inverse dynamics
 - src/legid.js legOpenChain(): the working leg (rep.stance_side) solved from the free foot inwards (Winter segments, measured accelerations, gravity) with the set's added load (res.externalKg) hanging at the ankle; facing from nose vs hip. Wired in the joint-metrics loop (legPrep); fills jm.hip/knee/ankle_moment, so power follows. kickbackNoKinetics note no longer shown. Check: leg held horizontal behind, 80 kg: hip extension 49 N m, +5 kg at the ankle 92 N m.
+
+### V2 build 369 (2026-12-16 17:58) -- Single-leg squat: stance leg per rep
+- src/kinematics.js findSLSquatReps: stanceSide(F, band, i0, i1) is now evaluated over each rep's window; knee/hip gates use that rep's leg; returns repSides, and stanceSide becomes the majority. analyse() uses repSides[i] for stance_side, stance knee/hip peaks and the rest-joint check. Before, one side for the whole clip labelled 5 right + 5 left reps all Right.
+
+### V2 build 370 (2026-12-16 18:18) -- Single-leg squat table and dashboard figure menu
+- slsquat rep table: Down, Up, Peak knee flexion (stance leg), Peak hip flexion (stance leg); the L-R difference column is gone.
+- dashCurveFig(live, key): a menu (.dashVar) picks centre of mass height or the stance leg's hip / knee / ankle angle, pelvis tilt or lumbar extension (DASH_VARS, dashSeries uses each rep's stance_side); window.__dashCurve redraws. i18n dash_var, dash_vHip/Knee/Ankle/Tilt/Lumbar.
