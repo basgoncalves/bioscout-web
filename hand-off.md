@@ -330,3 +330,6 @@
 
 ### V2 build 373 (2026-12-17 07:35) -- Single-leg squat live plot: stance knee only
 - liveMetrics.make: slsquat draws only the stance leg's knee (right red / left green); the stance leg is the lower ankle in the picture over the last ~15 frames (this.w, this.slSide), so it follows a leg switch mid-video.
+
+### V2 build 374 (2026-12-17 07:41) -- Muscle forces: body map instead of the moving 3D model
+- The second view of the Muscle forces section (label 'Body map') is the Movement-and-metrics body figure (bodyMapHTML) with each region filled grey -> red by the largest load its muscles reach in the rep (musBodyHTML, MUS_REGION: quads, hamstrings, glutes, calves, shin, hip and groin; left + right summed), in body weights, scaled to the most loaded region; region list with values under it. No time slider, no WebGL.

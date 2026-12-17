@@ -673,6 +673,7 @@ try {
   .mus3dHost { position:relative; width:100%; aspect-ratio:4 / 3; max-height:62vh; border-radius:12px; overflow:hidden; background:#0b1716; display:grid; place-items:center; color:#9aa1ae; }
   .mus3dHost > div, .mus3dHost canvas { position:absolute; inset:0; width:100% !important; height:100% !important; }
   .mus3dBar { display:flex; align-items:center; gap:10px; margin:8px 0 2px; } .mus3dBar input { flex:1; margin:0; } .mus3dTxt { font-size:13px; color:var(--muted); min-width:4.5em; text-align:right; }
+  .musBody svg.bodymap { width:100%; max-width:420px; display:block; margin:4px auto 6px; }
   .mus3dLeg { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); } .mus3dLeg i { flex:1; max-width:220px; height:8px; border-radius:4px; background:linear-gradient(90deg, #737373, #f20d0d); }
   .subH { margin:10px 0 2px; font-size:12.5px; font-weight:700; color:var(--muted); text-transform:capitalize; }
   .bfbFeedHead { display:flex; align-items:center; gap:8px; margin:0 0 8px; }
@@ -3679,8 +3680,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 373;
-window.BUILD_AT = "2026-12-17 07:35";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 374;
+window.BUILD_AT = "2026-12-17 07:41";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -15356,9 +15357,7 @@ function forcePanel(rep, res) {
       r2j: r2j == null ? "—" : r2j.toFixed(2) })} ${limitsLink()}</p>`)}</h1>
     ${mus3dHTML(rep, res)}
     <div class="musPane" data-muspane="rank">${musRankHTML(rep, groupBySide(rep.forceNames, (n) => allPeaks.get(n) || 0), inSeconds ? integrate : null)}</div>
-    <div class="musPane hidden" data-muspane="3d"><div class="mus3dHost"></div>
-      <div class="mus3dBar"><input type="range" class="mus3dT" min="0" max="${Math.max(0, (rep.times || []).length - 1)}" value="0" aria-label="${esc(tr("mus3dTime"))}"><span class="mus3dTxt"></span></div>
-      <div class="mus3dLeg"><span>0</span><i></i><span class="mus3dMax"></span></div></div>
+    <div class="musPane hidden" data-muspane="3d"></div>
     <h1 style="font-size:16px;margin:18px 0 2px">${tr("jointContactForce")}</h1>
     <div class="forceGrid"><div class="fgCol">
     <table class="jcf"><thead><tr><th>${tr("joint")}</th><th>${tr("right")}</th><th>${tr("left")}</th>
@@ -15382,36 +15381,38 @@ function mus3dHTML(rep, res) {
   MUS3D.set(id, { rep, res });
   return `<div class="mus3dSw" data-m3="${id}" role="tablist"><button type="button" class="on" data-musview="rank">${esc(tr("mus3dRank"))}</button><button type="button" data-musview="3d">${esc(tr("mus3dView"))}</button></div>`;
 }
-function mus3dPaint(box, st, i) {
-  const { rep, res } = st, v = st.viewer; if (!v || !rep.forces || !rep.forceNames) return;
-  i = Math.max(0, Math.min(rep.forces.length - 1, i | 0));
-  const q = {}; for (const c of Object.keys(rep.coords || {})) if (rep.coords[c] && Number.isFinite(rep.coords[c][i])) q[c] = rep.coords[c][i];
-  const act = {}, row = rep.forces[i] || [];
-  rep.forceNames.forEach((n, k) => { act[n] = st.mx > 0 ? Math.abs(row[k] || 0) / st.bw / st.mx : 0; });
-  v.musStyle = "grey"; v.setPose(q, true, [], act);
-  const t = rep.times && rep.times[i]; box.querySelector(".mus3dTxt").textContent = Number.isFinite(t) ? t.toFixed(2) + " " + (rep.timeUnit || "s") : "";
+/* build 374: the second view is the body map figure (the one under Movement and metrics), not the moving model:
+ * each body region is filled from grey to red by the largest load its muscles reach in the rep, in body weights
+ * (left and right summed per region, scaled to the most loaded region). No time slider (Bas, 2026-12-17). */
+const MUS_REGION = { quadriceps: "quads", hamstrings: "hamstrings", "gluteus maximus": "glutes", "gluteus medius": "glutes",
+  "gluteus minimus": "glutes", piri: "glutes", "triceps surae": "calves", "deep plantar flexors": "calves", peroneals: "calves",
+  dorsiflexors: "shin", iliopsoas: "hip", adductors: "hip", tfl: "hip", sart: "hip", grac: "hip", ercspn: "back", intobl: "core", extobl: "core" };
+function musBodyHTML(rep, res) {
+  if (!rep.forces || !rep.forceNames) return `<p class="note keep">${tr("mr_none")}</p>`;
+  const bw = Math.max(1, (Number(res && res.massKg) || 70) * 9.80665), idx = {};
+  rep.forceNames.forEach((n, k) => { const r = MUS_REGION[musGroupOf(n)]; if (r) (idx[r] = idx[r] || []).push(k); });
+  const load = {};
+  for (const [r, ks] of Object.entries(idx)) { let m = 0;
+    for (const row of rep.forces) { let t = 0; for (const k of ks) t += Math.abs(row[k] || 0); if (t > m) m = t; }
+    load[r] = m / bw; }
+  const mx = Math.max(0, ...Object.values(load)), regs = Object.keys(load);
+  let svg = bodyMapHTML(tr, { list: false, regions: regs, female: getProfile(currentAthlete())?.sex === "F" });
+  for (const r of regs) { const f = mx > 0 ? load[r] / mx : 0;
+    const c = `rgb(${Math.round(115 + f * 127)},${Math.round(115 - f * 102)},${Math.round(115 - f * 102)})`;
+    svg = svg.replace(new RegExp(`data-region="${r}"`, "g"), `data-region="${r}" style="fill:${c};fill-opacity:1;cursor:default"`)
+      .replace(new RegExp(`(data-region="${r}"[^>]*>)<title>([^<]*)</title>`, "g"), `$1<title>$2: ${load[r].toFixed(2)} × ${tr("bwShort")}</title>`); }
+  const list = regs.sort((a, b) => load[b] - load[a]).map((r) => `<span><b>${esc(tr("bm_" + r))}</b> ${load[r].toFixed(2)}</span>`).join(" · ");
+  return `<div class="musBody">${svg}</div>
+    <div class="mus3dLeg"><span>0</span><i></i><span>${mx.toFixed(2)} × ${esc(tr("bwShort"))}</span></div>
+    <p class="jmpeaks">${list}</p>`;
 }
-document.addEventListener("click", async (e) => {
+document.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest("[data-musview]"); if (!b) return;
   const sw = b.closest(".mus3dSw"), st = MUS3D.get(sw.dataset.m3), sec = sw.parentElement; if (!st) return;
   for (const x of sw.querySelectorAll("button")) x.classList.toggle("on", x === b);
   for (const pn of sec.querySelectorAll("[data-muspane]")) pn.classList.toggle("hidden", pn.dataset.muspane !== b.dataset.musview);
-  if (b.dataset.musview !== "3d") return;
-  const box = sec.querySelector('[data-muspane="3d"]'), host = box.querySelector(".mus3dHost");
-  if (!st.viewer) {
-    host.textContent = tr("env_loading");
-    try {
-      st.bw = Math.max(1, (Number(st.res && st.res.massKg) || 70) * 9.80665);
-      st.mx = 0; for (const row of st.rep.forces || []) for (const x of row) st.mx = Math.max(st.mx, Math.abs(x) / st.bw);
-      host.textContent = "";
-      st.viewer = await env3dLoad(host, () => !box.classList.contains("hidden") && box.isConnected, ENV_MODEL);
-      box.querySelector(".mus3dMax").textContent = st.mx.toFixed(2) + " × " + tr("bwShort");
-      const sl = box.querySelector(".mus3dT");
-      let pk = 0, best = -1; (st.rep.forces || []).forEach((row, k) => { const s2 = row.reduce((a, x) => a + Math.abs(x), 0); if (s2 > best) { best = s2; pk = k; } });
-      sl.value = pk; sl.oninput = () => mus3dPaint(box, st, +sl.value);
-    } catch (err) { host.textContent = String(err.message || err); return; }
-  }
-  st.viewer.resize(); mus3dPaint(box, st, +box.querySelector(".mus3dT").value);
+  const box = sec.querySelector('[data-muspane="3d"]');
+  if (b.dataset.musview === "3d" && !box.dataset.done) { box.innerHTML = musBodyHTML(st.rep, st.res); box.dataset.done = "1"; }
 });
 /* build 346: one ranked muscle chart instead of the impulse and peak charts -- the metric (force-time integral,
  * peak force, peak muscle moment = force x moment arm about the joint it turns most) and the side (right, left,
