@@ -675,6 +675,7 @@ try {
   .mus3dBar { display:flex; align-items:center; gap:10px; margin:8px 0 2px; } .mus3dBar input { flex:1; margin:0; } .mus3dTxt { font-size:13px; color:var(--muted); min-width:4.5em; text-align:right; }
   .musBody svg.bodymap { width:100%; max-width:420px; display:block; margin:4px auto 6px; }
   .mus3dLeg { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); } .mus3dLeg i { flex:1; max-width:220px; height:8px; border-radius:4px; background:linear-gradient(90deg, #737373, #f20d0d); }
+  .sdNorm { display:flex; align-items:center; gap:8px; margin:10px 0 0; font-size:14px; color:var(--muted); }
   .subH { margin:10px 0 2px; font-size:12.5px; font-weight:700; color:var(--muted); text-transform:capitalize; }
   .bfbFeedHead { display:flex; align-items:center; gap:8px; margin:0 0 8px; }
   .bfbFbGear { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; padding:0; border-radius:8px; flex:none; }
@@ -3680,8 +3681,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 375;
-window.BUILD_AT = "2026-12-17 07:46";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 376;
+window.BUILD_AT = "2026-12-17 07:55";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -9156,7 +9157,7 @@ function renderTraining() {
     ${repEditorHTML(sess)}
     ${!LAB && !DEMO ? devPositionHTML(sess) : ""}
     <div id="summaryBox"></div>
-    <button type="button" class="ghost" id="sessDlBtn" style="margin-top:12px">${tr("sd_btn")}</button><div class="status" id="sessDlStatus"></div>
+    <button type="button" class="ghost" id="sessDlBtn" style="margin-top:12px">${tr("sd_btn")}</button><label class="sdNorm"><input type="checkbox" id="sessDlNorm"${sdNorm ? " checked" : ""}> ${tr("sd_norm")}</label><div class="status" id="sessDlStatus"></div>
     <button id="summaryBtn" style="margin-top:8px">${tr("endSession")}</button>
     <button class="ghost" id="newSessionBtn" style="margin-top:8px">${tr("newSession")}</button>`;
   $("newSessionBtn").onclick = () => {
@@ -9171,6 +9172,7 @@ function renderTraining() {
   };
   $("summaryBtn").onclick = () => endSession();
   $("sessDlBtn").onclick = () => downloadSession();
+  if ($("sessDlNorm")) $("sessDlNorm").onchange = (e) => { sdNorm = e.target.checked; try { localStorage.setItem("bioscout.sdnorm.v1", sdNorm ? "1" : "0"); } catch { /* private mode */ } };
   wireRepEditor(card, sess, renderTraining);
   renderDash();          // keeps the dashboard current behind the record view
   const pv = $("peakVar");
@@ -15944,6 +15946,25 @@ function labTrialReady(res, fps) {
  * video; 3_iterations/bioscout_web/<trial>/external_biomechanics: joint_angles.mot, inverse_dynamics(_2d).sto),
  * the neck sets' moments and muscle forces, the session table as CSV, the OpenSim model, and the subject
  * calibration -- one .zip. */
+/* build 376: "Time-normalised" on Download session adds every rep resampled to 101 frames (0-100 %% of the rep):
+ * one CSV per rep with frame 1-101, the percentage, the original time for reference, then every joint coordinate,
+ * joint metric (moments, powers, ...), muscle force and joint contact force of the rep (Bas, 2026-12-17). */
+var sdNorm = (() => { try { return localStorage.getItem("bioscout.sdnorm.v1") === "1"; } catch { return false; } })();
+function resample101(a) {
+  const n = a ? a.length : 0; if (n < 2) return new Array(101).fill(n ? a[0] : NaN);
+  return Array.from({ length: 101 }, (_, k) => { const x = k / 100 * (n - 1), i = Math.floor(x), f = x - i;
+    const y0 = a[i], y1 = a[Math.min(n - 1, i + 1)]; return Number.isFinite(y0) && Number.isFinite(y1) ? y0 + f * (y1 - y0) : Number.isFinite(y0) ? y0 : y1; });
+}
+function repNormCSV(r) {
+  const cols = [], vals = [], add = (name, arr) => { if (Array.isArray(arr) || ArrayBuffer.isView(arr)) { cols.push(name); vals.push(resample101(Array.from(arr))); } };
+  add("time_s", r.times);
+  for (const [k, v] of Object.entries(r.coords || {})) add(k, v);
+  for (const [k, v] of Object.entries(r.jm || {})) if (Array.isArray(v) && v.length > 1) add("jm_" + k, v);   // jm_: the joint-metric series, kept apart from the model coordinates of the same name
+  if (r.forces && r.forceNames) r.forceNames.forEach((n, j) => add("force_" + n + "_N", r.forces.map((row) => row[j])));
+  if (r.jrf && r.jrfNames) r.jrfNames.forEach((n, j) => add("jrf_" + n + "_BW", r.jrf.map((row) => row[j])));
+  const fmt = (v) => (Number.isFinite(v) ? +v.toFixed(5) : "");
+  return ["frame,percent," + cols.join(","), ...Array.from({ length: 101 }, (_, k) => [k + 1, k, ...vals.map((c) => fmt(c[k]))].join(","))].join("\n") + "\n";
+}
 async function downloadSession() {
   const st = $("sessDlStatus"); if (st) st.textContent = tr("lt_packing");
   try {
@@ -15954,6 +15975,7 @@ async function downloadSession() {
       const trial = `${a}_${String(used[a]).padStart(2, "0")}`;
       const video = tk.videoBlob ? { name: "video." + extFor(tk.videoBlob.type), data: await blobBytes(tk.videoBlob) } : null;
       for (const f of buildLabTrial({ res: tk.res, frames: tk.frames, fps: tk.fps, trial, video, massKg: tk.res.massKg })) files.push({ name: root + f.name, data: f.data });
+      if (sdNorm) (tk.res.reps || []).forEach((r, k) => files.push({ name: `${root}3_iterations/bioscout_web/${trial}/time_normalised/rep_${String(r.rep || k + 1).padStart(2, "0")}.csv`, data: repNormCSV(r) }));
       const h = tk.res.neckHold;
       if (tk.res.activity === "neck" && h) {
         const lines = ["quantity,value,unit", `load,${tk.res.addedKg},kg`, `load_direction,${tk.res.loadDir},`,

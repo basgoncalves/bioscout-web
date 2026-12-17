@@ -336,3 +336,6 @@
 
 ### V2 build 375 (2026-12-17 07:46) -- Back to V2 button
 - #backV2Btn beside #tryV3Btn (top right), shown only in V3: removes sessionStorage bioscout.v3.v1 and reloads on the same view. i18n backV2. Checked headless: V2 -> Try V3 -> Back to V2 on Record.
+
+### V2 build 376 (2026-12-17 07:55) -- Download session: time-normalised reps
+- Tick 'Time-normalised' (#sessDlNorm, kept in localStorage bioscout.sdnorm.v1) under Download session: each take also gets 3_iterations/bioscout_web/<trial>/time_normalised/rep_NN.csv -- 101 rows (frame 1-101, percent 0-100), time_s for reference, then every coordinate, jm_* joint metric, force_<muscle>_N and jrf_<joint>_BW of the rep, linearly resampled (repNormCSV / resample101). The un-normalised files are unchanged.
