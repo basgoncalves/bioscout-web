@@ -339,3 +339,6 @@
 
 ### V2 build 376 (2026-12-17 07:55) -- Download session: time-normalised reps
 - Tick 'Time-normalised' (#sessDlNorm, kept in localStorage bioscout.sdnorm.v1) under Download session: each take also gets 3_iterations/bioscout_web/<trial>/time_normalised/rep_NN.csv -- 101 rows (frame 1-101, percent 0-100), time_s for reference, then every coordinate, jm_* joint metric, force_<muscle>_N and jrf_<joint>_BW of the rep, linearly resampled (repNormCSV / resample101). The un-normalised files are unchanged.
+
+### V2 build 377 (2026-12-17 07:58) -- V2 Record: session buttons after the results
+- #sessActions (Download session + Time-normalised tick + End session) is moved by placeSessActions() to the end of #results, after Open in Simulate, in V2 whenever results are on screen; otherwise it stays in the session card. The session card's own 'Start a new session' is hidden (it is under Personal details), and the trial-name note (#labTrialNote) is hidden.
