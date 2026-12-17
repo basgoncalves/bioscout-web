@@ -327,3 +327,6 @@
 - Joint moments: the muscle overlays and muscle chips are gone, and so is the moment-contribution note.
 - forcePanel: 'Muscle forces' section with a Ranked | 3D switch (mus3dHTML, MUS3D). 3D loads the athlete (env3dLoad, ENV_MODEL) posed through the rep (slider, starts at the frame of largest total force); each muscle grey -> red by force in body weights, scaled to the rep's largest (legend 0 .. x BW). 'Joint contact force' is its own section below.
 - Ranked muscles: 'All' now ranks every predicted muscle (was only the 8 drawn on the curve plot); Group muscle parts groups anatomically (musGroupOf / MUS_GROUPS: quadriceps = vasti + rectus femoris, hamstrings, glutei, adductors, triceps surae, iliopsoas, dorsiflexors, peroneals, deep plantar flexors).
+
+### V2 build 373 (2026-12-17 07:35) -- Single-leg squat live plot: stance knee only
+- liveMetrics.make: slsquat draws only the stance leg's knee (right red / left green); the stance leg is the lower ankle in the picture over the last ~15 frames (this.w, this.slSide), so it follows a leg switch mid-video.

@@ -3679,8 +3679,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 372;
-window.BUILD_AT = "2026-12-16 19:25";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 373;
+window.BUILD_AT = "2026-12-17 07:35";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -4328,6 +4328,12 @@ const liveMetrics = {
           ["#e5484d", tr("lmx_elbowR")], ["#e5484d", tr("lmx_elbowL"), true], ["#9a6cf0", tr("lmx_shR")], ["#9a6cf0", tr("lmx_shL"), true]],
       f: (lm) => [A(lm.right_hip, lm.right_knee, lm.right_ankle), A(lm.left_hip, lm.left_knee, lm.left_ankle), A(lm.right_shoulder, lm.right_hip, lm.right_knee), A(lm.left_shoulder, lm.left_hip, lm.left_knee),
         A(lm.right_shoulder, lm.right_elbow, lm.right_wrist), A(lm.left_shoulder, lm.left_elbow, lm.left_wrist), 180 - A(lm.right_hip, lm.right_shoulder, lm.right_elbow), 180 - A(lm.left_hip, lm.left_shoulder, lm.left_elbow)] }; }
+    /* build 373: a single-leg squat shows only the STANCE knee -- the leg whose ankle is lower in the picture over
+     * the last half second, so it follows a switch from one leg to the other within the video (Bas, 2026-12-17) */
+    if ($("activity") && $("activity").value === "slsquat") return { lo: 0, hi: 150, grid: [0, 45, 90, 135], sl: true,
+      L: [[SIDE_R, tr("lmx_kneeR")], [SIDE_L, tr("lmx_kneeL")]],
+      f: (lm) => { this.w.push([lm.right_ankle ? lm.right_ankle[1] : NaN, lm.left_ankle ? lm.left_ankle[1] : NaN]);
+        return [this.ang(lm.right_hip, lm.right_knee, lm.right_ankle), this.ang(lm.left_hip, lm.left_knee, lm.left_ankle)]; } };
     if ($("activity") && $("activity").value === "neck") return { lo: -45, hi: 45, grid: [-30, 0, 30], L: [["#f08a24", tr("colSideBend")], ["#2e9a52", tr("colRotation")], ["#4e8cf7", tr("colFlexExt")]],
       f: (lm) => { const h = this.head(lm); if (!h) return [NaN, NaN, NaN]; if (!this.z) this.z = h; return h.map((v, i) => v - this.z[i]); } };
     return { lo: 0, hi: 150, grid: [0, 45, 90, 135], L: [["#4e8cf7", tr("lmx_kneeR")], ["#4e8cf7", tr("lmx_kneeL"), true], ["#f08a24", tr("lmx_hipR")], ["#f08a24", tr("lmx_hipL"), true]],
@@ -4359,6 +4365,10 @@ const liveMetrics = {
       const rom = (a) => { const v = a.filter(Number.isFinite); return v.length ? Math.max(...v) - Math.min(...v) : 0; };
       let best = 0, bv = -1; for (let j = 0; j < D.L.length; j += 2) { const r = Math.max(rom(this.s[j]), rom(this.s[j + 1])); if (r > bv) { bv = r; best = j; } }
       vis = [best, best + 1];
+    }
+    if (D.sl && this.w.length) {          // the stance leg: lower ankle (larger image y) over the last ~15 frames
+      let r = 0, l = 0; for (const [yr, yl] of this.w.slice(-15)) if (Number.isFinite(yr) && Number.isFinite(yl)) (yr >= yl ? r++ : l++);
+      this.slSide = r === l ? (this.slSide ?? 0) : r > l ? 0 : 1; vis = [this.slSide];
     }
     box.querySelector(".lmxVals").innerHTML = vis.map((i) => { const [c, n] = D.L[i]; return `<span><i style="background:${c}"></i>${n} <b>${fmt(this.s[i])}</b></span>`; }).join("");
     const cv = box.querySelector(".lmxCv"), r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
