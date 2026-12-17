@@ -333,3 +333,6 @@
 
 ### V2 build 374 (2026-12-17 07:41) -- Muscle forces: body map instead of the moving 3D model
 - The second view of the Muscle forces section (label 'Body map') is the Movement-and-metrics body figure (bodyMapHTML) with each region filled grey -> red by the largest load its muscles reach in the rep (musBodyHTML, MUS_REGION: quads, hamstrings, glutes, calves, shin, hip and groin; left + right summed), in body weights, scaled to the most loaded region; region list with values under it. No time slider, no WebGL.
+
+### V2 build 375 (2026-12-17 07:46) -- Back to V2 button
+- #backV2Btn beside #tryV3Btn (top right), shown only in V3: removes sessionStorage bioscout.v3.v1 and reloads on the same view. i18n backV2. Checked headless: V2 -> Try V3 -> Back to V2 on Record.
