@@ -678,6 +678,11 @@ try {
   .sdNorm { display:flex; align-items:center; gap:8px; margin:10px 0 0; font-size:14px; color:var(--muted); }
   #trainingCard #newSessionBtn { display:none !important; }   /* build 377: Start new session lives under Personal details */
   #labTrialNote { display:none !important; }
+  .handStage { position:relative; width:100%; background:#000; border-radius:12px; overflow:hidden; aspect-ratio:4 / 3; margin:6px 0 10px; }
+  .handStage video, .handStage canvas { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+  .handStage canvas.handOv { pointer-events:none; }
+  .handTbl td .sd { font-size:12px; color:var(--muted); }
+  .handVar { width:auto; margin:8px 0 4px; padding:6px 10px; font-size:13px; font-weight:600; }
   .subH { margin:10px 0 2px; font-size:12.5px; font-weight:700; color:var(--muted); text-transform:capitalize; }
   .bfbFeedHead { display:flex; align-items:center; gap:8px; margin:0 0 8px; }
   .bfbFbGear { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; padding:0; border-radius:8px; flex:none; }
@@ -3330,6 +3335,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
           <option value="raise" data-i18n="raise">Lateral / front raise</option>
           <option value="heelraise" data-i18n="heelraise">Heel raises (tip-toe)</option>
           <option value="kickback" data-i18n="kickback">Glute kick back</option>
+          <option value="hand" data-i18n="handTask">Hand and fingers</option>
           <option value="bridge" data-i18n="bridge">Glute bridge / hip thrust</option>
           <option value="wallsit" data-i18n="wallsit">Wall sit</option>
           <option value="plank" data-i18n="plank">Plank</option>
@@ -3683,8 +3689,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 377;
-window.BUILD_AT = "2026-12-17 07:58";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 382;
+window.BUILD_AT = "2026-12-17 14:44";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -4021,6 +4027,7 @@ import { LANDMARK_NAMES, analyse, writeMot, ACTIVITIES, KNEE_SIGN,
          jointPositionsM } from "./src/kinematics.js";
 import { inverseDynamics } from "./src/dynamics.js";
 import { legOpenChain } from "./src/legid.js";
+import { analyseHandVideo, series as handSeries, gripCycles, drawHand, FINGERS } from "./src/handtrack.js";
 import { gradeReps } from "./src/repquality.js";
 import { floorPath, savePath, sessionPaths, pathMapSVG, liftReport,
          leaderboardEntry, saveLeaderboardEntry } from "./src/postrack.js";
@@ -12295,7 +12302,60 @@ function askTrim(file, dt, duration) {
  * work is in analyseVideoFile(); this wrapper's only job is that a failure
  * ends up on the page. */
 let videoTracked = false;       // analyseVideoFile got as far as tracking (the clip decoded)
+/* build 378: the "Hand and fingers" movement -- MediaPipe's hand model (21 points) instead of the body model, finger
+ * joint angles, grip aperture and grip cycles, with the tracked hand replayed over the video (src/handtrack.js). */
+const FINGER_KEY = { thumb: () => tr("finger_thumb"), index: () => tr("finger_index"), middle: () => tr("finger_middle"), ring: () => tr("finger_ring"), little: () => tr("finger_little") };
+const HAND_COL = { thumb: "#e9a23b", index: "#3b82f6", middle: "#2f9e5f", ring: "#a855f7", little: "#d1493f" };
+async function handVideo(file) {
+  const el = $("results"); el.classList.remove("hidden");
+  el.innerHTML = `<h1 style="font-size:17px;margin:0 0 8px">${esc(tr("handTask"))}</h1><div class="handStage"><canvas class="handPrev"></canvas></div><p class="status" id="handSt">${esc(tr("env_loading"))}</p>`;
+  const cv = el.querySelector(".handPrev"), ctx = cv.getContext("2d");
+  let out;
+  try {
+    out = await analyseHandVideo(file, { onProgress: (f, fr, v) => {
+      if (cv.width !== v.videoWidth) { cv.width = v.videoWidth; cv.height = v.videoHeight; }
+      ctx.drawImage(v, 0, 0, cv.width, cv.height);
+      if (fr.lm) drawHand(ctx, fr.lm, cv.width, cv.height, { clear: false });
+      $("handSt").textContent = tr("handTracking", { p: Math.round(f * 100) }); } });
+  } catch (e) { $("handSt").textContent = "✗ " + (e.message || e); return; }
+  const t = out.frames.map((f) => f.t), seen = out.frames.filter((f) => f.lm).length;
+  const S = {}; for (const f of FINGERS) { S[f.id + "_total"] = handSeries(out.frames, f.id + "_total"); for (const j of f.joints) S[`${f.id}_${j}`] = handSeries(out.frames, `${f.id}_${j}`); }
+  S.aperture = handSeries(out.frames, "aperture");
+  const reps = gripCycles(S.aperture, t);
+  const sideTxt = (() => { const c = {}; for (const f of out.frames) if (f.side) c[f.side] = (c[f.side] || 0) + 1; const k = Object.keys(c).sort((a, b) => c[b] - c[a])[0]; return k ? tr(k === "Left" ? "handRight" : "handLeft") : ""; })();   // the model names hands as in a selfie (mirrored) picture; a filmed video is not mirrored
+  const rng = (a) => { const v = a.filter(Number.isFinite); return v.length ? [Math.min(...v), Math.max(...v)] : [NaN, NaN]; };
+  const rows = FINGERS.map((f) => `<tr><td>${esc(FINGER_KEY[f.id]())}</td>${f.joints.map((j) => { const [a, b] = rng(S[`${f.id}_${j}`]); return `<td>${Number.isFinite(b) ? b.toFixed(0) + "°" : "—"}<span class="sd"> ${Number.isFinite(a) ? (b - a).toFixed(0) : ""}</span></td>`; }).join("")}</tr>`).join("");
+  const [aLo, aHi] = rng(S.aperture);
+  el.innerHTML = `<h1 style="font-size:17px;margin:0 0 4px">${reps.length} × ${esc(tr("handTask"))}</h1>
+    <p class="meta">${out.fps} fps · ${Math.round(100 * seen / Math.max(1, out.frames.length))}% ${esc(tr("handTracked"))}${sideTxt ? " · " + esc(sideTxt) : ""} · ${esc(tr("handModel"))}</p>
+    <div class="handStage"><video class="handVid" playsinline muted controls></video><canvas class="handOv"></canvas></div>
+    <table class="handTbl"><thead><tr><th>${esc(tr("handFinger"))}</th><th>${esc(tr("handJ1"))}</th><th>${esc(tr("handJ2"))}</th><th>${esc(tr("handJ3"))}</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="jmpeaks">${esc(tr("handPeakNote"))} · ${esc(tr("handAperture"))} ${Number.isFinite(aLo) ? aLo.toFixed(2) + "–" + aHi.toFixed(2) : "—"}${reps.length ? " · " + esc(tr("handGrips", { n: reps.length })) : ""}</p>
+    <select class="handVar" aria-label="${esc(tr("dash_var"))}"><option value="total">${esc(tr("handVarTotal"))}</option>${FINGERS.map((f) => `<option value="${f.id}">${esc(FINGER_KEY[f.id]())}</option>`).join("")}<option value="aperture">${esc(tr("handAperture"))}</option></select>
+    <div class="handPlot"></div>
+    <button type="button" class="ghost" id="handCsv" style="margin-top:10px">${esc(tr("handCsv"))}</button>`;
+  const plot = el.querySelector(".handPlot"), sel = el.querySelector(".handVar");
+  const draw = () => { const k = sel.value; let ser;
+    if (k === "total") ser = FINGERS.map((f) => [FINGER_KEY[f.id](), S[f.id + "_total"], { color: HAND_COL[f.id] }]);
+    else if (k === "aperture") ser = [[tr("handAperture"), S.aperture, { color: "#4fd1b5" }]];
+    else { const f = FINGERS.find((x) => x.id === k); ser = f.joints.map((j, n) => [j.toUpperCase(), S[`${f.id}_${j}`], { color: HAND_COL[f.id], da: [null, "7 4", "1.6 3"][n] || undefined }]); }
+    plot.innerHTML = lineChart(t, ser, k === "aperture" ? "" : "°", null, null, {}); };
+  sel.onchange = draw; draw();
+  const vid = el.querySelector(".handVid"), ov = el.querySelector(".handOv"), octx = ov.getContext("2d");
+  vid.src = URL.createObjectURL(file);
+  const paint = () => { if (!vid.videoWidth) return; if (ov.width !== vid.videoWidth) { ov.width = vid.videoWidth; ov.height = vid.videoHeight; }
+    const i = Math.max(0, Math.min(out.frames.length - 1, Math.round(vid.currentTime * out.fps))); octx.clearRect(0, 0, ov.width, ov.height);
+    if (out.frames[i].lm) drawHand(octx, out.frames[i].lm, ov.width, ov.height, { clear: false }); };
+  vid.addEventListener("timeupdate", paint); vid.addEventListener("seeked", paint); vid.addEventListener("loadeddata", paint);
+  const loop = () => { if (!vid.isConnected) return; if (!vid.paused) paint(); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+  $("handCsv").onclick = () => {
+    const keys = Object.keys(S), lines = ["time_s,tracked," + keys.join(","), ...out.frames.map((f, i) => [f.t.toFixed(4), f.lm ? 1 : 0, ...keys.map((k) => (Number.isFinite(S[k][i]) ? S[k][i].toFixed(2) : ""))].join(","))];
+    const b = new Blob([lines.join("\n") + "\n"], { type: "text/csv" }), a = document.createElement("a");
+    a.href = URL.createObjectURL(b); a.download = "hand_angles.csv"; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 5000); };
+  say(tr("handDone", { n: reps.length }));
+}
 async function analyseVideoBlob(file, opts = {}) {
+  if ($("activity") && $("activity").value === "hand") return handVideo(file);
   try {
     videoTracked = false;
     await analyseVideoFile(file, opts);

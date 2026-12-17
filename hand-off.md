@@ -342,3 +342,8 @@
 
 ### V2 build 377 (2026-12-17 07:58) -- V2 Record: session buttons after the results
 - #sessActions (Download session + Time-normalised tick + End session) is moved by placeSessActions() to the end of #results, after Open in Simulate, in V2 whenever results are on screen; otherwise it stays in the session card. The session card's own 'Start a new session' is hidden (it is under Personal details), and the trial-name note (#labTrialNote) is hidden.
+
+### V2 build 382 (2026-12-17 14:43) -- Hand and fingers movement (hand model)
+- New movement 'hand' (Hand and fingers). A video analysed with it goes to handVideo() instead of the body pipeline: src/handtrack.js runs MediaPipe HandLandmarker (VIDEO mode, 1 hand, frame by frame by seeking) on assets/hand_landmarker.task, which is the standard bundle rebuilt from the mediapipe 0.10.18 wheel (palm_detection_full.tflite -> hand_detector.tflite, hand_landmark_full.tflite -> hand_landmarks_detector.tflite, zip -0), because storage.googleapis.com is blocked here.
+- Per frame: flexion of every finger joint (thumb CMC/MCP/IP, fingers MCP/PIP/DIP) from the 3D world points, total per finger, grip aperture (mean fingertip-wrist distance / palm length); 5-frame smoothing; grip cycles by hysteresis on the aperture.
+- Results: replay video with the 21 points drawn over it, a table of peak flexion and range per joint, a plot (total per finger, one finger's joints, or aperture), and Download hand angles (CSV). Handedness is flipped because the model assumes a mirrored selfie picture. Live camera with this movement still uses the body model.
