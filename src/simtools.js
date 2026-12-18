@@ -18,7 +18,7 @@ import { buildSetup, downloadText } from "./simsetup.js";
 import { makeZip } from "./zip.js";
 import { readSto, emgEnvelope, emgColumn } from "./simfigs.js";
 import { readC3d } from "./proc_io.js";
-import { sessionHTML, sessionWire, S as session, openSingleSession, exportC3d, runAll, applySelection, createIteration, iterationDefaults, setStaticTrial, setTrialFlag, trialFlag, setT as sessionT, readActuators, saveActuators, emgMapInfo, saveEmgMap, timeRanges, saveTimeRanges, trialData, eventWindow, labAxes, setLabAxes, setSubject, weightFromStatic, setBodyMass, completeFigures, yamlEmgMap, liveUpdate, runStep, refreshHave } from "./simsession.js";
+import { guessStatic, sessionHTML, sessionWire, S as session, openSingleSession, exportC3d, runAll, applySelection, createIteration, iterationDefaults, setStaticTrial, setTrialFlag, trialFlag, setT as sessionT, readActuators, saveActuators, emgMapInfo, saveEmgMap, timeRanges, saveTimeRanges, trialData, eventWindow, labAxes, setLabAxes, setSubject, weightFromStatic, setBodyMass, completeFigures, yamlEmgMap, liveUpdate, runStep, refreshHave } from "./simsession.js";
 import { yamlUpdateUI } from "./yamlmigrate.js";
 import { quickHTML, quickWire, quickFooterHTML, Q as quick } from "./simquick.js";
 const SETUP_TOOLS = new Set(["scale", "ik", "id", "ma", "so"]);   // steps whose OpenSim setup .xml can be written before running
@@ -59,7 +59,7 @@ export function simHTML(ctx) {
     const sp = (job.tools || {})[tl.id] || { state: "idle" }, have = sp.inputs || {};
     const slots = tl.slots.filter((sl) => sl.id !== "model").map((sl) => {
       const got = have[sl.id], fname = dropNames[`${tl.id}:${sl.id}`];
-      return `<label class="simDrop${got ? " has" : ""}" data-drop="${tl.id}:${sl.id}">
+      return `<label class="simDrop${got ? " has" : sl.required ? " missing" : ""}" data-drop="${tl.id}:${sl.id}">
         <input type="file" ${acceptAttr(sl.ext.join(","))} data-file="${tl.id}:${sl.id}" hidden>
         <span class="simSlot">${esc(slotLabel(tl.id, sl))}${sl.required ? " *" : ""}</span>
         <span class="sub">${got ? `✓ ${fname ? `<b class="simFname">${esc(fname)}</b>` : t("sim_dropped")} (${sizeText(got)}) <a href="#" data-clear="${tl.id}:${sl.id}">${t("pr_remove")}</a>`
@@ -74,7 +74,7 @@ export function simHTML(ctx) {
       const v = ((job.options || {})[tl.id] || {})[k] ?? (tl.defaults || {})[k] ?? "";
       const ch = (tl.choices || {})[k];
       const field = ch ? `<select data-opt="${tl.id}:${k}">${ch.map((c) => `<option value="${esc(c)}"${c === v ? " selected" : ""}>${esc(c)}</option>`).join("")}</select>`
-        : `<input type="text" data-opt="${tl.id}:${k}" value="${esc(v)}">`;
+        : `<input type="text" data-opt="${tl.id}:${k}" value="${esc(v)}"${k === "mass" && !(+v > 0) ? ' class="missing"' : ""}>`;
       return `<label class="simOpt">${esc(t("sim_opt_" + k) !== "sim_opt_" + k ? t("sim_opt_" + k) : lbl)} ${field}</label>${k === "approach" ? `${infoBtn(t("sim_info_approach"), esc, true)}<span style="flex-basis:100%;height:0"></span>` : ""}`;
     }).join("");
     const busy = sp.state === "queued" || sp.state === "running";
@@ -195,7 +195,9 @@ function section0(ctx) {
   return `<details class="simTool${session.exportSkip ? " skipped" : ""}" data-tool="c3d"${ctx.open.has("c3d") || !open ? " open" : ""}>
     <summary><input type="checkbox" class="simIncl" data-incl0${session.exportSkip ? "" : " checked"} title="${esc(t("sim_inRunAll"))}" aria-label="${esc(t("sim_inRunAll"))}" onclick="event.stopPropagation()"><b>0 · ${esc(t("sim_tool_c3d"))}</b> ${infoBtn(t("sim_note_c3d"), esc, true)} ${open ? `<span class="simBadge done">${esc(session.name)}</span>` : ""}</summary>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" data-sesspick>${esc(t("sim_pickC3dDir"))}</button><input type="file" webkitdirectory directory multiple data-sessdir hidden>
+      <button type="button" class="ghost" data-c3dpick>${esc(t("sim_pickC3dFiles"))}</button><input type="file" accept=".c3d" multiple data-c3dfiles hidden>
       <span class="sub">${open ? esc(session.name) : esc(t("sim_noC3dDir"))}</span></div>
+    <div class="simC3dDrop${open ? "" : " missing"}" data-c3ddrop>${esc(t("sim_dropC3d"))}</div>
     ${open ? `<p class="sub" style="margin:8px 0 0">${esc(t("sim_c3dSummary", { c3d: session.c3ds.length, exp: (session.exported || []).length, it: session.iteration || "–" }))}</p>
       <div class="simOpts" style="margin-top:6px">
         <label class="simOpt">${esc(t("sim_s0subject"))}<input type="text" data-s0subject value="${esc(top.subject || session.subject || "")}"></label>
@@ -617,11 +619,48 @@ function stepWire(box, ctx, hooks) {
   // the browser's private storage and handed over as a .zip -- nothing is written into the user's folders
   const dirIn = box.querySelector("[data-sessdir]");
   on("[data-sesspick]", "onclick", () => dirIn && dirIn.click());
-  if (dirIn) dirIn.onchange = () => busy(async () => {
+  if (dirIn) dirIn.onchange = () => ingest([...dirIn.files].map((f) => [f, (f.webkitRelativePath || f.name).split("/")]));
+  /* build 386: one or more loose .c3d files -- picked or dropped -- make a session of their own, named after the
+   * (first) file. A single trial with no static capture is also copied as <name>_static.c3d, so Scale has a trial
+   * to scale from (it averages that trial's markers) and the trial itself stays the one that runs through IK..JRA. */
+  const c3dIn = box.querySelector("[data-c3dfiles]");
+  on("[data-c3dpick]", "onclick", () => c3dIn && c3dIn.click());
+  const looseFiles = (files) => {
+    const c = files.filter((f) => /\.c3d$/i.test(f.name)); if (!c.length) throw new Error(ctx.t("sim_noC3dIn"));
+    const name = c[0].name.replace(/\.c3d$/i, "").replace(/[^\w-]+/g, "_") || "session";
+    if (c.length === 1 && !guessStatic([c[0].name.replace(/\.c3d$/i, "")])) c.push(new File([c[0]], c[0].name.replace(/\.c3d$/i, "_static.c3d")));
+    return c.map((f) => [f, [name, f.name]]);
+  };
+  if (c3dIn) c3dIn.onchange = () => { const fl = [...c3dIn.files]; c3dIn.value = ""; ingest(null, () => looseFiles(fl)); };
+  // drop: loose .c3d files, or a folder (read through its entries, as the folder button would give it)
+  const readEntry = async (en, path, out) => {
+    if (en.isFile) { const f = await new Promise((ok, no) => en.file(ok, no)); out.push([f, [...path, f.name]]); return; }
+    if (!en.isDirectory) return;
+    const rd = en.createReader(); let batch;
+    do { batch = await new Promise((ok, no) => rd.readEntries(ok, no)); for (const e of batch) await readEntry(e, [...path, en.name], out); } while (batch.length);
+  };
+  const dz = box.querySelector("[data-c3ddrop]"), dropOn = box.querySelector('[data-tool="c3d"]') || dz;
+  if (dropOn && !session.busy) {
+    const has = (e) => e.dataTransfer && [...e.dataTransfer.types].includes("Files");
+    dropOn.addEventListener("dragover", (e) => { if (!has(e)) return; e.preventDefault(); dz && dz.classList.add("on"); });
+    dropOn.addEventListener("dragleave", (e) => { if (!dropOn.contains(e.relatedTarget)) dz && dz.classList.remove("on"); });
+    dropOn.addEventListener("drop", (e) => {
+      if (!has(e)) return; e.preventDefault(); dz && dz.classList.remove("on");
+      const items = [...e.dataTransfer.items].map((it) => it.webkitGetAsEntry && it.webkitGetAsEntry()).filter(Boolean), files = [...e.dataTransfer.files];
+      ingest(null, async () => {
+        const dir = items.find((x) => x.isDirectory);
+        if (dir && items.length === 1) { const out = []; await readEntry(dir, [], out); return out; }
+        return looseFiles(files);
+      });
+    });
+  }
+  function ingest(pairs, make) { return busy(async () => {
+    if (make) pairs = await make();
     // a folder of .c3d files, or a session folder (1_c3dfiles/, session.yaml, 2_experimental/ already exported)
-    const rel = (f) => (f.webkitRelativePath || f.name).split("/");
-    const c3ds = [...dirIn.files].filter((f) => { const r = rel(f); return /\.c3d$/i.test(f.name) && (r.length === 2 || (r.length === 3 && /^1?_?c3d_?files$/i.test(r[1]))); });
-    const extra = [...dirIn.files].filter((f) => { const r = rel(f); return (r.length === 2 && r[1] === "session.yaml") || (r.length > 2 && r[1] === "2_experimental"); });
+    const relOf = new Map(pairs), rel = (f) => relOf.get(f);
+    const all = pairs.map((x) => x[0]);
+    const c3ds = all.filter((f) => { const r = rel(f); return /\.c3d$/i.test(f.name) && (r.length === 2 || (r.length === 3 && /^1?_?c3d_?files$/i.test(r[1]))); });
+    const extra = all.filter((f) => { const r = rel(f); return (r.length === 2 && r[1] === "session.yaml") || (r.length > 2 && r[1] === "2_experimental"); });
     if (!c3ds.length && !extra.some((f) => rel(f)[1] === "2_experimental")) throw new Error(ctx.t("sim_noC3dIn"));
     let name = rel(c3ds[0] || extra[0])[0] || "session";
     if (/^1?_?c3d_?files$/i.test(name)) name = "session";
@@ -692,7 +731,7 @@ function stepWire(box, ctx, hooks) {
     }
     log(ctx.t("sim_c3dSummary", { c3d: session.c3ds.length, exp: (session.exported || []).length, it: session.iteration }));
     await applySelection(hooks);
-  });
+  }); }
   on("[data-yamledit]", "onclick", (e) => { if (e) e.preventDefault(); yamlOpen = !yamlOpen; hooks.repaint(); });
   // Crop / View: convert the ticked trials (+ static) that have no 2_experimental files yet, then open the viewer
   const ensureExported = async () => {

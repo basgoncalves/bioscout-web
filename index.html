@@ -1423,6 +1423,11 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .pfBar span { font-size:12px; font-variant-numeric:tabular-nums; color:var(--muted); }
   .simModel { border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-top:10px; }
   .simTool { border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-top:10px; }
+  .simC3dDrop { margin-top:8px; padding:14px; border:1.5px dashed var(--line); border-radius:10px; text-align:center; font-size:13px; color:var(--muted, #9aa); }
+  /* build 386: an input the pipeline still needs shows red until it is given (an empty model / static-trial choice, no c3d yet) */
+  #viewSimulate .missing, #viewSimulate select#simModel:has(> option[value=""]:checked), #viewSimulate select[data-s0static]:has(> option[value=""]:checked) { border-color:#e05555 !important; color:#e05555; box-shadow:0 0 0 1px #e0555566; }
+  #viewSimulate .note.banner { color:#ff8a8a; border-color:#e05555; }
+  .simC3dDrop.on { border-color:var(--accent); color:var(--accent); background:color-mix(in srgb, var(--accent) 10%, transparent); }
   .simTool > summary { cursor:pointer; font-size:17px; }
   .simDrop { display:block; border:1.5px dashed var(--line); border-radius:10px; padding:10px 12px; margin:8px 0 0; cursor:pointer; }
   .simDrop.has { border-style:solid; border-color:var(--accent); }
@@ -3694,8 +3699,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 385;
-window.BUILD_AT = "2026-12-18 10:17";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 386;
+window.BUILD_AT = "2026-12-18 17:14";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -10636,6 +10641,8 @@ if ($("simStage") && window.ResizeObserver) new ResizeObserver(() => {
   }).catch((err) => { console.warn("3D environment (Simulate):", err); simStage.loading = null; envMsg("env_failed", "simStageMsg"); });
 }).observe($("simStage"));
 if ($("viewSimulate")) {
+  /* build 386: body mass turns from red to normal as soon as a mass is typed */
+  $("viewSimulate").addEventListener("input", (e) => { if (e.target.matches('[data-opt$=":mass"]')) e.target.classList.toggle("missing", !(+e.target.value > 0)); });
   $("viewSimulate").addEventListener("change", async (e) => {
     if (e.target.id === "simModel") { simStageShow(null); return; }
     if (e.target.matches("[data-genericfile]") && e.target.files && e.target.files[0]) {
