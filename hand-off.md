@@ -357,3 +357,8 @@
 - Finger total relabelled as the sum of its 3 joint flexions; a note under the plot explains each view.
 - While tracking, a live index-finger MCP/PIP/DIP plot shows under the preview (redrawn every 6 frames).
 - i18n: handLiveIdx, handVarJoints, handHowJoint, handHowTotal, handHowAp.
+
+## Build 385 (2026-12-18) - 3D hand model
+- New OpenSim model data/opensim/models/Hand_DA.osim, made by tools/make_hand_model.py from the Digital Athlete's hand_r: carpals + metacarpals 2-5 on 'hand'; thumb metacarpal and phalanges are DA's own meshes; DA has no phalanges for fingers 2-5, so they are made from DA's thumb phalanx meshes placed along each metacarpal at typical phalanx/metacarpal ratios (Geometry/<finger>_p1..p3_rvs.vtp). 15 PinJoints, coordinates named as the tracker's angles (index_mcp ... thumb_ip), flexion positive; joint frames sit at the same point in the hand frame so meshes need no offsets.
+- Hand results: a 3D view under the video poses the model from the tracked joint flexions, synced with the video; a left hand is shown mirrored. i18n hand3dTitle.
+- Not yet: wrist orientation and finger abduction are not driven (pin joints only); not ported to the Python bioscout.

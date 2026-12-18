@@ -681,6 +681,8 @@ try {
   .handStage { position:relative; width:100%; background:#000; border-radius:12px; overflow:hidden; aspect-ratio:4 / 3; margin:6px 0 10px; }
   .handStage video, .handStage canvas { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
   .handStage canvas.handOv { pointer-events:none; }
+  .hand3d { position:relative; width:100%; aspect-ratio:4 / 3; border-radius:12px; overflow:hidden; background:#0b1716; margin:6px 0 10px; }
+  .hand3d > p { padding:12px; }
   .handTbl td .sd { font-size:12px; color:var(--muted); }
   .handTickRow { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:4px 0; } .handTickRow b { min-width:4.5em; font-size:13px; }
   .handTickRow label { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border:1px solid var(--line, #2a3533); border-radius:10px; font-size:13px; cursor:pointer; }
@@ -3692,8 +3694,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 384;
-window.BUILD_AT = "2026-12-18 09:41";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 385;
+window.BUILD_AT = "2026-12-18 10:17";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -12336,6 +12338,8 @@ async function handVideo(file) {
   el.innerHTML = `<h1 style="font-size:17px;margin:0 0 4px">${reps.length} × ${esc(tr("handTask"))}</h1>
     <p class="meta">${out.fps} fps · ${Math.round(100 * seen / Math.max(1, out.frames.length))}% ${esc(tr("handTracked"))}${sideTxt ? " · " + esc(sideTxt) : ""} · ${esc(tr("handModel"))}</p>
     <div class="handStage"><video class="handVid" playsinline muted controls></video><canvas class="handOv"></canvas></div>
+    <div class="subH">${esc(tr("hand3dTitle"))}</div>
+    <div class="hand3d"><p class="note keep">${esc(tr("env_loading"))}</p></div>
     <table class="handTbl"><thead><tr><th>${esc(tr("handFinger"))}</th><th>${esc(tr("handJ1"))}</th><th>${esc(tr("handJ2"))}</th><th>${esc(tr("handJ3"))}</th></tr></thead><tbody>${rows}</tbody></table>
     <p class="jmpeaks">${esc(tr("handPeakNote"))} · ${esc(tr("handAperture"))} ${Number.isFinite(aLo) ? aLo.toFixed(2) + "–" + aHi.toFixed(2) : "—"}${reps.length ? " · " + esc(tr("handGrips", { n: reps.length })) : ""}</p>
     <select class="handVar" aria-label="${esc(tr("dash_var"))}"><option value="joints">${esc(tr("handVarJoints"))}</option><option value="total">${esc(tr("handVarTotal"))}</option><option value="aperture">${esc(tr("handAperture"))}</option></select>
@@ -12363,7 +12367,26 @@ async function handVideo(file) {
   vid.src = URL.createObjectURL(file);
   const paint = () => { if (!vid.videoWidth) return; if (ov.width !== vid.videoWidth) { ov.width = vid.videoWidth; ov.height = vid.videoHeight; }
     const i = Math.max(0, Math.min(out.frames.length - 1, Math.round(vid.currentTime * out.fps))); octx.clearRect(0, 0, ov.width, ov.height);
-    if (out.frames[i].lm) drawHand(octx, out.frames[i].lm, ov.width, ov.height, { clear: false }); };
+    if (out.frames[i].lm) drawHand(octx, out.frames[i].lm, ov.width, ov.height, { clear: false }); pose3d(i); };
+  /* build 385: the 3D hand -- Hand_DA.osim, the Digital Athlete's right hand with phalanges for every finger
+   * (tools/make_hand_model.py) -- posed by the tracked joint flexions, frame by frame with the video. A left hand
+   * is shown mirrored. */
+  const h3 = el.querySelector(".hand3d"), leftHand = (() => { let l = 0, r = 0; for (const f of out.frames) { if (f.side === "Right") l++; else if (f.side === "Left") r++; } return l > r; })();
+  let v3 = null;
+  const pose3d = (i) => { if (!v3) return; const q = {}; for (const f of FINGERS) for (const j of f.joints) { const x = S[`${f.id}_${j}`][i]; if (Number.isFinite(x)) q[`${f.id}_${j}`] = x; } v3.setPose(q, true, [], null); };
+  (async () => {
+    try {
+      const lib = await import("./src/osim3d.js"), { model, geoms } = await env3dModel(lib, "Hand_DA.osim");
+      if (!h3.isConnected) return;
+      v3 = new lib.Viewer3d(); v3.r.setClearColor(0x0b1716); h3.innerHTML = ""; h3.appendChild(v3.el);
+      v3.setModel(model, geoms); v3.fitted = true;
+      v3.scene.traverse((o) => { if (o.isMesh && o.material) o.material.side = 2; if (o.type === "GridHelper") o.visible = false; });
+      if (leftHand) v3.scene.scale.set(1, 1, -1);
+      v3.orb.tg.set(0, 0.93, 0); v3.orb.r = 0.32; v3.orb.th = Math.PI - 0.45; v3.orb.ph = 1.25;
+      v3.resize(); pose3d(Math.max(0, Math.min(out.frames.length - 1, Math.round(vid.currentTime * out.fps))));
+      if (window.ResizeObserver) new ResizeObserver(() => v3.resize()).observe(h3);
+    } catch (err) { console.warn("3D hand:", err); h3.innerHTML = `<p class="note keep">${esc(tr("env_failed"))}</p>`; }
+  })();
   vid.addEventListener("timeupdate", paint); vid.addEventListener("seeked", paint); vid.addEventListener("loadeddata", paint);
   const loop = () => { if (!vid.isConnected) return; if (!vid.paused) paint(); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
   $("handCsv").onclick = () => {

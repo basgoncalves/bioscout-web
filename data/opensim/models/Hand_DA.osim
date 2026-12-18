@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<OpenSimDocument Version="40000">
+	<Model name="Hand_DA">
+		<!-- Right hand from the Digital Athlete (hand_r); finger phalanges 2-5 built by tools/make_hand_model.py. Flexion is positive. -->
+		<gravity>0 -9.8066499999999994 0</gravity>
+		<BodySet name="bodyset">
+			<objects>
+				<Body name="hand">
+					<attached_geometry>
+						<Mesh name="hand_geom_1"><socket_frame>..</socket_frame><scale_factors>0.85 0.85 0.85</scale_factors><mesh_file>pisiform_rvs.vtp</mesh_file></Mesh>
+						<Mesh name="hand_geom_2"><socket_frame>..</socket_frame><scale_factors>0.85 0.85 0.85</scale_factors><mesh_file>lunate_rvs.vtp</mesh_file></Mesh>
+						<Mesh name="hand_geom_3"><socket_frame>..</socket_frame><scale_factors>0.85 0.85 0.85</scale_factors><mesh_file>scaphoid_rvs.vtp</mesh_file></Mesh>
+						<Mesh name="hand_geom_4"><socket_frame>..</socket_frame><scale_factors>0.85 0.85 0.85</scale_factors><mesh_file>triquetrum_rvs.vtp</mesh_file></Mesh>
+						<Mesh name="hand_geom_5"><socket_frame>..</socket_frame><scale_factors>0.85 0.85 0.85</scale_factors><mesh_file>hamate_rvs.vtp</mesh_file></Mesh>
+						<Mesh name="hand_geom_6"><socket_frame>..</socket_frame><scale_factors>0.85 0.85 0.85</scale_factors><mesh_file>capitate_rvs.vtp</mesh_file></Mesh>
+						<Mesh name="hand_geom_7"><socket_frame>..</socket_frame><scale_factors>0.85 0.85 0.85</scale_factors><mesh_file>trapezoid_rvs.vtp</mesh_file></Mesh>
+						<Mesh name="hand_geom_8"><socket_frame>..</socket_frame><scale_factors>0.85 0.85 0.85</scale_factors><mesh_file>trapezium_rvs.vtp</mesh_file></Mesh>
+						<Mesh name="hand_geom_9"><socket_frame>..</socket_frame><scale_factors>0.85 0.85 0.85</scale_factors><mesh_file>metacarpal2_rvs.vtp</mesh_file></Mesh>
+						<Mesh name="hand_geom_10"><socket_frame>..</socket_frame><scale_factors>0.85 0.85 0.85</scale_factors><mesh_file>metacarpal3_rvs.vtp</mesh_file></Mesh>
+						<Mesh name="hand_geom_11"><socket_frame>..</socket_frame><scale_factors>0.85 0.85 0.85</scale_factors><mesh_file>metacarpal4_rvs.vtp</mesh_file></Mesh>
+						<Mesh name="hand_geom_12"><socket_frame>..</socket_frame><scale_factors>0.85 0.85 0.85</scale_factors><mesh_file>metacarpal5_rvs.vtp</mesh_file></Mesh>
+					</attached_geometry>
+					<mass>0.4</mass><mass_center>0 0 0</mass_center><inertia>1e-05 1e-05 1e-05 0 0 0</inertia>
+				</Body>
+				<Body name="index_p1">
+					<attached_geometry>
+						<Mesh name="index_p1_geom_1"><socket_frame>..</socket_frame><scale_factors>1.0 1.0 1.0</scale_factors><mesh_file>index_p1_rvs.vtp</mesh_file></Mesh>
+					</attached_geometry>
+					<mass>0.01</mass><mass_center>0 0 0</mass_center><inertia>1e-05 1e-05 1e-05 0 0 0</inertia>
+				</Body>
+				<Body name="index_p2">
+					<attached_geometry>
+						<Mesh name="index_p2_geom_1"><socket_frame>..</socket_frame><scale_factors>1.0 1.0 1.0</scale_factors><mesh_file>index_p2_rvs.vtp</mesh_file></Mesh>
+					</attached_geometry>
+					<mass>0.01</mass><mass_center>0 0 0</mass_center><inertia>1e-05 1e-05 1e-05 0 0 0</inertia>
+				</Body>
+				<Body name="index_p3">
+					<attached_geometry>
+						<Mesh name="index_p3_geom_1"><socket_frame>..</socket_frame><scale_factors>1.0 1.0 1.0</scale_factors><mesh_file>index_p3_rvs.vtp</mesh_file></Mesh>
+					</attached_geometry>
+					<mass>0.01</mass><mass_center>0 0 0</mass_center><inertia>1e-05 1e-05 1e-05 0 0 0</inertia>
+				</Body>
+				<Body name="middle_p1">
+					<attached_geometry>
+						<Mesh name="middle_p1_geom_1"><socket_frame>..</socket_frame><scale_factors>1.0 1.0 1.0</scale_factors><mesh_file>middle_p1_rvs.vtp</mesh_file></Mesh>
+					</attached_geometry>
+					<mass>0.01</mass><mass_center>0 0 0</mass_center><inertia>1e-05 1e-05 1e-05 0 0 0</inertia>
+				</Body>
+				<Body name="middle_p2">
+					<attached_geometry>
+						<Mesh name="middle_p2_geom_1"><socket_frame>..</socket_frame><scale_factors>1.0 1.0 1.0</scale_factors><mesh_file>middle_p2_rvs.vtp</mesh_file></Mesh>
+					</attached_geometry>
+					<mass>0.01</mass><mass_center>0 0 0</mass_center><inertia>1e-05 1e-05 1e-05 0 0 0</inertia>
+				</Body>
+				<Body name="middle_p3">
+					<attached_geometry>
+						<Mesh name="middle_p3_geom_1"><socket_frame>..</socket_frame><scale_factors>1.0 1.0 1.0</scale_factors><mesh_file>middle_p3_rvs.vtp</mesh_file></Mesh>
+					</attached_geometry>
+					<mass>0.01</mass><mass_center>0 0 0</mass_center><inertia>1e-05 1e-05 1e-05 0 0 0</inertia>
+				</Body>
+				<Body name="ring_p1">
+					<attached_geometry>
+						<Mesh name="ring_p1_geom_1"><socket_frame>..</socket_frame><scale_factors>1.0 1.0 1.0</scale_factors><mesh_file>ring_p1_rvs.vtp</mesh_file></Mesh>
+					</attached_geometry>
+					<mass>0.01</mass><mass_center>0 0 0</mass_center><inertia>1e-05 1e-05 1e-05 0 0 0</inertia>
+				</Body>
+				<Body name="ring_p2">
+					<attached_geometry>
+						<Mesh name="ring_p2_geom_1"><socket_frame>..</socket_frame><scale_factors>1.0 1.0 1.0</scale_factors><mesh_file>ring_p2_rvs.vtp</mesh_file></Mesh>
+					</attached_geometry>
+					<mass>0.01</mass><mass_center>0 0 0</mass_center><inertia>1e-05 1e-05 1e-05 0 0 0</inertia>
+				</Body>
+				<Body name="ring_p3">
+					<attached_geometry>
+						<Mesh name="ring_p3_geom_1"><socket_frame>..</socket_frame><scale_factors>1.0 1.0 1.0</scale_factors><mesh_file>ring_p3_rvs.vtp</mesh_file></Mesh>
+					</attached_geometry>
+					<mass>0.01</mass><mass_center>0 0 0</mass_center><inertia>1e-05 1e-05 1e-05 0 0 0</inertia>
+				</Body>
+				<Body name="little_p1">
+					<attached_geometry>
+						<Mesh name="little_p1_geom_1"><socket_frame>..</socket_frame><scale_factors>1.0 1.0 1.0</scale_factors><mesh_file>little_p1_rvs.vtp</mesh_file></Mesh>
+					</attached_geometry>
+					<mass>0.01</mass><mass_center>0 0 0</mass_center><inertia>1e-05 1e-05 1e-05 0 0 0</inertia>
+				</Body>
+				<Body name="little_p2">
+					<attached_geometry>
+						<Mesh name="little_p2_geom_1"><socket_frame>..</socket_frame><scale_factors>1.0 1.0 1.0</scale_factors><mesh_file>little_p2_rvs.vtp</mesh_file></Mesh>
+					</attached_geometry>
+					<mass>0.01</mass><mass_center>0 0 0</mass_center><inertia>1e-05 1e-05 1e-05 0 0 0</inertia>
+				</Body>
+				<Body name="little_p3">
+					<attached_geometry>
+						<Mesh name="little_p3_geom_1"><socket_frame>..</socket_frame><scale_factors>1.0 1.0 1.0</scale_factors><mesh_file>little_p3_rvs.vtp</mesh_file></Mesh>
+					</attached_geometry>
+					<mass>0.01</mass><mass_center>0 0 0</mass_center><inertia>1e-05 1e-05 1e-05 0 0 0</inertia>
+				</Body>
+				<Body name="thumb_mc">
+					<attached_geometry>
+						<Mesh name="thumb_mc_geom_1"><socket_frame>..</socket_frame><scale_factors>0.85 0.85 0.85</scale_factors><mesh_file>metacarpal1_rvs.vtp</mesh_file></Mesh>
+					</attached_geometry>
+					<mass>0.01</mass><mass_center>0 0 0</mass_center><inertia>1e-05 1e-05 1e-05 0 0 0</inertia>
+				</Body>
+				<Body name="thumb_p1">
+					<attached_geometry>
+						<Mesh name="thumb_p1_geom_1"><socket_frame>..</socket_frame><scale_factors>0.85 0.85 0.85</scale_factors><mesh_file>thumb_proximal_rvs.vtp</mesh_file></Mesh>
+					</attached_geometry>
+					<mass>0.01</mass><mass_center>0 0 0</mass_center><inertia>1e-05 1e-05 1e-05 0 0 0</inertia>
+				</Body>
+				<Body name="thumb_p2">
+					<attached_geometry>
+						<Mesh name="thumb_p2_geom_1"><socket_frame>..</socket_frame><scale_factors>0.85 0.85 0.85</scale_factors><mesh_file>thumb_distal_rvs.vtp</mesh_file></Mesh>
+					</attached_geometry>
+					<mass>0.01</mass><mass_center>0 0 0</mass_center><inertia>1e-05 1e-05 1e-05 0 0 0</inertia>
+				</Body>
+			</objects>
+		</BodySet>
+		<JointSet name="jointset">
+			<objects>
+				<WeldJoint name="ground_hand"><socket_parent_frame>ground_offset</socket_parent_frame><socket_child_frame>hand_offset</socket_child_frame>
+					<frames>
+						<PhysicalOffsetFrame name="ground_offset"><socket_parent>/ground</socket_parent><translation>0 1 0</translation><orientation>0 0 0</orientation></PhysicalOffsetFrame>
+						<PhysicalOffsetFrame name="hand_offset"><socket_parent>/bodyset/hand</socket_parent><translation>0 0 0</translation><orientation>0 0 0</orientation></PhysicalOffsetFrame>
+					</frames>
+				</WeldJoint>
+				<PinJoint name="index_mcp"><socket_parent_frame>hand_offset</socket_parent_frame><socket_child_frame>index_p1_offset</socket_child_frame>
+					<coordinates><Coordinate name="index_mcp"><default_value>0</default_value><range>-0.5236 1.7453</range><clamped>true</clamped></Coordinate></coordinates>
+					<frames>
+						<PhysicalOffsetFrame name="hand_offset"><socket_parent>/bodyset/hand</socket_parent><translation>0.004033 -0.080484 0.016989</translation><orientation>-0.138784 0.149882 -0.092077</orientation></PhysicalOffsetFrame>
+						<PhysicalOffsetFrame name="index_p1_offset"><socket_parent>/bodyset/index_p1</socket_parent><translation>0.004033 -0.080484 0.016989</translation><orientation>-0.138784 0.149882 -0.092077</orientation></PhysicalOffsetFrame>
+					</frames>
+				</PinJoint>
+				<PinJoint name="index_pip"><socket_parent_frame>index_p1_offset</socket_parent_frame><socket_child_frame>index_p2_offset</socket_child_frame>
+					<coordinates><Coordinate name="index_pip"><default_value>0</default_value><range>0.0000 2.0071</range><clamped>true</clamped></Coordinate></coordinates>
+					<frames>
+						<PhysicalOffsetFrame name="index_p1_offset"><socket_parent>/bodyset/index_p1</socket_parent><translation>0.008898 -0.116934 0.021338</translation><orientation>-0.138784 0.149882 -0.092077</orientation></PhysicalOffsetFrame>
+						<PhysicalOffsetFrame name="index_p2_offset"><socket_parent>/bodyset/index_p2</socket_parent><translation>0.008898 -0.116934 0.021338</translation><orientation>-0.138784 0.149882 -0.092077</orientation></PhysicalOffsetFrame>
+					</frames>
+				</PinJoint>
+				<PinJoint name="index_dip"><socket_parent_frame>index_p2_offset</socket_parent_frame><socket_child_frame>index_p3_offset</socket_child_frame>
+					<coordinates><Coordinate name="index_dip"><default_value>0</default_value><range>-0.1745 1.5708</range><clamped>true</clamped></Coordinate></coordinates>
+					<frames>
+						<PhysicalOffsetFrame name="index_p2_offset"><socket_parent>/bodyset/index_p2</socket_parent><translation>0.011702 -0.137938 0.023845</translation><orientation>-0.138784 0.149882 -0.092077</orientation></PhysicalOffsetFrame>
+						<PhysicalOffsetFrame name="index_p3_offset"><socket_parent>/bodyset/index_p3</socket_parent><translation>0.011702 -0.137938 0.023845</translation><orientation>-0.138784 0.149882 -0.092077</orientation></PhysicalOffsetFrame>
+					</frames>
+				</PinJoint>
+				<PinJoint name="middle_mcp"><socket_parent_frame>hand_offset</socket_parent_frame><socket_child_frame>middle_p1_offset</socket_child_frame>
+					<coordinates><Coordinate name="middle_mcp"><default_value>0</default_value><range>-0.5236 1.7453</range><clamped>true</clamped></Coordinate></coordinates>
+					<frames>
+						<PhysicalOffsetFrame name="hand_offset"><socket_parent>/bodyset/hand</socket_parent><translation>0.000447 -0.082214 -0.000669</translation><orientation>-0.010665 0.136982 -0.110415</orientation></PhysicalOffsetFrame>
+						<PhysicalOffsetFrame name="middle_p1_offset"><socket_parent>/bodyset/middle_p1</socket_parent><translation>0.000447 -0.082214 -0.000669</translation><orientation>-0.010665 0.136982 -0.110415</orientation></PhysicalOffsetFrame>
+					</frames>
+				</PinJoint>
+				<PinJoint name="middle_pip"><socket_parent_frame>middle_p1_offset</socket_parent_frame><socket_child_frame>middle_p2_offset</socket_child_frame>
+					<coordinates><Coordinate name="middle_pip"><default_value>0</default_value><range>0.0000 2.0071</range><clamped>true</clamped></Coordinate></coordinates>
+					<frames>
+						<PhysicalOffsetFrame name="middle_p1_offset"><socket_parent>/bodyset/middle_p1</socket_parent><translation>0.008660 -0.129037 -0.001302</translation><orientation>-0.010665 0.136982 -0.110415</orientation></PhysicalOffsetFrame>
+						<PhysicalOffsetFrame name="middle_p2_offset"><socket_parent>/bodyset/middle_p2</socket_parent><translation>0.008660 -0.129037 -0.001302</translation><orientation>-0.010665 0.136982 -0.110415</orientation></PhysicalOffsetFrame>
+					</frames>
+				</PinJoint>
+				<PinJoint name="middle_dip"><socket_parent_frame>middle_p2_offset</socket_parent_frame><socket_child_frame>middle_p3_offset</socket_child_frame>
+					<coordinates><Coordinate name="middle_dip"><default_value>0</default_value><range>-0.1745 1.5708</range><clamped>true</clamped></Coordinate></coordinates>
+					<frames>
+						<PhysicalOffsetFrame name="middle_p2_offset"><socket_parent>/bodyset/middle_p2</socket_parent><translation>0.013588 -0.157130 -0.001682</translation><orientation>-0.010665 0.136982 -0.110415</orientation></PhysicalOffsetFrame>
+						<PhysicalOffsetFrame name="middle_p3_offset"><socket_parent>/bodyset/middle_p3</socket_parent><translation>0.013588 -0.157130 -0.001682</translation><orientation>-0.010665 0.136982 -0.110415</orientation></PhysicalOffsetFrame>
+					</frames>
+				</PinJoint>
+				<PinJoint name="ring_mcp"><socket_parent_frame>hand_offset</socket_parent_frame><socket_child_frame>ring_p1_offset</socket_child_frame>
+					<coordinates><Coordinate name="ring_mcp"><default_value>0</default_value><range>-0.5236 1.7453</range><clamped>true</clamped></Coordinate></coordinates>
+					<frames>
+						<PhysicalOffsetFrame name="hand_offset"><socket_parent>/bodyset/hand</socket_parent><translation>-0.000573 -0.079922 -0.016965</translation><orientation>0.111008 0.122624 -0.126184</orientation></PhysicalOffsetFrame>
+						<PhysicalOffsetFrame name="ring_p1_offset"><socket_parent>/bodyset/ring_p1</socket_parent><translation>-0.000573 -0.079922 -0.016965</translation><orientation>0.111008 0.122624 -0.126184</orientation></PhysicalOffsetFrame>
+					</frames>
+				</PinJoint>
+				<PinJoint name="ring_pip"><socket_parent_frame>ring_p1_offset</socket_parent_frame><socket_child_frame>ring_p2_offset</socket_child_frame>
+					<coordinates><Coordinate name="ring_pip"><default_value>0</default_value><range>0.0000 2.0071</range><clamped>true</clamped></Coordinate></coordinates>
+					<frames>
+						<PhysicalOffsetFrame name="ring_p1_offset"><socket_parent>/bodyset/ring_p1</socket_parent><translation>0.005325 -0.124660 -0.022683</translation><orientation>0.111008 0.122624 -0.126184</orientation></PhysicalOffsetFrame>
+						<PhysicalOffsetFrame name="ring_p2_offset"><socket_parent>/bodyset/ring_p2</socket_parent><translation>0.005325 -0.124660 -0.022683</translation><orientation>0.111008 0.122624 -0.126184</orientation></PhysicalOffsetFrame>
+					</frames>
+				</PinJoint>
+				<PinJoint name="ring_dip"><socket_parent_frame>ring_p2_offset</socket_parent_frame><socket_child_frame>ring_p3_offset</socket_child_frame>
+					<coordinates><Coordinate name="ring_dip"><default_value>0</default_value><range>-0.1745 1.5708</range><clamped>true</clamped></Coordinate></coordinates>
+					<frames>
+						<PhysicalOffsetFrame name="ring_p2_offset"><socket_parent>/bodyset/ring_p2</socket_parent><translation>0.009012 -0.152621 -0.026257</translation><orientation>0.111008 0.122624 -0.126184</orientation></PhysicalOffsetFrame>
+						<PhysicalOffsetFrame name="ring_p3_offset"><socket_parent>/bodyset/ring_p3</socket_parent><translation>0.009012 -0.152621 -0.026257</translation><orientation>0.111008 0.122624 -0.126184</orientation></PhysicalOffsetFrame>
+					</frames>
+				</PinJoint>
+				<PinJoint name="little_mcp"><socket_parent_frame>hand_offset</socket_parent_frame><socket_child_frame>little_p1_offset</socket_child_frame>
+					<coordinates><Coordinate name="little_mcp"><default_value>0</default_value><range>-0.5236 1.7453</range><clamped>true</clamped></Coordinate></coordinates>
+					<frames>
+						<PhysicalOffsetFrame name="hand_offset"><socket_parent>/bodyset/hand</socket_parent><translation>-0.001090 -0.067191 -0.031133</translation><orientation>0.291934 0.097917 -0.146150</orientation></PhysicalOffsetFrame>
+						<PhysicalOffsetFrame name="little_p1_offset"><socket_parent>/bodyset/little_p1</socket_parent><translation>-0.001090 -0.067191 -0.031133</translation><orientation>0.291934 0.097917 -0.146150</orientation></PhysicalOffsetFrame>
+					</frames>
+				</PinJoint>
+				<PinJoint name="little_pip"><socket_parent_frame>little_p1_offset</socket_parent_frame><socket_child_frame>little_p2_offset</socket_child_frame>
+					<coordinates><Coordinate name="little_pip"><default_value>0</default_value><range>0.0000 2.0071</range><clamped>true</clamped></Coordinate></coordinates>
+					<frames>
+						<PhysicalOffsetFrame name="little_p1_offset"><socket_parent>/bodyset/little_p1</socket_parent><translation>0.000378 -0.097865 -0.040502</translation><orientation>0.291934 0.097917 -0.146150</orientation></PhysicalOffsetFrame>
+						<PhysicalOffsetFrame name="little_p2_offset"><socket_parent>/bodyset/little_p2</socket_parent><translation>0.000378 -0.097865 -0.040502</translation><orientation>0.291934 0.097917 -0.146150</orientation></PhysicalOffsetFrame>
+					</frames>
+				</PinJoint>
+				<PinJoint name="little_dip"><socket_parent_frame>little_p2_offset</socket_parent_frame><socket_child_frame>little_p3_offset</socket_child_frame>
+					<coordinates><Coordinate name="little_dip"><default_value>0</default_value><range>-0.1745 1.5708</range><clamped>true</clamped></Coordinate></coordinates>
+					<frames>
+						<PhysicalOffsetFrame name="little_p2_offset"><socket_parent>/bodyset/little_p2</socket_parent><translation>0.001183 -0.114686 -0.045640</translation><orientation>0.291934 0.097917 -0.146150</orientation></PhysicalOffsetFrame>
+						<PhysicalOffsetFrame name="little_p3_offset"><socket_parent>/bodyset/little_p3</socket_parent><translation>0.001183 -0.114686 -0.045640</translation><orientation>0.291934 0.097917 -0.146150</orientation></PhysicalOffsetFrame>
+					</frames>
+				</PinJoint>
+				<PinJoint name="thumb_cmc"><socket_parent_frame>hand_offset</socket_parent_frame><socket_child_frame>thumb_mc_offset</socket_child_frame>
+					<coordinates><Coordinate name="thumb_cmc"><default_value>0</default_value><range>-0.3491 1.0472</range><clamped>true</clamped></Coordinate></coordinates>
+					<frames>
+						<PhysicalOffsetFrame name="hand_offset"><socket_parent>/bodyset/hand</socket_parent><translation>0.004204 -0.023548 0.024513</translation><orientation>-3.131915 1.197904 2.440019</orientation></PhysicalOffsetFrame>
+						<PhysicalOffsetFrame name="thumb_mc_offset"><socket_parent>/bodyset/thumb_mc</socket_parent><translation>0.004204 -0.023548 0.024513</translation><orientation>-3.131915 1.197904 2.440019</orientation></PhysicalOffsetFrame>
+					</frames>
+				</PinJoint>
+				<PinJoint name="thumb_mcp"><socket_parent_frame>thumb_mc_offset</socket_parent_frame><socket_child_frame>thumb_p1_offset</socket_child_frame>
+					<coordinates><Coordinate name="thumb_mcp"><default_value>0</default_value><range>-0.3491 1.3963</range><clamped>true</clamped></Coordinate></coordinates>
+					<frames>
+						<PhysicalOffsetFrame name="thumb_mc_offset"><socket_parent>/bodyset/thumb_mc</socket_parent><translation>0.014551 -0.052394 0.045756</translation><orientation>-2.831603 1.053060 2.727305</orientation></PhysicalOffsetFrame>
+						<PhysicalOffsetFrame name="thumb_p1_offset"><socket_parent>/bodyset/thumb_p1</socket_parent><translation>0.014551 -0.052394 0.045756</translation><orientation>-2.831603 1.053060 2.727305</orientation></PhysicalOffsetFrame>
+					</frames>
+				</PinJoint>
+				<PinJoint name="thumb_ip"><socket_parent_frame>thumb_p1_offset</socket_parent_frame><socket_child_frame>thumb_p2_offset</socket_child_frame>
+					<coordinates><Coordinate name="thumb_ip"><default_value>0</default_value><range>-0.3491 1.5708</range><clamped>true</clamped></Coordinate></coordinates>
+					<frames>
+						<PhysicalOffsetFrame name="thumb_p1_offset"><socket_parent>/bodyset/thumb_p1</socket_parent><translation>0.020715 -0.076379 0.045669</translation><orientation>-2.616214 0.823851 2.919195</orientation></PhysicalOffsetFrame>
+						<PhysicalOffsetFrame name="thumb_p2_offset"><socket_parent>/bodyset/thumb_p2</socket_parent><translation>0.020715 -0.076379 0.045669</translation><orientation>-2.616214 0.823851 2.919195</orientation></PhysicalOffsetFrame>
+					</frames>
+				</PinJoint>
+			</objects>
+		</JointSet>
+	</Model>
+</OpenSimDocument>
