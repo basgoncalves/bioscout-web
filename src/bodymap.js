@@ -42,9 +42,10 @@ export const REC_REGION_ACTIVITIES = {
   quads: ["squat", "slsquat", "lunge", "wallsit", "sj", "cmj", "run", "walk", "jumpshot", "kick", "sidestep"],
   hamstrings: ["deadlift", "bridge", "kickback", "sj", "cmj", "run", "walk", "kick", "sidestep"],
   calves: ["heelraise", "sj", "cmj", "run", "walk", "jumpshot", "sidestep"],
+  hand: ["hand"],            // build 383: the hand model (Hand and fingers)
   knee: ["walk", "squat"],   // build 331: the two with literature knee curves to compare against
 };
-export const recRegionsFor = (activity) => REGIONS.filter((r) => (REC_REGION_ACTIVITIES[r] || []).includes(activity));
+export const recRegionsFor = (activity) => Object.keys(REC_REGION_ACTIVITIES).filter((r) => (REC_REGION_ACTIVITIES[r] || []).includes(activity));
 
 /** The groups a movement trains (inverse of REGION_EXERCISES). */
 export function regionsFor(activity) {
@@ -92,7 +93,7 @@ function figure(cx, back, female = false) {
     ["shoulders", U([[15, 42], [27, 41], [37, 48], [35, 58], [25, 61], [17, 54]])],
     [back ? "triceps" : "biceps", U([[25, 63], [35, 62], [37, 78], [33, 95], [27, 95], [24, 78]])],
     [null, U([[27, 97], [34, 97], [38, 112], [37, 127], [32, 127], [29, 112]])],    // forearms
-    [null, U([[32, 129], [39, 129], [41, 135], [37, 141], [33, 141]])],              // hands
+    ["hand", U([[32, 129], [39, 129], [41, 135], [37, 141], [33, 141]])],            // hands (build 383: tappable on Record)
   );
   if (!back) {
     parts.push(
