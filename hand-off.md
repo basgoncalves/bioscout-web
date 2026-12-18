@@ -350,3 +350,10 @@
 
 ### V2 build 383 (2026-12-18 09:31) -- Hand on the Record body map
 - bodymap.js: the hands on the front figure are a tappable region 'hand' (REC_REGION_ACTIVITIES.hand = ['hand']), so Hand and fingers can be picked from the Movement and metrics figure; recRegionsFor now walks REC_REGION_ACTIVITIES (so knee and hand tint too). i18n bm_hand.
+
+
+## Build 384 (2026-12-18) - hand joints
+- Hand results plot defaults to each joint (MCP/PIP/DIP; thumb CMC/MCP/IP) with per-joint ticks: colour = finger, line type = joint (solid/dashed/dotted). Index on by default.
+- Finger total relabelled as the sum of its 3 joint flexions; a note under the plot explains each view.
+- While tracking, a live index-finger MCP/PIP/DIP plot shows under the preview (redrawn every 6 frames).
+- i18n: handLiveIdx, handVarJoints, handHowJoint, handHowTotal, handHowAp.
