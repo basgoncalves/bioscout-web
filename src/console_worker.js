@@ -7,7 +7,7 @@
  *      the throw-away environment of Process > Terminal (in memory only; gone when the tab closes).
  * Out: {id, log}, then {id, done, cwd} or {id, error}. /drive persists between visits (IDBFS). */
 /* global importScripts, loadPyodide */
-const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+const PYODIDE = new URL("../assets/vendor/pyodide/", self.location).href;   // build 387: the app's own Pyodide 0.26.4 (numpy, scipy, micropip), kept offline by the service worker
 const PY_FILES = ["__init__.py", "model.py", "io.py", "ik.py", "scale.py", "id.py", "muscles.py", "so.py", "ma.py", "jra.py",
   "ceinms.py", "millard.py", "cmc.py", "iaa.py", "upgrade.py", "moco.py"];
 let ready = null, cur = null;

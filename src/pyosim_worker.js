@@ -2,7 +2,7 @@
  * off the page's thread. Messages: {id, cmd:"ik", files:{name: ArrayBuffer}, args}
  * -> {id, log:[...]} while running, then {id, done:true, outputs:{name: text}} or {id, error}. */
 /* global importScripts, loadPyodide */
-const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+const PYODIDE = new URL("../assets/vendor/pyodide/", self.location).href;   // build 387: the app's own Pyodide 0.26.4 (numpy, scipy, micropip), kept offline by the service worker
 const PY_FILES = ["__init__.py", "model.py", "io.py", "ik.py", "scale.py", "id.py", "muscles.py", "so.py", "ma.py", "jra.py", "ceinms.py", "millard.py", "upgrade.py", "iaa.py"];
 let ready = null;
 

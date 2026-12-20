@@ -475,7 +475,7 @@ async function makeFace() {
   const mp = await import("../assets/vendor/vision_bundle.mjs");
   const fs = await mp.FilesetResolver.forVisionTasks("./assets/vendor/wasm");
   let path = FACE_REMOTE;
-  try { const r = await fetch(FACE_LOCAL, { method: "HEAD" }); if (r.ok) path = FACE_LOCAL; } catch { /* use remote */ }
+  try { const r = await fetch(FACE_LOCAL); if (r.ok) path = FACE_LOCAL; } catch { /* use remote */ }   // GET: the service worker answers it offline (a HEAD bypasses it)
   const opts = (delegate) => ({ baseOptions: { modelAssetPath: path, delegate }, runningMode: "VIDEO", numFaces: 1,
     outputFacialTransformationMatrixes: true, minFaceDetectionConfidence: 0.4, minTrackingConfidence: 0.4 });
   try { return await mp.FaceLandmarker.createFromOptions(fs, opts("GPU")); }

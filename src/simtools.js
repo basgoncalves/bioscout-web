@@ -505,6 +505,13 @@ export function simWire(box, ctx) {
     z.ondrop = (e) => { e.preventDefault(); z.classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) send(z.dataset.drop, f); };
   });
   box.querySelectorAll("[data-clear]").forEach((a) => { a.onclick = (e) => { e.preventDefault(); delete dropNames[a.dataset.clear]; delete dropFiles[a.dataset.clear]; if (a.dataset.clear === "ik:motion_trc") trcIK = null; const [tool, slot] = a.dataset.clear.split(":"); ctx.act(() => client.toolClear(id, tool, slot)); }; });
+  if (!box.__press) {                     // once per box: is a pointer pressed on it right now?
+    box.__press = { down: false, todo: [] };
+    box.addEventListener("pointerdown", () => { box.__press.down = true; }, true);
+    window.addEventListener("pointerup", () => { if (!box.__press.down) return; box.__press.down = false;
+      setTimeout(() => { const q = box.__press.todo.splice(0); q.forEach((f) => f()); }, 0); }, true);
+  }
+  const afterPress = (f) => { if (box.__press.down) box.__press.todo.push(f); else f(); };
   box.querySelectorAll("[data-opt]").forEach((inp) => {
     inp.onchange = () => {
       const [tool, key] = inp.dataset.opt.split(":"), o = { ...((job.options || {})[tool] || {}) };
@@ -512,7 +519,9 @@ export function simWire(box, ctx) {
       const pre = (((spec.tools.find((x) => x.id === tool) || {}).presets || {})[key] || {})[inp.value];
       if (pre) for (const [pk, pv] of Object.entries(pre)) { const el = box.querySelector(`[data-opt="${tool}:${pk}"]`); if (el) el.value = pv; }
       box.querySelectorAll(`[data-opt^="${tool}:"]`).forEach((x) => { o[x.dataset.opt.split(":")[1]] = x.value; });
-      ctx.act(() => client.toolOptions(id, tool, o));
+      /* build 387: typing a value and then pressing a button (Run all) fired this change on the press; the
+       * repaint it caused replaced the button under the pointer and the click was lost. Save after the press. */
+      afterPress(() => ctx.act(() => client.toolOptions(id, tool, o)));
     };
   });
   // the ik.mot a later step would use: dropped here, or the one IK made in this session

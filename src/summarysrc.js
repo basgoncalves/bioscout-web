@@ -19,9 +19,13 @@ export const SESSION_URL = SUMMARY_URL.replace(/summaryhtml\.js$/, "sessionhtml.
 // repo on jsDelivr did not load (2026-12-01: "Plotly could not be loaded from https://cdn.jsdelivr.net/...")
 export const PLOTLY_URL = new URL("../assets/vendor/plotly-2.35.2.min.js", import.meta.url).href;
 
+export const LOCAL_SUMMARY_URL = new URL("../assets/vendor/summary_web/summaryhtml.js", import.meta.url).href;
 let mod = null;
 /** -> the summaryhtml.js module ({summaryData, summaryHtml, plotlyInline, METHODS}); cached. */
 export function summaryModule() {
-  if (!mod) mod = import(/* @vite-ignore */ SUMMARY_URL).catch((e) => { mod = null; throw new Error(`summary page code could not be loaded (${SUMMARY_URL}): ${e.message || e}`); });
+  /* build 387: offline, or jsDelivr unreachable -> the app's own copy (assets/vendor/summary_web, a snapshot of
+   * bioscout's summary_web folder kept by the service worker; refresh it with tools/vendor_offline.sh) */
+  if (!mod) mod = import(/* @vite-ignore */ SUMMARY_URL).catch(() => import(/* @vite-ignore */ LOCAL_SUMMARY_URL))
+    .catch((e) => { mod = null; throw new Error(`summary page code could not be loaded (${SUMMARY_URL}, nor the app's copy): ${e.message || e}`); });
   return mod;
 }

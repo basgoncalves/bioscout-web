@@ -45,7 +45,13 @@
  * served for ever. The served index.html said 144 and the running app said
  * 136. Deriving the cache name from the build keeps the two in step and
  * guarantees the file differs on every release. */
-const BUILD = 386;
+const BUILD = 387;
+/* build 387: fully offline. sw_offline.js (tools/offline_list.py) lists the rest of the app's files: the small
+ * ones are kept at install; Simulate's ~100 MB (Pyodide + numpy/scipy, the OpenSim models and bones) is kept the
+ * first time Simulate is opened online (the page sends {cmd:"offlineSimulate"}), then everything runs offline. */
+try { importScripts("./sw_offline.js"); } catch { self.OFFLINE_SHELL = []; self.OFFLINE_HEAVY = []; }
+const SIM_HEAVY = (self.OFFLINE_HEAVY || []).filter((u) => u.includes("/vendor/pyodide/") || u.includes("/data/opensim/models/"));
+const SOON_HEAVY = (self.OFFLINE_HEAVY || []).filter((u) => !SIM_HEAVY.includes(u));
 const SHELL_CACHE = "bioscout-shell-b" + BUILD;
 const HEAVY_CACHE = "bioscout-heavy-v1";
 const PIN_CACHE = "bioscout-pin";        // which old build the person chose (one entry), and its files
@@ -97,7 +103,8 @@ const HEAVY = [
 const isHeavy = (url) =>
   url.pathname.includes("/vendor/") ||
   url.pathname.includes("/meshes/") ||
-  url.pathname.includes("/Geometry/") ||          // the generic model's bones (.vtp): fetched when 3D is first opened, then kept across builds
+  url.pathname.includes("/Geometry/") ||
+  url.pathname.includes("/data/opensim/models/") ||   // build 387: the OpenSim models (kept for offline Simulate)          // the generic model's bones (.vtp): fetched when 3D is first opened, then kept across builds
   url.pathname.endsWith(".task") ||
   url.pathname.includes("/media/") ||
   url.pathname.endsWith("/force_model_v2.json");
@@ -116,8 +123,8 @@ const precache = (cache, urls, { skipExisting = false } = {}) =>
 
 self.addEventListener("install", (e) => {
   e.waitUntil(Promise.all([
-    precache(SHELL_CACHE, SHELL),
-    precache(HEAVY_CACHE, HEAVY, { skipExisting: true }),
+    precache(SHELL_CACHE, [...new Set([...SHELL, ...(self.OFFLINE_SHELL || []), "./sw_offline.js"])]),
+    precache(HEAVY_CACHE, [...HEAVY, ...SOON_HEAVY], { skipExisting: true }),
   ]));
   /* No skipWaiting here. A new build waits until the page says so -- at start,
    * or when the person presses Update -- so it never swaps under someone who is
@@ -127,6 +134,7 @@ self.addEventListener("install", (e) => {
 self.addEventListener("message", (e) => {
   const d = e.data || {};
   if (d.cmd === "skipWaiting") self.skipWaiting();
+  if (d.cmd === "offlineSimulate") e.waitUntil(precache(HEAVY_CACHE, SIM_HEAVY, { skipExisting: true }));
   if (d.cmd === "pin") e.waitUntil(caches.open(PIN_CACHE).then(async (c) => {
     for (const k of await c.keys()) await c.delete(k);           // the old build's files go with the old choice
     if (d.pin) await c.put(PIN_KEY, new Response(JSON.stringify(d.pin), { headers: { "content-type": "application/json" } }));
