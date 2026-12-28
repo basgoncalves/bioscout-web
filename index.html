@@ -2525,7 +2525,11 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   body.pfm .sessSumTable { font-size:14px; } body.pfm .sessSumTable :is(th, td) { padding:9px 4px; } body.pfm .sessSumTable input { min-height:36px; padding:4px; } body.pfm #sessionCard { overflow-x:auto; }
   #rgbDlg { background:var(--bg); width:min(480px, calc(100vw - 24px)); padding:22px 20px; } #rgbForm { display:grid; gap:14px; } #rgbForm h2 { font-size:24px; line-height:1.15; margin:0; } #rgbForm p { margin:0; } #rgbDlg fieldset { border:0; margin:14px 0 0; padding:0; min-width:0; } #rgbDlg legend { padding:0; margin:0 0 8px; font-size:15px; font-weight:600; }
   #rgbNames { display:grid; gap:6px; max-height:38vh; overflow-y:auto; } #rgbForm .rgbName { display:flex; align-items:center; gap:12px; min-height:48px; margin:0; padding:0 14px; border-radius:12px; background:var(--card); color:var(--ink); font-size:16px; font-weight:600; cursor:pointer; } .rgbName input { width:20px; height:20px; margin:0; flex:none; accent-color:var(--accent); } .rgbName span { min-width:0; overflow-wrap:anywhere; }
-  #rgbNewBox { margin-top:10px; } #rgbText { width:100%; box-sizing:border-box; font-size:16px; } #rgbMsg:empty { display:none; } #rgbMsg { color:var(--warn); } #rgbForm #rgbPdf { margin:10px 0 0; min-height:50px; border-radius:99px; background:var(--card); color:var(--ink); border-color:transparent; } #rgbForm > button { margin:0; min-height:50px; border-radius:99px; } #rgbForm #rgbGo { background:var(--ink); color:var(--bg); } #rgbForm #rgbClose { background:var(--card); color:var(--ink); border-color:transparent; }
+  #rgbNewBox { margin-top:10px; } #rgbText { width:100%; box-sizing:border-box; font-size:16px; } #rgbMsg:empty { display:none; } #rgbMsg { color:var(--warn); } #rgbPaste { display:grid; gap:12px; } #rgbPaste label { margin:6px 0 -6px; } #rgbForm #rgbPdf { margin:0; min-height:52px; border-radius:99px; background:var(--ink); color:var(--bg); }
+  .aHead { display:flex; align-items:center; justify-content:space-between; gap:12px; } .aHead h1 { min-width:0; } .aHead button { width:auto; flex:none; display:inline-flex; align-items:center; gap:8px; min-height:46px; margin:0; padding:0 18px; } .aHead svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .aGroup { font-size:20px; margin:26px 0 8px; } #assessCard .aTest .rgbArea { border:0; padding:0; margin:0; } .hAsk { display:grid; gap:8px; } .hAsk select { margin:0 0 8px; width:100%; } .hAsk label, .hLab { display:block; font-size:15px !important; font-weight:600; color:var(--ink); margin:0 !important; } .hMore > summary { min-height:44px; display:flex; align-items:center; font-weight:600; cursor:pointer; } .hMore[open] > summary { margin-bottom:6px; }
+  .hChips { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; } #assessCard .hChips button { width:auto; min-height:44px; margin:0; padding:0 16px; font-size:15px; } #assessCard .hChips button[aria-pressed=true] { background:var(--ink); color:var(--bg); }
+  #rgbForm > button { margin:0; min-height:50px; border-radius:99px; } #rgbForm #rgbGo { background:var(--ink); color:var(--bg); } #rgbForm #rgbClose { background:var(--card); color:var(--ink); border-color:transparent; }
   #rgbPreview:empty { display:none; } .rgbLead { font-size:20px; font-weight:700; margin:14px 0 4px !important; } .rgbArea { border-top:1px solid var(--line); padding:14px 0; margin-top:14px; display:grid; gap:10px; } .rgbArea p { margin:0; line-height:1.45; overflow-wrap:anywhere; } .rgbArea small { display:block; color:var(--muted); font-size:14px; } .rgbHead { display:flex; justify-content:space-between; font-size:17px; }
   .rgbBar { display:block; height:10px; border-radius:99px; background:var(--card); overflow:hidden; } .rgbBar u { display:block; height:100%; border-radius:99px; background:#ff3b30; } .k1 > .rgbBar u { background:#00a854; } .k2 > .rgbBar u { background:#2f6bff; }
   body.pf #planSave { background:var(--ink); color:var(--bg); border-radius:99px; min-height:50px; }
@@ -2772,14 +2776,13 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       <button type="button" class="ghost" id="mClose" data-i18n="close">Close</button>
     </form></dialog>
     <dialog id="rgbDlg" aria-labelledby="rgbH"><form id="rgbForm">
-      <h2 id="rgbH" data-pt="rTitle"></h2>
-      <div id="rgbPaste"><p class="sub" data-pt="rPaste"></p><label for="rgbText" data-pt="rPasteL"></label><textarea id="rgbText" rows="3" maxlength="13000" autocomplete="off" spellcheck="false"></textarea>
-        <button type="button" class="ghost" id="rgbPdf" data-pt="rPdf"></button><input id="rgbFile" type="file" accept="application/pdf,.pdf" class="hidden" aria-label="PDF"></div>
+      <h2 id="rgbH"></h2>
+      <div id="rgbPaste"><p class="sub" data-pt="rPaste"></p><button type="button" id="rgbPdf" data-pt="rPdf"></button><input id="rgbFile" type="file" accept="application/pdf,.pdf,application/json,.json" class="hidden" aria-label="File"><label for="rgbText" data-pt="rPasteL"></label><textarea id="rgbText" rows="3" maxlength="13000" autocomplete="off" spellcheck="false"></textarea></div>
       <div id="rgbPick"><p class="sub" id="rgbWhen"></p>
         <fieldset><legend data-pt="rWho"></legend><div id="rgbNames"></div><label id="rgbNewBox"><span data-pt="rNewName"></span><input id="rgbNew" maxlength="60" autocomplete="off"></label></fieldset></div>
       <p class="sub" id="rgbMsg" role="alert"></p>
       <button type="submit" id="rgbGo"></button>
-      <button type="button" class="ghost" id="rgbClose" data-pt="rCancel"></button>
+      <button type="button" class="ghost" id="rgbClose"></button>
       <p class="note" data-pt="rWhere"></p>
       <div id="rgbPreview"></div>
     </form></dialog>
@@ -3893,7 +3896,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 392;
+window.BUILD = 393;
 window.BUILD_AT = "2026-12-20 18:34";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
@@ -4352,8 +4355,9 @@ import { gestureWatcher } from "./src/gesture.js";
 import { neckLoadHTML as neckTrainingHTML, setNeckLoadTr } from "./src/neck_load.js";
 import { ASSESS_TESTS, assessReport, assessReportHTML, getAssess, startAssess,
          putAssessTest, clearAssess, nextTest, targetFor, countReps,
-         setTarget, finishAssess, listAssessments, importAssessments } from "./src/assess.js";
-import { decodeRgb, rgbRecord, rgbReportHTML, sameRgb } from "./src/rgbimport.js";
+         setTarget, finishAssess, listAssessments, importAssessments, putHealth, restartAssess, updateFiled } from "./src/assess.js";
+import { emptyHealth, healthArea, healthResult, importedFor, mergedHealth } from "./src/healthq.js";
+import { decodeRgb, rgbRecord, rgbReportHTML, sameRgb, again, areaHTML, squatHTML } from "./src/rgbimport.js";
 import { readRgbPdf } from "./src/rgbpdf.js";
 import { makeZip, svgToPng, blobBytes } from "./src/zip.js";
 import { loadForceModel, predictForces, implausibleFraction, peakByMuscle,
@@ -5174,9 +5178,12 @@ $("importProfilesBtn").onclick = () => $("importProfilesFile").click();
 $("importProfilesFile").onchange = async (e) => {
   const f = e.target.files && e.target.files[0];
   e.target.value = "";                     // so the same file can be picked twice
-  if (!f) return;
+  if (f) importFile(await f.text());
+};
+/** A file exported from BioScout, merged in; says what came with it. True when it was one. */
+function importFile(text) {
   try {
-    const rep = importAll(JSON.parse(await f.text()));
+    const rep = importAll(JSON.parse(text));
     refreshProfiles($("profile").value || lastUsedProfile()?.name || "");
     const p = getProfile($("profile").value);
     if (p) applyProfile(p);
@@ -5195,10 +5202,12 @@ $("importProfilesFile").onchange = async (e) => {
     if (rep.recordsRemoved) bits.push(tr("impDeleted", { n: rep.recordsRemoved }));
     say(bits.length ? tr("sayImported", { bits: bits.join(", ") })
                     : tr("sayNothingNew"));
+    return true;
   } catch (err) {
     say(tr("sayImportFailed", { err: err.message }), true);
+    return false;
   }
-};
+}
 $("delProfileBtn").onclick = () => {
   const n = $("profile").value;
   if (!n) return;
@@ -9658,12 +9667,35 @@ function openAssess() {
   renderAssess();
 }
 
+/** "3 health areas", for a filed assessment that has them. */
+const healthRow = (a) => { const n = (a.health?.s || []).filter((x) => x != null).length; return n ? pt(n === 1 ? "hRow1" : "hRow", { n }) : ""; };
+let assessLine = null;          // the line the athlete has open, kept over a redraw
 function renderAssess() {
   const a = getAssess(currentAthlete()) || startAssess(currentAthlete());
   const report = assessReport(a.tests, a.targets);
-  const doneN = ASSESS_TESTS.length - report.missing.length;
+  // The health questions: answered here, or brought in with Import. An imported squat fills the squat's line.
+  const imp = importedFor(listAssessments(currentAthlete()), a), own = healthResult(a.health);
+  const sq = imp.squat && !report.done.some((d) => d.id === "squat") ? imp.squat : null;
+  if (sq) report.missing = report.missing.filter((m) => m.id !== "squat");
+  const areaOf = (i) => (own.s[i] != null ? own : imp.area[i]), ownN = own.s.filter((x) => x != null).length;
+  const doneN = ASSESS_TESTS.length - report.missing.length + [0, 1, 2].filter(areaOf).length, allN = ASSESS_TESTS.length + 3;
+  const day = (r) => new Date(r.t).toLocaleDateString(), used = [...[0, 1, 2].map((i) => (own.s[i] == null ? imp.area[i] : null)), sq].filter(Boolean);
+  const nextArea = [0, 1, 2].find((i) => !areaOf(i));
+  const health = [0, 1, 2].map((i) => {
+    const r = areaOf(i), ans = a.health || emptyHealth(), w = healthArea(i), mine = w.q.some(([q]) => ans.p[q] != null);
+    const ask = `<div class="hAsk">${w.q.map(([q, text, opts]) => `<label for="hq${q}">${esc(text)}</label>
+        <select id="hq${q}" data-q="${q}"><option value="">${esc(pt("hPick"))}</option>${opts.map((o, n) => `<option value="${n}"${ans.p[q] === n ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`).join("")}
+      <div><span class="hLab">${esc(w.title)}</span><div class="hChips">${w.list.map((x, n) => `<button type="button" class="ghost" data-area="${i}" data-x="${n}" aria-pressed="${ans.x[i].includes(n)}">${esc(x)}</button>`).join("")}</div></div></div>`;
+    return `<details class="pfLine aTest" data-line="h${i}"${i === nextArea || assessLine === "h" + i ? " open" : ""}>
+      <summary><span class="pfName">${esc(pt(i === 2 ? "area2" : "rArea" + i))}</span>
+        <span class="pfVal${r ? "" : " none"}">${r ? `<span style="color:var(--good)">\u2713</span> ${r.s[i]} / 9` : esc(pt(i === nextArea ? "aNext" : "aTodo"))}</span></summary>
+      <div class="pfBody">${r && r !== own ? `<p class="sub">${esc(pt("iSrc", { date: day(r) }))}</p>` : r ? "" : `<p class="sub">${esc(pt("hNo"))}</p>`}
+      ${r ? areaHTML(r, i, false) : ""}
+      ${r && !mine ? `<details class="hMore"><summary>${esc(pt("hAgain"))}</summary>${ask}</details>` : ask}
+      </div></details>`;
+  }).join("");
 
-  const nextId = ASSESS_TESTS.find((t) => countReps(t, a.tests[t.id]).counted < targetFor(t, a.targets))?.id;
+  const nextId = nextArea != null ? null : ASSESS_TESTS.find((t) => !(sq && t.id === "squat") && countReps(t, a.tests[t.id]).counted < targetFor(t, a.targets))?.id;
   const steps = ASSESS_TESTS.map((t, i) => {
     const count = countReps(t, a.tests[t.id]);
     const need = targetFor(t, a.targets);
@@ -9671,12 +9703,13 @@ function renderAssess() {
     const ok = have >= need;
     const short = have >= t.floor && !ok;
     const tooFew = have > 0 && have < t.floor;
-    const isNext = t.id === nextId;
-    return `<details class="pfLine aTest"${isNext ? " open" : ""}>
+    const isNext = t.id === nextId, from = t.id === "squat" && !have ? sq : null;
+    return `<details class="pfLine aTest" data-line="${t.id}"${isNext || assessLine === t.id ? " open" : ""}>
       <summary><span class="pfName">${i + 1}. ${esc(tr("assessTest_" + t.id))}</span>
-        <span class="pfVal${have ? "" : " none"}">${ok ? `<span style="color:var(--good)">\u2713</span> ` : ""}${
-          have ? `${have} / ${need}` : esc(pt(isNext ? "aNext" : "aTodo"))}</span></summary>
+        <span class="pfVal${have || from ? "" : " none"}">${ok || from ? `<span style="color:var(--good)">\u2713</span> ` : ""}${
+          from ? esc(from.m.depth == null ? "RGB Health" : Math.round(from.m.depth) + "\u00b0") : have ? `${have} / ${need}` : esc(pt(isNext ? "aNext" : "aTodo"))}</span></summary>
       <div class="pfBody">
+      ${from ? `<p class="sub">${esc(pt("iSrc", { date: day(from) }))}</p><div>${squatHTML(from.m)}</div>` : ""}
       <p class="sub">${esc(tr("assessHow_" + t.id))}</p>
       ${t.perLeg ? `<label for="assessTarget_${t.id}">${esc(t.id === "gait" ? tr("assessTargetLabel") : pt("aReps"))}</label>
         <input id="assessTarget_${t.id}" type="number" min="1" max="50" step="1" inputmode="numeric" value="${need}">
@@ -9693,18 +9726,20 @@ function renderAssess() {
   }).join("");
 
   $("assessCard").innerHTML = `
-    <h1 class="pageTitle">${esc(tr("assess"))}</h1>
+    <div class="aHead"><h1 class="pageTitle">${esc(tr("assess"))}</h1><button type="button" class="ghost" id="rgbAddBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg>${esc(pt("iBtn"))}</button></div>
     <p class="sub">${esc(pt("aIntro"))}</p>
     <p class="aDone">${esc(tr("assessDone", {
-      n: doneN, total: ASSESS_TESTS.length }))}</p>
-    ${report.done.length ? `<div class="daybox" style="border-color:var(--warn)">
+      n: doneN, total: allN }))}</p>
+    ${used.length ? `<p class="sub" id="aFrom">${esc(pt("iFrom", { date: day(used.reduce((x, y) => (y.t > x.t ? y : x))) }))}</p>` : ""}
+    ${report.done.length || ownN ? `<div class="daybox" style="border-color:var(--warn)">
       <div style="font-weight:600">${esc(tr("assessUnfiledTitle"))}</div>
       <p class="sub" style="margin:4px 0 10px">${esc(tr("assessUnfiled", {
-        n: report.done.length, total: ASSESS_TESTS.length }))}</p>
+        n: doneN, total: allN }))}</p>
       <button type="button" id="assessFinishTop" style="margin:0">${
         esc(tr("assessFinish"))}</button>
     </div>` : ""}
-    <div class="aTests">${steps}</div>
+    <h2 class="aGroup">${esc(pt("hTitle"))}</h2><div class="aTests">${health}</div>
+    <h2 class="aGroup">${esc(pt("tTitle"))}</h2><div class="aTests">${steps}</div>
     <div class="daybox">
       <div style="font-weight:600">${esc(tr("rtTitle"))} <span class="sub">· ${esc(tr("rtNoCamera"))}</span></div>
       <p class="sub" style="margin:2px 0 8px">${esc(tr("rtAssessHint"))}</p>
@@ -9713,10 +9748,10 @@ function renderAssess() {
     <div id="assessReportBox" style="margin-top:12px">${assessReportHTML(report)}</div>
     ${report.done.length ? `<button type="button" class="ghost" id="assessShareBtn" style="margin-top:12px">${
       esc(tr("shareAssess"))}</button>` : ""}
-    <button type="button"${report.done.length ? "" : ' class="ghost"'} id="assessFinishBtn" style="margin-top:12px">${
+    <button type="button"${doneN ? "" : ' class="ghost"'} id="assessFinishBtn" style="margin-top:12px">${
       esc(tr("assessFinish"))}</button>
-    <p class="note" style="margin:6px 0 0">${esc(report.done.length
-      ? tr("assessFinishNote", { n: report.done.length, total: ASSESS_TESTS.length })
+    <p class="note" style="margin:6px 0 0">${esc(doneN
+      ? tr("assessFinishNote", { n: doneN, total: allN })
       : tr("assessFinishEmpty"))}</p>
     <button type="button" class="ghost" id="assessRestartBtn" style="margin-top:10px">${
       esc(tr("assessRestart"))}</button>
@@ -9740,13 +9775,21 @@ function renderAssess() {
           style="cursor:pointer">
           <td>${esc(new Date(a.finished).toLocaleDateString())}</td>
           <td>${esc(a.rgb ? "RGB Health" : a.attendanceOnly ? tr("assessAttendanceOnly")
-                    : tr("assessFiledTests", { n: a.recorded.length, total: ASSESS_TESTS.length }))}</td>
+                    : [a.recorded.length || !a.health ? tr("assessFiledTests", { n: a.recorded.length, total: ASSESS_TESTS.length }) : "", healthRow(a)].filter(Boolean).join(", "))}</td>
           <td style="text-align:right">${a.score == null ? "—" : a.score}</td></tr>`).join("")}
         </tbody></table></div>`;
-    })()}
-    <div class="daybox"><div style="font-weight:600">${esc(pt("rAddH"))}</div><p class="sub" style="margin:2px 0 10px">${esc(pt("rAddP"))}</p>
-      <button type="button" class="ghost" id="rgbAddBtn" style="margin:0">${esc(pt("rAdd"))}</button></div>`;
+    })()}`;
   $("rgbAddBtn").onclick = () => openRgb(null);
+  const answer = (change, id) => {
+    const h = structuredClone(getAssess(currentAthlete())?.health || emptyHealth()); change(h); putHealth(h, currentAthlete());
+    renderAssess(); document.querySelector(id)?.focus({ preventScroll: true });
+  };
+  $("assessCard").querySelectorAll("details[data-line]").forEach((d) => d.addEventListener("toggle", () => { if (d.open && d.isConnected) assessLine = d.dataset.line; else if (d.isConnected && assessLine === d.dataset.line) assessLine = null; }));
+  $("assessCard").querySelectorAll("select[data-q]").forEach((s) => { s.onchange = () => {
+    assessLine = s.closest("[data-line]").dataset.line; answer((h) => { h.p[+s.dataset.q] = s.value === "" ? null : +s.value; }, "#" + s.id); }; });
+  $("assessCard").querySelectorAll("button[data-x]").forEach((b) => { b.onclick = () => {
+    assessLine = b.closest("[data-line]").dataset.line;
+    answer((h) => { const l = h.x[+b.dataset.area], n = +b.dataset.x, at = l.indexOf(n); if (at < 0) l.push(n); else l.splice(at, 1); }, `button[data-area="${b.dataset.area}"][data-x="${b.dataset.x}"]`); }; });
 
   for (const t of ASSESS_TESTS) {
     const b = $("assessRec_" + t.id);
@@ -9769,7 +9812,7 @@ function renderAssess() {
   if ($("assessReactionBtn")) $("assessReactionBtn").onclick = () => openReaction();
   if ($("assessShareBtn")) $("assessShareBtn").onclick = () => shareAssessment(report);
   $("assessRestartBtn").onclick = () => {
-    clearAssess(); startAssess(currentAthlete()); renderAssess();
+    clearAssess(); restartAssess(currentAthlete()); assessLine = null; renderAssess();
   };
   // Files whatever is there, including nothing: the visit happened either way.
   /* Filing is the step that turns five recordings into a dated record, and it
@@ -9778,8 +9821,9 @@ function renderAssess() {
    * recorded and never filed. The same action now sits at the top the moment
    * there is anything to file. */
   const finishNow = () => {
-    const filed = finishAssess(currentAthlete());
-    say(filed.attendanceOnly ? tr("sayAssessAttendance")
+    const filed = finishAssess(currentAthlete(), { health: mergedHealth(a.health, importedFor(listAssessments(currentAthlete()), a)) });
+    assessLine = null;
+    say(filed.attendanceOnly ? tr("sayAssessAttendance") : !filed.recorded.length ? pt("rDone")
         : tr("sayAssessFiled", { n: filed.recorded.length, total: ASSESS_TESTS.length }));
     startAssess(currentAthlete());
     renderAssess();
@@ -9795,7 +9839,8 @@ function openRgb(rgb) {
   rgbNow = rgb;
   document.querySelectorAll("#rgbDlg [data-pt]").forEach((e) => { e.textContent = pt(e.dataset.pt); });
   $("rgbPaste").classList.toggle("hidden", !!rgb); $("rgbPick").classList.toggle("hidden", !rgb);
-  $("rgbGo").textContent = pt(rgb ? "rSave" : "rGo"); $("rgbMsg").textContent = ""; $("rgbText").value = ""; $("rgbPreview").innerHTML = "";
+  $("rgbH").textContent = pt(rgb ? "rTitle" : "iTitle");
+  $("rgbGo").textContent = pt(rgb ? "rSave" : "rGo"); $("rgbGo").classList.toggle("hidden", !rgb); $("rgbClose").textContent = rgb ? pt("rCancel") : tr("close"); $("rgbMsg").textContent = ""; $("rgbText").value = ""; $("rgbPreview").innerHTML = "";
   if (rgb) {
     const names = listProfiles().profiles.map((p) => p.name).filter((n) => n !== LAB_NAME);
     const me = currentAthlete(), on = names.includes(me) ? me : names[0];
@@ -9809,9 +9854,14 @@ function openRgb(rgb) {
   if (!$("rgbDlg").open) $("rgbDlg").showModal();
 }
 $("rgbNames").onchange = () => { const isNew = $("rgbNames").querySelector("input:checked")?.value === "new"; $("rgbNewBox").classList.toggle("hidden", !isNew); if (isNew) $("rgbNew").focus(); };
+$("rgbText").oninput = () => $("rgbGo").classList.toggle("hidden", !$("rgbText").value.trim());
 $("rgbPdf").onclick = () => $("rgbFile").click();
 $("rgbFile").onchange = async () => {
   const f = $("rgbFile").files[0]; $("rgbFile").value = ""; if (!f) return;
+  if (/\.json$/i.test(f.name) || f.type === "application/json") {
+    if (importFile(await f.text())) { $("rgbDlg").close(); renderAssess(); window.scrollTo(0, 0); } else $("rgbMsg").textContent = pt("rBadPdf");
+    return;
+  }
   let r = null; try { r = f.size < 6e6 ? readRgbPdf(await f.arrayBuffer()) : null; } catch { /* unreadable */ }
   if (r) openRgb(r); else $("rgbMsg").textContent = pt("rBadPdf");
 };
@@ -9830,7 +9880,8 @@ $("rgbForm").onsubmit = (e) => {
   const rec = rgbRecord({ ...rgbNow, t: when }, name), added = had ? 0 : importAssessments([rec]);
   const filed = had || listAssessments(name).find((a) => a.finished === rec.finished);
   if (!filed) { $("rgbMsg").textContent = pt("rFull"); return; }
-  $("rgbDlg").close(); renderLogin(); enterAs(name); showView("viewAssess"); openPastAssessment(filed); window.scrollTo(0, 0);
+  if (had) updateFiled(again(had));        // imported again: its values belong on the page again
+  $("rgbDlg").close(); renderLogin(); enterAs(name); assessLine = null; openAssess(); window.scrollTo(0, 0);
   say(pt(added ? "rDone" : "rHave"));
 };
 /** Asked once the page is up: the result this tab was opened with, if any. */
@@ -9860,8 +9911,8 @@ function openPastAssessment(a) {
     <p class="sub" style="margin:0 0 12px">${esc(when)}${a.note ? " — " + esc(a.note) : ""}</p>
     ${a.attendanceOnly
       ? `<p class="note">${esc(tr("assessAttendanceOnlyLong"))}</p>`
-      : assessReportHTML(report)}
-    ${a.attendanceOnly ? "" : `<button type="button" id="assessShareBtn" style="margin-top:12px">${
+      : (a.health ? rgbReportHTML(a.health, true) : "") + (report.done.length || !a.health ? assessReportHTML(report) : "")}
+    ${!report.done.length ? "" : `<button type="button" id="assessShareBtn" style="margin-top:12px">${
       esc(tr("shareAssess"))}</button>`}
     <button type="button" class="ghost" id="assessBackBtn" style="margin-top:12px">${
       esc(tr("assessBackToCurrent"))}</button>`;

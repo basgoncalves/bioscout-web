@@ -27,4 +27,15 @@ ok(readRgbPdf(Buffer.from("%PDF-1.3\n" + "x".repeat(900)), now) === null && read
 const fresh = readRgbPdf(Buffer.from("%PDF-1.3\n/Keywords (rgbhealth:" + enc(good) + ")\n" + " ".repeat(500)), now);
 ok(fresh && fresh.t === good.t, "a new PDF carries the exact result");
 ok(R.sameRgb([R.rgbRecord(r, "Ann", now)], { ...r, t: r.t - 36e5 }) && !R.sameRgb([R.rgbRecord(r, "Ann", now)], { ...r, s: [9, 3, 1] }), "link and PDF of one result count once");
+/* The questions asked here, and what an import puts on the page. */
+const Q = await import("../src/healthq.js"), h = Q.emptyHealth();
+h.p = [2, 1, 2, null, 0, 1, 2, 1, 0]; h.x = [[], [], [0]];
+let q = Q.healthResult(h, now, "en");
+ok(q.s.join() === ",2,4" && q.s[0] === null, "an area counts once its three questions are answered", JSON.stringify(q.s));
+ok(q.k[2][0] === "Back pain. Skip anything that hurts." && q.k[2][2].startsWith("Plan two short strength"), "with the RGB Health app's own advice", JSON.stringify(q.k[2]));
+const l1 = [R.rgbRecord(r, "Ann", now)], imp = Q.importedFor(l1, null, now), mix = Q.mergedHealth(h, imp, now, "en");
+ok(imp.squat.m.depth === 104 && mix.s.join() === "9,2,4" && mix.m.load === 2.6, "an import fills what is open, own answers win", JSON.stringify(mix.s));
+ok(!Q.importedFor([...l1, { finished: new Date(now + 9).toISOString() }], null, now + 99).area[0] && !Q.importedFor(l1, { restarted: true, started: new Date(now + 9).toISOString() }, now + 99).area[0], "filing or starting again clears it");
+ok(!Q.importedFor(l1, null, now + 91 * 864e5).squat && Q.mergedHealth(null, { area: [], squat: null }) === null, "an old one is not today's value");
+ok(R.rgbReportHTML({ ...q }, true).includes("2 / 9") && ["en", "pt", "de"].every((l) => Q.healthResult({ p: Array(9).fill(1), x: [[2, 3], [], []] }, now, l).k.every((a) => a[2])), "readable in three languages");
 process.exit(bad ? 1 : 0);

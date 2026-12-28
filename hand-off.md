@@ -408,3 +408,8 @@
 - Physical assessment > Add a result > Choose a report PDF. src/rgbpdf.js: new reports carry the result in the PDF's keywords (`rgbhealth:`); older ones are read from the page by position and size (scores = bar width / 42 mm x 9), in en, pt and de, all four layouts made so far. Scans and re-printed PDFs are refused.
 - The same result as link and as PDF is filed once (sameRgb: day, scores, advice). Old PDFs know only the day: noon, and a minute later for a second one that day.
 - tests/fixtures/rgb_report_pt.pdf is made up.
+
+## Build 393 (2026-12-28) - physical assessment covers what the RGB Health assessment does; one Import button
+- Page: three health lines (sleep, nutrition, everyday movement: three questions each, score out of 9, complaints) above the five movement tests; "n of 8". Questions and advice: src/healthq.js, words copied from bgb-health site/text.js. Kept in the open assessment as `health`, filed as `health` on the record (same shape as `rgb`). Never part of the movement score.
+- Import (top right): RGB Health PDF or link, or a BioScout export (.json, same importFile() as Edit profile).
+- An import still files its own dated record, and its values fill the open lines: areas not answered here, and the squat (depth, load, power) when no squat is recorded. importedFor(): only what was brought in after the last finished or restarted assessment, at most 90 days old. Importing it again puts the values back. Finishing files answered and imported values together.

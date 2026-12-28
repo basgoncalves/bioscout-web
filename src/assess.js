@@ -263,6 +263,28 @@ export function startAssess(profile = null) {
   return a;
 }
 
+/** The health questions answered on this page (healthq.js), kept with the assessment. */
+export function putHealth(health, profile = null) {
+  const a = getAssess(profile) || startAssess(profile);
+  a.health = health;
+  write(a);
+  return a;
+}
+
+/** Start again with nothing on the page, earlier imports included. */
+export function restartAssess(profile = null) {
+  const a = startAssess(profile);
+  a.restarted = true;
+  write(a);
+  return a;
+}
+
+/** Replace one filed record (same athlete, same time). */
+export function updateFiled(rec) {
+  const all = readHistory().map((a) => (a.profile === rec.profile && a.finished === rec.finished ? rec : a));
+  try { localStorage.setItem(HKEY, JSON.stringify(all)); } catch { /* private window, or full */ }
+}
+
 /** File a recorded set under its test. Returns the updated assessment. */
 export function putAssessTest(id, set, profile = null) {
   const a = getAssess(profile) || startAssess(profile);
@@ -336,7 +358,7 @@ export function listAssessments(profile = null) {
   return profile == null ? all : all.filter((a) => a.profile === profile);
 }
 
-export function finishAssess(profile = null, { note = "" } = {}) {
+export function finishAssess(profile = null, { note = "", health = null } = {}) {
   const a = getAssess(profile);
   // Nothing started is still an attendance: a record is created either way, so
   // "they came in and we got nothing" is a thing the history can say.
@@ -356,8 +378,9 @@ export function finishAssess(profile = null, { note = "" } = {}) {
     missing: report.missing.map((m) => m.id),
     short: report.short.map((x) => ({ id: x.id, had: x.count.counted, target: x.target })),
     score: report.score,
-    attendanceOnly: report.done.length === 0,
+    attendanceOnly: report.done.length === 0 && !health,
   };
+  if (health) filed.health = health;       // sleep, nutrition, everyday movement (healthq.js)
   const all = readHistory();
   all.push(filed);
   try { localStorage.setItem(HKEY, JSON.stringify(all.slice(-HISTORY_MAX))); }
