@@ -2525,7 +2525,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   body.pfm .sessSumTable { font-size:14px; } body.pfm .sessSumTable :is(th, td) { padding:9px 4px; } body.pfm .sessSumTable input { min-height:36px; padding:4px; } body.pfm #sessionCard { overflow-x:auto; }
   #rgbDlg { background:var(--bg); width:min(480px, calc(100vw - 24px)); padding:22px 20px; } #rgbForm { display:grid; gap:14px; } #rgbForm h2 { font-size:24px; line-height:1.15; margin:0; } #rgbForm p { margin:0; } #rgbDlg fieldset { border:0; margin:14px 0 0; padding:0; min-width:0; } #rgbDlg legend { padding:0; margin:0 0 8px; font-size:15px; font-weight:600; }
   #rgbNames { display:grid; gap:6px; max-height:38vh; overflow-y:auto; } #rgbForm .rgbName { display:flex; align-items:center; gap:12px; min-height:48px; margin:0; padding:0 14px; border-radius:12px; background:var(--card); color:var(--ink); font-size:16px; font-weight:600; cursor:pointer; } .rgbName input { width:20px; height:20px; margin:0; flex:none; accent-color:var(--accent); } .rgbName span { min-width:0; overflow-wrap:anywhere; }
-  #rgbNewBox { margin-top:10px; } #rgbText { width:100%; box-sizing:border-box; font-size:16px; } #rgbMsg:empty { display:none; } #rgbMsg { color:var(--warn); } #rgbForm > button { margin:0; min-height:50px; border-radius:99px; } #rgbForm #rgbGo { background:var(--ink); color:var(--bg); } #rgbForm #rgbClose { background:var(--card); color:var(--ink); border-color:transparent; }
+  #rgbNewBox { margin-top:10px; } #rgbText { width:100%; box-sizing:border-box; font-size:16px; } #rgbMsg:empty { display:none; } #rgbMsg { color:var(--warn); } #rgbForm #rgbPdf { margin:10px 0 0; min-height:50px; border-radius:99px; background:var(--card); color:var(--ink); border-color:transparent; } #rgbForm > button { margin:0; min-height:50px; border-radius:99px; } #rgbForm #rgbGo { background:var(--ink); color:var(--bg); } #rgbForm #rgbClose { background:var(--card); color:var(--ink); border-color:transparent; }
   #rgbPreview:empty { display:none; } .rgbLead { font-size:20px; font-weight:700; margin:14px 0 4px !important; } .rgbArea { border-top:1px solid var(--line); padding:14px 0; margin-top:14px; display:grid; gap:10px; } .rgbArea p { margin:0; line-height:1.45; overflow-wrap:anywhere; } .rgbArea small { display:block; color:var(--muted); font-size:14px; } .rgbHead { display:flex; justify-content:space-between; font-size:17px; }
   .rgbBar { display:block; height:10px; border-radius:99px; background:var(--card); overflow:hidden; } .rgbBar u { display:block; height:100%; border-radius:99px; background:#ff3b30; } .k1 > .rgbBar u { background:#00a854; } .k2 > .rgbBar u { background:#2f6bff; }
   body.pf #planSave { background:var(--ink); color:var(--bg); border-radius:99px; min-height:50px; }
@@ -2773,7 +2773,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
     </form></dialog>
     <dialog id="rgbDlg" aria-labelledby="rgbH"><form id="rgbForm">
       <h2 id="rgbH" data-pt="rTitle"></h2>
-      <div id="rgbPaste"><p class="sub" data-pt="rPaste"></p><label for="rgbText" data-pt="rPasteL"></label><textarea id="rgbText" rows="3" maxlength="13000" autocomplete="off" spellcheck="false"></textarea></div>
+      <div id="rgbPaste"><p class="sub" data-pt="rPaste"></p><label for="rgbText" data-pt="rPasteL"></label><textarea id="rgbText" rows="3" maxlength="13000" autocomplete="off" spellcheck="false"></textarea>
+        <button type="button" class="ghost" id="rgbPdf" data-pt="rPdf"></button><input id="rgbFile" type="file" accept="application/pdf,.pdf" class="hidden" aria-label="PDF"></div>
       <div id="rgbPick"><p class="sub" id="rgbWhen"></p>
         <fieldset><legend data-pt="rWho"></legend><div id="rgbNames"></div><label id="rgbNewBox"><span data-pt="rNewName"></span><input id="rgbNew" maxlength="60" autocomplete="off"></label></fieldset></div>
       <p class="sub" id="rgbMsg" role="alert"></p>
@@ -3892,7 +3893,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 391;
+window.BUILD = 392;
 window.BUILD_AT = "2026-12-20 18:34";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
@@ -4352,7 +4353,8 @@ import { neckLoadHTML as neckTrainingHTML, setNeckLoadTr } from "./src/neck_load
 import { ASSESS_TESTS, assessReport, assessReportHTML, getAssess, startAssess,
          putAssessTest, clearAssess, nextTest, targetFor, countReps,
          setTarget, finishAssess, listAssessments, importAssessments } from "./src/assess.js";
-import { decodeRgb, rgbRecord, rgbReportHTML } from "./src/rgbimport.js";
+import { decodeRgb, rgbRecord, rgbReportHTML, sameRgb } from "./src/rgbimport.js";
+import { readRgbPdf } from "./src/rgbpdf.js";
 import { makeZip, svgToPng, blobBytes } from "./src/zip.js";
 import { loadForceModel, predictForces, implausibleFraction, peakByMuscle,
          peakJRF, selfTest as forceSelfTest,
@@ -9807,6 +9809,12 @@ function openRgb(rgb) {
   if (!$("rgbDlg").open) $("rgbDlg").showModal();
 }
 $("rgbNames").onchange = () => { const isNew = $("rgbNames").querySelector("input:checked")?.value === "new"; $("rgbNewBox").classList.toggle("hidden", !isNew); if (isNew) $("rgbNew").focus(); };
+$("rgbPdf").onclick = () => $("rgbFile").click();
+$("rgbFile").onchange = async () => {
+  const f = $("rgbFile").files[0]; $("rgbFile").value = ""; if (!f) return;
+  let r = null; try { r = f.size < 6e6 ? readRgbPdf(await f.arrayBuffer()) : null; } catch { /* unreadable */ }
+  if (r) openRgb(r); else $("rgbMsg").textContent = pt("rBadPdf");
+};
 $("rgbClose").onclick = () => $("rgbDlg").close();
 $("rgbDlg").addEventListener("close", () => { try { sessionStorage.removeItem(RGB_IN); } catch { /* no storage */ } });
 $("rgbForm").onsubmit = (e) => {
@@ -9816,8 +9824,11 @@ $("rgbForm").onsubmit = (e) => {
   const name = pick === "new" ? $("rgbNew").value.trim() : $("rgbNames")._names[+pick];
   if (!name || name === LAB_NAME) { $("rgbMsg").textContent = pt("rName"); return; }
   if (!getProfile(name)) saveProfile({ name });
-  const rec = rgbRecord(rgbNow, name), added = importAssessments([rec]);
-  const filed = listAssessments(name).find((a) => a.finished === rec.finished);
+  const mine = listAssessments(name), had = sameRgb(mine, rgbNow);
+  // An old PDF only knows its day (noon): a second, different one of that day goes a minute later, not lost.
+  let when = rgbNow.t; while (!had && mine.some((a) => a.finished === new Date(when).toISOString())) when += 6e4;
+  const rec = rgbRecord({ ...rgbNow, t: when }, name), added = had ? 0 : importAssessments([rec]);
+  const filed = had || listAssessments(name).find((a) => a.finished === rec.finished);
   if (!filed) { $("rgbMsg").textContent = pt("rFull"); return; }
   $("rgbDlg").close(); renderLogin(); enterAs(name); showView("viewAssess"); openPastAssessment(filed); window.scrollTo(0, 0);
   say(pt(added ? "rDone" : "rHave"));

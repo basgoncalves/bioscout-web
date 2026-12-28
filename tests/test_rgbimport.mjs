@@ -18,4 +18,13 @@ ok(A.importAssessments([R.rgbRecord(r, "Bob", now)]) === 1 && A.listAssessments(
 const rows = C.toRows({ assessments: A.listAssessments() }, "Ann", new Date(now - 1e3).toISOString()).filter((x) => x.kind === "assessments");
 ok(rows.length === 1, "synced although the assessment is older than the last sync");
 ok(C.fromRows(rows, "Ann").assessments[0].rgb.s[0] === 9, "and comes back whole");
+/* An older report, from its PDF (made-up answers). */
+const { readFileSync } = await import("node:fs"); const { readRgbPdf } = await import("../src/rgbpdf.js");
+const file = readFileSync(new URL("./fixtures/rgb_report_pt.pdf", import.meta.url)), o = readRgbPdf(file, now);
+ok(o && o.s.join() === "0,4,7" && o.m.depth === 104 && o.m.load === 2.6 && o.m.power === null, "an old PDF gives its scores and squat numbers", JSON.stringify(o));
+ok(o.k[0][0] === "Acordar durante a noite." && o.k[0][1] === "" && o.k[2].every(Boolean) && new Date(o.t).getDate() === 26, "its answers, advice and day", JSON.stringify(o.k));
+ok(readRgbPdf(Buffer.from("%PDF-1.3\n" + "x".repeat(900)), now) === null && readRgbPdf(file.subarray(0, 4000), now) === null, "another or a cut PDF is refused");
+const fresh = readRgbPdf(Buffer.from("%PDF-1.3\n/Keywords (rgbhealth:" + enc(good) + ")\n" + " ".repeat(500)), now);
+ok(fresh && fresh.t === good.t, "a new PDF carries the exact result");
+ok(R.sameRgb([R.rgbRecord(r, "Ann", now)], { ...r, t: r.t - 36e5 }) && !R.sameRgb([R.rgbRecord(r, "Ann", now)], { ...r, s: [9, 3, 1] }), "link and PDF of one result count once");
 process.exit(bad ? 1 : 0);

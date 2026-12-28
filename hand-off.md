@@ -403,3 +403,8 @@
 - Filed in bioscout.assessments.v1 with `rgb` set and no score: its answers and phone-squat estimates are not this app's tests. Same result twice is filed once.
 - It carries `u` (when it was added); cloud.js toRows uses it, else a result older than the last sync would never be sent.
 - tests/test_rgbimport.mjs.
+
+## Build 392 (2026-12-28) - an RGB Health report PDF can be imported too
+- Physical assessment > Add a result > Choose a report PDF. src/rgbpdf.js: new reports carry the result in the PDF's keywords (`rgbhealth:`); older ones are read from the page by position and size (scores = bar width / 42 mm x 9), in en, pt and de, all four layouts made so far. Scans and re-printed PDFs are refused.
+- The same result as link and as PDF is filed once (sameRgb: day, scores, advice). Old PDFs know only the day: noon, and a minute later for a second one that day.
+- tests/fixtures/rgb_report_pt.pdf is made up.

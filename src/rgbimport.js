@@ -43,6 +43,13 @@ export function rgbRecord(rgb, profile, now = Date.now()) {
            recorded: [], missing: [], short: [], score: null, attendanceOnly: false, rgb };
 }
 
+/** The same assessment already on file: a report PDF only knows the day, so the link and the PDF of one result
+ *  differ in time but not in day, scores and advice. */
+export function sameRgb(list, rgb) {
+  const key = (r) => [new Date(r.t).toDateString(), r.s, r.k.map((a) => a[2])].join("|");
+  return list.find((a) => a.rgb && key(a.rgb) === key(rgb)) || null;
+}
+
 /* Bands: depth is assess.js's; load Glitsch 2022 and instrumented implants; power Campitelli (chair rise). */
 const SQUAT = [["depth", "\u00b0", 100, 130, 0], ["load", "", 2, 3, 1], ["power", " W/kg", 5, 8, 1]];
 export function rgbReportHTML(rgb) {
