@@ -376,3 +376,10 @@
 - Fixed: typing in a step option (e.g. body mass) and then clicking Run all lost the click (change on blur repainted the button away); option saves now wait for the pointer release.
 - Tested headless: online visit + Simulate -> 151 Simulate files cached; offline reload -> build 387 served, single .c3d dropped, Run all ran Scale, IK, MA in the browser offline (ID/SO need GRF; the synthetic trial had none).
 - Still online-only by nature: sign-in/sync/feed, Google Drive, YouTube tutorials, InstantHMR (huggingface model + onnxruntime from jsDelivr), Terminal pip installs.
+
+## Build 388 (2026-12-28) - profile page redesign (viewLogin, viewDash only)
+- One flat page: who, first steps (until done), goal, New training session, a week strip that opens to the month, then the day as one line per section (`details.pfLine`, `line()` in dashboard.js) that opens when tapped. Open lines and week/month are remembered per device (bioscout.lines.v1, bioscout.calopen.v1). Water, coffee and mood are logged from the line itself.
+- All styling is in `<style id="profile388">` under `body.pf` (set by showView); other views do not match it. Words new to the page are in src/profiletext.js (en, pt, de), the rest still comes from i18n.js.
+- Colours, text size, language, version and About/Terms/Try V3 are moved into Edit profile while it is open (nodes moved, back on close).
+- Fixed: a new athlete was saved with the fields' defaults (1.75 m, 83 kg) as soon as any profile field changed, and a second athlete saw the first one's height and mass. Height and mass are saved only when typed (heightTouched / massTouched); the recorder still falls back to the defaults.
+- Tested headless: all controls on the page, en/pt/de at 360 px, light/dark, desktop; Record, Live feedback, Simulate, Analysis, About and Home compared with build 387 by screenshot: unchanged.

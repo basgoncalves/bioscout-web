@@ -2366,6 +2366,126 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   #viewRecord #stage.env3d > #stageIdle { display:none !important; }
 </style>
 <script data-goatcounter="https://basgoncalves.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style id="profile388">
+  /* ==========================================================================
+   * The profile page (build 388). Only viewLogin and viewDash: showView puts body.pf on them, and every rule
+   * here starts with it. Flat lines in place of cards inside a card, plain neutral greys so that colour means
+   * data, one solid button for the main action. The five accents still colour it.
+   * ======================================================================== */
+  body.pf { --bg:#fff; --card:#f3f3f1; --ink:#111214; --muted:#5d6068; --line:#e2e2df; --well:#f3f3f1; --soft:#ececea; --shadow:none; background:var(--bg); }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) body.pf { --bg:#0c0d10; --card:#17181c; --ink:#f4f4f5; --muted:#a4a7ae; --line:#292b31; --well:#1b1d22; --soft:#22242a; } }
+  :root[data-theme="dark"] body.pf { --bg:#0c0d10; --card:#17181c; --ink:#f4f4f5; --muted:#a4a7ae; --line:#292b31; --well:#1b1d22; --soft:#22242a; }
+  :root[data-layout="desktop"] body.pf .wrap { max-width:1120px; }
+  body.pf .topBar { border:0; margin:0 0 20px; padding:0; }
+  body.pf .topBar .brand img { width:28px; height:28px; border-radius:7px; }
+  body.pf .topBar .brand h1 { font-size:16px; font-weight:700; font-stretch:100%; letter-spacing:0; }
+  body.pfDash .topBar .appearance, body.pfDash .topBar > .sub, body.pfDash .topBar .brandLinks { display:none; }
+  body.pf .sub { font-size:15px; line-height:1.45; margin:0; }
+  body.pf h2, body.pf .whoName { font-stretch:108%; letter-spacing:-.015em; line-height:1.15; margin:0; text-wrap:balance; }
+  body.pf #viewDash h2 { font-size:22px; font-weight:700; }
+
+  body.pf button.pfText { width:auto; min-height:44px; margin:0; padding:0 2px; background:none; border:0; color:var(--ink); font-size:15px; font-weight:600;
+                          text-decoration:underline; text-decoration-color:var(--line); text-decoration-thickness:2px; text-underline-offset:5px; }
+  body.pf button.pfText:hover { text-decoration-color:var(--accent); }
+
+  body.pf .whoRow { margin:0 0 26px; }
+  body.pf .whoTop { gap:14px; }
+  body.pf .whoText { flex:1; min-width:0; }
+  body.pf .whoName { font-size:30px; font-weight:760; overflow-wrap:anywhere; }
+  .pfInit { display:grid; place-items:center; width:52px; height:52px; border-radius:50%; background:var(--accent); color:var(--onAccent); font-size:23px; font-weight:750; }
+  body.pf .whoBtns { gap:4px 22px; flex-wrap:wrap; margin-top:8px; }
+  body.pf .whoBtns button { flex:none; }
+
+  .pfHead { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; }
+  .pfGoal { margin:0 0 24px; }
+  .pfBig { margin:2px 0 4px; font-size:44px; font-weight:760; font-stretch:106%; letter-spacing:-.03em; line-height:1.05; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .pfBig span { color:var(--accent); font-weight:500; } .pfBig small { font-size:19px; font-weight:600; letter-spacing:0; }
+  .pfStart { margin:0 0 26px; }
+  .pfStart ol { list-style:none; margin:12px 0 0; padding:0; border-top:1px solid var(--line); }
+  .pfStart li { border-bottom:1px solid var(--line); }
+  body.pf .pfStart li button { display:flex; align-items:center; gap:14px; width:100%; min-height:54px; margin:0; padding:8px 0; background:none; color:var(--ink); text-align:left; font-size:17px; font-weight:600; opacity:1; }
+  .pfStart li button::before { content:""; flex:none; width:20px; height:20px; border-radius:50%; border:2px solid var(--muted); }
+
+  body.pf .quickActs { max-width:none; margin:0 0 30px; gap:4px; }
+  body.pf button.qaMain { justify-content:center; width:100%; min-height:56px; padding:12px 20px; border-radius:99px; background:var(--ink); color:var(--bg); font-size:17px; box-shadow:none; text-align:center; }
+  body.pf button.qaMain:hover { transform:none; box-shadow:none; background:color-mix(in srgb, var(--ink) 86%, var(--bg)); }
+  body.pf .qaRow { gap:4px 8px; }
+  body.pf button.qaTile { flex-direction:row; justify-content:center; gap:7px; min-height:48px; padding:6px 4px; border:0; background:none; font-size:14.5px; }
+  body.pf button.qaTile svg { color:var(--ink); } body.pf button.qaTile:hover { background:var(--card); }
+
+  body.pf .dashCols { display:flex; flex-direction:column; }
+  body.pf .dashLeft { display:contents; }
+  body.pf .pfCal { order:1; margin-bottom:12px; } body.pf .dashRight { order:2; } body.pf .pfTrends { order:3; margin-top:38px; }
+  body.pf .calnav { gap:4px; margin:0 0 4px; }
+  body.pf .calmonth { text-align:left; font-size:15px; font-weight:500; color:var(--muted); order:-1; }
+  body.pf button.calbtn { width:44px; height:44px; padding:0; border:0; background:none; font-size:24px; font-weight:400; }
+  body.pf button.calbtn:hover { background:var(--card); }
+  body.pf #calToggle { margin-left:8px; }
+  body.pf .cal { gap:5px; }
+  body.pf .cal.strip button.day:not(.wk) { display:none; }
+  body.pf button.day { aspect-ratio:auto; height:46px; border-radius:12px; font-weight:600; font-variant-numeric:tabular-nums; background:none; border:2px solid transparent; }
+  body.pf button.day.l1 { background:color-mix(in srgb, var(--accent) 16%, var(--bg)); color:var(--ink); }
+  body.pf button.day.l2 { background:color-mix(in srgb, var(--accent) 30%, var(--bg)); color:var(--ink); }
+  body.pf button.day.l3 { background:color-mix(in srgb, var(--accent) 46%, var(--bg)); color:var(--ink); }
+  body.pf button.day.l4 { background:var(--accent); color:var(--onAccent); }
+  body.pf button.day.today { text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:4px; }
+  body.pf button.day.sel { outline:0; border-color:var(--ink); }
+  body.pf button.day.planned { border-style:dashed; border-color:var(--accent); }
+  body.pf button.day.assessDay { border-color:#c9483d; }
+
+  body.pf details.pfLine { border-top:1px solid var(--line); }
+  body.pf .dashRight > details.pfLine:last-child, body.pf .pfEnd > details.pfLine { border-bottom:1px solid var(--line); }
+  body.pf details.pfLine > summary { display:flex; align-items:center; gap:12px; min-height:58px; padding:4px 0; }
+  body.pf details.pfLine > summary::before { order:9; margin:0 4px 0 2px; flex:none; opacity:.45; }
+  body.pf details.pfLine[open] > summary::before { margin-bottom:5px; }
+  .pfName { color:var(--ink); font-size:17px; font-weight:600; flex:none; }
+  .pfVal { color:var(--ink); flex:1; min-width:0; text-align:right; font-size:17px; font-variant-numeric:tabular-nums; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pfVal.none { color:var(--muted); font-size:15px; }
+  .pfStep { display:flex; gap:6px; flex:none; }
+  body.pf .pfStep button { width:44px; height:44px; margin:0; padding:0; border-radius:50%; background:var(--card); color:var(--ink); font-size:22px; font-weight:500; line-height:1; }
+  body.pf .pfStep button:hover:not(:disabled) { background:var(--soft); } body.pf .pfStep button:disabled { opacity:.35; }
+  body.pf summary .faces { display:flex; gap:0; margin:0; flex:none; } body.pf summary .faces + * { display:none; }
+  body.pf summary button.faceBtn { width:44px; height:44px; padding:5px; border-radius:50%; } body.pf summary button.faceBtn svg { max-width:32px; }
+  body.pf .pfLine[data-sec="mood"] .pfVal { flex:1; }
+  .pfBody { padding:2px 0 22px; }
+  /* The line already names the section. */
+  .pfBody > .daybox { border:0; margin:0; padding:0; } .pfBody > .daybox > div:first-child:not(.row) { display:none; }
+  .pfBody .faces, .pfBody p:has(+ .faces) { display:none; }
+  .pfBody .glasses { max-width:420px; }
+  body.pf .pfBody button:not(.linky):not(.stepBtn):not(.infoDot) { min-height:46px; border-radius:99px; }
+  body.pf .pfBody button.ghost { background:var(--card); border-color:transparent; font-weight:600; }
+  body.pf .pfBody button.linky { min-width:44px; min-height:44px; }
+  body.pf .pfBody input, body.pf .pfTrends select { min-height:48px; border-color:transparent; background:var(--card); }
+  body.pf #weightBox .row { flex-wrap:wrap !important; } body.pf #weightBox .row > span:first-child { display:none; }
+  body.pf #weightBox .stepper { flex:1 1 210px; } body.pf #weightBox .stepper input { font-size:20px; font-weight:650; text-align:center; padding:8px 2px; }
+  body.pf #weightBox .stepper button.stepBtn { width:46px; height:46px; min-height:46px; flex-basis:46px; border-radius:50%; font-size:21px; }
+  body.pf #weightDaySave { flex:1 0 auto !important; padding:0 18px !important; font-size:15px !important; }
+
+  body.pf #sumBox { border:0; margin:12px 0 0; padding:0; } body.pf #sumBox > div:first-child { display:none; }
+  body.pf .seg { gap:0; background:var(--card); border-radius:99px; padding:3px; } body.pf button.sumWin { min-height:42px; border:0; border-radius:99px; background:none; font-size:15px; }
+  body.pf button.sumWin.on { background:var(--bg); color:var(--ink); font-weight:650; }
+  body.pf .vbars i, body.pf .vbar i { border-radius:4px 4px 0 0; }
+  body.pf .pfHealth { display:flex; align-items:center; gap:18px; margin-top:22px; } body.pf .pfHealth #athSummaryBtn { flex:1; min-height:48px; border-radius:99px; background:var(--card); border-color:transparent; font-size:16px; font-weight:600; }
+  body.pf .healthText { font-size:13px; }
+  body.pf .pfEnd { margin-top:38px; } body.pf .pfEnd > #shareBtn { margin:22px 0 12px; min-height:50px; border-radius:99px; background:var(--card); border-color:transparent; font-weight:600; }
+  body.pf #dashboardCard > .daybox { border:1px solid var(--warn); border-radius:16px; padding:16px; }
+
+  body.pf #viewLogin > .card { background:none; border:0; padding:0; } body.pf #viewLogin h2 { font-size:32px !important; font-weight:760; margin:22px 0 6px !important; }
+  body.pf #viewLogin input { min-height:52px; } body.pf #createProfileBtn { margin-top:14px; min-height:54px; border-radius:99px; background:var(--ink); color:var(--bg); border:0; font-weight:700; }
+  body.pf #settingsDlg, body.pf #goalDlg { background:var(--bg); } body.pf #settingsDlg h2, body.pf #goalDlg h2 { font-size:24px !important; margin:0 0 14px !important; }
+  body.pf #settingsDlg > .row:first-of-type { display:grid; grid-template-columns:1fr 1fr; align-items:end; } body.pf #settingsDlg input, body.pf #settingsDlg select { min-height:46px; }
+  body.pf #settingsDlg button.ghost { background:var(--card); border-color:transparent; } body.pf #delProfileBtn { color:#e5605a; }
+  #pfApp { border-top:1px solid var(--line); margin:18px 0 14px; padding-top:18px; } #pfApp .appearance { justify-content:flex-start; margin:0 0 12px; } #pfApp .brandLinks { margin-top:12px; }
+  @media (min-width: 760px) {
+    :root[data-layout="desktop"] body.pf .dashCols { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:56px; }
+    :root[data-layout="desktop"] body.pf .dashLeft { display:block; position:static; } :root[data-layout="desktop"] body.pf #calToggle { display:none; }
+    :root[data-layout="desktop"] body.pf .dayHead2 { font-size:22px; font-weight:700; margin:0; min-height:44px; display:flex; align-items:center; } :root[data-layout="desktop"] body.pf #dayHead { display:none; }
+    :root[data-layout="desktop"] body.pf .quickActs { flex-direction:row; align-items:center; gap:20px; } :root[data-layout="desktop"] body.pf button.qaMain { width:auto; min-width:280px; } :root[data-layout="desktop"] body.pf .qaRow { flex:1; }
+    :root[data-layout="desktop"] body.pf #viewLogin { max-width:480px; }
+  }
+  @media (max-width:380px) { body.pf .pfBig { font-size:38px; } body.pf summary button.faceBtn { width:38px; } }
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -2446,19 +2566,19 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 
   <section id="viewDash" class="hidden">
     <div class="whoRow">
-      <div class="whoTop"><span id="whoAvatar" hidden></span><div id="whoName" class="whoName"></div></div>
-      <div class="sub" id="whoSince"></div>
+      <div class="whoTop"><span id="whoAvatar" hidden></span>
+        <div class="whoText"><h1 id="whoName" class="whoName"></h1><div class="sub" id="whoSince"></div></div>
+        <button class="pfText" id="settingsBtn" data-i18n="editProfile">Edit profile</button></div>
       <div class="whoBtns">
-        <button class="ghost" id="feedBtn" data-i18n="feed" hidden>Feed</button>
-        <button class="ghost" id="friendsBtn" data-i18n="friends" hidden>Friends</button>
-        <button class="ghost" id="settingsBtn" data-i18n="editProfile">Edit profile</button>
-        <button class="ghost" id="switchUserBtn" data-i18n="switchAthlete">Switch athlete</button>
-        <button class="ghost" id="chatBtn" data-i18n="chat_open">Help &amp; chat</button>
+        <button class="pfText" id="feedBtn" data-i18n="feed" hidden>Feed</button>
+        <button class="pfText" id="friendsBtn" data-i18n="friends" hidden>Friends</button>
+        <button class="pfText" id="chatBtn" data-i18n="chat_open">Help &amp; chat</button>
+        <button class="pfText" id="switchUserBtn" data-i18n="switchAthlete">Switch athlete</button>
       </div>
     </div>
     <!-- capture= asks for the camera directly; without a file is fine too. -->
     <input id="mealShotFile" type="file" accept="image/*" capture="environment" class="hidden">
-    <div class="card" id="dashboardCard"></div>
+    <div id="dashboardCard"></div>
     <dialog id="settingsDlg">
       <h2 style="font-size:16px;margin:0 0 10px" data-i18n="profileSettings">Profile settings</h2>
 
@@ -2587,6 +2707,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       <b>this device</b>. Without an account nothing is uploaded; to carry your
       data to another phone or laptop, export the file here and import it there.</p>
     
+      <div id="pfApp"><h2 id="pfAppH">App</h2></div>
       <button class="ghost" id="settingsClose" data-i18n="close">Close</button>
     </dialog>
     <dialog id="addDlg">
@@ -3699,7 +3820,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 387;
+window.BUILD = 388;
 window.BUILD_AT = "2026-12-20 18:34";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
@@ -4131,6 +4252,7 @@ import { photoId, putPhoto, getPhoto, delPhoto, shrink } from "./src/media.js";
 // Imported as `tr`, not `t`: chart() and lineChart() both use `t` for the
 // array of times, and a translated string inside either of them would have
 // called the array.
+import { pt } from "./src/profiletext.js";
 import { t as tr, getLang, setLang, LANGUAGES, termsAccepted, acceptTerms } from "./src/i18n.js";
 import { initBiofeedback } from "./src/biofeedback.js";
 import { initPhysics } from "./src/physics.js";
@@ -4737,16 +4859,19 @@ function refreshDerived() {
 function currentSettings() {
   return {
     name: ($("profileName").value || "").trim(),
-    heightM: parseFloat($("height").value) || 1.75,
+    // Only what the athlete typed or already has: the fields start at 1.75 m and 83 kg for the
+    // recorder's sake, and saving those as theirs put a stranger's mass under every load (build 388).
+    heightM: heightTouched || (getProfile(($("profileName").value || "").trim()) || {}).heightM
+             ? parseFloat($("height").value) || null : null,
     dob: $("dob").value || null,
     // Recorded because some metrics need it, not because the app sorts people
     // by it. Blank stays blank: an unset field must not silently become a
     // default, and a metric that needs it says so instead of guessing.
     sex: $("sex").value || null,
     ageY: ageFromDob($("dob").value),
-    massKg: parseFloat($("mass").value) || null,
-    massUpdated: massTouched || (getProfile(($("profileName").value || "").trim()) || {}).massUpdated
-                 || new Date().toISOString(),
+    massKg: massTouched || (getProfile(($("profileName").value || "").trim()) || {}).massKg
+            ? parseFloat($("mass").value) || null : null,
+    massUpdated: massTouched || (getProfile(($("profileName").value || "").trim()) || {}).massUpdated || null,
     activity: $("activity").value,
     avatar: $("avatar").value,
     headScale: parseFloat($("headSize").value) || 1,
@@ -4793,10 +4918,11 @@ for (const b of document.querySelectorAll("#loadDial .ldBtn")) {
 function applyProfile(p) {
   if (!p) return;
   $("profileName").value = p.name || "";
-  if (p.heightM) $("height").value = p.heightM;
+  // Back to the field's own default when this athlete has none: the last athlete's stayed in the box.
+  $("height").value = p.heightM || $("height").defaultValue; heightTouched = false;
   $("dob").value = p.dob || "";
   $("sex").value = p.sex || "";
-  if (p.massKg) $("mass").value = p.massKg;
+  $("mass").value = p.massKg || $("mass").defaultValue; massTouched = null;
   // Body mass is deliberately NOT restored from the profile. Height is a
   // property of the person; mass is a property of the day, and it scales every
   // moment and contact force on the page. Silently reusing a figure from weeks
@@ -4863,7 +4989,8 @@ $("saveProfileBtn").onclick = () => {
 const SAVED_FIELDS = ["height", "dob", "mass", "activity", "avatar", "headSize"];
 // Set when the mass field itself is edited, so the "last updated" stamp moves
 // only when the number does -- not every time some other field is saved.
-let massTouched = null;
+let massTouched = null, heightTouched = false;
+$("height").addEventListener("change", () => { heightTouched = true; });
 $("mass").addEventListener("change", () => { massTouched = new Date().toISOString(); });
 $("dob").addEventListener("change", refreshDerived);
 let warnedNoProfile = false;
@@ -5565,8 +5692,10 @@ function paintWhoAvatar() {
   const box = $("whoAvatar");
   const show = cloud.enabled && !!st.login && !!st.athlete && st.athlete === currentAthlete();
   const mine = show ? ownAvatar() : null;
-  box.hidden = !mine;
+  const init = [...(currentAthlete() || "")][0];
+  box.hidden = !mine && !init;
   box.innerHTML = mine ? avatarHTML(mine, st.athlete, "mid") : "";
+  if (!mine && init) { const s = document.createElement("span"); s.className = "pfInit"; s.textContent = init.toUpperCase(); box.appendChild(s); }
 }
 /** A photo as a centred square JPEG, `edge` px a side. */
 async function squareJpeg(file, edge = 256) {
@@ -6858,6 +6987,7 @@ $("goalSave").onclick = () => {
   const plan = goalFromDialog();
   energyPrefs = { ...energyPrefs, goal: plan.goal, plan };
   saveEnergyPrefs();
+  try { localStorage.setItem("bioscout.goalset.v1", "1"); } catch { /* per visit */ }
   $("goalDlg").close();
   renderDash();
 };
@@ -7775,6 +7905,8 @@ function showView(id, push = true) {
   placeLabCard(id);
   for (const b of document.querySelectorAll("#v3Tabs [data-view]")) { const on = b.dataset.view === id; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); }
   $("navBar").classList.toggle("hidden", id === "viewLogin" || id === "viewDash");
+  document.body.classList.toggle("pf", id === "viewLogin" || id === "viewDash");
+  document.body.classList.toggle("pfDash", id === "viewDash");
   if (push && history.state?.view !== id) history.pushState({ view: id }, "", "#" + id);
   window.scrollTo(0, 0);
 }
@@ -8025,7 +8157,26 @@ for (const b of document.querySelectorAll("[data-abgo]")) b.onclick = () => {
 };
 $("termsAgreeBtn").onclick = () => { acceptTerms(); $("termsDlg").close(); };
 
-$("settingsBtn").onclick = () => $("settingsDlg").showModal();
+/* Edit profile also holds the app's own settings while it is open: colours, text size, language, version and
+ * the About links used to fill the top of the profile page. The nodes are moved, not copied, and go back on close. */
+$("settingsBtn").onclick = () => {
+  const p = getProfile(currentAthlete()) || {}, bar = document.querySelector(".topBar");
+  if (!p.heightM && !heightTouched) $("height").value = "";
+  if (!p.massKg && !massTouched) $("mass").value = "";
+  $("pfAppH").textContent = pt("app");
+  $("pfApp").append(bar.querySelector(".appearance"), bar.querySelector(":scope > .sub"), bar.querySelector(".brandLinks"));
+  $("settingsDlg").showModal();
+};
+$("settingsDlg").addEventListener("close", () => {
+  const bar = document.querySelector(".topBar"), app = $("pfApp");
+  if (app.querySelector(".brandLinks")) {
+    bar.querySelector(".brand").append(app.querySelector(".brandLinks"));
+    bar.append(app.querySelector(".appearance"), app.querySelector(":scope > .sub"));
+  }
+  if (!$("height").value) $("height").value = $("height").defaultValue;   // the recorder needs a number
+  if (!$("mass").value) $("mass").value = $("mass").defaultValue;
+  if (currentView === "viewDash") renderDash();
+});
 $("settingsClose").onclick = () => {
   $("settingsDlg").close();
   renderDash();                      // a renamed athlete, or a new mass
@@ -8598,6 +8749,19 @@ function wireSteppers(root) {
   });
 }
 
+/* Which lines of the day are open, and whether the calendar shows the month or one week: remembered on this
+ * device. Side by side on a computer there is room for the month, so it always shows there. */
+let linesNow = null, calOpenNow = null;
+function openLines() {
+  if (!linesNow) { try { linesNow = new Set(JSON.parse(localStorage.getItem("bioscout.lines.v1") || "[]")); } catch { linesNow = new Set(); } }
+  return linesNow;
+}
+function calIsOpen() {
+  if (document.documentElement.dataset.layout === "desktop" && window.matchMedia("(min-width: 760px)").matches) return true;
+  if (calOpenNow === null) { try { calOpenNow = localStorage.getItem("bioscout.calopen.v1") === "1"; } catch { calOpenNow = false; } }
+  return calOpenNow;
+}
+
 function renderDash(fromSync = false) {
   // Most logging ends in a redraw here, so this is where a sync is queued --
   // except for the redraw a sync itself causes.
@@ -8609,19 +8773,53 @@ function renderDash(fromSync = false) {
   const view = { ...dashView, heightM: prof?.heightM ?? null, sex: prof?.sex ?? null,
                  ageY: prof?.ageY ?? null, achievements: myAchievements(),
                  reaction: myReaction(), plans: myPlans(),
-                 energy: energyForDay(dashView.selected) };
+                 energy: energyForDay(dashView.selected), openLines: openLines(),
+                 calOpen: calIsOpen() };
+  const kgNow = goalMass(energyCtx()), plan = energyPrefs.plan || {};
+  let goalSaved = false; try { goalSaved = localStorage.getItem("bioscout.goalset.v1") === "1"; } catch { /* no store */ }
+  view.goal = { set: goalSaved || !!(plan.targetKg || plan.by || plan.targetBfPct) || energyPrefs.goal !== "maintain",
+                kind: energyPrefs.goal, from: kgNow ? +kgNow : null, to: plan.targetKg ?? null, by: plan.by ?? null };
+  view.start = [{ id: "stBody", done: !!(prof?.heightM && prof?.dob) }, { id: "stWeight", done: !!(myWeights().length || prof?.massKg) },
+                { id: "stGoal", done: view.goal.set }, { id: "stTrain", done: dashboardData().some((s) => (s.sets || []).length) || !!myCardio().length }];
   card.innerHTML = renderDashboard(dashboardData(), myMeals(), myDiary(),
                                    myWeights(), myCycle(), mySleep(), myVitals(),
                                    myCardio(), myWater(), myCoffee(), view);
   $("whoName").textContent = currentAthlete() || tr("noProfile");
   paintWhoAvatar();
-  $("whoSince").textContent = tr("dashboardSub", { first: monthLabel(dashView) });
+  $("whoSince").textContent = [prof?.ageY ? pt("years", { n: prof.ageY }) : "", prof?.heightM ? `${(+prof.heightM).toFixed(2)} m` : "",
+                               kgNow ? `${(+kgNow).toFixed(1)} kg` : ""].filter(Boolean).join(", ");
 
   const step = (n) => {
+    if (!calIsOpen()) {                       // the week strip: the same weekday, a week away
+      const [y, m, k] = dashView.selected.split("-").map(Number), w = new Date(y, m - 1, k + 7 * n, 12);
+      return pickDay(dayKey(w));
+    }
     const d = new Date(dashView.year, dashView.month + n, 1);
     dashView = { ...dashView, year: d.getFullYear(), month: d.getMonth() };
     renderDash();
   };
+  const pickDay = (key) => {
+    const [y, m] = key.split("-").map(Number);
+    dashView = { ...dashView, selected: key, year: y, month: m - 1 };
+    renderDash();
+  };
+  if ($("calToday")) $("calToday").onclick = () => pickDay(dayKey(new Date()));
+  if ($("calToggle")) $("calToggle").onclick = () => {
+    const open = !calIsOpen();
+    try { localStorage.setItem("bioscout.calopen.v1", open ? "1" : "0"); } catch { /* per visit */ }
+    calOpenNow = open; if (open) renderDash(); else pickDay(dashView.selected);
+  };
+  card.querySelectorAll("details.pfLine").forEach((d) => {
+    d.addEventListener("toggle", () => {
+      const s = openLines(); if (d.open) s.add(d.dataset.sec); else s.delete(d.dataset.sec);
+      try { localStorage.setItem("bioscout.lines.v1", JSON.stringify([...s])); } catch { /* per visit */ }
+    });
+  });
+  card.querySelectorAll("button[data-start]").forEach((b) => {
+    b.onclick = () => ({ stBody: () => $("settingsBtn").click(), stGoal: () => openGoal(), stTrain: () => openAdd("sport"),
+      stWeight: () => { const d = card.querySelector('[data-sec="weight"]'); d.open = true; d.scrollIntoView({ block: "center" }); $("weightDayKg").focus({ preventScroll: true }); },
+    })[b.dataset.start]();
+  });
   if ($("energySetupBtn")) $("energySetupBtn").onclick = () => openEnergySetup();
   if ($("energyGoalBtn")) $("energyGoalBtn").onclick = () => openGoal();
   if ($("dashPrev")) $("dashPrev").onclick = () => step(-1);

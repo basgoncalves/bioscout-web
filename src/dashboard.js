@@ -22,6 +22,7 @@
  * the bucketing -- which is the part with edge cases -- without a DOM.
  */
 import { t as tr } from "./i18n.js";
+import { pt as say } from "./profiletext.js";
 import { MOODS, collectDiary, moodTrend, tagLevels, LEVEL_MAX } from "./diary.js";
 import { collectWeights, weightOn, weightSeries, weightNear, weightWindow } from "./weight.js";
 import { collectCycle, cycleStarts, cycleLengths, lengthStats, predictNext,
@@ -296,7 +297,7 @@ export function anyLogDays(maps, wts, training) {
   return out;
 }
 
-function calendarHTML(days, year, month, selected, todayKey, mode, planned = new Set()) {
+function calendarHTML(days, year, month, selected, todayKey, mode, planned = new Set(), open = true) {
   const weeks = monthMatrix(year, month);
   const w = weightOf(mode);
   const inView = weeks.flat().filter((c) => c.inMonth).map((c) => days.get(c.key)).filter(Boolean);
@@ -310,6 +311,8 @@ function calendarHTML(days, year, month, selected, todayKey, mode, planned = new
     heads.push(`<div class="dow">${esc(d.toLocaleDateString([], { weekday: "narrow" }))}</div>`);
   }
 
+  const inWeek = new Set((weeks.find((row) => row.some((c) => c.key === selected)) || []).map((c) => c.key));
+  const strip = !open && inWeek.size > 0;
   const cells = weeks.flat().map((c) => {
     const hit = days.get(c.key);
     const cls = ["day"];
@@ -323,6 +326,7 @@ function calendarHTML(days, year, month, selected, todayKey, mode, planned = new
     if (plan) cls.push("planned");
     if (c.key === todayKey) cls.push("today");
     if (c.key === selected) cls.push("sel");
+    if (inWeek.has(c.key)) cls.push("wk");   // the week strip shows only these (index.html, .cal.strip)
     const assessNote = hit?.assess ? " \u00b7 " + tr("assessTag") : "";
     const label = !hit ? c.key
       : mode === "all" ? tr("dayCellLogs", { date: c.key, n: hit.n })
@@ -352,11 +356,12 @@ function calendarHTML(days, year, month, selected, todayKey, mode, planned = new
 
   return `
     <div class="calnav">
-      <button type="button" class="ghost calbtn" id="dashPrev" aria-label="${esc(tr("prevMonth"))}">‹</button>
+      <button type="button" class="ghost calbtn" id="dashPrev" aria-label="${esc(strip ? say("prevWeek") : tr("prevMonth"))}">‹</button>
       <div class="calmonth">${esc(title)}</div>
-      <button type="button" class="ghost calbtn" id="dashNext" aria-label="${esc(tr("nextMonth"))}">›</button>
+      <button type="button" class="ghost calbtn" id="dashNext" aria-label="${esc(strip ? say("nextWeek") : tr("nextMonth"))}">›</button>
+      <button type="button" class="pfText" id="calToggle" aria-expanded="${!strip}">${esc(say(strip ? "month" : "week"))}</button>
     </div>
-    <div class="cal">${heads.join("")}${cells}</div>`;
+    <div class="cal${strip ? " strip" : ""}">${heads.join("")}${cells}</div>`;
 }
 
 function volumeHTML(days, today) {
@@ -774,11 +779,10 @@ const cupSVG = (full) => `<svg class="glass cup${full ? " full" : ""}" viewBox="
     <path class="rim" d="M17.6 13.5 H19.5 Q22.5 13.5 22.2 17.5 Q21.9 21.5 17.2 21.5"/>
     <path class="steam" d="M7 7 Q5.8 5 7 3 M11 7 Q9.8 5 11 3 M15 7 Q13.8 5 15 3"/></svg>`;
 
-/** A drink for the day: ten glasses of water (0.5 L) or cups of coffee
- *  (100 mL), filled from the left, with - and + either side. Every tap is saved
- *  on the spot (index.html, button.drinkBtn), because a counter that also wants
- *  a Save button is one nobody keeps. */
-function drinkHTML(kind, hit) {
+/** A drink for the day, on one line: the amount with - and + beside it, and the ten glasses of water
+ *  (0.5 L) or cups of coffee (100 mL) when the line is opened. Every tap is saved on the spot
+ *  (index.html, button.drinkBtn), because a counter that also wants a Save button is one nobody keeps. */
+function drinkHTML(kind, hit, open) {
   const d = DRINKS[kind];
   const n = hit ? hit.n : 0;
   const icon = kind === "coffee" ? cupSVG : glassSVG;
@@ -788,18 +792,45 @@ function drinkHTML(kind, hit) {
   const each = kind === "coffee"
     ? `${Math.round(d.cupL * 1000)} mL`
     : `${d.cupL.toLocaleString([], { minimumFractionDigits: 1 })} L`;
-  return `<div class="entry drink" data-kind="${kind}" id="${kind}Box">
-    <div class="waterHead"><span style="font-weight:600">${esc(tr(kind))}</span>
-      <span class="sub">${esc(fmtVolume(n, kind))}</span></div>
-    <div class="water">
-      <button type="button" class="ghost waterBtn drinkBtn" data-drink="${kind}" data-dir="-1"${
-        n <= 0 ? " disabled" : ""} aria-label="${esc(tr(kind === "coffee" ? "coffeeLess" : "waterLess"))}">−</button>
+  const btn = (dir, off, key, sign) => `<button type="button" class="drinkBtn" data-drink="${kind}" data-dir="${dir}"${
+    off ? " disabled" : ""} aria-label="${esc(tr(key))}">${sign}</button>`;
+  return line(kind, tr(kind), n ? fmtVolume(n, kind) : "", `
       <div class="glasses" role="img" aria-label="${esc(label)}" title="${esc(label)}">${icons}</div>
-      <button type="button" class="ghost waterBtn drinkBtn" data-drink="${kind}" data-dir="1"${
-        n >= d.max ? " disabled" : ""} aria-label="${esc(tr(kind === "coffee" ? "coffeeMore" : "waterMore"))}">+</button>
-    </div>
-    <p class="sub" style="margin:4px 0 0">${esc(tr(kind === "coffee" ? "coffeeEach" : "waterEach", { l: each }))}</p>
-  </div>`;
+      <p class="sub" style="margin:8px 0 0">${esc(tr(kind === "coffee" ? "coffeeEach" : "waterEach", { l: each }))}</p>`, open,
+    `<span class="pfStep">${btn(-1, n <= 0, kind === "coffee" ? "coffeeLess" : "waterLess", "−")}${
+      btn(1, n >= d.max, kind === "coffee" ? "coffeeMore" : "waterMore", "+")}</span>`);
+}
+
+/** One line of the day: its name, what is logged, and the whole section when it is tapped open.
+ *  `open` is the set of sections this athlete left open (index.html keeps it). */
+function line(id, label, value, body, open, extra = "") {
+  return `<details class="pfLine" data-sec="${id}"${open?.has(id) ? " open" : ""}>
+    <summary><span class="pfName">${esc(label)}</span><span class="pfVal${value ? "" : " none"}">${
+      esc(value || (extra ? "" : say("none")))}</span>${extra}</summary>
+    <div class="pfBody">${body}</div></details>`;
+}
+
+/** What a new athlete still has to do, until it is done. */
+function startHTML(steps) {
+  const left = (steps || []).filter((s) => !s.done);
+  if (!left.length) return "";
+  return `<div class="pfStart"><h2>${esc(say("start"))}</h2>
+    <p class="sub">${esc(say("startSub", { n: steps.length - left.length, m: steps.length }))}</p>
+    <ol>${left.map((s) => `<li><button type="button" data-start="${s.id}">${esc(say(s.id))}</button></li>`).join("")}</ol></div>`;
+}
+
+/** The goal, first thing on the page: where the athlete is, where they are going, and by when. */
+function goalHTML(g) {
+  if (!g || !g.set) return "";
+  const kg = (x) => (+x).toFixed(1);
+  const left = g.from != null && g.to != null ? Math.abs(g.from - g.to) : null;
+  const passed = left != null && ((g.kind === "lose" && g.from <= g.to) || (g.kind === "gain" && g.from >= g.to) || left < 0.05);
+  const when = g.by ? localeDay(g.by).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" }) : null;
+  return `<div class="pfGoal"><div class="pfHead"><h2>${esc(tr("goal_" + g.kind))}</h2>
+      <button type="button" class="pfText" id="energyGoalBtn">${esc(say("change"))}</button></div>
+    ${left != null ? `<p class="pfBig">${kg(g.from)} <span aria-hidden="true">→</span> ${kg(g.to)} <small>kg</small></p>
+      <p class="sub">${esc([passed ? say("there") : say("toGo", { kg: kg(left) }), when ? say("by", { date: when }) : ""].filter(Boolean).join(", "))}</p>`
+      : when ? `<p class="sub">${esc(say("by", { date: when }))}</p>` : ""}</div>`;
 }
 
 /**
@@ -852,15 +883,12 @@ function energyHTML(e, key) {
         kcal: e.dayTotal, bmr: e.bmr, base: e.base }))}</p>` : ""}
     ${e.goalText ? `<p class="sub" style="margin:6px 0 0"><b>${esc(tr("goalTitle"))}:</b> ${esc(e.goalText)}</p>` : ""}
     ${macroBlock}
-    <div class="row" style="margin-top:10px;gap:8px">
-      <button type="button" id="energyGoalBtn">${esc(tr("goalTitle"))}</button>
-      <button type="button" class="ghost" id="energySetupBtn">${esc(tr("energySetup"))}</button>
-    </div>
+    <button type="button" class="ghost" id="energySetupBtn" style="margin-top:10px">${esc(tr("energySetup"))}</button>
     <p class="note">${esc(tr("energyNote"))}</p>
   </div>`;
 }
 
-function mealsHTML(day, key, todayKey, water = null, coffee = null) {
+function mealsHTML(day, key, todayKey) {
   const rows = (day?.meals || []).map((m) => {
     const t = new Date(m.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     const shot = m.photo
@@ -893,8 +921,6 @@ function mealsHTML(day, key, todayKey, water = null, coffee = null) {
          <tbody>${rows}</tbody></table>${sum}`
       : `<p class="sub" style="margin:6px 0 0">${esc(tr("noMealsThatDay"))}</p>`}
     <button type="button" class="ghost" id="addMealBtn" style="margin-top:8px">${esc(tr("addMeal"))}</button>
-    ${drinkHTML("water", water)}
-    ${drinkHTML("coffee", coffee)}
   </div>`;
 }
 
@@ -1528,8 +1554,7 @@ function quickActsHTML(key, todayKey) {
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const tile = (id, d, label) => `<button type="button" class="qaTile" ${id}>${ic(d)}<span>${esc(label)}</span></button>`;
   return `<div class="quickActs">
-    <button type="button" class="qaMain" id="newTrainingBtn"><span class="qaPlus">${ic('<path d="M12 5v14M5 12h14"/>')}</span><span>${
-      esc(tr("newTrainingSession"))}</span>${ic('<path d="M9 6l6 6-6 6"/>')}</button>
+    <button type="button" class="qaMain" id="newTrainingBtn">${esc(tr("newTrainingSession"))}</button>
     <div class="qaRow">
       ${tile('id="trainImport"', '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', tr("import"))}
       ${key === todayKey ? tile('id="planAddBtn"', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>', tr("planAdd")) : ""}
@@ -1577,53 +1602,59 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
     }
   }
   const nowW = weightOn(wts, todayKey);
+  const sel = view.selected, open = view.openLines || new Set();
+  const day = days.get(sel), meal = mealDays.get(sel), mood = diaryDays.get(sel), night = sleepDays.get(sel),
+        vit = vitalsDays.get(sel), near = weightNear(wts, sel);
+  const plans = planProgress(plansOn(view.plans || [], sel), day?.sets || []);
+  const reactionLines = reactionLinesHTML(view.reaction || [], sel, today);
+  const n = monthSessions.size;
+  const health = { heightM: view.heightM, weightKg: nowW ? nowW.kg : null, sex: view.sex, ageY: view.ageY };
+  const trained = day ? [day.sets.length ? nSets(day.sets.length) : "", day.cardioSeconds ? fmtDuration(day.cardioSeconds) : ""]
+    .filter(Boolean).join(", ") : plans.length ? say("planned") : "";
+  const cycleBox = cycleHTML(cycleDays, sel, todayKey);
 
   return `
-    <div style="font-weight:600;margin:0 0 2px">${esc(tr("monthlySummary"))}</div>
-    <p class="sub" style="margin:0 0 6px">${esc(tr("monthSessions", {
-      n: monthSessions.size, days: o.days }))}</p>
-    <div class="healthWeight">
-    ${healthHTML({ heightM: view.heightM, weightKg: nowW ? nowW.kg : null,
-                   sex: view.sex, ageY: view.ageY })}
-    <div class="hwRight">
-    ${weightDayHTML(wts, view.selected, todayKey)}
-    <button type="button" class="ghost" id="athSummaryBtn">${esc(tr("asmButton"))}</button>
-    </div>
-    ${quickActsHTML(view.selected, todayKey)}
-    </div>
+    ${startHTML(view.start)}
+    ${goalHTML(view.goal)}
+    ${quickActsHTML(sel, todayKey)}
     <div class="dashCols"><div class="dashLeft">
-    <div id="dayHead">
-      <div style="font-weight:600">${esc(localeDay(view.selected)
-        .toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" }))}</div>
+    <div class="pfCal">
+      <div class="pfHead" id="dayHead"><h2>${esc(localeDay(sel)
+        .toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" }))}</h2>${
+        sel === todayKey ? "" : `<button type="button" class="pfText" id="calToday">${esc(say("today"))}</button>`}</div>
+      ${calendarHTML(anyLogDays([days, mealDays, diaryDays, sleepDays, vitalsDays,
+                                  cycleDays, waterDays, coffeeDays], wts, days),
+                     view.year, view.month, sel, todayKey, "all", plannedDays(view.plans || []), view.calOpen !== false)}
     </div>
-    ${calendarHTML(anyLogDays([days, mealDays, diaryDays, sleepDays, vitalsDays,
-                                cycleDays, waterDays, coffeeDays], wts, days),
-                   view.year, view.month, view.selected, todayKey, "all", plannedDays(view.plans || []))}
-    ${summaryHTML(days, wts, view)}
+    <div class="pfTrends"><h2>${esc(say("progress"))}</h2>
+      <p class="sub">${esc(say(n === 1 ? "monthLine1" : "monthLine", { n }))}</p>
+      ${summaryHTML(days, wts, view)}
+      ${volumeHTML(days, today)}
+      <div class="pfHealth">${rate(health).score === null ? "" : healthHTML(health)}
+        <button type="button" class="ghost" id="athSummaryBtn">${esc(say("summary"))}</button></div>
+    </div>
     </div><div class="dashRight">
-    <div class="dayHead2">${esc(localeDay(view.selected)
-      .toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" }))}</div>
-    ${dayHTML(days.get(view.selected), view.selected,
-              reactionLinesHTML(view.reaction || [], view.selected, today),
-              { todayKey, plans: planProgress(plansOn(view.plans || [], view.selected),
-                                              days.get(view.selected)?.sets || []) })}
-    ${energyHTML(view.energy || null, view.selected)}
-    ${mealsHTML(mealDays.get(view.selected), view.selected, todayKey, waterDays.get(view.selected),
-                coffeeDays.get(view.selected))}
-    ${diaryHTML(diaryDays.get(view.selected), view.selected, todayKey,
-                moodTrend(diaryDays, 30, today))}
-    ${sleepHTML(sleepDays, view.selected, todayKey, meanSleep(sleepDays, 14, today))}
-    ${vitalsHTML(vitalsDays, view.selected, todayKey, meanSteps(vitalsDays, 14, today))}
-    ${cycleHTML(cycleDays, view.selected, todayKey)}
+    <h2 class="dayHead2">${esc(localeDay(sel)
+      .toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" }))}</h2>
+    ${line("train", tr("modeTraining"), trained, dayHTML(day, sel, reactionLines, { todayKey, plans }), open)}
+    ${line("weight", tr("weightTitle"), near && near.offset === 0 ? `${near.kg.toFixed(1)} kg` : "", weightDayHTML(wts, sel, todayKey), open)}
+    ${line("meals", tr("meals"), !meal ? "" : meal.counted ? `${Math.round(meal.kcal)} kcal` : String(meal.meals.length),
+           mealsHTML(meal, sel, todayKey), open)}
+    ${drinkHTML("water", waterDays.get(sel), open)}
+    ${drinkHTML("coffee", coffeeDays.get(sel), open)}
+    ${line("mood", say("mood"), "", diaryHTML(mood, sel, todayKey, moodTrend(diaryDays, 30, today)), open,
+           moodFacesHTML(mood?.quick ?? null))}
+    ${line("sleep", tr("sleep"), night && night.minutes != null ? fmtSleep(night.minutes) : "",
+           sleepHTML(sleepDays, sel, todayKey, meanSleep(sleepDays, 14, today)), open)}
+    ${line("vitals", tr("vitals"), vit ? vitalsInfo(vit) : "", vitalsHTML(vitalsDays, sel, todayKey, meanSteps(vitalsDays, 14, today)), open)}
+    ${line("energy", tr("energyTitle"), view.energy?.dayTotal != null ? String(view.energy.dayTotal) : "", energyHTML(view.energy || null, sel), open)}
+    ${cycleBox ? line("cycle", tr("cycle"), "", cycleBox, open, "<span></span>") : ""}
     </div></div>
-    ${volumeHTML(days, today)}
-    ${achievementsHTML(view.achievements || null)}
-    <div class="daybox">
-      <div style="font-weight:600">${esc(tr("yourData"))}</div>
-      <p class="sub" style="margin:6px 0 0">${esc(tr("uploadSoon"))}</p>
-    </div>
-    <button class="ghost" id="shareBtn" style="margin-top:10px">${esc(tr("shareMonth"))}</button>
-    <p class="sub" style="margin:12px 0 0">${esc(tr("dashboardCap"))}</p>`;
+    <div class="pfEnd">
+    ${view.achievements ? line("ach", tr("achievements"), `${badgeCount(view.achievements)} / ${Math.max(1, view.achievements.length) * MILESTONES.length}`,
+                               achievementsHTML(view.achievements), open) : ""}
+    <button class="ghost" id="shareBtn">${esc(tr("shareMonth"))}</button>
+    <p class="sub">${esc(tr("dashboardCap"))}</p></div>`;
 }
 
 /**
