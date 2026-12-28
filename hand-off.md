@@ -396,3 +396,10 @@
 - New training session: Strength, Sports (opens Tennis, Padel, Basketball and other sports), Return to play, Tabata, Tom Holland. Sport ids are unchanged. Tennis and padel start on strokes.
 - `body.pfm` (showView, never in the lab) gives every page opened from the profile the same surfaces and buttons; `:where()` keeps those rules weak so classed controls keep their look.
 - Physical assessment: one line per test, the next one open; tip-toe says repetitions, not strides. Fixed: renderAssess ended on a leftover `next`, a ReferenceError shown as "Start-up error" on every visit.
+
+## Build 391 (2026-12-28) - a health assessment from the RGB Health app, saved to a profile
+- `#rgb=<base64url JSON>` in the link (made by bgb-health site/check.js, v 1) or pasted under Physical assessment > Add a result. src/rgbimport.js checks, cuts and escapes it; dialog #rgbDlg asks whose profile it is, and nothing is saved before Save.
+- The address is cleaned at start; the text waits in sessionStorage (bioscout.rgbin) until answered, so an update's reload keeps it. The link opens the personal app, also from a lab tab.
+- Filed in bioscout.assessments.v1 with `rgb` set and no score: its answers and phone-squat estimates are not this app's tests. Same result twice is filed once.
+- It carries `u` (when it was added); cloud.js toRows uses it, else a result older than the last sync would never be sent.
+- tests/test_rgbimport.mjs.

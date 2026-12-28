@@ -1,0 +1,21 @@
+/* A result from the RGB Health app: what is accepted, how it is filed, and that it syncs. */
+const mem = new Map();
+globalThis.localStorage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k) };
+const R = await import("../src/rgbimport.js"), A = await import("../src/assess.js"), C = await import("../src/cloud.js");
+let bad = 0; const ok = (c, t, x = "") => { console.log(`  [${c ? "OK  " : "FAIL"}] ${t}${c ? "" : "  " + x}`); if (!c) bad++; };
+const now = Date.UTC(2026, 11, 28, 17), good = { v: 1, t: now - 6e4, h: "Your mix is azul", p: "Ação", s: [9, 3, 0], k: [["", "a", "b"], ["", "", "c"], ["dói", "", "d"]], r: [["Sleep", "7 to 9 h", "ref"], ["Protein", "2", "ref"]], m: { n: 3, depth: 104, load: 2.6, power: null } };
+const enc = (o) => Buffer.from(JSON.stringify(o), "utf8").toString("base64url");
+const r = R.decodeRgb("https://x.y/bioscout-web/#rgb=" + enc(good), now);
+ok(r && r.p === "Ação" && r.s[0] === 9 && r.m.depth === 104 && r.m.power === null, "a link is read, accents too");
+ok(R.decodeRgb(enc(good), now) && R.decodeRgb("#rgb=" + enc(good) + "\n", now), "so are the bare code and the address part");
+ok(R.decodeRgb("#rgb=" + enc(good).slice(0, -30), now) === null && R.decodeRgb("hello", now) === null && R.decodeRgb("", now) === null, "a cut link is refused");
+ok(R.cleanRgb({ ...good, s: [10, 1, 1] }, now) === null && R.cleanRgb({ ...good, t: now + 1e10 }, now) === null && R.cleanRgb({ ...good, v: 2 }, now) === null, "impossible scores, dates and versions are refused");
+const evil = R.cleanRgb({ ...good, h: "<img src=x onerror=alert(1)>", k: [["<script>", 5, {}]], r: "x", m: "y" }, now);
+ok(evil && !/<img|<script/.test(R.rgbReportHTML(evil)) && evil.k[0][1] === "" && evil.m === null, "markup is escaped, wrong types dropped");
+const rec = R.rgbRecord(r, "Ann", now);
+ok(A.importAssessments([rec]) === 1 && A.importAssessments([R.rgbRecord(r, "Ann", now + 5)]) === 0, "filed once");
+ok(A.importAssessments([R.rgbRecord(r, "Bob", now)]) === 1 && A.listAssessments("Ann").length === 1, "for the chosen athlete only");
+const rows = C.toRows({ assessments: A.listAssessments() }, "Ann", new Date(now - 1e3).toISOString()).filter((x) => x.kind === "assessments");
+ok(rows.length === 1, "synced although the assessment is older than the last sync");
+ok(C.fromRows(rows, "Ann").assessments[0].rgb.s[0] === 9, "and comes back whole");
+process.exit(bad ? 1 : 0);

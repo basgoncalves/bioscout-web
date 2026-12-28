@@ -96,13 +96,13 @@ export function toRows(dump, athlete, since = null) {
     add("sessions", String(s.started), { ...s, u, profile: null }, u);
   }
   // Ledger lines and filed assessments are written once and never edited, so
-  // their own timestamp is their last write.
+  // their own timestamp is their last write -- except one brought in later (rgbimport.js), which carries `u`.
   for (const e of dump.ledger || []) {
     if (e && e.p === athlete && after(e.s, since)) add("ledger", String(e.s), { ...e, p: null }, e.s);
   }
   for (const a of dump.assessments || []) {
-    if (a && a.profile === athlete && a.finished && after(a.finished, since)) {
-      add("assessments", String(a.finished), { ...a, profile: null }, a.finished);
+    if (a && a.profile === athlete && a.finished && after(a.u || a.finished, since)) {
+      add("assessments", String(a.finished), { ...a, profile: null }, a.u || a.finished);
     }
   }
   for (const t of dump.deleted || []) {

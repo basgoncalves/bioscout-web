@@ -2523,6 +2523,11 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   body.pfm details.pfLine { border-top:1px solid var(--line); } body.pfm #stageIdle button:not(.ghost):not(.idleLink), body.pfm #bfbIdle button:not(.ghost):not(.idleLink) { background:#f4f4f5; color:#111214; } body.pfm #stageIdle .idleLink { background:none; border:0; min-height:44px; color:var(--stageInk); }
   body.pfm details.pfLine > summary { display:flex; align-items:center; gap:12px; min-height:58px; } body.pfm details.pfLine > summary::before { order:9; margin:0 4px 0 2px; flex:none; opacity:.45; }
   body.pfm .sessSumTable { font-size:14px; } body.pfm .sessSumTable :is(th, td) { padding:9px 4px; } body.pfm .sessSumTable input { min-height:36px; padding:4px; } body.pfm #sessionCard { overflow-x:auto; }
+  #rgbDlg { background:var(--bg); width:min(480px, calc(100vw - 24px)); padding:22px 20px; } #rgbForm { display:grid; gap:14px; } #rgbForm h2 { font-size:24px; line-height:1.15; margin:0; } #rgbForm p { margin:0; } #rgbDlg fieldset { border:0; margin:14px 0 0; padding:0; min-width:0; } #rgbDlg legend { padding:0; margin:0 0 8px; font-size:15px; font-weight:600; }
+  #rgbNames { display:grid; gap:6px; max-height:38vh; overflow-y:auto; } #rgbForm .rgbName { display:flex; align-items:center; gap:12px; min-height:48px; margin:0; padding:0 14px; border-radius:12px; background:var(--card); color:var(--ink); font-size:16px; font-weight:600; cursor:pointer; } .rgbName input { width:20px; height:20px; margin:0; flex:none; accent-color:var(--accent); } .rgbName span { min-width:0; overflow-wrap:anywhere; }
+  #rgbNewBox { margin-top:10px; } #rgbText { width:100%; box-sizing:border-box; font-size:16px; } #rgbMsg:empty { display:none; } #rgbMsg { color:var(--warn); } #rgbForm > button { margin:0; min-height:50px; border-radius:99px; } #rgbForm #rgbGo { background:var(--ink); color:var(--bg); } #rgbForm #rgbClose { background:var(--card); color:var(--ink); border-color:transparent; }
+  #rgbPreview:empty { display:none; } .rgbLead { font-size:20px; font-weight:700; margin:14px 0 4px !important; } .rgbArea { border-top:1px solid var(--line); padding:14px 0; margin-top:14px; display:grid; gap:10px; } .rgbArea p { margin:0; line-height:1.45; overflow-wrap:anywhere; } .rgbArea small { display:block; color:var(--muted); font-size:14px; } .rgbHead { display:flex; justify-content:space-between; font-size:17px; }
+  .rgbBar { display:block; height:10px; border-radius:99px; background:var(--card); overflow:hidden; } .rgbBar u { display:block; height:100%; border-radius:99px; background:#ff3b30; } .k1 > .rgbBar u { background:#00a854; } .k2 > .rgbBar u { background:#2f6bff; }
   body.pf #planSave { background:var(--ink); color:var(--bg); border-radius:99px; min-height:50px; }
   body.pfm .aDone { margin:14px 0 10px; font-size:17px; font-weight:650; } body.pfm .aTest .pfBody { display:grid; gap:12px; } body.pfm .aTest .pfBody > * { margin:0; } body.pfm .aTest .pfBody label { margin-bottom:-6px; } body.pfm .aTest .pfBody input { max-width:120px; } body.pfm .aTest .pfBody button { min-height:52px; }
   body.pfm #assessCard > .daybox { margin-top:22px; padding-top:18px; } body.pfm #assessCard > .daybox > div:first-child { font-size:19px; }
@@ -2765,6 +2770,17 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       <button type="submit" data-i18n="save">Save</button>
       <button type="button" class="ghost" id="mDel" data-pt="mDel"></button>
       <button type="button" class="ghost" id="mClose" data-i18n="close">Close</button>
+    </form></dialog>
+    <dialog id="rgbDlg" aria-labelledby="rgbH"><form id="rgbForm">
+      <h2 id="rgbH" data-pt="rTitle"></h2>
+      <div id="rgbPaste"><p class="sub" data-pt="rPaste"></p><label for="rgbText" data-pt="rPasteL"></label><textarea id="rgbText" rows="3" maxlength="13000" autocomplete="off" spellcheck="false"></textarea></div>
+      <div id="rgbPick"><p class="sub" id="rgbWhen"></p>
+        <fieldset><legend data-pt="rWho"></legend><div id="rgbNames"></div><label id="rgbNewBox"><span data-pt="rNewName"></span><input id="rgbNew" maxlength="60" autocomplete="off"></label></fieldset></div>
+      <p class="sub" id="rgbMsg" role="alert"></p>
+      <button type="submit" id="rgbGo"></button>
+      <button type="button" class="ghost" id="rgbClose" data-pt="rCancel"></button>
+      <p class="note" data-pt="rWhere"></p>
+      <div id="rgbPreview"></div>
     </form></dialog>
     <dialog id="addDlg">
       <div id="addDlgBody"></div>
@@ -3876,7 +3892,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 390;
+window.BUILD = 391;
 window.BUILD_AT = "2026-12-20 18:34";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
@@ -4209,6 +4225,14 @@ const BOOT_HASH = location.hash;
 if (/(access_token|error_code)=/.test(BOOT_HASH)) {
   history.replaceState(null, "", location.pathname + location.search);
 }
+// A health assessment from the RGB Health app (src/rgbimport.js): kept for this tab until it is answered, so an
+// update's reload does not lose it, and out of the address bar and the history at once.
+const RGB_IN = "bioscout.rgbin";
+if (BOOT_HASH.startsWith("#rgb=")) {
+  try { sessionStorage.setItem(RGB_IN, BOOT_HASH); sessionStorage.setItem("bioscout.dev.v1", "1"); } catch { /* no storage */ }
+  history.replaceState(null, "", location.pathname + "#viewLogin");
+}
+window.addEventListener("hashchange", () => { if (location.hash.startsWith("#rgb=")) location.reload(); });
 import { LANDMARK_NAMES, analyse, writeMot, ACTIVITIES, KNEE_SIGN,
          buildSquatFeatures, buildJumpFeatures, computePxPerM, travelScale, jointPositionsTravel,
          jointPositionsM } from "./src/kinematics.js";
@@ -4327,7 +4351,8 @@ import { gestureWatcher } from "./src/gesture.js";
 import { neckLoadHTML as neckTrainingHTML, setNeckLoadTr } from "./src/neck_load.js";
 import { ASSESS_TESTS, assessReport, assessReportHTML, getAssess, startAssess,
          putAssessTest, clearAssess, nextTest, targetFor, countReps,
-         setTarget, finishAssess, listAssessments } from "./src/assess.js";
+         setTarget, finishAssess, listAssessments, importAssessments } from "./src/assess.js";
+import { decodeRgb, rgbRecord, rgbReportHTML } from "./src/rgbimport.js";
 import { makeZip, svgToPng, blobBytes } from "./src/zip.js";
 import { loadForceModel, predictForces, implausibleFraction, peakByMuscle,
          peakJRF, selfTest as forceSelfTest,
@@ -9573,7 +9598,7 @@ function assessmentForSession(started) {
   const sess = findSession(started);
   if (!sess) return null;
   const ats = new Set((sess.sets || []).map((x) => x.at));
-  const mine = listAssessments(currentAthlete()).filter((a) => a.finished);
+  const mine = listAssessments(currentAthlete()).filter((a) => a.finished && !a.rgb);
   const bySet = mine.filter((a) => Object.values(a.tests || {}).some((t) => t && ats.has(t.at)));
   if (bySet.length) return bySet[bySet.length - 1];
   const day = dayKey(new Date(sess.sets?.[0]?.at || started));
@@ -9712,11 +9737,14 @@ function renderAssess() {
         <table><tbody>${past.map((a, i) => `<tr class="pastRow" data-past="${i}"
           style="cursor:pointer">
           <td>${esc(new Date(a.finished).toLocaleDateString())}</td>
-          <td>${esc(a.attendanceOnly ? tr("assessAttendanceOnly")
+          <td>${esc(a.rgb ? "RGB Health" : a.attendanceOnly ? tr("assessAttendanceOnly")
                     : tr("assessFiledTests", { n: a.recorded.length, total: ASSESS_TESTS.length }))}</td>
           <td style="text-align:right">${a.score == null ? "—" : a.score}</td></tr>`).join("")}
         </tbody></table></div>`;
-    })()}`;
+    })()}
+    <div class="daybox"><div style="font-weight:600">${esc(pt("rAddH"))}</div><p class="sub" style="margin:2px 0 10px">${esc(pt("rAddP"))}</p>
+      <button type="button" class="ghost" id="rgbAddBtn" style="margin:0">${esc(pt("rAdd"))}</button></div>`;
+  $("rgbAddBtn").onclick = () => openRgb(null);
 
   for (const t of ASSESS_TESTS) {
     const b = $("assessRec_" + t.id);
@@ -9758,6 +9786,49 @@ function renderAssess() {
   if ($("assessFinishTop")) $("assessFinishTop").onclick = finishNow;
 }
 
+/* A result from the RGB Health app: from its link, or pasted (rgb = null opens the paste step). Saved only for
+ * the profile picked here, and only when Save is pressed. */
+let rgbNow = null;
+function openRgb(rgb) {
+  rgbNow = rgb;
+  document.querySelectorAll("#rgbDlg [data-pt]").forEach((e) => { e.textContent = pt(e.dataset.pt); });
+  $("rgbPaste").classList.toggle("hidden", !!rgb); $("rgbPick").classList.toggle("hidden", !rgb);
+  $("rgbGo").textContent = pt(rgb ? "rSave" : "rGo"); $("rgbMsg").textContent = ""; $("rgbText").value = ""; $("rgbPreview").innerHTML = "";
+  if (rgb) {
+    const names = listProfiles().profiles.map((p) => p.name).filter((n) => n !== LAB_NAME);
+    const me = currentAthlete(), on = names.includes(me) ? me : names[0];
+    $("rgbNames").innerHTML = names.map((n, i) => `<label class="rgbName"><input type="radio" name="rgbWho" value="${i}"${n === on ? " checked" : ""}><span>${esc(n)}</span></label>`).join("")
+      + `<label class="rgbName"><input type="radio" name="rgbWho" value="new"${names.length ? "" : " checked"}><span>${esc(pt("rNew"))}</span></label>`;
+    $("rgbNames")._names = names;
+    $("rgbNewBox").classList.toggle("hidden", !!names.length); $("rgbNew").value = "";
+    $("rgbWhen").textContent = new Date(rgb.t).toLocaleString();
+    $("rgbPreview").innerHTML = rgbReportHTML(rgb);
+  }
+  if (!$("rgbDlg").open) $("rgbDlg").showModal();
+}
+$("rgbNames").onchange = () => { const isNew = $("rgbNames").querySelector("input:checked")?.value === "new"; $("rgbNewBox").classList.toggle("hidden", !isNew); if (isNew) $("rgbNew").focus(); };
+$("rgbClose").onclick = () => $("rgbDlg").close();
+$("rgbDlg").addEventListener("close", () => { try { sessionStorage.removeItem(RGB_IN); } catch { /* no storage */ } });
+$("rgbForm").onsubmit = (e) => {
+  e.preventDefault();
+  if (!rgbNow) { const r = decodeRgb($("rgbText").value); if (r) openRgb(r); else $("rgbMsg").textContent = pt("rBad"); return; }
+  const pick = $("rgbNames").querySelector("input:checked")?.value;
+  const name = pick === "new" ? $("rgbNew").value.trim() : $("rgbNames")._names[+pick];
+  if (!name || name === LAB_NAME) { $("rgbMsg").textContent = pt("rName"); return; }
+  if (!getProfile(name)) saveProfile({ name });
+  const rec = rgbRecord(rgbNow, name), added = importAssessments([rec]);
+  const filed = listAssessments(name).find((a) => a.finished === rec.finished);
+  if (!filed) { $("rgbMsg").textContent = pt("rFull"); return; }
+  $("rgbDlg").close(); renderLogin(); enterAs(name); showView("viewAssess"); openPastAssessment(filed); window.scrollTo(0, 0);
+  say(pt(added ? "rDone" : "rHave"));
+};
+/** Asked once the page is up: the result this tab was opened with, if any. */
+function rgbIncoming() {
+  let raw = null; try { raw = sessionStorage.getItem(RGB_IN); } catch { /* no storage */ }
+  if (!raw) return;
+  const r = decodeRgb(raw); openRgb(r); if (!r) $("rgbMsg").textContent = pt("rBad");
+}
+
 /* Hand the recorder over to one test: same recorder, same pipeline, with the
  * activity chosen for the athlete so a protocol test cannot be analysed as the
  * wrong movement. The walk also gets a timed stop tone. */
@@ -9765,6 +9836,12 @@ function renderAssess() {
  * silently rewrite a dated record, and the date is most of what makes it worth
  * keeping. */
 function openPastAssessment(a) {
+  if (a.rgb) {
+    $("assessCard").innerHTML = `<h1 class="pageTitle">${esc(pt("rTitle"))}</h1><p class="sub">${esc(new Date(a.finished).toLocaleString())}</p>
+      ${rgbReportHTML(a.rgb)}<button type="button" class="ghost" id="assessBackBtn" style="margin-top:12px">${esc(tr("assessBackToCurrent"))}</button>`;
+    $("assessBackBtn").onclick = () => renderAssess();
+    return;
+  }
   const report = assessReport(a.tests, a.targets);
   const when = new Date(a.finished).toLocaleString();
   $("assessCard").innerHTML = `
@@ -11085,10 +11162,10 @@ if (!LAB && $("devModeBtn")) $("devModeBtn").onclick = goDevHub;
 if (LAB) {
   enterLab();
 } else if (termsAccepted()) {
-  boot();
+  boot(); rgbIncoming();
 } else {
   $("termsDlg").showModal();
-  $("termsAgreeBtn").addEventListener("click", boot, { once: true });
+  $("termsAgreeBtn").addEventListener("click", () => { boot(); rgbIncoming(); }, { once: true });
 }
 
 
