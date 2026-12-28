@@ -38,6 +38,9 @@ import { SUMMARY_CHARTS, SUMMARY_WINDOWS, windowDays, timeOfDay, intensity, week
          movementMix, restGaps } from "./trainsummary.js";
 import { collectCardio, fmtDuration, fmtDistance, pace } from "./cardio.js";
 import { rate, scoreColour } from "./health.js";
+import { shows, weekNumbers } from "./levels.js";
+import { mapSVG, unpackRoute } from "./track.js";
+import { paceText, kindName, clock, kmText, osm } from "./trackui.js";
 import { MILESTONES, badgeCount, repUnit } from "./achievements.js";
 
 /* Plurals come from the dictionary keys the session card already uses, rather
@@ -663,7 +666,7 @@ function dayHTML(day, key, reactionLines = "", { plans = [], todayKey = key } = 
     // rowing machine or a gym class, and an empty sixth column on every such
     // row is worse than a tooltip on the rows that have one.
     const p = pace(c.seconds, c.metres);
-    return `<tr><td>${esc(time(c.at))}</td><td>${esc(c.sport)}</td>
+    return `<tr><td>${esc(time(c.at))}</td><td>${c.route || c.src === "gps" ? `<button type="button" class="pfText cardioOpen" data-cardio="${esc(c.id)}">${esc(kindName(c))}</button>` : esc(kindName(c))}</td>
       <td>${esc(fmtDuration(c.seconds))}</td>
       <td${p ? ` title="${esc(tr("paceLabel", { pace: p }))}"` : ""}>${
         esc(fmtDistance(c.metres) || "—")}</td>
@@ -678,7 +681,7 @@ function dayHTML(day, key, reactionLines = "", { plans = [], todayKey = key } = 
       <th>${esc(tr("duration"))}</th><th>${esc(tr("distance"))}</th>
       <th>${esc(tr("avgHrCol"))}</th></tr></thead>
       <tbody>${cardioRows}</tbody></table>
-    <p class="sub" style="margin:8px 0 0">${esc(tr("cardioSource"))}</p>` : "";
+    ${cardio.some((c) => !c.src) ? `<p class="sub" style="margin:8px 0 0">${esc(tr("cardioSource"))}</p>` : ""}` : "";
 
   /* Sets and cardio get separate summaries. Reps-and-load and
    * time-and-distance do not average into one sentence, and a day with only a
@@ -840,6 +843,22 @@ function startHTML(steps) {
   return `<div class="pfStart"><h2>${esc(say("start"))}</h2>
     <p class="sub">${esc(say("startSub", { n: steps.length - left.length, m: steps.length }))}</p>
     <ol>${left.map((s) => `<li><button type="button" data-start="${s.id}">${esc(say(s.id))}</button></li>`).join("")}</ol></div>`;
+}
+
+/** The last seven days in the numbers this kind of profile is about (levels.js). */
+function weekHTML(level, days, sleepDays, vitalsDays, today) {
+  const list = weekNumbers(level, days, sleepDays, vitalsDays, pace, today);
+  return `<div class="pfWeek${level === "casual" ? " few" : ""}"><div class="pfHead"><h2>${esc(say("wk"))}</h2>
+      <button type="button" class="pfText" id="levelBtn">${esc(say(level ? "lv_" + level : "lvPick"))}</button></div>
+    <dl>${list.map(([k, v]) => `<div><dt>${esc(say("wk_" + k))}</dt><dd${v == null ? ' class="none"' : ""}>${esc(v ?? "\u2013")}</dd></div>`).join("")}</dl></div>`;
+}
+/** One activity with its map: the picture opens it. */
+function activityHTML(c, title) {
+  if (!c) return "";
+  return `<div class="pfAct">${title ? `<h2>${esc(title)}</h2>` : ""}<button type="button" class="actCard" data-cardio="${esc(c.id)}">
+      ${c.route ? mapSVG(unpackRoute(c.route), { w: 400, h: 220, label: esc(say("tMap")) }) : ""}
+      <span class="actText"><b>${esc(kindName(c))}</b><span>${esc([c.metres ? kmText(c.metres) + " km" : "", c.seconds ? clock(c.seconds) : "", paceText(c.kind, c.seconds, c.metres)].filter((x) => x && x !== "\u2013").join(", "))}</span>
+      <span class="sub">${esc(new Date(c.at).toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" }))}</span></span></button>${c.route ? osm() : ""}</div>`;
 }
 
 /** The goal, first thing on the page: where the athlete is, where they are going, and by when. */
@@ -1571,17 +1590,22 @@ function weightDayHTML(wts, key, todayKey) {
  *  one bold tile, Import / Plan / Physical assessment as three icon tiles. A
  *  future day gets none (it can only be planned, from its own box), and Plan is
  *  offered for today only -- the same rules the buttons had in the day box. */
-function quickActsHTML(key, todayKey) {
+function quickActsHTML(key, todayKey, level) {
   if (key > todayKey) return "";
   const ic = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const tile = (id, d, label) => `<button type="button" class="qaTile" ${id}>${ic(d)}<span>${esc(label)}</span></button>`;
+  if (level === "casual") {
+    return `<div class="quickActs"><button type="button" class="qaMain" id="trackBtn">${esc(say("tNew"))}</button>
+      <div class="qaRow">${tile('id="trainImport"', '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', say("tImport"))}</div></div>`;
+  }
   return `<div class="quickActs">
     <button type="button" class="qaMain" id="newTrainingBtn">${esc(tr("newTrainingSession"))}</button>
     <div class="qaRow">
       ${tile('id="trainImport"', '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', tr("import"))}
       ${key === todayKey ? tile('id="planAddBtn"', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>', tr("planAdd")) : ""}
       ${tile('id="assessBtn"', '<path d="M9 4h6v3H9zM7 6H5v14h14V6h-2M8 14l2.5 2.5L16 11"/>', tr("assess"))}
+      ${tile('id="trackBtn"', '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/>', say("tRoute"))}
     </div>
   </div>`;
 }
@@ -1636,24 +1660,36 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
     .filter(Boolean).join(", ") : plans.length ? say("planned") : "";
   const metrics = view.metrics || [], mDays = collectMetrics(view.metricLog);
   const own = new Map(); for (const m of metrics) for (const k of (mDays.get(m.id) || new Map()).keys()) own.set(k, true);
+  const level = view.level || null, on = (id) => shows(level, id);
   const cycleBox = cycleHTML(cycleDays, sel, todayKey);
+  const week = weekHTML(level, days, sleepDays, vitalsDays, today);
+  const draft = view.draft ? `<div class="pfStart"><p class="sub">${esc(say("tDraft", view.draft))}</p><button type="button" class="ghost" id="draftBtn">${esc(say("tOpen"))}</button></div>` : "";
+  const dayTitle = localeDay(sel).toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
+  const strip = (all) => `<div class="pfCal">
+      <div class="pfHead" id="dayHead"><h2>${esc(dayTitle)}</h2>${
+        sel === todayKey ? "" : `<button type="button" class="pfText" id="calToday">${esc(say("today"))}</button>`}</div>
+      ${calendarHTML(all, view.year, view.month, sel, todayKey, "all", plannedDays(view.plans || []), view.calOpen !== false)}
+    </div>`;
+  if (level === "casual") {
+    // Someone who just moves: four numbers, the map, and the day. Everything logged before stays stored.
+    const items = day?.cardio || [], last = sel === todayKey && !items.length ? [...(cardio || [])].pop() : null;
+    return `${draft}${startHTML(view.start)}${week}${quickActsHTML(sel, todayKey, level)}
+      ${activityHTML(last, say("tLast"))}
+      ${strip(anyLogDays([days], [], days))}
+      ${items.length ? [...items].reverse().map((c) => activityHTML(c, "")).join("") : `<p class="sub">${esc(say("tNone"))}</p>`}`;
+  }
 
   return `
-    <div class="pfHealth">${healthHTML(health)}
+    ${draft}<div class="pfHealth">${healthHTML(health)}
       <div><b>${esc(tr("healthRating"))}</b>${rate(health).score === null ? `<p class="sub">${esc(say("hNone"))}</p>` : ""}
         <button type="button" class="pfText" id="athSummaryBtn">${esc(say("summary"))}</button></div></div>
     ${startHTML(view.start)}
     ${goalHTML(view.goal)}
-    ${quickActsHTML(sel, todayKey)}
+    ${week}
+    ${quickActsHTML(sel, todayKey, level)}
     <div class="dashCols"><div class="dashLeft">
-    <div class="pfCal">
-      <div class="pfHead" id="dayHead"><h2>${esc(localeDay(sel)
-        .toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" }))}</h2>${
-        sel === todayKey ? "" : `<button type="button" class="pfText" id="calToday">${esc(say("today"))}</button>`}</div>
-      ${calendarHTML(anyLogDays([days, mealDays, diaryDays, sleepDays, vitalsDays,
-                                  cycleDays, waterDays, coffeeDays, own], wts, days),
-                     view.year, view.month, sel, todayKey, "all", plannedDays(view.plans || []), view.calOpen !== false)}
-    </div>
+    ${strip(anyLogDays([days, mealDays, diaryDays, sleepDays, vitalsDays,
+                        cycleDays, waterDays, coffeeDays, own], wts, days))}
     <div class="pfTrends"><h2>${esc(say("progress"))}</h2>
       <p class="sub">${esc(say(n === 1 ? "monthLine1" : "monthLine", { n }))}</p>
       ${summaryHTML(days, wts, { ...view, mDays })}
@@ -1664,18 +1700,18 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
       .toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" }))}</h2>
     ${line("train", tr("modeTraining"), trained, dayHTML(day, sel, reactionLines, { todayKey, plans }), open)}
     ${line("weight", tr("weightTitle"), near && near.offset === 0 ? `${near.kg.toFixed(1)} kg` : "", weightDayHTML(wts, sel, todayKey), open)}
-    ${line("meals", tr("meals"), !meal ? "" : meal.counted ? `${Math.round(meal.kcal)} kcal` : String(meal.meals.length),
+    ${!on("meals") ? "" : line("meals", tr("meals"), !meal ? "" : meal.counted ? `${Math.round(meal.kcal)} kcal` : String(meal.meals.length),
            mealsHTML(meal, sel, todayKey), open)}
     ${drinkHTML("water", waterDays.get(sel))}
-    ${drinkHTML("coffee", coffeeDays.get(sel))}
+    ${on("coffee") ? drinkHTML("coffee", coffeeDays.get(sel)) : ""}
     ${metrics.map((m) => metricHTML(m, mDays.get(m.id)?.get(sel) || 0)).join("")}
     <div class="pfLine pfAdd"><button type="button" class="pfText" id="metricAdd">${esc(say("mAdd"))}</button></div>
     ${line("mood", say("mood"), "", diaryHTML(mood, sel, todayKey, moodTrend(diaryDays, 30, today)), open,
            moodFacesHTML(mood?.quick ?? null))}
     ${line("sleep", tr("sleep"), night && night.minutes != null ? fmtSleep(night.minutes) : "",
            sleepHTML(sleepDays, sel, todayKey, meanSleep(sleepDays, 14, today)), open)}
-    ${line("vitals", tr("vitals"), vit ? vitalsInfo(vit) : "", vitalsHTML(vitalsDays, sel, todayKey, meanSteps(vitalsDays, 14, today)), open)}
-    ${line("energy", tr("energyTitle"), view.energy?.dayTotal != null ? String(view.energy.dayTotal) : "", energyHTML(view.energy || null, sel), open)}
+    ${!on("vitals") ? "" : line("vitals", tr("vitals"), vit ? vitalsInfo(vit) : "", vitalsHTML(vitalsDays, sel, todayKey, meanSteps(vitalsDays, 14, today)), open)}
+    ${!on("energy") ? "" : line("energy", tr("energyTitle"), view.energy?.dayTotal != null ? String(view.energy.dayTotal) : "", energyHTML(view.energy || null, sel), open)}
     ${cycleBox ? line("cycle", tr("cycle"), "", cycleBox, open, "<span></span>") : ""}
     </div></div>
     <div class="pfEnd">

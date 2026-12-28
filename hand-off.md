@@ -413,3 +413,11 @@
 - Page: three health lines (sleep, nutrition, everyday movement: three questions each, score out of 9, complaints) above the five movement tests; "n of 8". Questions and advice: src/healthq.js, words copied from bgb-health site/text.js. Kept in the open assessment as `health`, filed as `health` on the record (same shape as `rgb`). Never part of the movement score.
 - Import (top right): RGB Health PDF or link, or a BioScout export (.json, same importFile() as Edit profile).
 - An import still files its own dated record, and its values fill the open lines: areas not answered here, and the squat (depth, load, power) when no squat is recorded. importedFor(): only what was brought in after the last finished or restarted assessment, at most 90 days old. Importing it again puts the values back. Finishing files answered and imported values together.
+
+## Build 394 (2026-12-28) - three kinds of profile, and routes with GPS (profile interface only)
+- `profile.level`: elite | amateur | casual (src/levels.js: which lines and which of the last-7-days numbers each sees). Chosen when a profile is made, changed in Edit profile or from the Last 7 days heading. No level (older profiles) shows everything. Hidden lines keep their records.
+- casual page: distance, time, pace, activities; map of the day's or the latest activity; calendar strip. Nothing else.
+- src/track.js (pure, tests/test_track.mjs): GPS fixes to distance, time and route; packed polyline; GPX import; map as one SVG over OpenStreetMap squares (attribution must stay). src/trackui.js: the full-screen recorder and viewer, draft in bioscout.track.v1.
+- Activities are cardio records with kind, route, src "gps" or "gpx", so they sync, export and count like imported ones.
+- A web page gets no GPS while the phone is locked: the screen is kept on with a wake lock, and the page says so.
+- currentSettings() now keeps profile fields that have no input (level, tags, foods): saving Edit profile used to drop tags and foods.

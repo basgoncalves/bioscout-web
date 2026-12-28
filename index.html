@@ -2523,6 +2523,21 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   body.pfm details.pfLine { border-top:1px solid var(--line); } body.pfm #stageIdle button:not(.ghost):not(.idleLink), body.pfm #bfbIdle button:not(.ghost):not(.idleLink) { background:#f4f4f5; color:#111214; } body.pfm #stageIdle .idleLink { background:none; border:0; min-height:44px; color:var(--stageInk); }
   body.pfm details.pfLine > summary { display:flex; align-items:center; gap:12px; min-height:58px; } body.pfm details.pfLine > summary::before { order:9; margin:0 4px 0 2px; flex:none; opacity:.45; }
   body.pfm .sessSumTable { font-size:14px; } body.pfm .sessSumTable :is(th, td) { padding:9px 4px; } body.pfm .sessSumTable input { min-height:36px; padding:4px; } body.pfm #sessionCard { overflow-x:auto; }
+  .lvPick { border:0; padding:0; margin:16px 0 14px; min-width:0; display:grid; gap:8px; } .lvPick legend { padding:0; margin:0 0 8px; font-size:15px; font-weight:600; } .lvPick p { margin:0; }
+  .lvPick label { display:flex; align-items:center; gap:14px; margin:0; padding:12px 16px; border-radius:14px; background:var(--card); border:2px solid transparent; color:var(--ink); cursor:pointer; } .lvPick label:has(input:checked) { border-color:var(--ink); }
+  body.pf .lvPick input[type=radio] { width:20px; height:20px; min-height:0; margin:0; flex:none; accent-color:var(--ink); } .lvPick b { display:block; font-size:16px; } .lvPick small { display:block; color:var(--muted); font-size:14px; line-height:1.35; margin-top:2px; }
+  .pfWeek { margin:0 0 26px; } .pfWeek dl { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:18px 12px; margin:12px 0 0; } .pfWeek dl > div { display:flex; flex-direction:column; justify-content:flex-end; min-width:0; } .pfWeek dt { color:var(--muted); font-size:14px; line-height:1.25; order:2; margin-top:2px; } .pfWeek dd { margin:0; font-size:21px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.15; } .pfWeek dl > div { justify-content:flex-start; } .pfWeek dd.none { color:var(--muted); }
+  .pfWeek.few dl { grid-template-columns:1fr 1fr; gap:22px 16px; } .pfWeek.few dd { font-size:34px; letter-spacing:-.02em; }
+  .routeMap { display:block; width:100%; height:auto; border-radius:16px; } .osm { margin:6px 0 0; font-size:12px; color:var(--muted); } .osm a { color:inherit; }
+  .pfAct { margin:26px 0; } .pfAct h2 { margin:0 0 10px; } body.pf button.actCard { display:block; width:100%; margin:0; padding:0; border:0; background:none; color:var(--ink); text-align:left; font-weight:400; } .actText { display:block; padding:12px 0 0; } .actText > * { display:block; } .actText b { font-size:17px; } .actText > span { font-size:17px; } .actText .sub { font-size:15px; }
+  body.pf button.cardioOpen { width:auto; padding:0; min-height:36px; text-align:left; text-decoration:underline; text-underline-offset:3px; }
+  #trackDlg { background:var(--bg); color:var(--ink); width:100vw; max-width:100vw; height:100dvh; max-height:100dvh; margin:0; border:0; border-radius:0; padding:max(20px, env(safe-area-inset-top)) max(16px, calc(50vw - 260px)) max(20px, env(safe-area-inset-bottom)); box-sizing:border-box; overflow-y:auto; }
+  #trackDlg > * { margin:0 0 16px; } .tkHead { display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:44px; } .tkHead h2 { font-size:28px; margin:0; } #trackDlg button { width:auto; margin:0; } #trackDlg .tkHead + .sub { margin-top:-10px; }
+  .tkKinds { display:flex; gap:8px; } #trackDlg .tkKinds button { flex:1; min-width:0; min-height:52px; padding:0 6px; border-radius:99px; border:0; background:var(--card); color:var(--ink); font-size:16px; } #trackDlg .tkKinds button[aria-pressed=true] { background:var(--ink); color:var(--bg); }
+  #trackDlg .tkMain { flex:1; width:100%; min-height:58px; border:0; border-radius:99px; background:var(--ink); color:var(--bg); font-size:18px; font-weight:700; } #trackDlg .tkSide { flex:1; min-height:58px; border:0; border-radius:99px; background:var(--card); color:var(--ink); font-size:18px; }
+  #trackDlg > .tkMain { margin-bottom:20px; } body.pf .pfAct h2 { margin:0 0 12px; } @media (max-width:560px) { body.pf .qaRow:has(> :nth-child(4)) { display:grid; grid-template-columns:1fr 1fr; gap:4px 8px; } }
+  .tkBtns { display:flex; gap:10px; } #trackDlg .osm { margin-top:-10px; } .tkMap:empty, .tkMap:empty + .osm { display:none; } .tkWarn { color:var(--warn); font-size:16px; } #trackDlg .tkDel { color:#e5605a; }
+  .tkNums { display:grid; grid-template-columns:1fr 1fr; gap:6px 16px; } .tkNums > div:first-child { grid-column:1 / -1; } .tkNums b { display:block; font-size:30px; line-height:1.1; font-variant-numeric:tabular-nums; } .tkNums > div:first-child b { font-size:72px; letter-spacing:-.03em; } .tkNums span { color:var(--muted); font-size:15px; }
   #rgbDlg { background:var(--bg); width:min(480px, calc(100vw - 24px)); padding:22px 20px; } #rgbForm { display:grid; gap:14px; } #rgbForm h2 { font-size:24px; line-height:1.15; margin:0; } #rgbForm p { margin:0; } #rgbDlg fieldset { border:0; margin:14px 0 0; padding:0; min-width:0; } #rgbDlg legend { padding:0; margin:0 0 8px; font-size:15px; font-weight:600; }
   #rgbNames { display:grid; gap:6px; max-height:38vh; overflow-y:auto; } #rgbForm .rgbName { display:flex; align-items:center; gap:12px; min-height:48px; margin:0; padding:0 14px; border-radius:12px; background:var(--card); color:var(--ink); font-size:16px; font-weight:600; cursor:pointer; } .rgbName input { width:20px; height:20px; margin:0; flex:none; accent-color:var(--accent); } .rgbName span { min-width:0; overflow-wrap:anywhere; }
   #rgbNewBox { margin-top:10px; } #rgbText { width:100%; box-sizing:border-box; font-size:16px; } #rgbMsg:empty { display:none; } #rgbMsg { color:var(--warn); } #rgbPaste { display:grid; gap:12px; } #rgbPaste label { margin:6px 0 -6px; } #rgbForm #rgbPdf { margin:0; min-height:52px; border-radius:99px; background:var(--ink); color:var(--bg); }
@@ -2601,6 +2616,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
           <input id="newProfileName" type="text" placeholder="e.g. Bas" autocomplete="off">
         </div>
       </div>
+      <fieldset id="newLevel" class="lvPick"></fieldset>
       <button class="ghost" id="createProfileBtn" data-i18n="addAthlete">Add athlete</button>
     <div class="row hidden" id="athleteRow">
       <div style="flex:1.4">
@@ -2630,8 +2646,10 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
     <!-- capture= asks for the camera directly; without a file is fine too. -->
     <input id="mealShotFile" type="file" accept="image/*" capture="environment" class="hidden">
     <div id="dashboardCard"></div>
+    <dialog id="trackDlg"></dialog>
     <dialog id="settingsDlg">
       <h2 style="font-size:16px;margin:0 0 10px" data-i18n="profileSettings">Profile settings</h2>
+      <fieldset id="setLevel" class="lvPick"></fieldset>
 
     <div class="row" style="margin-bottom:11px">
       <div>
@@ -2753,7 +2771,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       <button class="ghost" id="exportProfilesBtn" style="margin:0;padding:9px" data-i18n="exportData">Export my data</button>
       <button class="ghost" id="importProfilesBtn" style="margin:0;padding:9px" data-i18n="import">Import</button>
     </div>
-    <input id="importProfilesFile" type="file" accept="application/json,.json" class="hidden">
+    <input id="importProfilesFile" type="file" accept="application/json,.json,.gpx,application/gpx+xml,application/xml,text/xml,application/octet-stream" class="hidden">
     <p class="note" style="margin:0 0 11px" data-i18n-html="notePrivacy">Everything is kept on
       <b>this device</b>. Without an account nothing is uploaded; to carry your
       data to another phone or laptop, export the file here and import it there.</p>
@@ -3896,7 +3914,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 393;
+window.BUILD = 394;
 window.BUILD_AT = "2026-12-20 18:34";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
@@ -4274,7 +4292,7 @@ import { listProfiles, saveProfile, deleteProfile, getProfile, lastUsedProfile,
          listSleep, setSleep, clearSleep,
          listVitals, setVitals, clearVitals, bpPair, listWater, listCoffee, setDrink,
          listReaction, addReaction, deleteReaction, listPlans, savePlan, deletePlan,
-         listCardio, mergeCardio, latestCardioAt,
+         listCardio, mergeCardio, deleteCardio, latestCardioAt,
          profileFoods, saveProfileFood,
          archiveSession, listArchive, exportAll, importAll,
          saveCurves, getCurves, curveIndices, setRepOutcome, setRepRemoved, setSetEffort,
@@ -4356,6 +4374,9 @@ import { neckLoadHTML as neckTrainingHTML, setNeckLoadTr } from "./src/neck_load
 import { ASSESS_TESTS, assessReport, assessReportHTML, getAssess, startAssess,
          putAssessTest, clearAssess, nextTest, targetFor, countReps,
          setTarget, finishAssess, listAssessments, importAssessments, putHealth, restartAssess, updateFiled } from "./src/assess.js";
+import { LEVELS, levelOf } from "./src/levels.js";
+import { parseGpx, seconds as trackSeconds } from "./src/track.js";
+import { makeTracker, draftOf, clock, kmText } from "./src/trackui.js";
 import { emptyHealth, healthArea, healthResult, importedFor, mergedHealth } from "./src/healthq.js";
 import { decodeRgb, rgbRecord, rgbReportHTML, sameRgb, again, areaHTML, squatHTML } from "./src/rgbimport.js";
 import { readRgbPdf } from "./src/rgbpdf.js";
@@ -4947,6 +4968,7 @@ function refreshDerived() {
 
 function currentSettings() {
   return {
+    ...(getProfile(($("profileName").value || "").trim()) || {}),   // profile type, tags and foods are not fields here
     name: ($("profileName").value || "").trim(),
     // Only what the athlete typed or already has: the fields start at 1.75 m and 83 kg for the
     // recorder's sake, and saving those as theirs put a stranger's mass under every load (build 388).
@@ -5182,6 +5204,15 @@ $("importProfilesFile").onchange = async (e) => {
 };
 /** A file exported from BioScout, merged in; says what came with it. True when it was one. */
 function importFile(text) {
+  if (/<gpx[\s>]/i.test(text)) {                       // a route from a watch, Strava, Komoot, ...
+    const c = currentAthlete() ? parseGpx(text, currentAthlete()) : null;
+    if (!c) { say(pt("tGpxBad"), true); return false; }
+    mergeCardio([c]);
+    const [y, m] = dayKey(c.at).split("-").map(Number);
+    if (dashView) dashView = { ...dashView, selected: dayKey(c.at), year: y, month: m - 1 };
+    if (!$("viewDash").classList.contains("hidden")) renderDash();
+    say(pt("tGpx")); return true;
+  }
   try {
     const rep = importAll(JSON.parse(text));
     refreshProfiles($("profile").value || lastUsedProfile()?.name || "");
@@ -8186,6 +8217,7 @@ const currentAthlete = () => $("profile").value || null;
 
 /** The login screen: every saved athlete as a button. */
 function renderLogin() {
+  paintLevels();
   // The lab demo's stand-in athlete is not somebody to log in as.
   const profiles = listProfiles().profiles.filter((p) => p.name !== LAB_NAME);
   const list = $("profileList");
@@ -8196,6 +8228,28 @@ function renderLogin() {
     b.onclick = () => enterAs(b.dataset.name);
   });
 }
+
+/** The three kinds of profile, as a choice. */
+function levelHTML(group, on) {
+  return `<legend>${esc(pt("lvAsk"))}</legend>${LEVELS.map((l) => `<label><input type="radio" name="${group}" value="${l}"${l === on ? " checked" : ""}>
+    <span><b>${esc(pt("lv_" + l))}</b><small>${esc(pt("lvd_" + l))}</small></span></label>`).join("")}`;
+}
+function paintLevels() {
+  $("newLevel").innerHTML = levelHTML("newLv", $("newLevel").querySelector("input:checked")?.value || "amateur");
+  const on = levelOf(getProfile(currentAthlete()));
+  $("setLevel").innerHTML = levelHTML("setLv", on) + `<p class="note">${esc(on ? pt("lvNote") : pt("lvFull") + ". " + pt("lvNote"))}</p>`;
+}
+$("lang").addEventListener("change", () => setTimeout(paintLevels));
+$("setLevel").onchange = (e) => {
+  const p = getProfile(currentAthlete()); if (!p || !LEVELS.includes(e.target.value)) return;
+  saveProfile({ ...p, level: e.target.value }); paintLevels(); renderDash();
+};
+
+const tracker = makeTracker({
+  dlg: $("trackDlg"), who: () => currentAthlete(),
+  save: (c) => { const r = mergeCardio([c]), ok = r.added + r.updated > 0 && listCardio().some((x) => x.id === c.id); if (ok) { dashView = null; say(pt("tSaved")); } return ok; },
+  remove: (c) => deleteCardio(c.id, c.profile), changed: () => { if (!$("viewDash").classList.contains("hidden")) renderDash(); },
+});
 
 /** Select an athlete and open their dashboard. */
 function enterAs(name) {
@@ -8217,7 +8271,7 @@ $("createProfileBtn").onclick = () => {
   // Saved immediately, with just a name: the rest is edited on the dashboard,
   // and an athlete who exists only in an unsaved form field is one refresh
   // away from not existing at all.
-  saveProfile({ name });
+  saveProfile({ name, level: $("newLevel").querySelector("input:checked")?.value || "amateur" });
   $("newProfileName").value = "";
   renderLogin();
   enterAs(name);
@@ -8267,6 +8321,7 @@ $("settingsBtn").onclick = () => {
   const p = getProfile(currentAthlete()) || {}, bar = document.querySelector(".topBar");
   if (!p.heightM && !heightTouched) $("height").value = "";
   if (!p.massKg && !massTouched) $("mass").value = "";
+  paintLevels();
   $("pfAppH").textContent = pt("app");
   $("pfApp").append(bar.querySelector(".appearance"), bar.querySelector(":scope > .sub"), bar.querySelector(".brandLinks"));
   $("settingsDlg").showModal();
@@ -8944,13 +8999,15 @@ function renderDash(fromSync = false) {
                  ageY: prof?.ageY ?? null, achievements: myAchievements(),
                  reaction: myReaction(), plans: myPlans(),
                  energy: energyForDay(dashView.selected), openLines: openLines(),
-                 calOpen: calIsOpen(), metrics: myMetrics(), metricLog: myMetricLog() };
+                 calOpen: calIsOpen(), metrics: myMetrics(), metricLog: myMetricLog(), level: levelOf(prof) };
+  const dr = draftOf(currentAthlete()); if (dr) view.draft = { km: kmText(dr.t.metres), time: clock(trackSeconds(dr.t)) };
   const kgNow = goalMass(energyCtx()), plan = energyPrefs.plan || {};
   let goalSaved = false; try { goalSaved = localStorage.getItem("bioscout.goalset.v1") === "1"; } catch { /* no store */ }
   view.goal = { set: goalSaved || !!(plan.targetKg || plan.by || plan.targetBfPct) || energyPrefs.goal !== "maintain",
                 kind: energyPrefs.goal, from: kgNow ? +kgNow : null, to: plan.targetKg ?? null, by: plan.by ?? null };
   view.start = [{ id: "stBody", done: !!(prof?.heightM && prof?.dob) }, { id: "stWeight", done: !!(myWeights().length || prof?.massKg) },
                 { id: "stGoal", done: view.goal.set }, { id: "stTrain", done: dashboardData().some((s) => (s.sets || []).length) || !!myCardio().length }];
+  if (view.level === "casual") view.start = [{ id: "stRoute", done: !!myCardio().length }];
   card.innerHTML = renderDashboard(dashboardData(), myMeals(), myDiary(),
                                    myWeights(), myCycle(), mySleep(), myVitals(),
                                    myCardio(), myWater(), myCoffee(), view);
@@ -8986,7 +9043,7 @@ function renderDash(fromSync = false) {
     });
   });
   card.querySelectorAll("button[data-start]").forEach((b) => {
-    b.onclick = () => ({ stBody: () => $("settingsBtn").click(), stGoal: () => openGoal(), stTrain: () => openAdd("sport"),
+    b.onclick = () => ({ stBody: () => $("settingsBtn").click(), stGoal: () => openGoal(), stTrain: () => openAdd("sport"), stRoute: () => tracker.open(),
       stWeight: () => { const d = card.querySelector('[data-sec="weight"]'); d.open = true; d.scrollIntoView({ block: "center" }); $("weightDayKg").focus({ preventScroll: true }); },
     })[b.dataset.start]();
   });
@@ -9063,6 +9120,9 @@ function renderDash(fromSync = false) {
     say(tr("weightSaved", { kg: kg.toFixed(1), date: shortDate(dashView.selected) }));
     renderDash();
   };
+  for (const id of ["trackBtn", "draftBtn"]) if ($(id)) $(id).onclick = () => tracker.open();
+  if ($("levelBtn")) $("levelBtn").onclick = () => { $("settingsBtn").click(); $("setLevel").scrollIntoView({ block: "start" }); };
+  card.querySelectorAll("button[data-cardio]").forEach((b) => { b.onclick = () => { const c = myCardio().find((x) => x.id === b.dataset.cardio); if (c) tracker.show(c); }; });
   if ($("trainImport")) $("trainImport").onclick = () => $("importProfilesFile").click();
   if ($("assessBtn")) $("assessBtn").onclick = () => openAssess();
   if ($("athSummaryBtn")) $("athSummaryBtn").onclick = () => { showView("viewSummary"); renderAthSummary(); };
