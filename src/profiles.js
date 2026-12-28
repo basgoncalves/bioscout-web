@@ -12,6 +12,7 @@
  * kept -- a long session would blow the storage quota -- so the export writes
  * whatever sets are still in memory in full, and older ones as summaries.
  */
+import { cleanMetric, clampValue, METRICS_MAX } from "./metrics.js";
 import { setWave } from "./athsummary.js";
 import { UNITS } from "./foods.js";
 import { cleanEffort } from "./energy.js";
@@ -52,6 +53,8 @@ const WAKEY = "bioscout.water.v1";
 const COKEY = "bioscout.coffee.v1";
 const RXKEY = "bioscout.reaction.v1";
 const PLKEY = "bioscout.plans.v1";
+const MXKEY = "bioscout.metrics.v1";
+const MLKEY = "bioscout.metriclog.v1";
 const DRINK_KEY = { water: WAKEY, coffee: COKEY };
 const CDKEY = "bioscout.cardio.v1";
 const LKEY = "bioscout.ledger.v1";
@@ -617,6 +620,46 @@ export const setWater = ({ profile = null, at, glasses }) =>
 export const setCoffee = ({ profile = null, at, cups }) =>
   setDrink({ kind: "coffee", profile, at, n: cups });
 
+// --- the athlete's own metrics (metrics.js) -----------------------------------
+const METRICLOG_MAX = 8000;
+export function listMetrics() {
+  const v = read(MXKEY, []);
+  return Array.isArray(v) ? v.map(cleanMetric).filter(Boolean) : [];
+}
+export function listMetricLog() {
+  const v = read(MLKEY, []);
+  return Array.isArray(v) ? v : [];
+}
+/** Add a metric, or change the one with the same id. Null when it has no name, the list is full or the
+ *  device refuses the write (a picture on a full store). */
+export function saveMetric(metric) {
+  const m = cleanMetric(metric);
+  if (!m) return null;
+  const all = listMetrics(), i = all.findIndex((x) => x.id === m.id && x.profile === m.profile);
+  if (i < 0 && all.filter((x) => x.profile === m.profile).length >= METRICS_MAX) return null;
+  m.u = stamp();
+  if (i >= 0) { m.at = all[i].at; all[i] = m; } else all.push(m);
+  unbury("metrics", m);
+  return write(MXKEY, all) ? m : null;
+}
+/** Delete a metric and everything counted for it. */
+export function deleteMetric(id, profile = null) {
+  dropAndBury(MXKEY, "metrics", listMetrics(), (x) => x.id === id && x.profile === profile);
+  dropAndBury(MLKEY, "metriclog", listMetricLog(), (x) => x.m === id && x.profile === profile);
+}
+/** The day's value of one metric; zero removes the day. */
+export function setMetricDay({ profile = null, m, at, v }) {
+  const n = clampValue(v);
+  if (!m || !at || n === null) return null;
+  const day = String(at).slice(0, 10), had = listMetricLog();
+  const same = (x) => x.profile === profile && x.m === m && String(x.at).slice(0, 10) === day;
+  const all = had.filter((x) => !same(x));
+  if (n > 0) { const rec = { at, profile, m, v: n, u: stamp() }; all.push(rec); unbury("metriclog", rec); }
+  else bury("metriclog", had.filter(same));
+  all.sort((a, b) => String(a.at).localeCompare(String(b.at)));
+  return write(MLKEY, all.slice(-METRICLOG_MAX)) ? n : null;
+}
+
 // --- reaction time (finger test) ---------------------------------------------
 /* One record per test, keyed by its time like a meal: a day can hold a
  * morning and an evening test. Only the raw counted trials are kept (plus
@@ -889,7 +932,7 @@ export function eraseAthlete(name) {
   const curves = read(CKEY, {});
   for (const k of Object.keys(curves)) if (gone.has(k.split("|")[0])) delete curves[k];
   write(CKEY, curves);
-  for (const key of [MKEY, DKEY, WKEY, CYKEY, SLKEY, VKEY, WAKEY, COKEY, CDKEY, RXKEY, PLKEY]) {
+  for (const key of [MKEY, DKEY, WKEY, CYKEY, SLKEY, VKEY, WAKEY, COKEY, CDKEY, RXKEY, PLKEY, MXKEY, MLKEY]) {
     const list = read(key, []);
     if (Array.isArray(list)) write(key, list.filter((x) => !mine(x)));
   }
@@ -924,6 +967,8 @@ export function exportAll() {
     vitals: listVitals(),
     water: listWater(),
     coffee: listCoffee(),
+    metrics: listMetrics(),
+    metriclog: listMetricLog(),
     reaction: listReaction(),
     plans: listPlans(),
     cardio: listCardio(),
@@ -961,7 +1006,7 @@ export function importAll(data) {
   const report = { profilesAdded: 0, profilesUpdated: 0, sessionsAdded: 0,
                    sessionAdopted: false, mealsAdded: 0, diaryAdded: 0,
                    weightsAdded: 0, cycleAdded: 0, sleepAdded: 0, vitalsAdded: 0,
-                   waterAdded: 0, coffeeAdded: 0, reactionAdded: 0, plansAdded: 0, cardioAdded: 0, assessmentsAdded: 0,
+                   waterAdded: 0, coffeeAdded: 0, metricsAdded: 0, metriclogAdded: 0, reactionAdded: 0, plansAdded: 0, cardioAdded: 0, assessmentsAdded: 0,
                    ledgerAdded: 0, recordsUpdated: 0, recordsRemoved: 0 };
   report.assessmentsAdded = importAssessments(data.assessments);
 
@@ -1052,6 +1097,8 @@ export function importAll(data) {
     ["cardio", CDKEY, listCardio, CARDIO_MAX, "cardioAdded"],
     ["reaction", RXKEY, listReaction, REACTION_MAX, "reactionAdded"],
     ["plans", PLKEY, listPlans, PLANS_MAX, "plansAdded"],
+    ["metrics", MXKEY, listMetrics, 500, "metricsAdded"],
+    ["metriclog", MLKEY, listMetricLog, METRICLOG_MAX, "metriclogAdded"],
   ];
   for (const [kind, key, list, max, field] of stores) {
     const r = merge(kind, list(), data[kind]);

@@ -23,6 +23,7 @@
  */
 import { t as tr } from "./i18n.js";
 import { pt as say } from "./profiletext.js";
+import { collectMetrics, slots, fmtMetric, iconSVG, metricSeries } from "./metrics.js";
 import { MOODS, collectDiary, moodTrend, tagLevels, LEVEL_MAX } from "./diary.js";
 import { collectWeights, weightOn, weightSeries, weightNear, weightWindow } from "./weight.js";
 import { collectCycle, cycleStarts, cycleLengths, lengthStats, predictNext,
@@ -475,14 +476,21 @@ function radarSVG(regions, max) {
 /* The window ends on the selected day -- today unless another day is picked --
  * so a past month can be looked back on by picking a day in it. */
 function summaryHTML(days, wts, view) {
-  const chart = SUMMARY_CHARTS.includes(view.summaryChart) ? view.summaryChart : "weight";
+  const mine = (view.metrics || []).find((m) => "m:" + m.id === view.summaryChart);
+  const chart = mine ? view.summaryChart : SUMMARY_CHARTS.includes(view.summaryChart) ? view.summaryChart : "weight";
   const win = SUMMARY_WINDOWS[view.summaryWin] ? view.summaryWin : "month";
   const n = SUMMARY_WINDOWS[win];
   const today = localeDay(view.selected);
   const list = windowDays(days, n, today);
   const empty = (key) => `<p class="sub" style="margin:8px 0 0">${esc(tr(key))}</p>`;
   let body = "";
-  if (chart === "weight") {
+  if (mine) {
+    const x = metricSeries(view.mDays?.get(mine.id), n, today), last = x.list.length - 1;
+    const lab = (d, i) => (n === 7 ? d.toLocaleDateString([], { weekday: "short" }) : n > 31 ? (i % 2 ? "" : d.toLocaleDateString([], { month: "short" }))
+      : i % 7 === (last - 3) % 7 ? d.toLocaleDateString([], { day: "numeric", month: "short" }) : "");
+    body = !x.logged ? `<p class="sub" style="margin:8px 0 0">${esc(say("none"))}</p>` : barsSVG(x.list.map((e) => e.v), x.list.map((e, i) => lab(e.d, i)))
+      + `<p class="sub" style="margin:4px 0 0">${esc(say(x.logged === 1 ? "mMean1" : "mMean", { v: fmtMetric(mine, x.mean), n: x.logged }))}</p>`;
+  } else if (chart === "weight") {
     body = weightChartSVG(weightWindow(wts, view.selected, n));
   } else if (chart === "time") {
     const t = timeOfDay(list);
@@ -526,7 +534,8 @@ function summaryHTML(days, wts, view) {
       <p class="note" style="margin:2px 0 0">${esc(tr("sumRestHow"))}</p>`;
   }
   const opts = SUMMARY_CHARTS.map((c) =>
-    `<option value="${c}"${c === chart ? " selected" : ""}>${esc(tr("sumChart_" + c))}</option>`).join("");
+    `<option value="${c}"${c === chart ? " selected" : ""}>${esc(tr("sumChart_" + c))}</option>`).join("") + (view.metrics || []).map((m) =>
+    `<option value="m:${esc(m.id)}"${mine === m ? " selected" : ""}>${esc(m.name)}</option>`).join("");
   const wins = Object.keys(SUMMARY_WINDOWS).map((k) =>
     `<button type="button" class="ghost sumWin${k === win ? " on" : ""}" data-win="${k}" aria-pressed="${k === win}">${esc(tr("sumWin_" + k))}</button>`).join("");
   return `<div class="daybox" id="sumBox">
@@ -779,26 +788,40 @@ const cupSVG = (full) => `<svg class="glass cup${full ? " full" : ""}" viewBox="
     <path class="rim" d="M17.6 13.5 H19.5 Q22.5 13.5 22.2 17.5 Q21.9 21.5 17.2 21.5"/>
     <path class="steam" d="M7 7 Q5.8 5 7 3 M11 7 Q9.8 5 11 3 M15 7 Q13.8 5 15 3"/></svg>`;
 
-/** A drink for the day, on one line: the amount with - and + beside it, and the ten glasses of water
- *  (0.5 L) or cups of coffee (100 mL) when the line is opened. Every tap is saved on the spot
- *  (index.html, button.drinkBtn), because a counter that also wants a Save button is one nobody keeps. */
-function drinkHTML(kind, hit, open) {
-  const d = DRINKS[kind];
-  const n = hit ? hit.n : 0;
-  const icon = kind === "coffee" ? cupSVG : glassSVG;
-  const icons = Array.from({ length: d.max }, (_, i) => icon(i < n)).join("");
-  const label = tr(kind === "coffee" ? "coffeeCups" : "waterGlasses",
-                   { n, max: d.max, l: fmtVolume(n, kind) });
-  const each = kind === "coffee"
-    ? `${Math.round(d.cupL * 1000)} mL`
+/** Something counted by the tap: its name and amount, - and +, and under them the row of icons. An icon can be
+ *  tapped too: the fourth glass sets four. Saved on the spot (index.html), because a counter that also wants a
+ *  Save button is one nobody keeps. */
+function countHTML({ id, name, value, icons, minus, plus, less, more, kind, note = "" }) {
+  const btn = (dir, off, label, sign) => `<button type="button" class="${kind}Btn" data-id="${esc(id)}" data-dir="${dir}"${
+    off ? " disabled" : ""} aria-label="${esc(label)}">${sign}</button>`;
+  return `<div class="pfLine pfCount" data-sec="${esc(id)}">
+    <div class="pfCountTop">${name}<span class="pfVal">${esc(value)}</span>
+      <span class="pfStep">${btn(-1, minus, less, "−")}${btn(1, plus, more, "+")}</span></div>
+    ${icons}${note}</div>`;
+}
+
+/** Ten glasses of water (0.5 L) or cups of coffee (100 mL), filled from the left. */
+function drinkHTML(kind, hit) {
+  const d = DRINKS[kind], n = hit ? hit.n : 0, coffee = kind === "coffee";
+  const label = tr(coffee ? "coffeeCups" : "waterGlasses", { n, max: d.max, l: fmtVolume(n, kind) });
+  const each = coffee ? `${Math.round(d.cupL * 1000)} mL`
     : `${d.cupL.toLocaleString([], { minimumFractionDigits: 1 })} L`;
-  const btn = (dir, off, key, sign) => `<button type="button" class="drinkBtn" data-drink="${kind}" data-dir="${dir}"${
-    off ? " disabled" : ""} aria-label="${esc(tr(key))}">${sign}</button>`;
-  return line(kind, tr(kind), n ? fmtVolume(n, kind) : "", `
-      <div class="glasses" role="img" aria-label="${esc(label)}" title="${esc(label)}">${icons}</div>
-      <p class="sub" style="margin:8px 0 0">${esc(tr(kind === "coffee" ? "coffeeEach" : "waterEach", { l: each }))}</p>`, open,
-    `<span class="pfStep">${btn(-1, n <= 0, kind === "coffee" ? "coffeeLess" : "waterLess", "−")}${
-      btn(1, n >= d.max, kind === "coffee" ? "coffeeMore" : "waterMore", "+")}</span>`);
+  const icons = Array.from({ length: d.max }, (_, i) => `<span data-n="${i + 1}">${(coffee ? cupSVG : glassSVG)(i < n)}</span>`).join("");
+  return countHTML({ id: kind, kind: "drink", name: `<span class="pfName">${esc(tr(kind))}</span>`, value: n ? fmtVolume(n, kind) : "",
+    minus: n <= 0, plus: n >= d.max, less: tr(coffee ? "coffeeLess" : "waterLess"), more: tr(coffee ? "coffeeMore" : "waterMore"),
+    icons: `<div class="glasses" data-kind="${kind}" role="img" aria-label="${esc(label)}" title="${esc(tr(coffee ? "coffeeEach" : "waterEach", { l: each }))}">${icons}</div>` });
+}
+
+/** One of the athlete's own metrics (metrics.js). Its name opens the setup. More icons than fit become a bar. */
+function metricHTML(m, v) {
+  const s = slots(m, v), text = v ? fmtMetric(m, v) : "", aim = m.goal ? `${fmtMetric({ ...m, unit: "" }, v)} / ${fmtMetric(m, m.goal)}` : text;
+  const icons = s ? `<div class="glasses own" data-m="${esc(m.id)}" role="img" aria-label="${esc(`${m.name}: ${aim || 0}`)}">${
+      Array.from({ length: s.n }, (_, i) => `<span data-n="${i + 1}">${iconSVG(m, i < s.filled)}</span>`).join("")}</div>`
+    : `<div class="mBar" role="img" aria-label="${esc(`${m.name}: ${aim}`)}">${iconSVG(m, v > 0)}<i><b style="width:${
+      Math.min(100, Math.round((100 * v) / m.goal))}%;background:${esc(m.colour)}"></b></i></div>`;
+  return countHTML({ id: "m-" + m.id, kind: "metric", minus: v <= 0, plus: v >= 1000000, value: aim,
+    name: `<button type="button" class="pfName metricEdit" data-m="${esc(m.id)}" title="${esc(say("mEdit"))}">${esc(m.name)}</button>`,
+    less: `${m.name} −${m.step}`, more: `${m.name} +${m.step}`, icons });
 }
 
 /** One line of the day: its name, what is logged, and the whole section when it is tapped open.
@@ -1611,6 +1634,8 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
   const health = { heightM: view.heightM, weightKg: nowW ? nowW.kg : null, sex: view.sex, ageY: view.ageY };
   const trained = day ? [day.sets.length ? nSets(day.sets.length) : "", day.cardioSeconds ? fmtDuration(day.cardioSeconds) : ""]
     .filter(Boolean).join(", ") : plans.length ? say("planned") : "";
+  const metrics = view.metrics || [], mDays = collectMetrics(view.metricLog);
+  const own = new Map(); for (const m of metrics) for (const k of (mDays.get(m.id) || new Map()).keys()) own.set(k, true);
   const cycleBox = cycleHTML(cycleDays, sel, todayKey);
 
   return `
@@ -1623,12 +1648,12 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
         .toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" }))}</h2>${
         sel === todayKey ? "" : `<button type="button" class="pfText" id="calToday">${esc(say("today"))}</button>`}</div>
       ${calendarHTML(anyLogDays([days, mealDays, diaryDays, sleepDays, vitalsDays,
-                                  cycleDays, waterDays, coffeeDays], wts, days),
+                                  cycleDays, waterDays, coffeeDays, own], wts, days),
                      view.year, view.month, sel, todayKey, "all", plannedDays(view.plans || []), view.calOpen !== false)}
     </div>
     <div class="pfTrends"><h2>${esc(say("progress"))}</h2>
       <p class="sub">${esc(say(n === 1 ? "monthLine1" : "monthLine", { n }))}</p>
-      ${summaryHTML(days, wts, view)}
+      ${summaryHTML(days, wts, { ...view, mDays })}
       ${volumeHTML(days, today)}
       <div class="pfHealth">${rate(health).score === null ? "" : healthHTML(health)}
         <button type="button" class="ghost" id="athSummaryBtn">${esc(say("summary"))}</button></div>
@@ -1640,8 +1665,10 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
     ${line("weight", tr("weightTitle"), near && near.offset === 0 ? `${near.kg.toFixed(1)} kg` : "", weightDayHTML(wts, sel, todayKey), open)}
     ${line("meals", tr("meals"), !meal ? "" : meal.counted ? `${Math.round(meal.kcal)} kcal` : String(meal.meals.length),
            mealsHTML(meal, sel, todayKey), open)}
-    ${drinkHTML("water", waterDays.get(sel), open)}
-    ${drinkHTML("coffee", coffeeDays.get(sel), open)}
+    ${drinkHTML("water", waterDays.get(sel))}
+    ${drinkHTML("coffee", coffeeDays.get(sel))}
+    ${metrics.map((m) => metricHTML(m, mDays.get(m.id)?.get(sel) || 0)).join("")}
+    <div class="pfLine pfAdd"><button type="button" class="pfText" id="metricAdd">${esc(say("mAdd"))}</button></div>
     ${line("mood", say("mood"), "", diaryHTML(mood, sel, todayKey, moodTrend(diaryDays, 30, today)), open,
            moodFacesHTML(mood?.quick ?? null))}
     ${line("sleep", tr("sleep"), night && night.minutes != null ? fmtSleep(night.minutes) : "",

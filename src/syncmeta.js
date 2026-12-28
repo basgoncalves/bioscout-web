@@ -46,6 +46,10 @@ export const IDENTITY = {
   reaction: (x) => `${who(x)}|${x.at}`,
   cardio: (x) => `${who(x)}|${x.id}`,
   plans: (x) => `${who(x)}|${x.id}`,
+  // What the athlete counts for themselves (metrics.js). On this device and in the export file; not in the
+  // account sync yet, like reaction tests and plans (the server's list of record kinds does not include them).
+  metrics: (x) => `${who(x)}|${x.id}`,
+  metriclog: (x) => `${who(x)}|${x.m}|${day(x.at)}`,
   profiles: (x) => String(x.name),
   sessions: (x) => String(x.started),
 };
@@ -54,6 +58,8 @@ export const IDENTITY = {
 const VALID = {
   cardio: (x) => x.id && x.at,
   plans: (x) => x.id && x.day,
+  metrics: (x) => x.id && x.name,
+  metriclog: (x) => x.m && x.at,
   profiles: (x) => x.name,
   sessions: (x) => x.started && Array.isArray(x.sets),
 };

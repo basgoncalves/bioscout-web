@@ -383,3 +383,10 @@
 - Colours, text size, language, version and About/Terms/Try V3 are moved into Edit profile while it is open (nodes moved, back on close).
 - Fixed: a new athlete was saved with the fields' defaults (1.75 m, 83 kg) as soon as any profile field changed, and a second athlete saw the first one's height and mass. Height and mass are saved only when typed (heightTouched / massTouched); the recorder still falls back to the defaults.
 - Tested headless: all controls on the page, en/pt/de at 360 px, light/dark, desktop; Record, Live feedback, Simulate, Analysis, About and Home compared with build 387 by screenshot: unchanged.
+
+## Build 389 (2026-12-28) - icons back for water and coffee; the athlete's own metrics
+- Water and coffee show their ten icons again under the amount; tapping the nth icon sets the count to n (the last filled one, tapped again, takes one off).
+- "+ Track something else": name, one of 25 icons in six colours or the athlete's own picture, what a tap adds, unit, daily goal. src/metrics.js (pure: icons, checks, series), stores in profiles.js (bioscout.metrics.v1, bioscout.metriclog.v1), setup dialog #metricDlg. Up to 20 per athlete; more than ten icons for a goal becomes a bar. They shade the calendar and appear in the Progress chart list.
+- An uploaded picture is redrawn at 96 px and kept as a data URL in the metric; only embedded png/jpeg/webp passes okImg, also from an imported file.
+- In the export file and erased with the athlete; NOT in the account sync: the server's list of record kinds needs `metrics` and `metriclog` first (schema.sql), then PER_ATHLETE in cloud.js.
+- tests/test_metrics.mjs.
