@@ -2523,6 +2523,16 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   body.pfm details.pfLine { border-top:1px solid var(--line); } body.pfm #stageIdle button:not(.ghost):not(.idleLink), body.pfm #bfbIdle button:not(.ghost):not(.idleLink) { background:#f4f4f5; color:#111214; } body.pfm #stageIdle .idleLink { background:none; border:0; min-height:44px; color:var(--stageInk); }
   body.pfm details.pfLine > summary { display:flex; align-items:center; gap:12px; min-height:58px; } body.pfm details.pfLine > summary::before { order:9; margin:0 4px 0 2px; flex:none; opacity:.45; }
   body.pfm .sessSumTable { font-size:14px; } body.pfm .sessSumTable :is(th, td) { padding:9px 4px; } body.pfm .sessSumTable input { min-height:36px; padding:4px; } body.pfm #sessionCard { overflow-x:auto; }
+  .inTip { display:none !important; } button.iBtn { display:inline-grid; place-items:center; width:24px; height:24px; min-height:0; min-width:0; margin:0 0 0 6px; padding:0; border:1.5px solid var(--muted); border-radius:50%; background:none; color:var(--muted); font:italic 700 13px/1 Georgia, serif; vertical-align:middle; position:relative; } button.iBtn:hover { background:none; color:var(--ink); border-color:var(--ink); } button.iBtn::after { content:""; position:absolute; inset:-11px; }
+  #infoDlg { background:var(--bg); color:var(--ink); width:min(460px, calc(100vw - 24px)); max-height:80vh; overflow-y:auto; border:1px solid var(--line); border-radius:20px; padding:22px 20px; font-size:16px; line-height:1.5; } #infoDlg p { margin:0 0 12px; color:var(--ink); font-size:16px; } #infoDlg > button { margin:6px 0 0; width:100%; min-height:48px; border-radius:99px; background:var(--card); color:var(--ink); border-color:transparent; }
+  .noSkel { display:none !important; } .iHead { font-size:17px; font-weight:650; margin:20px 0 10px; } #appDlg { background:var(--bg); width:min(460px, calc(100vw - 24px)); } #appDlg #pfApp { border:0; margin:0 0 14px; padding:0; }
+  body.pfm .resSec .pfName { flex:1; } .accountBox > * > .iHead:first-child, .accountBox > .iHead { margin-top:0; } #appDlg #pfAppH { font-size:24px; margin:0 0 14px; }
+  body.pfm .resSec .pfBody { padding-bottom:14px; } body.pfm #forceBox { margin-top:16px; } body.pfm .resSec[data-rs="ang"] { border-bottom:1px solid var(--line); margin-bottom:18px; } body.pfm .resSec #jcfBtn { margin:12px 0 0; } body.pfm .resSec .mus3dSw { margin-top:0; }
+  .boxSec { margin:26px 0 10px; } .boxSec h2 { font-size:19px; margin:0 0 10px; } .boxSec select { width:100%; margin:0 0 10px; } body.pfm .sdNorm { display:flex; align-items:center; gap:10px; min-height:44px; } body.pfm .sdNorm input { width:20px; height:20px; margin:0; flex:none; }
+  .simpleBox { margin:14px 0 22px; } .simpleBox h2 { font-size:19px; margin:0 0 6px; } .simpleBox svg.bodymap { display:block; width:100%; max-width:420px; margin:4px auto 6px; } .simpleBox svg.bodymap g { pointer-events:none; } .simpleBox .jmpeaks { display:none; } .simpleBox .fullBtn { margin:12px 0 0; }
+  body.pfm:not(.pfSimple) .sbMap { display:none; }
+  body.pfSimple #results.hasReps > *:not(h1):not(table):not(.simpleBox):not(#sessActions):not(.banner), body.pfSimple #sessActions > :is(.boxSec, #sessDlBtn, .sdNorm), body.pfSimple #trainingCard > details, body.pfSimple #trainingCard :is(th, td):nth-child(5) { display:none; }
+  body.pfSimple #sessionCard > *:not(h1):not(.sub):not(.simpleBox):not(.keepS), body.pfSimple #sessionCard .sessSumTable :is(th, td):is(:nth-child(5), :nth-child(6)), body.pfSimple #sessionEndCard > *:not(h1):not(.sub):not(.simpleBox):not(.keepS):not(#endDoneBtn), body.pfSimple .endNums > :nth-child(2), body.pfSimple .endNums ~ *:not(#endDoneBtn), body.pfSimple #sessionCard > .sub ~ .sub { display:none !important; }
   .lvPick { border:0; padding:0; margin:16px 0 14px; min-width:0; display:grid; gap:8px; } .lvPick legend { padding:0; margin:0 0 8px; font-size:15px; font-weight:600; } .lvPick p { margin:0; }
   .lvPick label { display:flex; align-items:center; gap:14px; margin:0; padding:12px 16px; border-radius:14px; background:var(--card); border:2px solid transparent; color:var(--ink); cursor:pointer; } .lvPick label:has(input:checked) { border-color:var(--ink); }
   body.pf .lvPick input[type=radio] { width:20px; height:20px; min-height:0; margin:0; flex:none; accent-color:var(--ink); } .lvPick b { display:block; font-size:16px; } .lvPick small { display:block; color:var(--muted); font-size:14px; line-height:1.35; margin-top:2px; }
@@ -2641,15 +2651,16 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
         <button class="pfText" id="friendsBtn" data-i18n="friends" hidden>Friends</button>
         <button class="pfText" id="chatBtn" data-i18n="chat_open">Help &amp; chat</button>
         <button class="pfText" id="switchUserBtn" data-i18n="switchAthlete">Switch athlete</button>
+        <button class="pfText" id="appBtn">App settings</button>
       </div>
     </div>
     <!-- capture= asks for the camera directly; without a file is fine too. -->
     <input id="mealShotFile" type="file" accept="image/*" capture="environment" class="hidden">
     <div id="dashboardCard"></div>
-    <dialog id="trackDlg"></dialog>
     <dialog id="settingsDlg">
       <h2 style="font-size:16px;margin:0 0 10px" data-i18n="profileSettings">Profile settings</h2>
       <fieldset id="setLevel" class="lvPick"></fieldset>
+      <h3 id="yoursH" class="iHead"><span></span></h3>
 
     <div class="row" style="margin-bottom:11px">
       <div>
@@ -2678,7 +2689,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       and are saved with the profile as you change them. Mass is the one to keep
       current: it scales every joint moment and contact force on the page, so
       the field says how old the stored figure is.</p>
-    <div style="margin-bottom:11px">
+    <div class="noSkel" style="margin-bottom:11px">
       <label for="avatar" data-i18n="overlay">Skeleton overlay</label>
       <select id="avatar">
         <option value="" data-i18n="overlayNone">None — landmarks only</option>
@@ -2688,7 +2699,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
         <option value="gohan_ss_v6" data-i18n="overlayGohan">Gohan (SS v6, Meshy sculpt) — full arms + head</option>
       </select>
     </div>
-    <div id="headSizeRow" class="hidden" style="margin-bottom:11px">
+    <div id="headSizeRow" class="hidden noSkel" style="margin-bottom:11px">
       <label for="headSize"><span data-i18n="headSize">Head size</span> <span id="headSizeVal" class="sub">1.00×</span></label>
       <input id="headSize" type="range" min="0.5" max="2" step="0.05" value="1"
              style="width:100%;padding:0;margin:0">
@@ -2705,7 +2716,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
          out it is a login form; signed in it says who, which athlete syncs,
          and when it last did. -->
     <div id="accountBox" class="accountBox" hidden>
-      <div style="font-weight:600;margin-bottom:6px" data-i18n="account">Account</div>
+      <div class="iHead" style="font-weight:600;margin-bottom:6px"><span data-i18n="account">Account</span></div>
       <div id="accountOut">
         <div class="row" style="margin-bottom:8px">
           <div>
@@ -2729,7 +2740,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
         <div style="display:flex;align-items:center;gap:12px;margin:0 0 10px">
           <span id="acctAvatar"></span>
           <div style="flex:1;min-width:0">
-            <div style="font-weight:600;font-size:13.5px" data-i18n="acctAvatar">Profile picture</div>
+            <div class="iHead" style="font-weight:600;font-size:13.5px"><span data-i18n="acctAvatar">Profile picture</span></div>
             <div class="row" style="margin:4px 0 0">
               <button type="button" class="ghost" id="acctAvatarPick" style="margin:0;padding:7px 10px;font-size:13.5px" data-i18n="acctAvatarPick">Choose a picture</button>
               <button type="button" class="ghost" id="acctAvatarRemove" style="margin:0;padding:7px 10px;font-size:13.5px" data-i18n="acctAvatarRemove" hidden>Remove</button>
@@ -2767,6 +2778,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
         </div>
       </div>
     </div>
+    <h3 id="dataH" class="iHead"><span></span></h3>
     <div class="row" style="margin-bottom:6px">
       <button class="ghost" id="exportProfilesBtn" style="margin:0;padding:9px" data-i18n="exportData">Export my data</button>
       <button class="ghost" id="importProfilesBtn" style="margin:0;padding:9px" data-i18n="import">Import</button>
@@ -2776,9 +2788,10 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       <b>this device</b>. Without an account nothing is uploaded; to carry your
       data to another phone or laptop, export the file here and import it there.</p>
     
-      <div id="pfApp"><h2 id="pfAppH">App</h2></div>
       <button class="ghost" id="settingsClose" data-i18n="close">Close</button>
     </dialog>
+    <dialog id="appDlg"><div id="pfApp"><h2 id="pfAppH"></h2></div>
+      <button class="ghost" id="appClose" data-i18n="close">Close</button></dialog>
     <dialog id="metricDlg" aria-labelledby="mTitle"><form id="metricForm">
       <h2 id="mTitle"></h2>
       <label><span data-pt="mName"></span><input id="mName" maxlength="30" required autocomplete="off"></label>
@@ -3008,6 +3021,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
     <div class="card" id="assessCard"></div>
   </section>
 
+  <dialog id="trackDlg"></dialog>
+  <dialog id="infoDlg"></dialog>
   <section id="viewSession" class="hidden">
     <div class="card" id="sessionCard"></div>
   </section>
@@ -3721,7 +3736,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
        effort trace covers rest as well as sets (src/motionset.js). -->
   <div class="card hidden trainOnly" id="motionCard">
     <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
-      <b data-i18n="motionTitle">Phone motion</b>
+      <span data-ihead><b data-i18n="motionTitle">Phone motion</b></span>
       <span class="sub" id="motionState" data-i18n="motionOff">off</span>
     </div>
     <p class="note" style="margin:2px 0 8px" data-i18n="motionNote">Recording for the whole
@@ -3914,7 +3929,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 394;
+window.BUILD = 395;
 window.BUILD_AT = "2026-12-20 18:34";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
@@ -4375,6 +4390,7 @@ import { ASSESS_TESTS, assessReport, assessReportHTML, getAssess, startAssess,
          putAssessTest, clearAssess, nextTest, targetFor, countReps,
          setTarget, finishAssess, listAssessments, importAssessments, putHealth, restartAssess, updateFiled } from "./src/assess.js";
 import { LEVELS, levelOf } from "./src/levels.js";
+import { watchNotes, wireInfo } from "./src/infotips.js";
 import { parseGpx, seconds as trackSeconds } from "./src/track.js";
 import { makeTracker, draftOf, clock, kmText } from "./src/trackui.js";
 import { emptyHealth, healthArea, healthResult, importedFor, mergedHealth } from "./src/healthq.js";
@@ -4716,6 +4732,8 @@ const stills = stillKeeper();
 let reviewSrc = null;
 let shareSrc = null, takeNo = 0, recT0 = 0, recKept = false, shareFile = null;
 let selectRep = null;
+// The profile interface's results page (see foldForces). Declared here because the first showView() runs before that code.
+const resOpen = new Set(["mus"]); let shownIdx = 0, simpleFull = false;
 /* Rep report window: moves the rep sections in, plays the clip, moves them back on close. */
 const repHome = {};
 function openRepReport(redraw, label) {
@@ -5051,7 +5069,8 @@ function applyProfile(p) {
   // A profile saved before a character was retired still names it. Loading it
   // would fetch a mesh that is no longer shipped and leave the overlay off with
   // an error, so fall back to the bone skeleton, which every build has.
-  if (p.avatar) {
+  if (!LAB && !DEMO) { $("avatar").value = ""; setAvatar(""); }      // no skeleton overlay in the profile interface
+  else if (p.avatar) {
     const sel = $("avatar");
     const known = [...sel.options].some((o) => o.value === p.avatar);
     const pick = known ? p.avatar : "gpk_bones";
@@ -6453,7 +6472,7 @@ function peakCell(pt, spec, pair) {
 function setChart(points, key, pairPoints) {
   const spec = varSpec(key);
   const ok = points.filter((p) => p.mean != null);
-  if (ok.length < 1) return `<p class="note">${tr("noteNoValues")}</p>`;
+  if (ok.length < 1) return `<p class="note keep">${tr("noteNoValues")}</p>`;
   /* The other half of the pair, on the same axis.
    *
    * An extensor peak on its own answers half the question: a knee that took
@@ -8041,6 +8060,8 @@ function showView(id, push = true) {
   $("navBar").classList.toggle("hidden", id === "viewLogin" || id === "viewDash");
   document.body.classList.toggle("pf", id === "viewLogin" || id === "viewDash");
   document.body.classList.toggle("pfDash", id === "viewDash");
+  if (id === "viewDash") simpleFull = false;
+  paintSimple();
   document.body.classList.toggle("pfm", !LAB && id !== "viewLogin" && id !== "viewDash");
   if (push && history.state?.view !== id) history.pushState({ view: id }, "", "#" + id);
   window.scrollTo(0, 0);
@@ -8245,6 +8266,11 @@ $("setLevel").onchange = (e) => {
   saveProfile({ ...p, level: e.target.value }); paintLevels(); renderDash();
 };
 
+/* Explanations sit behind an (i) in the profile interface; the lab keeps its own (secinfo.js). */
+wireInfo($("infoDlg"), () => tr("close"));
+if (!LAB && !DEMO) watchNotes(["settingsDlg", "dashboardCard", "results", "trainingCard", "motionCard", "sessionCard", "sessionEndCard", "viewSummary"].map((id) => $(id)),
+  () => document.body.matches(".pf, .pfm"), () => pt("info"));
+
 const tracker = makeTracker({
   dlg: $("trackDlg"), who: () => currentAthlete(),
   save: (c) => { const r = mergeCardio([c]), ok = r.added + r.updated > 0 && listCardio().some((x) => x.id === c.id); if (ok) { dashView = null; say(pt("tSaved")); } return ok; },
@@ -8315,23 +8341,31 @@ for (const b of document.querySelectorAll("[data-abgo]")) b.onclick = () => {
 };
 $("termsAgreeBtn").onclick = () => { acceptTerms(); $("termsDlg").close(); };
 
-/* Edit profile also holds the app's own settings while it is open: colours, text size, language, version and
+/* The app's own settings have a window of their own (build 395): colours, text size, language, version and
  * the About links used to fill the top of the profile page. The nodes are moved, not copied, and go back on close. */
 $("settingsBtn").onclick = () => {
-  const p = getProfile(currentAthlete()) || {}, bar = document.querySelector(".topBar");
+  const p = getProfile(currentAthlete()) || {};
   if (!p.heightM && !heightTouched) $("height").value = "";
   if (!p.massKg && !massTouched) $("mass").value = "";
   paintLevels();
-  $("pfAppH").textContent = pt("app");
-  $("pfApp").append(bar.querySelector(".appearance"), bar.querySelector(":scope > .sub"), bar.querySelector(".brandLinks"));
+  $("yoursH").firstElementChild.textContent = pt("yours"); $("dataH").firstElementChild.textContent = pt("data");
   $("settingsDlg").showModal();
 };
-$("settingsDlg").addEventListener("close", () => {
+$("appBtn").onclick = () => {
+  const bar = document.querySelector(".topBar"); $("pfAppH").textContent = pt("appS");
+  $("pfApp").append(bar.querySelector(".appearance"), bar.querySelector(":scope > .sub"), bar.querySelector(".brandLinks"));
+  $("appDlg").showModal();
+};
+$("appClose").onclick = () => $("appDlg").close();
+$("appDlg").addEventListener("close", () => {
   const bar = document.querySelector(".topBar"), app = $("pfApp");
   if (app.querySelector(".brandLinks")) {
     bar.querySelector(".brand").append(app.querySelector(".brandLinks"));
     bar.append(app.querySelector(".appearance"), app.querySelector(":scope > .sub"));
   }
+  if (currentView === "viewDash") renderDash();
+});
+$("settingsDlg").addEventListener("close", () => {
   if (!$("height").value) $("height").value = $("height").defaultValue;   // the recorder needs a number
   if (!$("mass").value) $("mass").value = $("mass").defaultValue;
   if (currentView === "viewDash") renderDash();
@@ -9007,10 +9041,11 @@ function renderDash(fromSync = false) {
                 kind: energyPrefs.goal, from: kgNow ? +kgNow : null, to: plan.targetKg ?? null, by: plan.by ?? null };
   view.start = [{ id: "stBody", done: !!(prof?.heightM && prof?.dob) }, { id: "stWeight", done: !!(myWeights().length || prof?.massKg) },
                 { id: "stGoal", done: view.goal.set }, { id: "stTrain", done: dashboardData().some((s) => (s.sets || []).length) || !!myCardio().length }];
-  if (view.level === "casual") view.start = [{ id: "stRoute", done: !!myCardio().length }];
+  if (view.level === "casual") view.start = [{ id: "stRoute", done: !!myCardio().length || dashboardData().some((s) => (s.sets || []).length) }];
   card.innerHTML = renderDashboard(dashboardData(), myMeals(), myDiary(),
                                    myWeights(), myCycle(), mySleep(), myVitals(),
                                    myCardio(), myWater(), myCoffee(), view);
+  $("appBtn").textContent = pt("appS");
   $("whoName").textContent = currentAthlete() || tr("noProfile");
   paintWhoAvatar();
   $("whoSince").textContent = [prof?.ageY ? pt("years", { n: prof.ageY }) : "", prof?.heightM ? `${(+prof.heightM).toFixed(2)} m` : "",
@@ -9043,7 +9078,7 @@ function renderDash(fromSync = false) {
     });
   });
   card.querySelectorAll("button[data-start]").forEach((b) => {
-    b.onclick = () => ({ stBody: () => $("settingsBtn").click(), stGoal: () => openGoal(), stTrain: () => openAdd("sport"), stRoute: () => tracker.open(),
+    b.onclick = () => ({ stBody: () => $("settingsBtn").click(), stGoal: () => openGoal(), stTrain: () => openAdd("sport"), stRoute: () => openAdd("sport"),
       stWeight: () => { const d = card.querySelector('[data-sec="weight"]'); d.open = true; d.scrollIntoView({ block: "center" }); $("weightDayKg").focus({ preventScroll: true }); },
     })[b.dataset.start]();
   });
@@ -9544,7 +9579,8 @@ function renderSessionEnd(d) {
   $("sessionEndCard").innerHTML = `
     <h1 style="font-size:19px;margin:0 0 2px">${tr("sessionDone")}</h1>
     <p class="sub" style="margin-bottom:12px">${new Date(sess.started).toLocaleString()}</p>
-    <div style="display:flex;gap:10px;margin-bottom:6px">
+    ${simpleHTML(null, null, sess.sets.map((x) => x.activity))}
+    <div class="keepS endNums" style="display:flex;gap:10px;margin-bottom:6px">
       <div class="card" style="flex:1;margin:0;text-align:center">
         <div class="sub">${tr("duration")}</div>
         <div style="font-size:26px;font-weight:600">${mm}:${String(ss).padStart(2, "0")}</div>
@@ -9613,15 +9649,14 @@ function renderTraining() {
       sess.sport ? " · " + tr("sport_" + sess.sport) : ""}</h1>
     <table><thead><tr><th>${tr("set")}</th><th>${tr("movement")}</th><th>${tr("reps")}</th><th>${tr("load")}</th>
       <th>${vars.length
-            ? `<select id="peakVar" class="thsel">${varOpts}</select>`
+            ? LAB ? `<select id="peakVar" class="thsel">${varOpts}</select>` : `<span id="peakName">${esc(spec ? spec.label : "")}</span>`
             : tr("peakCol")}</th><th>${tr("time")}</th></tr></thead>
       <tbody>${rows}</tbody></table>
-    <div id="peakChartBox" style="margin-top:10px">${
-      peakVar ? setChart(series, peakVar, pairSeries) : ""}</div>
+    ${LAB ? `<div id="peakChartBox" style="margin-top:10px">${peakVar ? setChart(series, peakVar, pairSeries) : ""}</div>` : ""}
     ${repEditorHTML(sess)}
     ${!LAB && !DEMO ? devPositionHTML(sess) : ""}
     <div id="summaryBox"></div>
-    <div id="sessActions"><button type="button" class="ghost" id="sessDlBtn" style="margin-top:12px">${tr("sd_btn")}</button><label class="sdNorm"><input type="checkbox" id="sessDlNorm"${sdNorm ? " checked" : ""}> ${tr("sd_norm")}</label><div class="status" id="sessDlStatus"></div>
+    <div id="sessActions">${LAB || !vars.length ? "" : `<div class="boxSec"><h2>${esc(pt("boxH"))}</h2><select id="peakVar" aria-label="${esc(tr("peakCol"))}">${varOpts}</select><div id="peakChartBox">${peakVar ? setChart(series, peakVar, pairSeries) : ""}</div></div>`}<button type="button" class="ghost" id="sessDlBtn" style="margin-top:12px">${tr("sd_btn")}</button><label class="sdNorm"><input type="checkbox" id="sessDlNorm"${sdNorm ? " checked" : ""}> ${tr("sd_norm")}</label><div class="status" id="sessDlStatus"></div>
     <button id="summaryBtn" style="margin-top:8px">${tr("endSession")}</button></div>
     <button class="ghost" id="newSessionBtn" style="margin-top:8px">${tr("newSession")}</button>`;
   $("newSessionBtn").onclick = () => {
@@ -9643,6 +9678,7 @@ function renderTraining() {
   const pv = $("peakVar");
   if (pv) pv.onchange = () => {
     peakVar = pv.value;
+    if ($("peakName")) $("peakName").textContent = varSpec(peakVar).label;
     // Redraw the chart and the column in place: re-rendering the whole card
     // would collapse an open summary underneath it.
     const sess2 = getSession();
@@ -10364,10 +10400,11 @@ function renderSessionView() {
         reps: tr(total === 1 ? "nRep" : "nRepsCount", { n: total }),
         time: hm(sess.started),
       })}</p>
+    ${simpleHTML(null, null, sess.sets.map((x) => x.activity))}
     <h2 style="font-size:15px;margin:10px 0 4px">${tr("summary")}</h2>
     ${e && e.gross !== null ? `<p class="sub" style="margin-bottom:6px">${esc(tr("energySessionSub", {
       kcal: fmtKcal(e.gross), net: e.net === null ? "—" : fmtKcal(e.net), basis: tr("energyFrom_" + e.method) }))}</p>` : ""}
-    <div style="overflow-x:auto"><table class="sessSumTable"><thead><tr><th>${tr("set")}</th><th>${tr("movement")}</th>
+    <div class="keepS" style="overflow-x:auto"><table class="sessSumTable"><thead><tr><th>${tr("set")}</th><th>${tr("movement")}</th>
       <th style="text-align:right">${tr("duration")}</th><th style="text-align:right">${tr("kcal")}</th>
       <th style="text-align:right">RPE</th><th style="text-align:right">BPM</th><th style="text-align:right">${tr("time")}</th></tr></thead>
       <tbody>${rows}</tbody></table></div>
@@ -10459,7 +10496,7 @@ function renderSummary() {
     ${t ? `<table><thead><tr><th>${tr("measure")}</th><th>${tr("firstSet")}</th><th>${tr("lastSet")}</th><th>${tr("change")}</th></tr></thead>
       <tbody>${t}</tbody></table>
       <p class="note">${tr("noteChangeFirstLast")}</p>`
-      : `<p class="note">${tr("noteNotEnoughSets")}</p>`}
+      : `<p class="note keep">${tr("noteNotEnoughSets")}</p>`}
     ${getSession().sets.some((x) => x.activity === "neck") ? neckLoadHTML() : ""}
     ${energySectionHTML(getSession())}
     <button class="ghost" id="saveExportBtn" style="margin-top:12px">${tr("saveExport")}</button>
@@ -13831,6 +13868,7 @@ async function finish() {
  * set to removed (setRepRemoved), so it is out of the totals and reversible
  * from the set's own rep list, like removing a single rep. */
 function addReviewButton(res) {
+  if (!LAB && !DEMO) return;                 // not in the profile interface (Bas, 2026-12-28)
   const src = reviewSrc, fr = frames.slice();
   const box = $("results"); if (!box || !src) return;
   const row = document.createElement("div");
@@ -16706,6 +16744,42 @@ const GEN_FIELDS = ["eccentric_s", "concentric_s", "hold_s", "knee_range_deg", "
   "elbow_flex_mean_deg", "shoulder_elev_max_deg", "shoulder_swing_deg", "front_knee_flex_max_deg", "trunk_lean_max_deg"];
 /* build 377: in V2, Download session (with its tick) and End session sit at the very end of the results, after
  * Open in Simulate; the session card keeps them while there are no results on screen (Bas, 2026-12-17). */
+/* --- the results page in the profile interface (build 395) ---
+ * Muscle forces, joint contact force and joint angles are sections that fold; which ones are open is kept from rep
+ * to rep and set to set. Someone who is not an athlete sees the body map and the table, and the rest on request. */
+function resSec(id, title, body) { return `<details class="pfLine resSec" data-rs="${id}"${resOpen.has(id) ? " open" : ""}><summary><span class="pfName">${esc(title)}</span></summary><div class="pfBody">${body}</div></details>`; }
+document.addEventListener("toggle", (e) => {
+  const d = e.target; if (!d.matches?.("details.resSec") || !d.isConnected || d.open === resOpen.has(d.dataset.rs)) return;
+  if (d.open) resOpen.add(d.dataset.rs); else resOpen.delete(d.dataset.rs);
+  if (d.open && d.dataset.rs === "ang" && selectRep) selectRep(shownIdx);      // drawn at the width it has now
+}, true);
+function foldForces(box) {
+  const heads = [...box.children].filter((x) => x.tagName === "H1");
+  heads.forEach((h, i) => {
+    const hold = document.createElement("div"); hold.innerHTML = resSec(i === 0 ? "mus" : i === 1 ? "jcf" : "f" + i, h.firstChild ? h.firstChild.textContent.trim() : "", "");
+    const sec = hold.firstElementChild, body = sec.querySelector(".pfBody");
+    for (let n = h.nextSibling; n && n.tagName !== "H1";) { const next = n.nextSibling; body.append(n); n = next; }
+    const tip = h.querySelector("details.iTip"); if (tip) sec.querySelector(".pfName").append(tip);
+    h.replaceWith(sec);
+  });
+  box.querySelector('[data-musview="3d"]')?.click();                             // the body map is the first view here
+}
+function isSimple() { return !LAB && !DEMO && levelOf(getProfile(currentAthlete())) === "casual"; }
+function paintSimple() {
+  document.body.classList.toggle("pfSimple", isSimple() && !simpleFull);
+  document.querySelectorAll(".fullBtn").forEach((b) => { b.textContent = pt(simpleFull ? "simple" : "full"); });
+}
+/** Body map and the button to everything else. With muscle forces the map shows how hard; without, which. */
+function simpleHTML(rep, res, acts = null) {
+  if (!isSimple()) return "";
+  const map = rep && rep.forces && rep.forceNames && rep.forceNames.some((n) => MUS_REGION[musGroupOf(n)]) ? musBodyHTML(rep, res)
+    : bodyMapHTML(tr, { list: false, trained: [...new Set((acts || [res.activity]).flatMap((a) => regionsFor(a)))], female: getProfile(currentAthlete())?.sex === "F" });
+  return `<div class="simpleBox"><div class="sbMap"><h2>${esc(pt("mapH"))}</h2>${map}</div><button type="button" class="ghost fullBtn">${esc(pt(simpleFull ? "simple" : "full"))}</button></div>`;
+}
+document.addEventListener("click", (e) => {
+  if (!e.target.closest?.(".fullBtn")) return;
+  simpleFull = !simpleFull; paintSimple(); if (simpleFull && currentView === "viewRecord" && selectRep) selectRep(shownIdx);
+});
 function placeSessActions() {
   const acts = [...document.querySelectorAll("#sessActions")], card = $("trainingCard"), resEl = $("results");
   const mine = acts.find((x) => card && card.contains(x)) || acts[acts.length - 1]; if (!mine) return;
@@ -16718,6 +16792,8 @@ function render(res, fps) {
   $("shareSetBtn").classList.toggle("hidden", !canShare(res));
   const el = $("results");
   el.classList.remove("hidden");
+  if (!LAB && $("sessActions") && el.contains($("sessActions"))) $("trainingCard").append($("sessActions"));   // it lives at the end of the results; innerHTML below would drop it
+  el.classList.toggle("hasReps", !!res.reps.length);
   const n = res.reps.length;
   const isSquat = res.activity === "squat";
 
@@ -17208,7 +17284,7 @@ function render(res, fps) {
   ].join("");
   el.innerHTML = `
     <h1 class="hasTip" style="font-size:19px;margin-bottom:2px">${n} × ${tr(res.activity)}${infoTip(trialNotes)}</h1>
-    <p class="sub" style="margin-bottom:12px">${fps.toFixed(0)} fps ·
+    ${LAB ? "" : simpleHTML(meanRep || res.reps[0], res)}<p class="${LAB ? "sub" : "sub note"}" style="margin-bottom:12px">${fps.toFixed(0)} fps ·
       ${(res.coverage * 100).toFixed(0)}% ${tr("trackedWord")} ·
       ${res.pxPerM.toFixed(0)} px/m ·
       ${tr("viewLabel", { view: tr("view_" + (res.view?.view ?? "unknown")) })} ·
@@ -17235,8 +17311,8 @@ function render(res, fps) {
     <!-- Bas, 2026-12-06: the polar dials made the page too long; the line plot
          sits under the reps and the dials open in their own window. -->
     <div id="loadHold" class="hidden"><div id="loadBox" class="jmplot hidden"></div></div>
-    <button type="button" class="ghost" id="jcfBtn" style="margin:8px 0">${tr("jcfPolarBtn")}</button>
-    <div id="chartBox"></div>
+    ${LAB ? `<button type="button" class="ghost" id="jcfBtn" style="margin:8px 0">${tr("jcfPolarBtn")}</button>
+    <div id="chartBox"></div>` : `<div id="forceBox"></div>${resSec("ang", pt("ang"), `<div id="chartBox"></div><button type="button" class="ghost" id="jcfBtn">${tr("jcfPolarBtn")}</button>`)}`}
     ${res.detection ? `<p class="note" style="border-left:3px solid var(--good);
         padding-left:11px;color:var(--good)">${tr("detectedAs", {
           activity: tr(res.activity),
@@ -17245,7 +17321,7 @@ function render(res, fps) {
         })} — ${res.detection.reasonKey
           ? tr(res.detection.reasonKey, res.detection.reasonVals || {})
           : res.detection.reason}.</p>` : ""}
-    <div id="forceBox"></div>
+    ${LAB ? `<div id="forceBox"></div>` : ""}
     ${isJump ? `<p class="note">${tr("noteTwoHeights")}</p>` : ""}
     <p class="note">${tr(res.fromFile ? "noteAnglesFile" : "noteAnglesMeasured",
                           { fps: fps.toFixed(1), ms: (1000 / fps).toFixed(0) })}</p>
@@ -17282,6 +17358,7 @@ function render(res, fps) {
   selectRep = select;
   /* A rep row (or the mean row) in the table opens that rep's report window. */
   el.addEventListener("click", (e) => {
+    if (document.body.classList.contains("pfSimple")) return;
     const row = e.target.closest("tbody tr"); if (!row || e.target.closest("button, a, input, select")) return;
     const tb = row.closest("table"); if (!tb || !tb.querySelector(".rmrep, .rsrep, .meanrow")) return;
     const n = parseInt(row.cells[0] && row.cells[0].textContent, 10);
@@ -17292,6 +17369,7 @@ function render(res, fps) {
   wireSetSwitcher();
   wireRepRemoval(el, res, fps);
   function select(i) {
+    shownIdx = i;
     [...tabs.children].forEach((c, k) => c.setAttribute("aria-selected", k === i));
     /* Angles and angular velocity, one plot each with the task's joints
      * ticked in or out. A rep with no per-joint metrics -- a set restored from
@@ -17319,6 +17397,7 @@ function render(res, fps) {
      * headings of their own. The moment's caveats moved onto the moment plot
      * itself (momentNotes). */
     $("forceBox").innerHTML = forcePanel(items[i], res);
+    if (!LAB) foldForces($("forceBox"));
     drawJointLoad($("loadBox"), items[i], res);
   }
   select(0);

@@ -421,3 +421,9 @@
 - Activities are cardio records with kind, route, src "gps" or "gpx", so they sync, export and count like imported ones.
 - A web page gets no GPS while the phone is locked: the screen is kept on with a wake lock, and the page says so.
 - currentSettings() now keeps profile fields that have no input (level, tags, foods): saving Edit profile used to drop tags and foods.
+
+## Build 395 (2026-12-28) - profile interface: explanations behind (i), folding results, a simple report
+- src/infotips.js: in the profile interface every `p.note` is hidden behind an (i) at the nearest heading (`.keep`, `.banner`, ids, alerts, the cycle caveat and account deletion stay in sight). New notes need nothing special; `data-ihead` marks a heading it cannot find.
+- Settings: no skeleton overlay (the profile interface always draws landmarks only); app settings have their own window (#appDlg).
+- Results (not LAB): sections Muscle forces (open, body map first), Joint contact force, Joint angles; `resOpen` keeps what is open. The per-set chart sits above Download session. No landmark check button.
+- Non-athlete (level casual): water, coffee, own metrics and New training session; `body.pfSimple` shows the body map and the table on the results, session end and past session pages; Full report (`simpleFull`) shows the rest until the profile page is opened again.

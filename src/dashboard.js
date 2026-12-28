@@ -1590,14 +1590,15 @@ function weightDayHTML(wts, key, todayKey) {
  *  one bold tile, Import / Plan / Physical assessment as three icon tiles. A
  *  future day gets none (it can only be planned, from its own box), and Plan is
  *  offered for today only -- the same rules the buttons had in the day box. */
+const ROUTE = '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/>';
 function quickActsHTML(key, todayKey, level) {
   if (key > todayKey) return "";
   const ic = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const tile = (id, d, label) => `<button type="button" class="qaTile" ${id}>${ic(d)}<span>${esc(label)}</span></button>`;
   if (level === "casual") {
-    return `<div class="quickActs"><button type="button" class="qaMain" id="trackBtn">${esc(say("tNew"))}</button>
-      <div class="qaRow">${tile('id="trainImport"', '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', say("tImport"))}</div></div>`;
+    return `<div class="quickActs"><button type="button" class="qaMain" id="newTrainingBtn">${esc(tr("newTrainingSession"))}</button>
+      <div class="qaRow">${tile('id="trackBtn"', ROUTE, say("tRoute"))}${tile('id="trainImport"', '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', say("tImport"))}</div></div>`;
   }
   return `<div class="quickActs">
     <button type="button" class="qaMain" id="newTrainingBtn">${esc(tr("newTrainingSession"))}</button>
@@ -1605,7 +1606,7 @@ function quickActsHTML(key, todayKey, level) {
       ${tile('id="trainImport"', '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', tr("import"))}
       ${key === todayKey ? tile('id="planAddBtn"', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>', tr("planAdd")) : ""}
       ${tile('id="assessBtn"', '<path d="M9 4h6v3H9zM7 6H5v14h14V6h-2M8 14l2.5 2.5L16 11"/>', tr("assess"))}
-      ${tile('id="trackBtn"', '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/>', say("tRoute"))}
+      ${tile('id="trackBtn"', ROUTE, say("tRoute"))}
     </div>
   </div>`;
 }
@@ -1672,11 +1673,16 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
     </div>`;
   if (level === "casual") {
     // Someone who just moves: four numbers, the map, and the day. Everything logged before stays stored.
-    const items = day?.cardio || [], last = sel === todayKey && !items.length ? [...(cardio || [])].pop() : null;
+    const items = day?.cardio || [], last = sel === todayKey && !day ? [...(cardio || [])].pop() : null;
     return `${draft}${startHTML(view.start)}${week}${quickActsHTML(sel, todayKey, level)}
       ${activityHTML(last, say("tLast"))}
-      ${strip(anyLogDays([days], [], days))}
-      ${items.length ? [...items].reverse().map((c) => activityHTML(c, "")).join("") : `<p class="sub">${esc(say("tNone"))}</p>`}`;
+      ${strip(anyLogDays([days, waterDays, coffeeDays, own], [], days))}
+      ${items.length ? [...items].reverse().map((c) => activityHTML(c, "")).join("") : ""}
+      <div class="dashRight">${day?.sets.length || plans.length ? line("train", tr("modeTraining"), trained, dayHTML(day && { ...day, cardio: [] }, sel, reactionLines, { todayKey, plans }), open) : items.length ? "" : line("train", tr("modeTraining"), "", `<p class="sub">${esc(say("tNone"))}</p>`, open)}
+      ${drinkHTML("water", waterDays.get(sel))}
+      ${drinkHTML("coffee", coffeeDays.get(sel))}
+      ${metrics.map((m) => metricHTML(m, mDays.get(m.id)?.get(sel) || 0)).join("")}
+      <div class="pfLine pfAdd"><button type="button" class="pfText" id="metricAdd">${esc(say("mAdd"))}</button></div></div>`;
   }
 
   return `

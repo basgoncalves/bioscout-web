@@ -5,7 +5,7 @@ import { windowDays } from "./trainsummary.js";
 import { meanSleep, fmt as fmtSleep } from "./sleep.js";
 export const LEVELS = ["elite", "amateur", "casual"];
 const ALL = ["health", "goal", "trends", "train", "weight", "meals", "water", "coffee", "own", "mood", "sleep", "vitals", "energy", "cycle", "ach", "plan", "assess"];
-const LINES = { elite: ALL, amateur: ["health", "goal", "trends", "train", "weight", "water", "own", "mood", "sleep", "cycle", "ach", "plan", "assess"], casual: ["train"] };
+const LINES = { elite: ALL, amateur: ["health", "goal", "trends", "train", "weight", "water", "own", "mood", "sleep", "cycle", "ach", "plan", "assess"], casual: ["train", "water", "coffee", "own"] };
 const NUMS = { elite: ["km", "time", "pace", "sessions", "sets", "reps", "sleep", "hr", "steps"], amateur: ["km", "time", "pace", "sessions", "reps", "sleep"], casual: ["km", "time", "pace", "acts"] };
 export const levelOf = (p) => (LEVELS.includes(p?.level) ? p.level : null);
 export const shows = (level, line) => (LINES[level] || ALL).includes(line);
@@ -22,7 +22,7 @@ export function weekNumbers(level, days, sleepDays, vitalsDays, paceOf, today = 
   const v = [...vitalsDays.values()].filter((x) => { const [y, m, k] = x.key.split("-").map(Number), at = new Date(y, m - 1, k); return at >= from && at <= today; });
   const mean = (k) => { const a = v.map((x) => x[k]).filter((x) => x != null); return a.length ? Math.round(a.reduce((p, q) => p + q, 0) / a.length) : null; };
   const sl = meanSleep(sleepDays, 7, today)?.mean ?? null;
-  const all = { km: km ? (km / 1000).toFixed(1) + " km" : null, time: sec ? fmtDuration(sec) : null, pace: fm >= 100 ? paceOf(fs, fm) : null, sessions: ses.size + acts || null, acts: acts || null,
+  const all = { km: km ? (km / 1000).toFixed(1) + " km" : null, time: sec ? fmtDuration(sec) : null, pace: fm >= 100 ? paceOf(fs, fm) : null, sessions: ses.size + acts || null, acts: ses.size + acts || null,
                 sets: sets || null, reps: reps || null, sleep: sl ? fmtSleep(sl) : null, hr: mean("restingHr"), steps: mean("steps") };
   return (NUMS[level] || NUMS.elite).map((k) => [k, all[k]]);
 }
