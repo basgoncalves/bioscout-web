@@ -20,6 +20,7 @@
  * defaulted to something flattering.
  */
 import { t as tr } from "./i18n.js";
+import { pt } from "./profiletext.js";
 import { TIPTOE_THRESHOLDS, SYMPTOM_CRITERIA, TIPTOE_CAVEAT, DISTANCES,
          standing } from "./tiptoe_ref.js";
 
@@ -455,7 +456,7 @@ export function assessReportHTML(report) {
   const { sides, marks, parts, score, band, missing, short, tiptoe, neck } = report;
 
   const head = score == null
-    ? `<p class="sub">${esc(tr("assessNothingYet"))}</p>`
+    ? `<p class="sub">${esc(pt("aReport"))}</p>`
     : `<div class="health">${scoreDial(score)}<div class="healthText">
         <div style="font-weight:600">${esc(tr("assessScore"))}</div>
         <p class="sub" style="margin:2px 0 0">${esc(tr("assessBand_" + band))}</p>

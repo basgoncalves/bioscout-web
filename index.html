@@ -2319,6 +2319,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   :root:not([data-layout="desktop"]) .setRows { display:block; margin:14px 0 0; border-top:1px solid var(--line); }
   #v3SetBody > .setRows:first-child { margin-top:0; border-top:0; }
   .setRow { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:52px; padding:8px 0; border-bottom:1px solid var(--line); font-weight:600; font-size:15px; }
+  tr.setRow { display:table-row; }   /* the session table uses the same class name (build 390) */
   .setRow .setCtl { display:inline-flex; align-items:center; gap:8px; }
   .setRow .setCtl button.zoomBtn { width:auto; margin:0; }
   .setRows + .v3DevRow { border-top:0; margin-top:4px; }
@@ -2372,10 +2373,10 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
    * here starts with it. Flat lines in place of cards inside a card, plain neutral greys so that colour means
    * data, one solid button for the main action. The five accents still colour it.
    * ======================================================================== */
-  body.pf { --bg:#fff; --card:#f3f3f1; --ink:#111214; --muted:#5d6068; --line:#e2e2df; --well:#f3f3f1; --soft:#ececea; --shadow:none; background:var(--bg); }
+  body.pf, body.pfm { --bg:#fff; --card:#f3f3f1; --ink:#111214; --muted:#5d6068; --line:#e2e2df; --well:#f3f3f1; --soft:#ececea; --shadow:none; background:var(--bg); }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) body.pf { --bg:#0c0d10; --card:#17181c; --ink:#f4f4f5; --muted:#a4a7ae; --line:#292b31; --well:#1b1d22; --soft:#22242a; } }
-  :root[data-theme="dark"] body.pf { --bg:#0c0d10; --card:#17181c; --ink:#f4f4f5; --muted:#a4a7ae; --line:#292b31; --well:#1b1d22; --soft:#22242a; }
+    :root:not([data-theme="light"]) :is(body.pf, body.pfm) { --bg:#0c0d10; --card:#17181c; --ink:#f4f4f5; --muted:#a4a7ae; --line:#292b31; --well:#1b1d22; --soft:#22242a; } }
+  :root[data-theme="dark"] :is(body.pf, body.pfm) { --bg:#0c0d10; --card:#17181c; --ink:#f4f4f5; --muted:#a4a7ae; --line:#292b31; --well:#1b1d22; --soft:#22242a; }
   :root[data-layout="desktop"] body.pf .wrap { max-width:1120px; }
   body.pf .topBar { border:0; margin:0 0 20px; padding:0; }
   body.pf .topBar .brand img { width:28px; height:28px; border-radius:7px; }
@@ -2480,8 +2481,9 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   body.pf .seg { gap:0; background:var(--card); border-radius:99px; padding:3px; } body.pf button.sumWin { min-height:42px; border:0; border-radius:99px; background:none; font-size:15px; }
   body.pf button.sumWin.on { background:var(--bg); color:var(--ink); font-weight:650; }
   body.pf .vbars i, body.pf .vbar i { border-radius:4px 4px 0 0; }
-  body.pf .pfHealth { display:flex; align-items:center; gap:18px; margin-top:22px; } body.pf .pfHealth #athSummaryBtn { flex:1; min-height:48px; border-radius:99px; background:var(--card); border-color:transparent; font-size:16px; font-weight:600; }
-  body.pf .healthText { font-size:13px; }
+  body.pf .pfHealth { display:flex; align-items:center; gap:18px; margin:0 0 26px; } body.pf .pfHealth .dial { width:84px; height:84px; } body.pf .pfHealth .healthText { display:none; }
+  body.pf .pfHealth button#athSummaryBtn { width:auto; padding:0; font-size:15px; }
+  body.pf .pfHealth b { display:block; font-size:19px; line-height:1.25; }
   body.pf .pfEnd { margin-top:38px; } body.pf .pfEnd > #shareBtn { margin:22px 0 12px; min-height:50px; border-radius:99px; background:var(--card); border-color:transparent; font-weight:600; }
   body.pf #dashboardCard > .daybox { border:1px solid var(--warn); border-radius:16px; padding:16px; }
 
@@ -2498,6 +2500,32 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
     :root[data-layout="desktop"] body.pf .quickActs { flex-direction:row; align-items:center; gap:20px; } :root[data-layout="desktop"] body.pf button.qaMain { width:auto; min-width:280px; } :root[data-layout="desktop"] body.pf .qaRow { flex:1; }
     :root[data-layout="desktop"] body.pf #viewLogin { max-width:480px; }
   }
+  /* The sport picker, and the plan and entry forms in the same dialog. */
+  body.pf #addDlg { background:var(--bg); width:min(480px, calc(100vw - 24px)); padding:22px 20px; } body.pf #addDlg h2 { font-size:24px !important; margin:0 0 12px !important; }
+  .pickList { border-top:1px solid var(--line); margin-bottom:18px; }
+  body.pf button.pickRow { display:block; position:relative; width:100%; min-height:68px; margin:0; padding:11px 30px 11px 0; border:0; border-bottom:1px solid var(--line); border-radius:0; background:none; color:var(--ink); text-align:left; }
+  .pickRow b { display:block; font-size:18px; font-weight:650; } .pickRow span { display:block; font-size:14.5px; font-weight:400; color:var(--muted); line-height:1.35; }
+  .pickRow::after { content:""; position:absolute; right:6px; top:50%; width:8px; height:8px; margin-top:-5px; border:solid var(--muted); border-width:2px 2px 0 0; transform:rotate(45deg); }
+  body.pf button.pickRow:hover b { text-decoration:underline; text-underline-offset:4px; } body.pf #addDlg button.sportBtn { background:var(--card); color:var(--ink); min-height:52px; padding:10px 18px; font-size:17px; border-radius:99px; margin:0 0 8px; }
+  body.pf #addDlgClose { background:var(--card); border-color:transparent; border-radius:99px; min-height:48px; }
+
+  /* The pages opened from the profile (body.pfm: not the lab): the recorder, the assessment, summaries. Element
+     rules are kept as weak as the base ones (:where), so anything with a class of its own keeps its look. */
+  body.pfm { background:var(--bg); } body.pfm .topBar { display:none; }
+  body.pfm #navBar:not(.hidden) { display:flex; justify-content:space-between; align-items:center; margin:0 0 14px; }
+  body.pfm #navBar button { width:auto; min-width:44px; min-height:44px; margin:0; padding:0 4px; border:0; background:none; font-size:16px; font-weight:600; } body.pfm #navBack { font-size:30px !important; line-height:1; text-align:left; }
+  :where(body.pfm) button { background:var(--ink); color:var(--bg); border-radius:99px; } :where(body.pfm) button:where(:hover:not(:disabled)) { background-color:color-mix(in srgb, var(--ink) 86%, var(--bg)); }
+  :where(body.pfm) button.ghost { background:var(--card); color:var(--ink); border-color:transparent; font-weight:600; } :where(body.pfm) button.ghost:where(:hover:not(:disabled)) { background:var(--soft); }
+  :where(body.pfm) .card { background:none; border:0; border-radius:0; padding:0; margin:0 0 26px; box-shadow:none; } :where(body.pfm) section > .card + .card { border-top:1px solid var(--line); padding-top:20px; }
+  :where(body.pfm) .sub { font-size:15px; line-height:1.45; } :where(body.pfm) .note { font-size:14px; line-height:1.45; } :where(body.pfm) label { font-size:14px; }
+  :where(body.pfm) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select) { background:var(--card); border-color:transparent; min-height:48px; }
+  body.pfm h1, body.pfm h2 { font-stretch:108%; letter-spacing:-.015em; line-height:1.15; } body.pfm h1.pageTitle { margin:4px 0 8px; font-size:32px; font-weight:760; }
+  body.pfm details.pfLine { border-top:1px solid var(--line); } body.pfm #stageIdle button:not(.ghost):not(.idleLink), body.pfm #bfbIdle button:not(.ghost):not(.idleLink) { background:#f4f4f5; color:#111214; } body.pfm #stageIdle .idleLink { background:none; border:0; min-height:44px; color:var(--stageInk); }
+  body.pfm details.pfLine > summary { display:flex; align-items:center; gap:12px; min-height:58px; } body.pfm details.pfLine > summary::before { order:9; margin:0 4px 0 2px; flex:none; opacity:.45; }
+  body.pfm .sessSumTable { font-size:14px; } body.pfm .sessSumTable :is(th, td) { padding:9px 4px; } body.pfm .sessSumTable input { min-height:36px; padding:4px; } body.pfm #sessionCard { overflow-x:auto; }
+  body.pf #planSave { background:var(--ink); color:var(--bg); border-radius:99px; min-height:50px; }
+  body.pfm .aDone { margin:14px 0 10px; font-size:17px; font-weight:650; } body.pfm .aTest .pfBody { display:grid; gap:12px; } body.pfm .aTest .pfBody > * { margin:0; } body.pfm .aTest .pfBody label { margin-bottom:-6px; } body.pfm .aTest .pfBody input { max-width:120px; } body.pfm .aTest .pfBody button { min-height:52px; }
+  body.pfm #assessCard > .daybox { margin-top:22px; padding-top:18px; } body.pfm #assessCard > .daybox > div:first-child { font-size:19px; }
   @media (max-width:380px) { body.pf .pfBig { font-size:38px; } body.pf summary button.faceBtn { width:38px; } }
 </style>
 </head>
@@ -3848,7 +3876,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 389;
+window.BUILD = 390;
 window.BUILD_AT = "2026-12-20 18:34";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
@@ -6560,12 +6588,21 @@ function openAdd(step, planId = null) {
      * stored on the session. Weight is no longer asked here -- it is set in
      * the Weight section of the day view, and the session takes the day's
      * weight from there. */
-    body.innerHTML = `<h2 style="font-size:16px;margin:0 0 12px;outline:none" tabindex="-1" autofocus>${
-        tr("pickSport")}</h2>
-      ${SPORT_IDS.map((id) => `<button class="sportBtn big" data-sport="${id}">${tr("sport_" + id)}</button>`).join("")}`;
-    body.querySelectorAll("button.sportBtn").forEach((b) => {
+    /* Sports is a group: tennis, padel and the rest open from it (Bas, 2026-12-28). */
+    const row = (id, name, sub) => `<button type="button" class="pickRow" data-pick="${id}"><b>${esc(name)}</b><span>${esc(sub)}</span></button>`;
+    const inSports = planId === "sports";
+    const list = inSports
+      ? [["tennis", tr("sport_tennis"), pt("sRacket")], ["padel", tr("sport_padel"), pt("sRacket")], ["basketball", pt("sOther"), pt("sOtherSub")]]
+      : [["strength", tr("sport_strength"), pt("sStrength")], ["group", tr("sport_basketball"), pt("sGroup")], ["rtp", tr("sport_rtp"), pt("sRtp")],
+         ["tabata", tr("sport_tabata"), pt("sTabata")], ["tomholland", tr("sport_tomholland"), pt("sTom")]];
+    body.innerHTML = `${inSports ? `<button type="button" class="pfText" data-pick="top">‹ ${esc(pt("back"))}</button>` : ""}
+      <h2 style="outline:none" tabindex="-1" autofocus>${esc(inSports ? tr("sport_basketball") : tr("pickSport"))}</h2>
+      <div class="pickList">${list.map((x) => row(...x)).join("")}</div>`;
+    body.querySelectorAll("button[data-pick]").forEach((b) => {
       b.onclick = () => {
-        const sport = b.dataset.sport;
+        const sport = b.dataset.pick;
+        if (sport === "group") return openAdd("sport", "sports");
+        if (sport === "top") return openAdd("sport");
         // Tabata is eight rounds of ONE movement, so it asks which before the
         // camera opens; the other sessions choose per set.
         if (sport === "tabata") { pickTabataMovement(key); return; }
@@ -7937,6 +7974,7 @@ function showView(id, push = true) {
   $("navBar").classList.toggle("hidden", id === "viewLogin" || id === "viewDash");
   document.body.classList.toggle("pf", id === "viewLogin" || id === "viewDash");
   document.body.classList.toggle("pfDash", id === "viewDash");
+  document.body.classList.toggle("pfm", !LAB && id !== "viewLogin" && id !== "viewDash");
   if (push && history.state?.view !== id) history.pushState({ view: id }, "", "#" + id);
   window.scrollTo(0, 0);
 }
@@ -8246,6 +8284,7 @@ function startTraining(dayKeyStr, sport = null, activity = null) {
   $("results").classList.add("hidden");
   $("results").innerHTML = "";
   renderTraining();
+  if (MULTI_PLAYER_SPORTS.includes(sport)) pickPlanned({ activity: "stroke", kg: 0 });   // tennis and padel start on strokes, not on a jump
   showView("viewRecord");
   if (isProtocol(sport)) protoEnter(sport, activity);
   else if (proto) protoExit();
@@ -9597,6 +9636,7 @@ function renderAssess() {
   const report = assessReport(a.tests, a.targets);
   const doneN = ASSESS_TESTS.length - report.missing.length;
 
+  const nextId = ASSESS_TESTS.find((t) => countReps(t, a.tests[t.id]).counted < targetFor(t, a.targets))?.id;
   const steps = ASSESS_TESTS.map((t, i) => {
     const count = countReps(t, a.tests[t.id]);
     const need = targetFor(t, a.targets);
@@ -9604,30 +9644,31 @@ function renderAssess() {
     const ok = have >= need;
     const short = have >= t.floor && !ok;
     const tooFew = have > 0 && have < t.floor;
-    return `<div class="daybox">
-      <div style="font-weight:600">${i + 1}. ${esc(tr("assessTest_" + t.id))}
-        ${ok ? `<span style="color:var(--good)"> \u2713</span>` : ""}</div>
-      <p class="sub" style="margin:4px 0 8px">${esc(tr("assessHow_" + t.id))}</p>
-      ${t.perLeg ? `<div class="row" style="margin:0 0 8px">
-        <div><label for="assessTarget_${t.id}">${esc(tr("assessTargetLabel"))}</label>
-        <input id="assessTarget_${t.id}" type="number" min="1" max="50" step="1"
-               inputmode="numeric" value="${need}"></div></div>
-        <p class="note" style="margin:-4px 0 8px">${esc(tr("assessTargetNote"))}</p>` : ""}
-      ${have ? `<p class="sub" style="margin:0 0 8px${short ? ";color:var(--warn)" : ""}">${
+    const isNext = t.id === nextId;
+    return `<details class="pfLine aTest"${isNext ? " open" : ""}>
+      <summary><span class="pfName">${i + 1}. ${esc(tr("assessTest_" + t.id))}</span>
+        <span class="pfVal${have ? "" : " none"}">${ok ? `<span style="color:var(--good)">\u2713</span> ` : ""}${
+          have ? `${have} / ${need}` : esc(pt(isNext ? "aNext" : "aTodo"))}</span></summary>
+      <div class="pfBody">
+      <p class="sub">${esc(tr("assessHow_" + t.id))}</p>
+      ${t.perLeg ? `<label for="assessTarget_${t.id}">${esc(t.id === "gait" ? tr("assessTargetLabel") : pt("aReps"))}</label>
+        <input id="assessTarget_${t.id}" type="number" min="1" max="50" step="1" inputmode="numeric" value="${need}">
+        ${t.id === "gait" ? `<p class="note">${esc(tr("assessTargetNote"))}</p>` : ""}` : ""}
+      ${have ? `<p class="sub"${short ? ' style="color:var(--warn)"' : ""}>${
         esc(tr("assessHave", { n: have, need })
             + (t.perLeg ? " " + tr("assessPerLeg") : ""))}${
         t.perLeg && count.l != null ? esc(` (${tr("assessLeft")} ${count.l}, ${tr("assessRight")} ${count.r})`) : ""}</p>` : ""}
       ${tooFew ? `<p class="note" style="color:var(--warn)">${
         esc(tr("assessTooFew", { have, need: t.floor }))}</p>` : ""}
-      <button type="button" class="${ok ? "ghost" : ""}" id="assessRec_${t.id}" style="margin:0">${
+      <button type="button" class="${isNext ? "" : "ghost"}" id="assessRec_${t.id}">${
         esc(tr(have ? "assessRedo" : "assessRecord"))}</button>
-    </div>`;
+      </div></details>`;
   }).join("");
 
   $("assessCard").innerHTML = `
-    <h1 style="font-size:18px;margin:0 0 2px">${esc(tr("assess"))}</h1>
-    <p class="sub" style="margin:0 0 4px">${esc(tr("assessIntro"))}</p>
-    <p class="sub" style="margin:0 0 12px">${esc(tr("assessDone", {
+    <h1 class="pageTitle">${esc(tr("assess"))}</h1>
+    <p class="sub">${esc(pt("aIntro"))}</p>
+    <p class="aDone">${esc(tr("assessDone", {
       n: doneN, total: ASSESS_TESTS.length }))}</p>
     ${report.done.length ? `<div class="daybox" style="border-color:var(--warn)">
       <div style="font-weight:600">${esc(tr("assessUnfiledTitle"))}</div>
@@ -9636,7 +9677,7 @@ function renderAssess() {
       <button type="button" id="assessFinishTop" style="margin:0">${
         esc(tr("assessFinish"))}</button>
     </div>` : ""}
-    ${steps}
+    <div class="aTests">${steps}</div>
     <div class="daybox">
       <div style="font-weight:600">${esc(tr("rtTitle"))} <span class="sub">· ${esc(tr("rtNoCamera"))}</span></div>
       <p class="sub" style="margin:2px 0 8px">${esc(tr("rtAssessHint"))}</p>
@@ -9645,7 +9686,7 @@ function renderAssess() {
     <div id="assessReportBox" style="margin-top:12px">${assessReportHTML(report)}</div>
     ${report.done.length ? `<button type="button" class="ghost" id="assessShareBtn" style="margin-top:12px">${
       esc(tr("shareAssess"))}</button>` : ""}
-    <button type="button" id="assessFinishBtn" style="margin-top:12px">${
+    <button type="button"${report.done.length ? "" : ' class="ghost"'} id="assessFinishBtn" style="margin-top:12px">${
       esc(tr("assessFinish"))}</button>
     <p class="note" style="margin:6px 0 0">${esc(report.done.length
       ? tr("assessFinishNote", { n: report.done.length, total: ASSESS_TESTS.length })
@@ -9715,7 +9756,6 @@ function renderAssess() {
   };
   $("assessFinishBtn").onclick = finishNow;
   if ($("assessFinishTop")) $("assessFinishTop").onclick = finishNow;
-  if (next && !report.complete) { /* nothing to focus; the list is short */ }
 }
 
 /* Hand the recorder over to one test: same recorder, same pipeline, with the

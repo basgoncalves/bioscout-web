@@ -390,3 +390,9 @@
 - An uploaded picture is redrawn at 96 px and kept as a data URL in the metric; only embedded png/jpeg/webp passes okImg, also from an imported file.
 - In the export file and erased with the athlete; NOT in the account sync: the server's list of record kinds needs `metrics` and `metriclog` first (schema.sql), then PER_ATHLETE in cloud.js.
 - tests/test_metrics.mjs.
+
+## Build 390 (2026-12-28) - health rating on top; sports group; assessment, sport picker and recorder in the profile's look
+- Health rating (with Full summary) is the first thing under the name, above the goal weight; without height and weight it says what is missing.
+- New training session: Strength, Sports (opens Tennis, Padel, Basketball and other sports), Return to play, Tabata, Tom Holland. Sport ids are unchanged. Tennis and padel start on strokes.
+- `body.pfm` (showView, never in the lab) gives every page opened from the profile the same surfaces and buttons; `:where()` keeps those rules weak so classed controls keep their look.
+- Physical assessment: one line per test, the next one open; tip-toe says repetitions, not strides. Fixed: renderAssess ended on a leftover `next`, a ReferenceError shown as "Start-up error" on every visit.

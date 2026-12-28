@@ -1639,6 +1639,9 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
   const cycleBox = cycleHTML(cycleDays, sel, todayKey);
 
   return `
+    <div class="pfHealth">${healthHTML(health)}
+      <div><b>${esc(tr("healthRating"))}</b>${rate(health).score === null ? `<p class="sub">${esc(say("hNone"))}</p>` : ""}
+        <button type="button" class="pfText" id="athSummaryBtn">${esc(say("summary"))}</button></div></div>
     ${startHTML(view.start)}
     ${goalHTML(view.goal)}
     ${quickActsHTML(sel, todayKey)}
@@ -1655,8 +1658,6 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
       <p class="sub">${esc(say(n === 1 ? "monthLine1" : "monthLine", { n }))}</p>
       ${summaryHTML(days, wts, { ...view, mDays })}
       ${volumeHTML(days, today)}
-      <div class="pfHealth">${rate(health).score === null ? "" : healthHTML(health)}
-        <button type="button" class="ghost" id="athSummaryBtn">${esc(say("summary"))}</button></div>
     </div>
     </div><div class="dashRight">
     <h2 class="dayHead2">${esc(localeDay(sel)
