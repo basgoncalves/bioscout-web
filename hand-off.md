@@ -427,3 +427,10 @@
 - Settings: no skeleton overlay (the profile interface always draws landmarks only); app settings have their own window (#appDlg).
 - Results (not LAB): sections Muscle forces (open, body map first), Joint contact force, Joint angles; `resOpen` keeps what is open. The per-set chart sits above Download session. No landmark check button.
 - Non-athlete (level casual): water, coffee, own metrics and New training session; `body.pfSimple` shows the body map and the table on the results, session end and past session pages; Full report (`simpleFull`) shows the rest until the profile page is opened again.
+
+## Build 396 (2026-12-28) - profile interface: the training page, shorter and with the last set's video
+- Order: body part (folded), movement, camera, last set's video (src/setplayer.js, #setVid), Rest timer button (#restDlg), rep table, Muscle forces, Joint contact force, Time-varying metrics, GPS position, sets table, Each set, Download session. #trainingCard is moved after #results at start; placeSessActions does nothing here.
+- "GPS position" is the old position & lift report. The floor map in it comes from the CAMERA (postrack.js), not from GPS; the name is Bas's.
+- Every camera set is recorded into memory for playback, gone with the session; only the "keep video" tick puts it in the download.
+- deleteSet() (profiles.js), x in the sets table and in a past session, two taps. Set index is now highest + 1. An emptied session keeps an empty record so the deletion syncs. dropPath() for the floor map.
+- Gone here: Remove or restore reps, Download trial, Open in Process, the Phone motion card (the sensor still runs for the session reports).

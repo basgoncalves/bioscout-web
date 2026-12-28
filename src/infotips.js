@@ -48,7 +48,9 @@ export function wireInfo(dlg, close) {
     const b = e.target.closest?.(".iBtn"); if (!b) return;
     e.preventDefault(); e.stopPropagation();
     const box = document.createElement("div");
-    for (const n of b._n) { const c = n.cloneNode(true); c.classList.remove("inTip", "note"); c.removeAttribute("style"); for (const x of [c, ...c.querySelectorAll("[id]")]) x.removeAttribute("id"); box.append(c); }
+    // A section can be redrawn under a heading that stays: only what is on the page now, and each text once.
+    b._n = b._n.filter((n) => n.isConnected); const seen = new Set();
+    for (const n of b._n) { const k = n.textContent.trim(); if (seen.has(k)) continue; seen.add(k); const c = n.cloneNode(true); c.classList.remove("inTip", "note"); c.removeAttribute("style"); for (const x of [c, ...c.querySelectorAll("[id]")]) x.removeAttribute("id"); box.append(c); }
     const x = document.createElement("button"); x.type = "button"; x.className = "ghost"; x.textContent = close(); x.onclick = () => dlg.close();
     dlg.replaceChildren(box, x); dlg.showModal(); dlg.scrollTop = 0;
   }, true);

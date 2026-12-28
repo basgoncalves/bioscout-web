@@ -1124,7 +1124,7 @@ export function addSet(result, fps, extra = {}) {
   // identity with a filed one; nothing is keyed to it yet, so re-key it now.
   if (!s.sets.length) s.started = uniqueStarted(s.started);
   const set = {
-    index: s.sets.length + 1,
+    index: Math.max(0, ...s.sets.map((x) => x.index || 0)) + 1,     // not the count: a set can be deleted
     // On the session's day, at the clock time the set was recorded. A set
     // stamped with today's date inside a session filed on the 6th is a set the
     // day view will not show with its own session.
@@ -1176,7 +1176,7 @@ export function addManualSet(activity, reps, extra = {}) {
   const s = getSession() || newSession(extra.profile);
   if (!s.sets.length) s.started = uniqueStarted(s.started);
   const set = {
-    index: s.sets.length + 1,
+    index: Math.max(0, ...s.sets.map((x) => x.index || 0)) + 1,     // not the count: a set can be deleted
     at: onSessionDay(s.started),
     activity,
     fps: null,                 // nothing was sampled; not 0, which reads as a rate
@@ -1272,6 +1272,19 @@ export function setRepRemoved(sessionStarted, setIndex, rep, removed = true) {
     write(CKEY, store);
   }
   return set;
+}
+
+/** Delete one set of the open session or a filed one, with its curves. A session left without sets keeps its (empty)
+ *  record: it is on no day and in no total, and its newer stamp takes the set away on the other devices too. */
+export function deleteSet(sessionStarted, setIndex) {
+  const live = getSession(), open = live && live.started === sessionStarted, arch = open ? null : listArchive();
+  const sess = open ? live : arch.find((x) => x.started === sessionStarted);
+  if (!sess || !sess.sets.some((x) => x.index === setIndex)) return false;
+  sess.sets = sess.sets.filter((x) => x.index !== setIndex); sess.u = stamp();
+  if (!(arch ? writeKeep(AKEY, arch) : writeKeep(SKEY, sess))) return false;
+  const store = read(CKEY, {}), k = `${sessionStarted}|${setIndex}`;
+  if (store[k]) { delete store[k]; write(CKEY, store); }
+  return true;
 }
 
 /**

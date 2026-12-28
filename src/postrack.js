@@ -155,6 +155,10 @@ export function savePath(sessionStarted, setIndex, path, store = globalThis.loca
   if (ks.length > 20) ks.slice(0, ks.length - 20).forEach((q) => delete all[q]);
   try { store.setItem(POS_KEY, JSON.stringify(all)); } catch { /* full: skip */ }
 }
+export function dropPath(sessionStarted, setIndex, store = globalThis.localStorage) {
+  const all = store ? readAll(store) : {}, s = all[String(sessionStarted)]; if (!s || !(setIndex in s)) return;
+  delete s[setIndex]; try { store.setItem(POS_KEY, JSON.stringify(all)); } catch { /* full: skip */ }
+}
 export function sessionPaths(sessionStarted, store = globalThis.localStorage) {
   return store ? readAll(store)[String(sessionStarted)] || {} : {};
 }

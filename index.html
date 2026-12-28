@@ -2522,12 +2522,23 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   body.pfm h1, body.pfm h2 { font-stretch:108%; letter-spacing:-.015em; line-height:1.15; } body.pfm h1.pageTitle { margin:4px 0 8px; font-size:32px; font-weight:760; }
   body.pfm details.pfLine { border-top:1px solid var(--line); } body.pfm #stageIdle button:not(.ghost):not(.idleLink), body.pfm #bfbIdle button:not(.ghost):not(.idleLink) { background:#f4f4f5; color:#111214; } body.pfm #stageIdle .idleLink { background:none; border:0; min-height:44px; color:var(--stageInk); }
   body.pfm details.pfLine > summary { display:flex; align-items:center; gap:12px; min-height:58px; } body.pfm details.pfLine > summary::before { order:9; margin:0 4px 0 2px; flex:none; opacity:.45; }
-  body.pfm .sessSumTable { font-size:14px; } body.pfm .sessSumTable :is(th, td) { padding:9px 4px; } body.pfm .sessSumTable input { min-height:36px; padding:4px; } body.pfm #sessionCard { overflow-x:auto; }
+  body.pfm:not(.pfSimple) .sessSumTable :is(th, td):nth-child(7) { display:none; } body.pfm .sessSumTable { font-size:13px; } body.pfm .sessSumTable td { white-space:nowrap; } body.pfm .sessSumTable input.effIn { width:44px; } body.pfm .sessSumTable button.rmSet:not([data-sure]) { min-width:28px; padding:0 6px; } body.pfm .sessSumTable :is(th, td) { padding:9px 4px; } body.pfm .sessSumTable input { min-height:36px; padding:4px; } body.pfm #sessionCard { overflow-x:auto; }
   .inTip { display:none !important; } button.iBtn { display:inline-grid; place-items:center; width:24px; height:24px; min-height:0; min-width:0; margin:0 0 0 6px; padding:0; border:1.5px solid var(--muted); border-radius:50%; background:none; color:var(--muted); font:italic 700 13px/1 Georgia, serif; vertical-align:middle; position:relative; } button.iBtn:hover { background:none; color:var(--ink); border-color:var(--ink); } button.iBtn::after { content:""; position:absolute; inset:-11px; }
   #infoDlg { background:var(--bg); color:var(--ink); width:min(460px, calc(100vw - 24px)); max-height:80vh; overflow-y:auto; border:1px solid var(--line); border-radius:20px; padding:22px 20px; font-size:16px; line-height:1.5; } #infoDlg p { margin:0 0 12px; color:var(--ink); font-size:16px; } #infoDlg > button { margin:6px 0 0; width:100%; min-height:48px; border-radius:99px; background:var(--card); color:var(--ink); border-color:transparent; }
   .noSkel { display:none !important; } .iHead { font-size:17px; font-weight:650; margin:20px 0 10px; } #appDlg { background:var(--bg); width:min(460px, calc(100vw - 24px)); } #appDlg #pfApp { border:0; margin:0 0 14px; padding:0; }
   body.pfm .resSec .pfName { flex:1; } .accountBox > * > .iHead:first-child, .accountBox > .iHead { margin-top:0; } #appDlg #pfAppH { font-size:24px; margin:0 0 14px; }
   body.pfm .resSec .pfBody { padding-bottom:14px; } body.pfm #forceBox { margin-top:16px; } body.pfm .resSec[data-rs="ang"] { border-bottom:1px solid var(--line); margin-bottom:18px; } body.pfm .resSec #jcfBtn { margin:12px 0 0; } body.pfm .resSec .mus3dSw { margin-top:0; }
+  body.pfm :is(#dlBtn, #procBtn) { display:none !important; }
+  body.pfm #results { margin-bottom:0; } body.pfm #results > .status:empty { display:none; } body.pfm:not(.pfSimple) .resSec[data-rs="ang"] { border-bottom:0; margin-bottom:0; } body.pfm section > #results + #trainingCard { border-top:0; padding-top:0; } body.pfm #trainingCard > h1 { margin-top:26px !important; } body.pfm .resSec[data-rs="pos"] { border-bottom:1px solid var(--line); }
+  body.pfm #bodyMapBox .resSec { border-top:0; border-bottom:1px solid var(--line); } body.pfm #bodyMapBox svg.bodymap { max-width:420px; display:block; margin:0 auto; }
+  td.rmCell { width:1%; padding-left:4px !important; padding-right:0 !important; text-align:right; } body.pfm button.rmSet { width:auto; min-width:32px; min-height:32px; margin:0; padding:0 9px; font-size:16px; line-height:1; } body.pfm button.rmSet[data-sure] { background:#c9362c; color:#fff; font-size:13px; }
+  #setVid { margin:0 0 18px; } .spPic { position:relative; aspect-ratio:var(--ar, 3 / 4); width:min(100%, calc(58vh * var(--arn, .75))); margin:0 auto; border-radius:16px; overflow:hidden; background:#000; cursor:pointer; } .spPic > * { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+  .spBar { display:flex; align-items:center; gap:12px; margin-top:10px; } body.pfm .spBar button { width:48px; height:48px; min-height:0; flex:none; margin:0; padding:0; display:grid; place-items:center; background:var(--ink); color:var(--bg); } .spBar svg { width:22px; height:22px; fill:currentColor; } .spBar input { flex:1; min-width:0; height:32px; margin:0; padding:0; accent-color:var(--ink); } .spBar span { min-width:48px; text-align:right; font-variant-numeric:tabular-nums; font-size:15px; }
+  body.pfm #restCard { border-top:0; padding-top:0; margin-bottom:18px; } body.pfm #restOpen { display:inline-flex; align-items:center; gap:10px; width:auto; min-height:48px; margin:0; padding:0 18px; } #restOpen svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; } #restOpen b { font-variant-numeric:tabular-nums; } body.pfm #restOpen:not(.run) b { color:var(--muted); font-weight:500; } body.pfm #restOpen.run { background:var(--ink); color:var(--bg); }
+  #restDlg { background:var(--bg); color:var(--ink); width:min(380px, calc(100vw - 24px)); border:1px solid var(--line); border-radius:24px; padding:22px 20px 14px; text-align:center; } #restDlg h2 { font-size:20px; margin:0 0 14px; } #restDlg button { margin:0; }
+  .restMid { display:flex; align-items:center; justify-content:space-between; gap:8px; } body.pfm .restMid > button { width:64px; height:52px; flex:none; padding:0; font-size:15px; }
+  .restDial { position:relative; width:168px; aspect-ratio:1; } .restDial svg { width:100%; height:100%; transform:rotate(-90deg); fill:none; stroke-width:7; } .restDial circle { stroke:var(--card); } .restDial circle + circle { stroke:var(--accent); stroke-linecap:round; stroke-dasharray:var(--p, 1) 1; transition:stroke-dasharray .3s linear; } .restDial .restClock { position:absolute; inset:0; display:grid; place-items:center; margin:0; font-size:42px; }
+  #restDlg .restPresets { flex-wrap:nowrap; margin:16px 0; } #restDlg .restPresets button { flex:1; min-width:0; min-height:42px; padding:0; } body.pfm #restDlg .restPresets button.on { background:var(--ink); color:var(--bg); } body.pfm #restDlg #restGo { width:100%; min-height:56px; font-size:18px; } body.pfm #restDlg #restReset { width:100%; min-height:46px; margin-top:8px; } body.pfm #restDlg button.pfText { width:auto; min-height:44px; margin:6px auto 0; padding:0 16px; background:none; color:var(--ink); border:0; }
   .boxSec { margin:26px 0 10px; } .boxSec h2 { font-size:19px; margin:0 0 10px; } .boxSec select { width:100%; margin:0 0 10px; } body.pfm .sdNorm { display:flex; align-items:center; gap:10px; min-height:44px; } body.pfm .sdNorm input { width:20px; height:20px; margin:0; flex:none; }
   .simpleBox { margin:14px 0 22px; } .simpleBox h2 { font-size:19px; margin:0 0 6px; } .simpleBox svg.bodymap { display:block; width:100%; max-width:420px; margin:4px auto 6px; } .simpleBox svg.bodymap g { pointer-events:none; } .simpleBox .jmpeaks { display:none; } .simpleBox .fullBtn { margin:12px 0 0; }
   body.pfm:not(.pfSimple) .sbMap { display:none; }
@@ -3023,6 +3034,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 
   <dialog id="trackDlg"></dialog>
   <dialog id="infoDlg"></dialog>
+  <dialog id="restDlg"></dialog>
   <section id="viewSession" class="hidden">
     <div class="card" id="sessionCard"></div>
   </section>
@@ -3734,6 +3746,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 
   <!-- Developer mode: the accelerometer runs for the whole session, so the
        effort trace covers rest as well as sets (src/motionset.js). -->
+  <div id="setVid" class="hidden"></div>
   <div class="card hidden trainOnly" id="motionCard">
     <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
       <span data-ihead><b data-i18n="motionTitle">Phone motion</b></span>
@@ -3929,7 +3942,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 395;
+window.BUILD = 396;
 window.BUILD_AT = "2026-12-20 18:34";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
@@ -4310,7 +4323,7 @@ import { listProfiles, saveProfile, deleteProfile, getProfile, lastUsedProfile,
          listCardio, mergeCardio, deleteCardio, latestCardioAt,
          profileFoods, saveProfileFood,
          archiveSession, listArchive, exportAll, importAll,
-         saveCurves, getCurves, curveIndices, setRepOutcome, setRepRemoved, setSetEffort,
+         saveCurves, getCurves, curveIndices, setRepOutcome, setRepRemoved, deleteSet, setSetEffort,
          setSessionEffort, listLedger, eraseAthlete }
        from "./src/profiles.js";
 import { achievements, repEvents, newlyEarned, repUnit } from "./src/achievements.js";
@@ -4391,6 +4404,8 @@ import { ASSESS_TESTS, assessReport, assessReportHTML, getAssess, startAssess,
          setTarget, finishAssess, listAssessments, importAssessments, putHealth, restartAssess, updateFiled } from "./src/assess.js";
 import { LEVELS, levelOf } from "./src/levels.js";
 import { watchNotes, wireInfo } from "./src/infotips.js";
+import { makeSetPlayer } from "./src/setplayer.js";
+import { dropPath } from "./src/postrack.js";
 import { parseGpx, seconds as trackSeconds } from "./src/track.js";
 import { makeTracker, draftOf, clock, kmText } from "./src/trackui.js";
 import { emptyHealth, healthArea, healthResult, importedFor, mergedHealth } from "./src/healthq.js";
@@ -4722,6 +4737,7 @@ function syncMulti() {
 }
 let muscleJoints = null;   // { muscleJoints: {name:[joints]}, byJoint: {joint:[names]} }
 let avatar = null, avatarBusy = false;
+let replay = null;            // the take that just stopped: its video, when it is ready
 let recorder = null, videoChunks = [], videoBlob = null;
 /* Sharing a set (sharepost.js). `stills` keeps a few small pictures a second
  * while a live take records, so there is a picture to share without keeping
@@ -4732,6 +4748,7 @@ const stills = stillKeeper();
 let reviewSrc = null;
 let shareSrc = null, takeNo = 0, recT0 = 0, recKept = false, shareFile = null;
 let selectRep = null;
+let setPlayer = null;             // the last set's video, profile interface only (setplayer.js)
 // The profile interface's results page (see foldForces). Declared here because the first showView() runs before that code.
 const resOpen = new Set(["mus"]); let shownIdx = 0, simpleFull = false;
 /* Rep report window: moves the rep sections in, plays the clip, moves them back on close. */
@@ -6890,6 +6907,11 @@ function paintRest() {
   $("restPresets").querySelectorAll("button.restPre").forEach((b) => {
     b.onclick = () => { rest = restSet(rest, +b.dataset.s); restFlash = null; restSync(); };
   });
+  if ($("restOpen")) {
+    $("restOpen").innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.8h5"/></svg><span>${esc(pt("restT"))}</span><b>${restFlash ? "0:00" : fmtClock(left)}</b>`;
+    $("restOpen").classList.toggle("run", run || !!restFlash);
+    $("restDlg").querySelector(".restDial").style.setProperty("--p", String(rest.durS ? Math.max(0, Math.min(1, left / Math.max(rest.durS, left))) : 0));
+  }
   const pill = $("restPill");
   pill.hidden = !(run || restFlash);
   pill.textContent = restFlash ? tr("restOver") : tr("restPill", { t: fmtClock(left) });
@@ -6924,6 +6946,7 @@ $("restGo").onclick = () => {
   if (restFlash) { clearTimeout(restFlash); restFlash = null; }
   rest = restRunning(rest) ? restPause(rest, now) : restStart(rest, now);
   restSync();
+  if (restRunning(rest) && $("restDlg").open) $("restDlg").close();       // started: back to training, the time stays in sight
 };
 $("restReset").onclick = () => { rest = restReset(rest); restFlash = null; restSync(); };
 $("restMinus").onclick = () => { rest = restAdd(rest, -15, Date.now()); restSync(); };
@@ -6931,6 +6954,7 @@ $("restPlus").onclick = () => { rest = restAdd(rest, 15, Date.now()); restSync()
 $("restPill").onclick = () => {
   if (restFlash) { clearTimeout(restFlash); restFlash = null; paintRest(); return; }
   if ($("viewRecord").classList.contains("hidden")) showView("viewRecord");
+  if ($("restDlg").contains($("restClock"))) { if (!$("restDlg").open) $("restDlg").showModal(); return; }
   $("restCard").scrollIntoView({ behavior: "smooth", block: "center" });
 };
 document.addEventListener("visibilitychange", () => { if (!document.hidden) paintRest(); });
@@ -8049,7 +8073,7 @@ function showView(id, push = true) {
   /* build 387: the first visit to Simulate online keeps its engine (Pyodide, numpy, scipy) and the OpenSim models for offline use */
   if (id === "viewSimulate" && navigator.onLine) { try { navigator.serviceWorker && navigator.serviceWorker.controller && navigator.serviceWorker.controller.postMessage({ cmd: "offlineSimulate" }); } catch {} }
   document.documentElement.classList.remove("booting");
-  if (id !== "viewRecord") leaveRecorder();
+  if (id !== "viewRecord") { leaveRecorder(); setPlayer?.pause(); }
   if (id !== "viewBiofeedback" && biofeedback) biofeedback.leave();
   if (id !== "viewPhysics" && physics) physics.leave();
   if (id !== "viewVisualise" && visualise) visualise.leave();
@@ -8270,6 +8294,23 @@ $("setLevel").onchange = (e) => {
 wireInfo($("infoDlg"), () => tr("close"));
 if (!LAB && !DEMO) watchNotes(["settingsDlg", "dashboardCard", "results", "trainingCard", "motionCard", "sessionCard", "sessionEndCard", "viewSummary"].map((id) => $(id)),
   () => document.body.matches(".pf, .pfm"), () => pt("info"));
+
+/* The recorder page in the profile interface: the last set's video under the camera, the rest timer as one button with
+ * its settings in a window, and the sets table after the results. */
+if (!LAB && !DEMO) {
+  $("results").after($("trainingCard"));
+  setPlayer = makeSetPlayer($("setVid"), { names: LANDMARK_NAMES, bones: () => BONES, label: (k) => pt("v" + k) });
+  const card = $("restCard"), d = $("restDlg"), dial = document.createElement("div"), mid = document.createElement("div");
+  card.firstElementChild.remove(); dial.className = "restDial"; mid.className = "restMid";
+  dial.innerHTML = '<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle cx="60" cy="60" r="54" pathLength="1"/></svg>';
+  dial.append($("restClock")); mid.append($("restMinus"), dial, $("restPlus"));
+  const row = card.querySelector(".row"), h = document.createElement("h2"), x = document.createElement("button");
+  x.type = "button"; x.className = "pfText"; x.onclick = () => d.close();
+  d.append(h, mid, $("restPresets"), $("restGo"), $("restReset"), x); row.remove();
+  const open = document.createElement("button"); open.type = "button"; open.id = "restOpen"; open.className = "ghost";
+  open.onclick = () => { h.textContent = pt("restT"); x.textContent = tr("close"); paintRest(); d.showModal(); };
+  card.prepend(open);
+}
 
 const tracker = makeTracker({
   dlg: $("trackDlg"), who: () => currentAthlete(),
@@ -9271,9 +9312,9 @@ function renderBodyMap() {
   box.classList.toggle("hidden", !show);
   if (!show) { box.innerHTML = ""; return; }
   const trained = [...new Set((sess.sets || []).flatMap((x) => regionsFor(x.activity)))];
-  box.innerHTML = `<div style="font-weight:600;margin-bottom:4px">${tr("bmTitle")}</div>`
-    + bodyMapHTML(tr, { selected: bodyRegion, trained, current: $("activity").value,
+  const map = bodyMapHTML(tr, { selected: bodyRegion, trained, current: $("activity").value,
                         female: getProfile(sess.profile || currentAthlete())?.sex === "F" });
+  box.innerHTML = LAB || DEMO ? `<div style="font-weight:600;margin-bottom:4px">${tr("bmTitle")}</div>${map}` : resSec("body", tr("bmTitle"), map);
   box.querySelectorAll("g.bm-part").forEach((g) => {
     const pick = () => { bodyRegion = g.dataset.region === bodyRegion ? null : g.dataset.region; renderBodyMap(); };
     g.addEventListener("click", pick);
@@ -9401,8 +9442,7 @@ function devPositionHTML(sess) {
       <td>${r.reps}</td><td>${r.volume_kg}</td><td>${r.mean_load_kg}</td>
       <td>${r.rel_intensity ?? "—"}</td><td>${r.best_e1rm_kg ?? "—"}</td>
       <td>${r.intensity_pct != null ? r.intensity_pct + "%" : "—"}</td></tr>`).join("");
-  return `<details class="devbox" style="margin-top:12px" open>
-    <summary><b>${tr("posTitle")}</b> <span class="note">(${tr("devOnly")})</span></summary>
+  const body = `
     ${map ? map + `<p class="note">${tr("posSummary", { d: dist.toFixed(1) })}</p>
       <p class="note">${tr("posNote")}</p>` : `<p class="note">${tr("posNone")}</p>`}
     ${eff?.ok ? `<h2 style="font-size:15px;margin:12px 0 4px">${tr("effortTitle")}</h2>
@@ -9411,11 +9451,11 @@ function devPositionHTML(sess) {
           rest: Math.round(eff.rest_s / 60), pct: eff.work_pct, idx: eff.effort_index })}</p>
       <p class="note">${tr("effortTraceNote")}</p>` : ""}
     <h2 style="font-size:15px;margin:12px 0 4px">${tr("liftReportTitle")}</h2>
-    <table><thead><tr><th>${tr("movement")}</th><th>${tr("set")}</th><th>${tr("reps")}</th>
+    <div style="overflow-x:auto"><table><thead><tr><th>${tr("movement")}</th><th>${tr("set")}</th><th>${tr("reps")}</th>
       <th>${tr("lrVolume")}</th><th>${tr("lrMeanLoad")}</th><th>${tr("lrRel")}</th>
-      <th>${tr("lrE1rm")}</th><th>${tr("lrPct")}</th></tr></thead><tbody>${rows}</tbody></table>
-    <p class="note">${tr("liftReportNote")}</p>
-  </details>`;
+      <th>${tr("lrE1rm")}</th><th>${tr("lrPct")}</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="note">${tr("liftReportNote")}</p>`;
+  return resSec("pos", pt("gps"), body);
 }
 
 /* Developer mode: the accelerometer for the whole session.
@@ -9434,7 +9474,7 @@ const motion = {
 function paintMotion() {
   const card = $("motionCard");
   if (!card) return;
-  card.classList.toggle("hidden", LAB || DEMO || !getSession());
+  card.classList.add("hidden");              // it runs for the reports and has no card of its own (Bas, 2026-12-28)
   const st = $("motionState");
   if (!st) return;
   st.textContent = motion.on
@@ -9534,6 +9574,7 @@ function clearLastTake() {
   document.querySelectorAll(".lmReviewRow").forEach((x) => x.remove());
   lastResult = null; shareSrc = null; shareFile = null; viewingSet = null;
   reviewSrc = null;
+  setPlayer?.hide();
   pageSets.length = 0;
   const bar = $("labTrialBar"); if (bar) bar.classList.add("hidden");
 }
@@ -9622,7 +9663,7 @@ function renderTraining() {
   paintStrokeBox();
   paintRest();
   paintMotion();
-  if (!sess || !sess.sets.length) { card.classList.add("hidden"); return; }
+  if (!sess || !sess.sets.length) { card.classList.add("hidden"); if (!LAB) card.innerHTML = ""; return; }
   card.classList.remove("hidden");
   const vars = availablePeakVars(sess);
   if (!vars.includes(peakVar)) peakVar = vars[0] || null;
@@ -9639,22 +9680,21 @@ function renderTraining() {
     return `<tr data-setrow="${s.index}" class="${s.index === viewingSet ? "setOn" : ""}"><td>${tr("setLabel", { n: s.label || s.index })}</td><td>${tr(s.activity)}</td>
       <td>${s.reps}</td><td>${s.addedKg ? esc(loadText(s, tr)).replace(" kg", "") : ""}${s.assistKg ? " −" + s.assistKg : ""}</td>
       <td>${cell}</td>
-      <td>${new Date(s.at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</td></tr>`;
+      <td>${new Date(s.at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</td>${LAB ? "" : rmSetCell(s)}</tr>`;
   }).join("");
   const varOpts = vars.map((k) =>
     `<option value="${k}"${k === peakVar ? " selected" : ""}>${varSpec(k).label}</option>`).join("");
   const total = sess.sets.reduce((a, b) => a + b.reps, 0);
-  card.innerHTML = `
+  card.innerHTML = `${LAB || DEMO ? "" : devPositionHTML(sess)}
     <h1 style="font-size:17px;margin:0 0 10px">${tr("sessionTitle")}${
       sess.sport ? " · " + tr("sport_" + sess.sport) : ""}</h1>
     <table><thead><tr><th>${tr("set")}</th><th>${tr("movement")}</th><th>${tr("reps")}</th><th>${tr("load")}</th>
       <th>${vars.length
             ? LAB ? `<select id="peakVar" class="thsel">${varOpts}</select>` : `<span id="peakName">${esc(spec ? spec.label : "")}</span>`
-            : tr("peakCol")}</th><th>${tr("time")}</th></tr></thead>
+            : tr("peakCol")}</th><th>${tr("time")}</th>${LAB ? "" : "<th></th>"}</tr></thead>
       <tbody>${rows}</tbody></table>
     ${LAB ? `<div id="peakChartBox" style="margin-top:10px">${peakVar ? setChart(series, peakVar, pairSeries) : ""}</div>` : ""}
     ${repEditorHTML(sess)}
-    ${!LAB && !DEMO ? devPositionHTML(sess) : ""}
     <div id="summaryBox"></div>
     <div id="sessActions">${LAB || !vars.length ? "" : `<div class="boxSec"><h2>${esc(pt("boxH"))}</h2><select id="peakVar" aria-label="${esc(tr("peakCol"))}">${varOpts}</select><div id="peakChartBox">${peakVar ? setChart(series, peakVar, pairSeries) : ""}</div></div>`}<button type="button" class="ghost" id="sessDlBtn" style="margin-top:12px">${tr("sd_btn")}</button><label class="sdNorm"><input type="checkbox" id="sessDlNorm"${sdNorm ? " checked" : ""}> ${tr("sd_norm")}</label><div class="status" id="sessDlStatus"></div>
     <button id="summaryBtn" style="margin-top:8px">${tr("endSession")}</button></div>
@@ -10387,7 +10427,7 @@ function renderSessionView() {
       <td style="text-align:right">${en.seconds != null ? Math.round(en.seconds) + " s" : "—"}</td>
       <td style="text-align:right">${en.kcal != null ? esc(fmtKcal(en.kcal)) : "—"}</td>
       <td style="text-align:right">${rpe}</td><td style="text-align:right">${hr}</td>
-      <td style="text-align:right">${hm(s.at)}</td></tr>`;
+      <td style="text-align:right">${hm(s.at)}</td>${LAB ? "" : rmSetCell(s)}</tr>`;
   }).join("");
   const openSet = sess.sets.find((x) => x.index === sessionViewSet);
 
@@ -10406,7 +10446,7 @@ function renderSessionView() {
       kcal: fmtKcal(e.gross), net: e.net === null ? "—" : fmtKcal(e.net), basis: tr("energyFrom_" + e.method) }))}</p>` : ""}
     <div class="keepS" style="overflow-x:auto"><table class="sessSumTable"><thead><tr><th>${tr("set")}</th><th>${tr("movement")}</th>
       <th style="text-align:right">${tr("duration")}</th><th style="text-align:right">${tr("kcal")}</th>
-      <th style="text-align:right">RPE</th><th style="text-align:right">BPM</th><th style="text-align:right">${tr("time")}</th></tr></thead>
+      <th style="text-align:right">RPE</th><th style="text-align:right">BPM</th><th style="text-align:right">${tr("time")}</th>${LAB ? "" : "<th></th>"}</tr></thead>
       <tbody>${rows}</tbody></table></div>
     <p class="note" style="margin:4px 0 0">${tr("sessTapSet")}</p>
     ${openSet ? sessionSetDetailHTML(sess, openSet) : ""}
@@ -11609,6 +11649,7 @@ function openSetRow(idx) {
   if (!hit) { const sel = $("setSel"); if (sel) { sel.value = String(idx); sel.onchange && sel.onchange(); } return; }
   viewingSet = idx;
   render(hit.res, hit.fps);
+  setPlayer?.show(hit.res.media);
   const m = hit.res.media;
   if (m && m.file && m.frames && m.frames.length) {
     reviewOn(m.file, m.frames, m.size); review.res = hit.res; review.fmax = 0; review.head0 = null;
@@ -12556,14 +12597,17 @@ $("recBtn").onclick = () => {
     // written to the user's own download -- or, if they share a clip of the
     // set and then choose to post it, that clip; nothing goes up on its own.
     // mp4 where the browser can make it: it is what other apps accept.
-    if ($("saveVideo").checked && stream && window.MediaRecorder) {
+    // In the profile interface a set is always recorded into memory, to be played back under the camera; only the tick
+    // above makes it part of the download.
+    const keepVideo = $("saveVideo").checked;
+    if ((keepVideo || setPlayer) && stream && window.MediaRecorder) {
       try {
         const type = pickType((t) => MediaRecorder.isTypeSupported(t));
         recorder = new MediaRecorder(stream, type ? { mimeType: type } : {});
         recorder.ondataavailable = (e) => { if (e.data.size) videoChunks.push(e.data); };
         recorder.start();
         recT0 = performance.now();      // video time 0, in frame time
-        recKept = true;
+        recKept = keepVideo; recorder.keepVideo = keepVideo;
       } catch { recorder = null; }
     }
     $("recBtn").textContent = assessStep ? tr("assessStopTest") : tr("stopAndAnalyse");
@@ -12618,10 +12662,12 @@ $("recBtn").onclick = () => {
     $("hudRight").textContent = "";
     if (multiOn) showMultiResults();
     if (recorder && recorder.state !== "inactive") {
-      const take = takeNo;
+      const take = takeNo, keep = recorder.keepVideo;
+      let done; replay = { file: new Promise((ok) => { done = ok; }), t0: recT0, size: { w: video.videoWidth, h: video.videoHeight } };
       recorder.onstop = () => {
-        videoBlob = new Blob(videoChunks, { type: (recorder?.mimeType || "video/webm").split(";")[0] });
-        recorder = null;
+        const blob = new Blob(videoChunks, { type: (recorder?.mimeType || "video/webm").split(";")[0] });
+        recorder = null; done(blob); if (!keep) return;
+        videoBlob = blob;
         // The analysis may already be on screen: hand it the video for a clip.
         if (shareSrc && shareSrc.take === take) shareSrc.video = videoBlob;
       };
@@ -12630,7 +12676,13 @@ $("recBtn").onclick = () => {
     if (accelSet && !cameraSet) finishAccelSet();
     else {
       if (accelSet) motion.reps = null;      // the camera's own reps are the record
-      finish();
+      const r = replay, before = lastResult, fr = frames; replay = null;
+      Promise.resolve(finish()).then(async () => {
+        const res = lastResult; if (!setPlayer || !r || !res || res === before || res.media) return;
+        const file = await r.file; if (!file.size) return;
+        res.media = { file, frames: fr.map((f) => ({ t: f.t - r.t0, lm: f.lm })), size: r.size };
+        if (lastResult === res && pageSets.some((x) => x.res === res)) setPlayer.show(res.media);
+      }).catch((err) => console.warn("replay", err));
     }
   }
 };
@@ -12995,6 +13047,7 @@ async function analyseVideoBlob(file, opts = {}) {
     await analyseVideoFile(file, opts);
     $("stage").classList.remove("peekSet");
     if (videoTracked && frames.length && lastResult) lastResult.media = { file, frames: frames.slice(), size: posFrameSize ? { ...posFrameSize } : null };   // build 328: kept for reopening the set
+    if (videoTracked && frames.length && lastResult) setPlayer?.show(lastResult.media);
     if (videoTracked && frames.length) { reviewOn(file, frames, posFrameSize); review.res = lastResult; review.fmax = 0; review.head0 = null; }   // build 312: play it back in the camera screen
     /* Not one body in the whole clip, from a clip that decoded fine: on iPhone (Safari) the fast paths -- the pose
      * model in a worker fed with createImageBitmap(video), and playing the clip frame by frame -- can come back
@@ -14987,6 +15040,10 @@ function drawMetric(box, rep, res) {
           tr(METRIC_META[m].title)}</option>`).join("")}</select></div>`
     : "") + html;
   box.classList.toggle("hidden", !html);
+  if (!LAB && !DEMO && menu && html) {       // the menu already names the metric; what it means sits behind the section's (i)
+    const h = box.querySelector("h2"); if (h) { const tip = h.querySelector(".iTipBody"); if (tip) { tip.className = "note"; box.append(tip); } h.remove(); }
+    box.insertAdjacentHTML("afterbegin", `<p class="note">${esc(pt("m_" + metric))} <a href="metrics.html#${metric}" target="_blank" rel="noopener">${esc(pt("howCalc"))}</a></p>`);
+  }
   if (metric === "grf") {
     const save = () => {
       grfSel[res.activity] = {
@@ -16593,6 +16650,7 @@ function wireRepRemoval(el, res, fps) {
  * take it out or put it back. This is what reaches a set whose curves are no
  * longer on the device, and the sets of sessions already filed. */
 function repEditorHTML(sess) {
+  if (!LAB && !DEMO) return "";              // a set is deleted from the table, a rep with its own x
   if (!sess || !sess.sets.some((x) => (x.perRep || []).length || (x.removedReps || []).length)) return "";
   const chip = (x, r, out) => `<button class="ghost repchip${out ? " out" : ""}"
       data-set="${x.index}" data-rep="${r.rep}" data-out="${out ? 1 : 0}"
@@ -16780,7 +16838,29 @@ document.addEventListener("click", (e) => {
   if (!e.target.closest?.(".fullBtn")) return;
   simpleFull = !simpleFull; paintSimple(); if (simpleFull && currentView === "viewRecord" && selectRep) selectRep(shownIdx);
 });
+/* Deleting a set, from its row: two taps. */
+function rmSetCell(s) { return `<td class="rmCell"><button type="button" class="ghost rmSet" data-rmset="${s.index}" aria-label="${esc(pt("delSet", { n: s.label || s.index }))}">\u00d7</button></td>`; }
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.("button.rmSet"); if (!b) return;
+  if (!b.dataset.sure) {
+    b.dataset.sure = "1"; b.textContent = pt("delSure");
+    setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = "\u00d7"; } }, 4000); return;
+  }
+  const idx = +b.dataset.rmset, past = !!b.closest("#sessionCard"), started = past ? sessionViewSess?.started : getSession()?.started;
+  if (!started || !deleteSet(started, idx)) return;
+  dropPath(started, idx); scheduleSync(); say(pt("setGone"));
+  if (past) { const left = findSession(started); if (left?.sets.length) { sessionViewSess = left; renderSessionView(); renderDash(); } else goHome(); return; }
+  const at = pageSets.findIndex((x) => x.index === idx); if (at >= 0) pageSets.splice(at, 1);
+  renderTraining();
+  if (viewingSet === idx) {
+    const next = pageSets[pageSets.length - 1];
+    if (next) openSetRow(next.index);
+    else { viewingSet = null; $("results").classList.add("hidden"); $("results").innerHTML = ""; setPlayer?.hide(); }
+  }
+  renderDash();
+});
 function placeSessActions() {
+  if (!LAB && !DEMO) return;               // the sets table and its buttons are the end of the page here
   const acts = [...document.querySelectorAll("#sessActions")], card = $("trainingCard"), resEl = $("results");
   const mine = acts.find((x) => card && card.contains(x)) || acts[acts.length - 1]; if (!mine) return;
   for (const x of acts) if (x !== mine) x.remove();
@@ -16792,7 +16872,6 @@ function render(res, fps) {
   $("shareSetBtn").classList.toggle("hidden", !canShare(res));
   const el = $("results");
   el.classList.remove("hidden");
-  if (!LAB && $("sessActions") && el.contains($("sessActions"))) $("trainingCard").append($("sessActions"));   // it lives at the end of the results; innerHTML below would drop it
   el.classList.toggle("hasReps", !!res.reps.length);
   const n = res.reps.length;
   const isSquat = res.activity === "squat";
@@ -17312,7 +17391,7 @@ function render(res, fps) {
          sits under the reps and the dials open in their own window. -->
     <div id="loadHold" class="hidden"><div id="loadBox" class="jmplot hidden"></div></div>
     ${LAB ? `<button type="button" class="ghost" id="jcfBtn" style="margin:8px 0">${tr("jcfPolarBtn")}</button>
-    <div id="chartBox"></div>` : `<div id="forceBox"></div>${resSec("ang", pt("ang"), `<div id="chartBox"></div><button type="button" class="ghost" id="jcfBtn">${tr("jcfPolarBtn")}</button>`)}`}
+    <div id="chartBox"></div>` : `<div id="forceBox"></div>${resSec("ang", pt("tvm"), `<div id="chartBox"></div><button type="button" class="ghost" id="jcfBtn">${tr("jcfPolarBtn")}</button>`)}`}
     ${res.detection ? `<p class="note" style="border-left:3px solid var(--good);
         padding-left:11px;color:var(--good)">${tr("detectedAs", {
           activity: tr(res.activity),
