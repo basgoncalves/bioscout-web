@@ -434,3 +434,6 @@
 - Every camera set is recorded into memory for playback, gone with the session; only the "keep video" tick puts it in the download.
 - deleteSet() (profiles.js), x in the sets table and in a past session, two taps. Set index is now highest + 1. An emptied session keeps an empty record so the deletion syncs. dropPath() for the floor map.
 - Gone here: Remove or restore reps, Download trial, Open in Process, the Phone motion card (the sensor still runs for the session reports).
+
+## Build 397 (2026-12-28)
+- #restQuick beside the Rest timer button: starts and pauses the countdown without opening #restDlg.
