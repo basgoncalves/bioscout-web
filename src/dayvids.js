@@ -32,6 +32,13 @@ export async function movieDate(file) {
       return null;
     };
     const moov = await walk(0, file.size, "moov"); if (!moov) return null;
+    /* iPhone: the filming time with its time zone is a text beside a named key. The gallery hands over a fresh copy whose
+     * mvhd is the moment of copying, so this one goes first. */
+    if (moov[1] - moov[0] < 16e6) {
+      const t = new TextDecoder("latin1").decode(await file.slice(moov[0], moov[1]).arrayBuffer());
+      const a = t.includes("com.apple.quicktime.creationdate") && t.match(/(20\d\d-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.\d+)?(Z|[+-]\d\d):?(\d\d)?/);
+      const d = a ? Date.parse(a[1] + (a[2] === "Z" ? "Z" : `${a[2]}:${a[3] || "00"}`)) : NaN; if (d) return d;
+    }
     const h = await walk(moov[0], moov[1], "mvhd"); if (!h) return null;
     const v = await at(h[0], 12), s = v.getUint8(0) === 1 ? Number(v.getBigUint64(4)) : v.getUint32(4), t = (s - 2082844800) * 1000;
     return t > Date.UTC(2005, 0, 1) && t < Date.now() + 864e5 ? t : null;
@@ -93,8 +100,9 @@ export async function videosOn(dir, day, { onCount, stop } = {}) {
  *  `analyse(items)` gets [{file, t, move, kg}] in the order they were filmed. */
 export function makeDayVideos(dlg, { pt, esc, moves, dayName, locale, analyse }) {
   let day = "", items = [], state = "ask", folder = null, count = 0, run = 0;
-  const pick = document.createElement("input"); pick.type = "file"; pick.accept = "video/*"; pick.multiple = true; pick.hidden = true; pick.id = "dayVidFile"; dlg.after(pick);
-  const dirIn = document.createElement("input"); dirIn.type = "file"; dirIn.multiple = true; dirIn.webkitdirectory = true; dirIn.hidden = true; dirIn.id = "dayVidDir"; dlg.after(dirIn);
+  const pick = document.createElement("input"); pick.type = "file"; pick.accept = "video/*"; pick.multiple = true; pick.hidden = true; pick.id = "dayVidFile";
+  const box = document.createElement("div"); box.className = "dvBody"; dlg.replaceChildren(box, pick);   // inside: a modal window makes the rest of the page inert
+  const dirIn = document.createElement("input"); dirIn.type = "file"; dirIn.multiple = true; dirIn.webkitdirectory = true; dirIn.hidden = true; dirIn.id = "dayVidDir"; dlg.append(dirIn);
   let denied = false;
   /* What was allowed once stays in use until the app is closed: no second question for another day, and none right after
    * choosing. {dir} from the folder window, or {files} from the folder input. */
@@ -105,7 +113,7 @@ export function makeDayVideos(dlg, { pt, esc, moves, dayName, locale, analyse })
   function rowHTML(it, k) {
     const other = localDay(new Date(it.t)) !== day;
     return `<li data-k="${k}" class="${it.on ? "on" : ""}"><label class="dvRow"><input type="checkbox"${it.on ? " checked" : ""}><span class="dvPic">${it.pic ? `<img src="${it.pic}" alt="">` : ""}</span>
-      <span class="dvTxt"><b>${esc(hm(it.t))}</b><small>${esc([other ? new Date(it.t).toLocaleDateString(locale(), { day: "numeric", month: "long" }) : "", it.len ? `${Math.round(it.len)} s` : it.bad ? pt("dvBad") : ""].filter(Boolean).join(" · "))}</small></span></label>
+      <span class="dvTxt"><b>${esc(it.unk ? pt("dvVideo", { n: k + 1 }) : hm(it.t))}</b><small>${esc([other ? new Date(it.t).toLocaleDateString(locale(), { day: "numeric", month: "long" }) : "", it.unk ? pt("dvNoTime") : "", it.len ? `${Math.round(it.len)} s` : it.bad ? pt("dvBad") : ""].filter(Boolean).join(" · "))}</small></span></label>
       <div class="dvSet"${it.on ? "" : " hidden"}><label><span>${esc(pt("dvMove"))}</span><select>${moves().map(([v, l]) => `<option value="${esc(v)}"${v === it.move ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
       <label><span>${esc(pt("dvKg"))}</span><input type="number" inputmode="decimal" min="0" max="500" step="0.5" value="${it.kg || ""}" placeholder="0"></label></div></li>`;
   }
@@ -120,7 +128,7 @@ export function makeDayVideos(dlg, { pt, esc, moves, dayName, locale, analyse })
       ? (state === "ask" ? (folder ? btn("dvLook", "dvLook", "dvMain") : btn("dvFolder", "dvFolder", "dvMain")) : btn("dvFolder", "dvFolder2")) + btn("dvPick", "dvAll", "dvText dvSmall")
       : btn("dvPick", "dvPick", state === "ask" ? "dvMain" : "");
     const top = dlg.scrollTop;
-    dlg.innerHTML = `<h2 tabindex="-1">${esc(pt("dvTitle", { day: dayName(day) }))}</h2>${body}${src}${btn("dvSkip", state === "list" && items.length ? "dvClose" : "dvSkip", "dvText")}`;
+    box.innerHTML = `<h2 tabindex="-1">${esc(pt("dvTitle", { day: dayName(day) }))}</h2>${body}${src}${btn("dvSkip", state === "list" && items.length ? "dvClose" : "dvSkip", "dvText")}`;
     dlg.scrollTop = top; wire();
   }
   function wire() {
@@ -141,15 +149,20 @@ export function makeDayVideos(dlg, { pt, esc, moves, dayName, locale, analyse })
       if (it.pic || it.bad) continue;
       const v = document.createElement("video"), url = URL.createObjectURL(it.file); v.muted = true; v.playsInline = true; v.preload = "auto";
       const ev = (n, ms) => new Promise((r) => { const t = setTimeout(() => r(false), ms); v.addEventListener(n, () => { clearTimeout(t); r(true); }, { once: true }); v.addEventListener("error", () => { clearTimeout(t); r(false); }, { once: true }); });
-      const ld = ev("loadeddata", 6000); v.src = url;
-      if (await ld) {
+      /* An iPhone loads no frame until the video plays, so it is played for a moment. "Cannot be read" is only said when
+       * the browser says so: a slow one keeps an empty picture and can still be analysed. */
+      let err = false; v.addEventListener("error", () => { err = true; }, { once: true });
+      const md = ev("loadedmetadata", 8000); v.src = url; v.load();
+      if (await md) {
         if (Number.isFinite(v.duration)) it.len = v.duration;
+        if (v.readyState < 2) { const ld = ev("loadeddata", 4000); try { await Promise.race([v.play(), ld]); } catch { /* not allowed to play */ } await ld; v.pause(); }
         const s = ev("seeked", 3000); v.currentTime = Math.min(1, (it.len || 2) / 2); await s;
         const w = 128, h = 96, r = Math.max(w / v.videoWidth, h / v.videoHeight), c = document.createElement("canvas"); c.width = w; c.height = h;
         try { c.getContext("2d").drawImage(v, (w - v.videoWidth * r) / 2, (h - v.videoHeight * r) / 2, v.videoWidth * r, v.videoHeight * r); it.pic = c.toDataURL("image/jpeg", 0.7); } catch { /* no picture */ }
-      } else it.bad = true;
+      } else { it.bad = err; if (err) it.on = false; }
       v.removeAttribute("src"); v.load(); URL.revokeObjectURL(url);
       if (me !== run) return;
+      if (it.bad) { paint(); continue; }      // not ticked any more, and the button counts again
       const li = dlg.querySelector(`li[data-k="${items.indexOf(it)}"]`);
       if (li) { const t = document.createElement("template"); t.innerHTML = rowHTML(it, items.indexOf(it)); li.querySelector(".dvPic").replaceWith(t.content.querySelector(".dvPic")); li.querySelector("small").replaceWith(t.content.querySelector("small")); }
     }
@@ -192,15 +205,25 @@ export function makeDayVideos(dlg, { pt, esc, moves, dayName, locale, analyse })
   }
   dirIn.onchange = () => { const f = [...dirIn.files]; dirIn.value = ""; if (!f.length) return; live = { files: f.filter((x) => VID.test(x.name)) }; scan(); };
   dirIn.addEventListener("cancel", () => { denied = true; state = "ask"; paint(); });
+  /* Picked by hand in the gallery: all ticked, added to what is listed. A time of just now is when the phone made the copy,
+   * not when it was filmed: the video goes to the chosen day without a time. */
   pick.onchange = async () => {
     const f = [...pick.files]; pick.value = ""; if (!f.length) return;
-    const me = ++run; state = "scan"; count = 0; paint();
-    const list = []; for (const file of f) list.push({ file, t: (await filmedAt(file)) || Date.now() });
-    if (me === run) show(list.sort((a, b) => a.t - b.t), (x) => localDay(new Date(x.t)) === day);
+    const had = dlg.open && state === "list" ? items.filter((x) => x.on || x.hand) : [], me = ++run; state = "scan"; count = 0; paint();
+    if (!dlg.open) dlg.showModal();
+    const list = had.slice();
+    for (const file of f) {
+      if (list.some((x) => x.file.name === file.name && x.file.size === file.size)) continue;
+      const t = await filmedAt(file), unk = !t || (Date.now() - t < 9e5 && day !== localDay(new Date()));
+      list.push({ file, unk, hand: true, t: unk ? +new Date(day + "T12:00") + list.length * 180000 : t, on: true, move: "auto", kg: 0 });
+    }
+    if (me !== run) return;
+    items = list.sort((a, b) => a.t - b.t); state = "list"; paint(); pictures(me);
   };
   function close() { run++; if (dlg.open) dlg.close(); }
   dlg.addEventListener("close", () => { if (!dlg.open) run++; });     // the event comes late: it may be open again
   return { open: async (d) => {
+    if (!live && !canFolder()) { if (d !== day) { free(); state = "ask"; } day = d; pick.click(); return; }   // iPhone: straight to the gallery, in the same tap
     day = d; free(); state = "ask"; folder = null; denied = false; paint(); if (!dlg.open) dlg.showModal(); dlg.querySelector("h2").focus({ preventScroll: true });
     if (live) scan();
     else if (hasPicker() && canFolder() && !noPicker) { folder = await savedFolder(); if (folder) await look(false); }

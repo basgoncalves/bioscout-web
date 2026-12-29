@@ -15,6 +15,8 @@ const mp4 = (sec, v1) => { const mv = new DataView(new ArrayBuffer(v1 ? 40 : 28)
   return [box("ftyp", 16), new Uint8Array(8), box("mdat", 5008), new Uint8Array(5000), box("moov", 8 + mv.byteLength), mv]; };
 const T0 = Date.UTC(2026, 11, 7, 10, 0), sec = T0 / 1000 + 2082844800, file = (parts, name, lm) => new File(parts, name, { lastModified: lm });
 ok(await D.movieDate(file(mp4(sec), "a.mov", 1)) === T0 && await D.movieDate(file(mp4(sec, true), "a.mov", 1)) === T0, "the time written in a movie, both header versions");
+const apple = () => { const x = mp4(sec + 30 * 86400), t = new TextEncoder().encode("com.apple.quicktime.creationdate....data....2026-12-07T19:30:00+0100"); const h = new DataView(x[4].buffer); h.setUint32(0, h.getUint32(0) + t.length); return [...x, t]; };
+ok(await D.movieDate(file(apple(), "IMG_9.MOV", 1)) === Date.UTC(2026, 11, 7, 18, 30), "an iPhone's own filming time beats the copy's");
 ok(await D.movieDate(file(mp4(0), "a.mov", 1)) === null && await D.movieDate(file([new Uint8Array(40)], "a.webm", 1)) === null, "no time, or not a movie");
 ok(await D.filmedAt(file(mp4(sec), "IMG_1.MOV", Date.now())) === T0, "a copied file keeps its filming time");
 ok(await D.filmedAt(file([new Uint8Array(4)], "x.webm", 12345678)) === 12345678, "else the file's own date");

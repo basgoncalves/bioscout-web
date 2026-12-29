@@ -465,3 +465,7 @@
 
 ## Build 404 (2026-12-29) - the camera folder is asked for once per visit
 - dayvids.js keeps the folder (or the folder input's files) in `live` until the page closes: no permission call after choosing, none for another day. A folder from an earlier visit costs one question at most. A browser whose showDirectoryPicker refuses goes to the folder input at once from then on (bioscout.nodirpicker).
+
+## Build 405 (2026-12-29) - a past day's session: typed sets first, one import button
+- New training session on a past day no longer opens the video window. The recorder shows movement, sets, reps, kg, "Add sets" and "Import videos from gallery" (paintPastDay, body.pastDay); camera, other video buttons, live feedback, load and rest timer are left out. Today is unchanged.
+- iPhone: the button opens the gallery in the same tap. The filming date is read from com.apple.quicktime.creationdate; without one the video goes to the chosen day with no time. Previews play for a moment (Safari loads no frame otherwise). The file inputs live inside the dialog, since a modal makes the page inert.

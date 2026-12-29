@@ -2538,10 +2538,13 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .restBar { display:flex; align-items:center; gap:10px; } body.pfm #restQuick { width:48px; height:48px; min-height:0; flex:none; margin:0; padding:0; display:grid; place-items:center; } #restQuick svg { width:22px; height:22px; fill:currentColor; }
   #dayDlg, #moreDlg { background:var(--bg); color:var(--ink); width:min(480px, calc(100vw - 24px)); max-height:calc(100dvh - 32px); box-sizing:border-box; border:1px solid var(--line); border-radius:24px; padding:22px 20px 12px; overflow-y:auto; }
   #dayDlg h2, #moreDlg h2 { font-size:22px; margin:0 0 10px; outline:none; } #dayDlg h3 { font-size:16px; margin:16px 0 0; } #dayDlg .dvLead, #msFrom { margin:0 0 16px; font-size:15px; line-height:1.45; color:var(--muted); }
-  #dayDlg > button, #moreDlg button { display:block; width:100%; min-height:48px; margin:0 0 10px; border-radius:99px; border:1px solid var(--line); background:none; color:var(--ink); font-size:16px; font-weight:600; } #dayDlg button.dvMain, #moreDlg button.dvMain { background:var(--ink); color:var(--bg); border-color:var(--ink); } #dayDlg button.dvMain:disabled { opacity:.45; } #dayDlg button.dvText, #moreDlg button.dvText { border:0; margin:0; } #dayDlg button.dvSmall { font-size:14.5px; font-weight:500; color:var(--muted); text-decoration:underline; text-underline-offset:4px; }
+  #dayDlg .dvBody > button, #moreDlg button { display:block; width:100%; min-height:48px; margin:0 0 10px; border-radius:99px; border:1px solid var(--line); background:none; color:var(--ink); font-size:16px; font-weight:600; } #dayDlg button.dvMain, #moreDlg button.dvMain { background:var(--ink); color:var(--bg); border-color:var(--ink); } #dayDlg button.dvMain:disabled { opacity:.45; } #dayDlg button.dvText, #moreDlg button.dvText { border:0; margin:0; } #dayDlg button.dvSmall { font-size:14.5px; font-weight:500; color:var(--muted); text-decoration:underline; text-underline-offset:4px; }
   .dvList { list-style:none; margin:0 0 14px; padding:0; } .dvList li { border-bottom:1px solid var(--line); padding:8px 0; } .dvList .dvRow { display:flex; align-items:center; gap:12px; margin:0; min-height:56px; cursor:pointer; color:var(--ink); } .dvRow input { width:22px; height:22px; margin:0; flex:none; } .dvPic { width:72px; height:54px; border-radius:10px; overflow:hidden; background:var(--line); flex:none; } .dvPic img { width:100%; height:100%; object-fit:cover; display:block; } .dvTxt b { display:block; font-size:17px; font-variant-numeric:tabular-nums; } .dvTxt small { font-size:14px; color:var(--muted); }
   .dvSet { display:grid; grid-template-columns:1fr 104px; gap:10px; padding:8px 0 4px; } .dvSet[hidden] { display:none; } .dvSet label, #moreDlg label { margin:0; font-size:14px; color:var(--muted); min-width:0; } .dvSet select, .dvSet input, #moreDlg select, #moreDlg input { display:block; width:100%; box-sizing:border-box; min-height:46px; margin-top:5px; font-size:16px; } .msRow { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:14px 0; align-items:end; }
-  .estNote { margin:6px 0 0; font-size:13.5px; font-weight:400; color:var(--muted); } #moreSetsBtn { margin:12px 0 4px; } #dayVidBtn[hidden] { display:none !important; }
+  .estNote { margin:6px 0 0; font-size:13.5px; font-weight:400; color:var(--muted); } #moreSetsBtn { margin:12px 0 4px; } #dayVidBtn[hidden], body.pastDay #viewRecord :is(#startBtn, #loadBtn, .v3LoadVid, .recLinks, .recMode, .restBar) { display:none !important; } body.pastDay #viewRecord .recBar { justify-content:flex-end; }
+  body.pastDay #viewRecord #stage:not(.on, .review, .env3d) { display:none !important; } body.pastDay #v3Tabs [data-recmode="feedback"] { display:none; }
+  :root[data-layout="desktop"] body.pastDay #viewRecord:not(.hidden):not(:has(> .lmPreview:not(.hidden))):not(:has(#stage:is(.on, .review, .env3d))) { display:block; }
+  #pastBox label { margin:0; font-size:14px; color:var(--muted); min-width:0; } #pastBox input { display:block; width:100%; box-sizing:border-box; min-height:46px; margin-top:5px; font-size:16px; } #pastBox button { width:100%; min-height:50px; margin:0; } #pastBox .estNote { margin:8px 0 0; } #pastBox .estNote:empty { display:none; } #pastBox #pdImport { margin:14px 0 6px; display:flex; align-items:center; justify-content:center; gap:10px; } #pdImport svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linejoin:round; }
   #restDlg { background:var(--bg); color:var(--ink); width:min(380px, calc(100vw - 24px)); border:1px solid var(--line); border-radius:24px; padding:22px 20px 14px; text-align:center; } #restDlg h2 { font-size:20px; margin:0 0 14px; } #restDlg button { margin:0; }
   .restMid { display:flex; align-items:center; justify-content:space-between; gap:8px; } body.pfm .restMid > button { width:64px; height:52px; flex:none; padding:0; font-size:15px; }
   .restDial { position:relative; width:168px; aspect-ratio:1; } .restDial svg { width:100%; height:100%; transform:rotate(-90deg); fill:none; stroke-width:7; } .restDial circle { stroke:var(--card); } .restDial circle + circle { stroke:var(--accent); stroke-linecap:round; stroke-dasharray:var(--p, 1) 1; transition:stroke-dasharray .3s linear; } .restDial .restClock { position:absolute; inset:0; display:grid; place-items:center; margin:0; font-size:42px; }
@@ -3623,6 +3626,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
          button opens it and reads back what is set (paintLoadSummary). -->
     <button type="button" class="ghost trainOnly" id="loadBtn" style="margin-bottom:11px">
       <span id="loadSummary" data-i18n="addLoadBtn">Add load</span></button>
+    <div id="pastBox" hidden></div>
     <button id="startBtn" disabled data-i18n="startCamera">Start camera</button><button type="button" class="ghost v3LoadVid" data-loadvid data-i18n="v3LoadVid">Load video</button>
     <div class="recLinks">
     <button class="ghost trainOnly recLink" id="fileBtn" data-i18n="analyseFile">Analyse a video file</button>
@@ -3947,8 +3951,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 404;
-window.BUILD_AT = "2026-12-29 13:40";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 405;
+window.BUILD_AT = "2026-12-29 15:20";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -8425,10 +8429,34 @@ function dayVideos() {
     moves: () => [...$("activity").options].filter((o) => !o.disabled).map((o) => [o.value, tr(o.value)]) }));
 }
 /** In a session on a past day every "load video" opens that day's videos, not the whole gallery. */
-function pastDayVideos() {
+function pastDay() {
   const s = getSession(), day = s && dayKey(new Date(s.started));
-  if (LAB || DEMO || assessStep || !day || day >= dayKey(new Date()) || isProtocol(s.sport)) return false;
-  dayVideos().open(day); return true;
+  return LAB || DEMO || assessStep || !day || day >= dayKey(new Date()) || isProtocol(s.sport) ? null : day;
+}
+function pastDayVideos() { const day = pastDay(); if (day) dayVideos().open(day); return !!day; }
+/* A session on a past day has nothing to film: sets are typed in, and one button imports the videos. The camera, the
+ * other ways to load a video, live feedback and the rest timer are left out (body.pastDay). */
+function paintPastDay() {
+  const day = pastDay(), box = $("pastBox"), act = $("activity");
+  document.body.classList.toggle("pastDay", !!day); box.hidden = !day;
+  if (!day) return;
+  if (act.value === "auto" && !dayRun) {          // typed sets need a named movement
+    const first = (getSession().sets || []).map((x) => x.activity).filter((a) => [...act.options].some((o) => o.value === a && !o.disabled)).at(-1) || [...act.options].find((o) => o.value !== "auto" && !o.disabled)?.value;
+    if (first) { act.value = first; act.dispatchEvent(new Event("change", { bubbles: true })); }
+  }
+  if (box.dataset.for !== day + getLang()) {
+    box.dataset.for = day + getLang();
+    box.innerHTML = `<form><div class="msRow"><label>${esc(pt("msSets"))}<input id="pdSets" type="number" inputmode="numeric" min="1" max="20" value="1" required></label>
+      <label>${esc(pt("msReps"))}<input id="pdReps" type="number" inputmode="numeric" min="1" max="999" value="10" required></label>
+      <label>${esc(pt("msKg"))}<input id="pdKg" type="number" inputmode="decimal" min="0" max="500" step="0.5" placeholder="0"></label></div>
+      <button type="submit" id="pdAdd">${esc(pt("pdAdd"))}</button><p id="pdFrom" class="estNote"></p></form>
+      <button type="button" class="ghost" id="pdImport"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg>${esc(pt("pdImport"))}</button>`;
+    box.querySelector("form").onsubmit = (e) => { e.preventDefault(); addSetsByHand($("activity").value, $("pdSets").value, $("pdReps").value, kgOf($("pdKg"))); };
+    $("pdKg").oninput = paintFrom; $("pdImport").onclick = pastDayVideos;
+    if (!act.dataset.pd) { act.dataset.pd = "1"; act.addEventListener("change", () => { if (!$("pastBox").hidden) paintFrom(); }); }
+  }
+  paintFrom();
+  function paintFrom() { $("pdFrom").textContent = (getSession()?.sets || []).some((x) => !x.manual) ? estFromText($("activity").value, kgOf($("pdKg"))) : ""; }
 }
 function startTraining(dayKeyStr, sport = null, activity = null) {
   // A day that has not happened yet can be planned, not recorded.
@@ -8466,7 +8494,6 @@ function startTraining(dayKeyStr, sport = null, activity = null) {
   renderTraining();
   if (MULTI_PLAYER_SPORTS.includes(sport)) pickPlanned({ activity: "stroke", kg: 0 });   // tennis and padel start on strokes, not on a jump
   showView("viewRecord");
-  if (!LAB && !DEMO && dayKeyStr && dayKeyStr < dayKey(new Date()) && !isProtocol(sport)) dayVideos().open(dayKeyStr);   // a past day: its videos first
   if (isProtocol(sport)) protoEnter(sport, activity);
   else if (proto) protoExit();
 }
@@ -9669,6 +9696,7 @@ function renderSessionEnd(d) {
 function renderTraining() {
   const card = $("trainingCard");
   const real = getSession(), sess = LAB || DEMO ? real : withEstimates(real);
+  paintPastDay();
   $("dayVidBtn").hidden = LAB || DEMO || !!assessStep || isProtocol(real?.sport); $("dayVidBtn").textContent = pt("dvBtn");
   // An assessment test picks its own movement, whatever the session's sport.
   applySport(assessStep ? null : (sess?.sport || null));
@@ -9707,7 +9735,7 @@ function renderTraining() {
       <th>${vars.length
             ? LAB ? `<select id="peakVar" class="thsel">${varOpts}</select>` : `<span id="peakName">${esc(spec ? spec.label : "")}</span>`
             : tr("peakCol")}</th><th>${tr("time")}</th>${LAB ? "" : "<th></th>"}</tr></thead>
-      <tbody>${rows}</tbody></table>${LAB || DEMO ? "" : `${sess.sets.some((s) => s.est) ? `<p class="estNote">${esc(pt("estNote"))}</p>` : ""}<button type="button" class="ghost" id="moreSetsBtn">${esc(pt("msBtn"))}</button>`}
+      <tbody>${rows}</tbody></table>${LAB || DEMO ? "" : `${sess.sets.some((s) => s.est) ? `<p class="estNote">${esc(pt("estNote"))}</p>` : ""}${pastDay() ? "" : `<button type="button" class="ghost" id="moreSetsBtn">${esc(pt("msBtn"))}</button>`}`}
     ${LAB ? `<div id="peakChartBox" style="margin-top:10px">${peakVar ? setChart(series, peakVar, pairSeries) : ""}</div>` : ""}
     ${repEditorHTML(real)}
     <div id="summaryBox"></div>
@@ -12809,6 +12837,23 @@ async function analyseDayVideos(list) {
 }
 /* Sets done without filming: movement, how many, reps, load. Their numbers come from the videos of the same movement
  * in this session (src/estset.js). */
+const kgOf = (el) => Math.min(500, Math.max(0, parseFloat(String(el.value).replace(",", ".")) || 0));
+/** Where a typed set's biomechanics will come from, in words. */
+function estFromText(activity, addedKg) {
+  const s = sourcesFor(getSession(), { activity, addedKg, assistKg: 0 }), n = s.sets.length;
+  return n ? (n === 1 ? pt("msFrom1") : pt("msFrom", { n })) + (s.otherLoad ? " " + pt("msLoad") : "") : pt("msNo");
+}
+function addSetsByHand(activity, sets, reps, addedKg) {
+  const n = Math.min(20, Math.max(1, Math.round(+sets || 1))), badges = myAchievements();
+  try {
+    /* On a past day they follow the last set by the clock; stamped with now, the session would last for hours. */
+    const prev = getSession(), past = prev && dayKey(new Date(prev.started)) !== dayKey(new Date());
+    const t0 = past ? prev.sets?.length ? Math.max(...prev.sets.map((x) => +new Date(x.at))) : +new Date(prev.started) - 120000 : null;
+    for (let k = 0; k < n; k++) addManualSet(activity, +reps, { at: t0 ? new Date(t0 + (k + 1) * 120000).toISOString() : null, profile: $("profile").value || null, massKg: parseFloat($("mass").value) || null, addedKg, assistKg: 0 });
+    say(n === 1 ? pt("msDone1") : pt("msDone", { n })); announceBadges(newlyEarned(badges, myAchievements())); scheduleSync();
+  } catch (err) { say(tr("setNotSaved", { err: err.message || String(err) }), true); }
+  renderTraining();
+}
 function openMoreSets() {
   const d = $("moreDlg"), sess = getSession(), opts = [...$("activity").options].filter((o) => o.value !== "auto" && !o.disabled);
   const seen = [...new Set((sess?.sets || []).map((x) => x.activity))].filter((a) => opts.some((o) => o.value === a)), last = (sess?.sets || []).at(-1);
@@ -12820,22 +12865,10 @@ function openMoreSets() {
     <label>${esc(pt("msReps"))}<input id="msReps" type="number" inputmode="numeric" min="1" max="999" value="${last?.reps || 10}" required></label>
     <label>${esc(pt("msKg"))}<input id="msKg" type="number" inputmode="decimal" min="0" max="500" step="0.5" value="${last?.addedKg || ""}" placeholder="0"></label></div>
     <p id="msFrom" role="status"></p><button type="submit" class="dvMain">${esc(pt("msSave"))}</button><button type="button" class="dvText" id="msCancel">${esc(pt("msCancel"))}</button></form>`;
-  const load = () => Math.max(0, parseFloat($("msKg").value) || 0);
-  const from = () => { const s = sourcesFor(getSession(), { activity: $("msMove").value, addedKg: load(), assistKg: 0 }), n = s.sets.length;
-    $("msFrom").textContent = n ? (n === 1 ? pt("msFrom1") : pt("msFrom", { n })) + (s.otherLoad ? " " + pt("msLoad") : "") : pt("msNo"); };
+  const from = () => { $("msFrom").textContent = estFromText($("msMove").value, kgOf($("msKg"))); };
   $("msMove").onchange = $("msKg").oninput = from; from();
   $("msCancel").onclick = () => d.close();
-  d.querySelector("form").onsubmit = (e) => {
-    e.preventDefault();
-    const n = Math.min(20, Math.max(1, Math.round(+$("msSets").value || 1))), activity = $("msMove").value, badges = myAchievements();
-    try {
-      /* On a past day they follow the last video by the clock; stamped with now, the session would last for hours. */
-      const prev = getSession(), t0 = prev?.sets?.length && dayKey(new Date(prev.started)) !== dayKey(new Date()) ? Math.max(...prev.sets.map((x) => +new Date(x.at))) : null;
-      for (let k = 0; k < n; k++) addManualSet(activity, +$("msReps").value, { at: t0 ? new Date(t0 + (k + 1) * 120000).toISOString() : null, profile: $("profile").value || null, massKg: parseFloat($("mass").value) || null, addedKg: load(), assistKg: 0 });
-      say(n === 1 ? pt("msDone1") : pt("msDone", { n })); announceBadges(newlyEarned(badges, myAchievements())); scheduleSync();
-    } catch (err) { say(tr("setNotSaved", { err: err.message || String(err) }), true); }
-    d.close(); renderTraining();
-  };
+  d.querySelector("form").onsubmit = (e) => { e.preventDefault(); const v = [$("msMove").value, $("msSets").value, $("msReps").value, kgOf($("msKg"))]; d.close(); addSetsByHand(...v); };
   d.showModal();
 }
 async function analyseVideoQueue(files) {
