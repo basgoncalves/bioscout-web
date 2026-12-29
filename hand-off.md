@@ -462,3 +462,6 @@
 ## Build 403 (2026-12-29) - a past day's videos: the folder first, never the whole gallery by surprise
 - In a session on a past day, Load video and Analyse a video file open #dayDlg too (pastDayVideos). The whole gallery is only a small link there.
 - Android does not keep a folder's permission between visits; "Show this day's videos" asks again, or reopens the folder window. Without showDirectoryPicker a webkitdirectory input does the job (Firefox, Samsung Internet). iPhone: gallery only.
+
+## Build 404 (2026-12-29) - the camera folder is asked for once per visit
+- dayvids.js keeps the folder (or the folder input's files) in `live` until the page closes: no permission call after choosing, none for another day. A folder from an earlier visit costs one question at most. A browser whose showDirectoryPicker refuses goes to the folder input at once from then on (bioscout.nodirpicker).
