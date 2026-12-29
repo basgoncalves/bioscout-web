@@ -445,3 +445,6 @@
 ## Build 399 (2026-12-29) - Live feedback: one metric, chosen in its settings (profile interface)
 - The Live Feedback title and its gear sit under the picture; the "Trial summary" title is gone. The metric menus (main and secondary) are in Feedback settings, and the box names the metric (tap opens the settings). Rep-only values (duration, bar) are in the tables below, not in this menu.
 - Everywhere: changing the metric on a PAUSED video re-reads the frame and redraws the plot; it used to keep the old metric until the video moved.
+
+## Build 400 (2026-12-29) - Developer mode in every Settings window
+- The Developer mode button and its password box move to whichever Settings window opens (Record, Live feedback, the other screens). It was only in the general one, which version 3 does not show on Record.
