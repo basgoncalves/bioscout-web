@@ -437,3 +437,7 @@
 
 ## Build 397 (2026-12-28)
 - #restQuick beside the Rest timer button: starts and pauses the countdown without opening #restDlg.
+
+## Build 398 (2026-12-29)
+- The top heading (colours, text size, language, version, Update, About) is on every page of the profile interface again; the App settings window of 395 is gone.
+- window.BUILD_AT had stood still since 387: set it by hand when tools/bump_build.mjs is not used. "Update ready" no longer shows an empty build number.
