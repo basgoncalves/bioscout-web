@@ -633,6 +633,9 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     $("bfbLoadWrap").classList.toggle("hidden", !(MOVES[cfg.move] && MOVES[cfg.move].wt));
     $("bfbLoadNote").textContent = MOVES[cfg.move] && MOVES[cfg.move].bar ? tr("bfb_loadBarHint") : "";
     $("bfbDir").value = cfg.dir; $("bfbSound").value = cfg.sound || "beep"; $("bfbHyst").value = cfg.hyst; $("bfbBaud").value = String(cfg.baud);
+    /* A paused video is read once per position: without this, a new metric kept the old one's plot on screen until
+     * the video moved again (Bas, 2026-12-29). */
+    if (st.stream) { st.lastVt = null; plot(performance.now()); }
   }
   // Back camera by default (Bas, 2026-12-06): a saved front camera from before this is reset once.
   if (!cfg.facingV2) { cfg.facing = "environment"; cfg.facingV2 = true; save(); }
@@ -1677,7 +1680,8 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
      * in the page; they go back when the demo closes. */
     if (window.matchMedia("(min-width: 860px)").matches) {
       const ts = document.querySelector(".bfbTrialSec"), fs = document.querySelector(".bfbFeedSec");
-      if (ts) { ts.before(quickHome); lw.querySelector(".bfbLive").after(ts); $("bfbQuick").classList.add("side"); }   // Live Feedback stays under the picture
+      if (ts) { ts.before(quickHome); lw.querySelector(".bfbLive").after(ts); $("bfbQuick").classList.add("side");
+        if (fs && !document.body.classList.contains("labMode")) ts.after(fs); }   // lab: Live Feedback stays under the picture; profile: one block, together
     }
     dlg.showModal();
     renderQuick();          // the box draws its own task and metric menus once it is inside the pop-up
@@ -1711,7 +1715,8 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     if (b) fetch("assets/demo/shot.mp4", { method: "HEAD" }).then((r) => { if (r.ok) b.classList.remove("hidden"); }).catch(() => {}); }
   $("bfbDemoDlg").addEventListener("close", () => {
     if (st.hr && st.hr.on) hrDemo(false);          // the virtual heart-rate signal belongs to the demo
-    if (quickHome.parentNode) { quickHome.replaceWith(document.querySelector(".bfbTrialSec")); $("bfbQuick").classList.remove("side"); }
+    if (quickHome.parentNode) { const ts = document.querySelector(".bfbTrialSec"), fs = document.querySelector(".bfbFeedSec"); quickHome.replaceWith(ts); $("bfbQuick").classList.remove("side");
+      if (fs && ts.nextElementSibling !== fs) ts.after(fs); }
     renderQuick();          // back on the page: the menus return under Movement
     if (st.active) $("bfbActivate").click();
     stopCam(); demoHome.replaceWith($("bfbLiveWrap"));
@@ -3057,7 +3062,10 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     const host = $("bfbQuick"); if (!host) return;
     { const pp = $("bfbPlotPick"); if (pp && host.contains(pp)) host.after(pp); }   // keep it out of the rewrite below
     /* The menu lives under the movement menu when that host exists (Bas, 2026-12-06). */
-    const selHost = host.closest("dialog") ? null : $("bfbQuickSelHost");   // in the Demo pop-up the menu stays in the box
+    /* Profile interface: one metric for the reps, the bars and the plot, chosen in Feedback settings; the box names it. */
+    const PF = !document.body.classList.contains("labMode");
+    const selHost = host.closest("dialog") && !PF ? null : $("bfbQuickSelHost");   // in the lab's Demo pop-up the menu stays in the box
+    const NAME = PF ? `<button type="button" class="qMetric" data-opendlg="bfbFbDlg" title="${esc(tr("bfb_fbSetTitle"))}">${esc(short(cfg.metric))}</button>` : "";
     const SELROW = `<span class="qSelRow"><select class="qMain" aria-label="${esc(tr("bfb_quickCol"))}"></select><select class="qSub hidden" aria-label="${esc(tr("bfb_quickCol"))}"></select><span class="secInfo qInfo hidden" tabindex="0" role="button" aria-label="Info">i<span class="secInfoTip qInfoTip" role="tooltip"></span></span></span>`;
     if (selHost && !selHost.querySelector(".qSelRow")) selHost.innerHTML = SELROW;
     const selBox = () => (selHost || host).querySelector(".qSelRow");
@@ -3106,7 +3114,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
     const move = inDemo ? cfg.move : (rec.rows[cfg.move] ? cfg.move : Object.keys(rec.rows).pop());
     const rows = (move && rec.rows[move]) || [];
     if (!rows || !rows.length) {
-      host.innerHTML = `${TASKSEL}<div class="qh"><span>${esc(tr("bfb_quickTitle"))}</span><b>0</b></div>
+      host.innerHTML = `${TASKSEL}<div class="qh"><span>${esc(tr("bfb_quickTitle"))}</span><b>0</b>${NAME}</div>
         ${selHost ? "" : SELROW}
         <p class="note">${esc(tr("bfb_quickEmpty"))}</p>`;
       fillSel([...$("bfbMetric").options].map((o) => [o.value, o.textContent]), cfg.metric,
@@ -3114,13 +3122,13 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
       wireTask();
       return;
     }
-    const opts = [...Object.keys(REPCOLS).filter((k) => rows.some((r) => k in r)).map((k) => ["r:" + k, tr(REPCOLS[k][0])]),
+    const opts = PF ? [] : [...Object.keys(REPCOLS).filter((k) => rows.some((r) => k in r)).map((k) => ["r:" + k, tr(REPCOLS[k][0])]),
                   ...columns(move).map((k) => ["m:" + k, short(k)])];
     /* One menu for the table and the plot (Bas, 2026-12-06): every live metric is offered here,
      * and picking one also drives the plot; rep-only columns change the table alone. */
     for (const o of $("bfbMetric").options) if (!opts.some((x) => x[0] === "m:" + o.value)) opts.push(["m:" + o.value, o.textContent]);
-    if (rows[0].dur != null) opts.unshift(["dur", tr("bfb_dur")]);
-    let pick = (cfg.quick || {})[move];
+    if (rows[0].dur != null && !PF) opts.unshift(["dur", tr("bfb_dur")]);
+    let pick = PF ? "m:" + cfg.metric : (cfg.quick || {})[move];
     /* A picked value sticks. It used to be replaced by the plot metric whenever it was an "m:" entry,
      * so the forces and other non-plot columns could never be chosen (Bas, 2026-12-06). */
     if (!pick) pick = "m:" + cfg.metric;
@@ -3152,7 +3160,7 @@ export function initBiofeedback({ $, tr, getLandmarker }) {
       `<tr data-move="${move}" data-row="${i}" class="${r.hit ? "hit" : ""}" style="${r.lv > 0 ? `--lv:${LVCOL[r.lv - 1]}` : ""}"><td title="${esc(tr("bfb_repOpen"))}">${i + 1}</td><td title="${esc(tr("bfb_repOpen"))}">${val(r)}</td>
         <td style="width:1%"><button type="button" class="ghost qdel" data-qdel="${i}" data-move="${esc(move)}"
           aria-label="${esc(tr("bfb_repDelete"))}" title="${esc(tr("bfb_repDelete"))}">&times;</button></td></tr>`).join("");
-    host.innerHTML = `${TASKSEL}<div class="qh"><span>${esc(tr(MOVES[move].label))}</span><b>${rows.length}</b></div>
+    host.innerHTML = `${TASKSEL}<div class="qh"><span>${esc(tr(MOVES[move].label))}</span><b>${rows.length}</b>${NAME}</div>
       ${selHost ? "" : SELROW}
       <div class="qs"><table><tbody>${body}</tbody></table></div>
       ${rows.length > QUICK_N ? `<p class="note">${esc(tr("bfb_quickMore", { n: rows.length - QUICK_N }))}</p>` : ""}

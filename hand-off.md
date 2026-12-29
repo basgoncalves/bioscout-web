@@ -441,3 +441,7 @@
 ## Build 398 (2026-12-29)
 - The top heading (colours, text size, language, version, Update, About) is on every page of the profile interface again; the App settings window of 395 is gone.
 - window.BUILD_AT had stood still since 387: set it by hand when tools/bump_build.mjs is not used. "Update ready" no longer shows an empty build number.
+
+## Build 399 (2026-12-29) - Live feedback: one metric, chosen in its settings (profile interface)
+- The Live Feedback title and its gear sit under the picture; the "Trial summary" title is gone. The metric menus (main and secondary) are in Feedback settings, and the box names the metric (tap opens the settings). Rep-only values (duration, bar) are in the tables below, not in this menu.
+- Everywhere: changing the metric on a PAUSED video re-reads the frame and redraws the plot; it used to keep the old metric until the video moved.
