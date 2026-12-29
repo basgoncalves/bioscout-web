@@ -523,7 +523,8 @@ export function sessionFacts(sess, tr, { name = "" } = {}) {
   const when = new Date((sets[0] && sets[0].at) || sess?.started || Date.now());
   const first = sets.length ? new Date(sets[0].at).getTime() : NaN;
   const last = sets.length ? new Date(sets[sets.length - 1].at).getTime() : NaN;
-  const minutes = sets.length > 1 && last > first ? Math.round((last - first) / 60000) : null;
+  // Longer than four hours is not a training: sets typed in later beside videos filmed at another time of the day.
+  const long = Math.round((last - first) / 60000), minutes = sets.length > 1 && last > first && long <= 240 ? long : null;
   return {
     name: String(name || sess?.profile || "").slice(0, 28),
     sport: sess && sess.sport ? tr("sport_" + sess.sport) : "",

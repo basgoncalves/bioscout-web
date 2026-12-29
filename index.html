@@ -1485,6 +1485,10 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
    * clip is drawn the right way round already (sharepost.js). */
   .sharePreview video, .post video { position:static; inset:auto; height:auto; transform:none; }
   #shareDlg, #postDlg { width:min(440px, calc(100vw - 32px)); }
+  .shareBtn { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:50px; margin:0 0 14px; } .shareBtn.hidden { display:none; } .shareBtn svg { width:21px; height:21px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  #shareDlg { box-sizing:border-box; max-height:calc(100dvh - 24px); overflow-y:auto; border-radius:24px; padding:18px 20px 20px; }
+  .shHead { display:flex; align-items:center; justify-content:space-between; margin:0 0 12px; } .shHead h2 { font-size:22px; margin:0; } #shareDlg .shX { width:44px; height:44px; min-height:0; margin:0 -8px 0 0; padding:0; display:grid; place-items:center; background:none; border:0; color:var(--ink); } .shX svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
+  .shScope { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; margin:0 0 12px; border:1px solid var(--line); border-radius:16px; } .shScope[hidden] { display:none; } #shareDlg .shScope button { min-width:0; min-height:54px; margin:0; padding:6px 8px; border:0; border-radius:12px; background:none; color:var(--muted); font-size:15.5px; font-weight:600; line-height:1.25; } #shareDlg .shScope button small { display:block; font-size:13px; font-weight:400; overflow-wrap:anywhere; } #shareDlg .shScope button[aria-pressed="true"] { background:var(--ink); color:var(--bg); }
   .post { border-top:1px solid var(--line); padding:12px 0; }
   .post:first-child { border-top:0; padding-top:0; }
   .postHead { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:6px; }
@@ -3828,11 +3832,12 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
     <div id="repDlgBody"></div></div></dialog>
   <div class="card hidden" id="mpResults"></div>
   <!-- Only for the take just analysed: its stills and video are in memory. -->
-  <button class="hidden" id="shareSetBtn" style="margin:0 0 14px" data-i18n="shareSet">Share this set</button>
+  <button type="button" class="ghost shareBtn hidden" id="shareSetBtn"></button>
   </section>
   <dialog id="rpeDlg"></dialog>
   <dialog id="shareDlg">
-    <h2 style="font-size:16px;margin:0 0 10px" id="shareTitle">Share this set</h2>
+    <div class="shHead"><h2 id="shareTitle">Share</h2><button type="button" class="shX" id="shareClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="shScope" id="shareScope" role="group" hidden><button type="button" id="shareScopeSet"></button><button type="button" id="shareScopeAll"></button></div>
     <div class="tabs" id="shareTabs">
       <button type="button" id="sharePicTab" data-i18n="sharePicture">Picture</button>
       <button type="button" id="shareClipTab" data-i18n="shareClip">Clip</button>
@@ -3846,7 +3851,6 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
     <button class="ghost" id="sharePost" style="margin-top:8px" data-i18n="sharePostFeed">Post to my BioScout feed</button>
     <p class="note" id="sharePostNote" style="margin:6px 0 0"></p>
     <button class="ghost" id="shareSeeFeed" style="margin-top:8px" data-i18n="shareSeeFeed" hidden>See it in the feed</button>
-    <button class="ghost" id="shareClose" style="margin-top:10px" data-i18n="close">Close</button>
   </dialog>
 
   <!-- The feed: posts from you and from open accounts, newest first. -->
@@ -3951,8 +3955,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 405;
-window.BUILD_AT = "2026-12-29 15:20";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 406;
+window.BUILD_AT = "2026-12-29 22:48";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -4506,6 +4510,7 @@ import("./src/visualise.js").then((mod) => { visualise = mod.initVisualise({ hos
   .catch((err) => { console.error("Visualise failed to load", err); const h = $("visHost"); if (h) h.innerHTML = `<p class="warn">${tr("vi_loadFail")} (${String(err && err.message || err)})</p>`; });
 queueMicrotask(() => { biofeedback = initBiofeedback({ $, tr, getLandmarker: async () => ((await loadMediaPipe()) ? makeLandmarker() : null) }); });
 const statusEl = $("status");
+let shownRes = null, shownFps = 30;   // the take on screen; early, since the first paint of the page asks for it
 let dayRun = null;      // the videos of a past day while they are being analysed
 const say = (t, warn) => {
   // Drop the data-i18n binding: applyStaticI18n rewrites every element that
@@ -5614,47 +5619,74 @@ async function fetchVisibility(after) {
   after();
 }
 
-function openShare(job, title) {
+function openShare(job, title, media = null) {
   shareJob = job;
   $("shareSeeFeed").hidden = true;
-  shareMedia = {};
+  shareMedia = media || {};
   $("shareTitle").textContent = title;
   $("shareTabs").style.display = job.hasClip ? "" : "none";   // .tabs is display:flex, which beats [hidden]
-  $("shareCaption").value = "";
+  if (!$("shareDlg").open) { $("shareCaption").value = ""; $("shareScope").hidden = true; }
   $("shareCaption").placeholder = tr("shareCaptionPh");
   paintShareCount();
   shareMsg("");
-  $("shareDlg").showModal();
+  if (!$("shareDlg").open) $("shareDlg").showModal();
   pickShareKind("image");
   fetchVisibility(paintShareButtons);
 }
 
 /** The set just analysed: frame + skeleton picture, overlay clip. */
-$("shareSetBtn").onclick = () => {
-  const src = shareSrc;
-  if (!src) return;
-  const facts = shareFacts(src.res, tr, { name: currentAthlete() || "" });
-  openShare({
+function setShareJob(src) {
+  const day = getSession()?.started;
+  const facts = shareFacts(src.res, tr, { name: currentAthlete() || "", ...(day && dayKey(new Date(day)) < dayKey(new Date()) ? { when: new Date(day) } : {}) });   // a past day keeps its date
+  return {
     hasClip: true,
     image: () => makePicture(src.res, src, facts),
     video: () => (src.video ? (opts) => makeClip(src.res, src, facts, opts) : null),
     videoWait: () => src.kept && !src.video,
     meta: postMeta(facts),
     stem: `bioscout-${src.res.activity || "set"}`,
-  }, tr("shareSet"));
-};
-
-/** A filed session: a card of what was logged (its video was never kept). */
-function shareSession(sess) {
+  };
+}
+/** A session: a card of what was logged (its video was never kept). */
+function sessionShareJob(sess) {
   const facts = sessionFacts(sess, tr, { name: sess.profile || currentAthlete() || "" });
-  openShare({
+  return {
     hasClip: false,
     image: () => makeSessionCard(facts),
     video: () => null, videoWait: () => false,
     meta: sessionMeta(facts),
     stem: `bioscout-session`,
-  }, tr("shareSession"));
+  };
 }
+const SHARE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 8L12 3.5 16.5 8M5 12.5V18a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 18v-5.5"/></svg>';
+/* One Share button for the recorder. In its window the person picks the set just analysed or the full session; with no
+ * picture of a set at hand (typed sets, a reopened session) it is the session and there is nothing to pick. */
+function paintShareBtn() {
+  const b = $("shareSetBtn"), sess = getSession(), has = canShare(shownRes) || (!DEMO && !assessStep && !!sess?.sets?.length);
+  b.innerHTML = `${SHARE_ICON}<span>${esc(pt("shBtn"))}</span>`;
+  b.classList.toggle("hidden", !has);
+}
+$("shareSetBtn").onclick = () => {
+  const src = canShare(shownRes) ? shareSrc : null, sess = getSession(), all = !DEMO && !assessStep && sess?.sets?.length ? sess : null;
+  if (!src && !all) return;
+  /* Making a clip takes a while: each side keeps what it made while the window is open. */
+  const made = { set: {}, all: {} };
+  const pick = (what, first) => {
+    if (!first) { if ($("shareScope" + (what === "set" ? "Set" : "All")).getAttribute("aria-pressed") === "true") return; shareAbort?.abort(); }
+    openShare(what === "set" ? setShareJob(src) : sessionShareJob(all), pt("shBtn"), made[what]);
+    $("shareScope").hidden = !(src && all);
+    $("shareScopeSet").setAttribute("aria-pressed", what === "set"); $("shareScopeAll").setAttribute("aria-pressed", what === "all");
+  };
+  pick(src ? "set" : "all", true);
+  if (src && all) {
+    const n = all.sets.length;
+    $("shareScopeSet").innerHTML = `${esc(pt("shSet"))}<small>${esc(tr(src.res.activity))}</small>`;
+    $("shareScopeAll").innerHTML = `${esc(pt("shAll"))}<small>${esc(tr(n === 1 ? "nSet" : "nSets", { n }))}</small>`;
+    $("shareScopeSet").onclick = () => pick("set"); $("shareScopeAll").onclick = () => pick("all");
+  }
+};
+
+function shareSession(sess) { openShare(sessionShareJob(sess), tr("shareSession")); }
 
 /** Share a physical assessment -- the one in progress or a filed one -- as a card. */
 function shareAssessment(report, when = null, name = null) {
@@ -9611,9 +9643,8 @@ function clearLastTake() {
   $("results").classList.add("hidden");
   $("results").innerHTML = "";
   const mp = $("mpResults"); if (mp) mp.classList.add("hidden");
-  const sb = $("shareSetBtn"); if (sb) sb.classList.add("hidden");
   document.querySelectorAll(".lmReviewRow").forEach((x) => x.remove());
-  lastResult = null; shareSrc = null; shareFile = null; viewingSet = null;
+  lastResult = null; shareSrc = null; shareFile = null; viewingSet = null; shownRes = null; paintShareBtn();
   reviewSrc = null;
   setPlayer?.hide();
   pageSets.length = 0;
@@ -9706,6 +9737,7 @@ function renderTraining() {
   paintStrokeBox();
   paintRest();
   paintMotion();
+  paintShareBtn();
   if (!sess || !sess.sets.length) { card.classList.add("hidden"); if (!LAB) card.innerHTML = ""; return; }
   card.classList.remove("hidden");
   const vars = availablePeakVars(sess);
@@ -10505,7 +10537,7 @@ function renderSessionView() {
       }).join("");
     })()}
     ${energySectionHTML(sess, { compact: true })}
-    ${sess.sets.length ? `<button id="sessionShareBtn" style="margin:14px 0 4px">${tr("shareSession")}</button>` : ""}
+    ${sess.sets.length ? `<button type="button" class="ghost shareBtn" id="sessionShareBtn" style="margin-top:14px">${SHARE_ICON}<span>${esc(pt("shBtn"))}</span></button>` : ""}
     ${repEditorHTML(sess)}
     ${sess.sets.some((x) => x.activity === "neck") ? neckLoadHTML() : ""}`;
   const redraw = () => { sessionViewSess = findSession(sess.started) || sess; renderSessionView(); };
@@ -16641,7 +16673,6 @@ function wireSetSwitcher() {
 // What is currently drawn, so a language change can redraw exactly that. Not
 // `lastResult`: the demo path renders without ever setting it, and relying on
 // it meant the results table stayed English when the language was switched.
-let shownRes = null, shownFps = 30;
 
 /* ---- rep quality on the page ----------------------------------------------
  * A dot per rep in the table and on its tab, one summary line under the table,
@@ -16972,7 +17003,7 @@ function placeSessActions() {
 }
 function render(res, fps) {
   shownRes = res; shownFps = fps;
-  $("shareSetBtn").classList.toggle("hidden", !canShare(res));
+  paintShareBtn();
   const el = $("results");
   el.classList.remove("hidden");
   el.classList.toggle("hasReps", !!res.reps.length);

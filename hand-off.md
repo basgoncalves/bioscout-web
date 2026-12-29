@@ -469,3 +469,8 @@
 ## Build 405 (2026-12-29) - a past day's session: typed sets first, one import button
 - New training session on a past day no longer opens the video window. The recorder shows movement, sets, reps, kg, "Add sets" and "Import videos from gallery" (paintPastDay, body.pastDay); camera, other video buttons, live feedback, load and rest timer are left out. Today is unchanged.
 - iPhone: the button opens the gallery in the same tap. The filming date is read from com.apple.quicktime.creationdate; without one the video goes to the chosen day with no time. Previews play for a moment (Safari loads no frame otherwise). The file inputs live inside the dialog, since a modal makes the page inert.
+
+## Build 406 (2026-12-29) - single-leg squat no longer read as running; one Share button
+- detect.js: a flight needs the ankles off the floor too (the toe of a planted foot sinks in the picture with depth); walking and running need the feet to swap (feet_swap_frac); a raised foot needs a free leg (free_leg: angle between the shins at the bottom), so a two-footed squat filmed at an angle is a squat again. Two cases added to test_newtasks.mjs, both failed before.
+- Recorder: one Share button (paintShareBtn) for the set just analysed and the session; the window has "This set" / "Full session". Past-day pictures carry the training day's date; the session card leaves the minutes out above four hours.
+- detect.js: foot, hip and knee signals are the median of five frames, so a few misplaced frames no longer decide the movement (same clip: 5 of 5 runs right).

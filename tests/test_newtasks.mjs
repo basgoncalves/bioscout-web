@@ -143,10 +143,24 @@ function cmj({ jumps = 2, h = 0.34 } = {}) {
   return build(f);
 }
 
+// ---------------------------------------------------------------- filmed at an angle
+/* A phone on a chair, from the side (Bas, 2026-12-29): the planted toe sinks in the picture as the athlete goes down and
+ * the free foot is held behind. It was called running, one "flight" per standing up. */
+function tilt(poses, { sink = 0, far = 0, back = 0 } = {}) {
+  const hips = Object.values(poses).map((q) => q.left_hip[1]), top = Math.min(...hips), span = Math.max(...hips) - top || 1;
+  for (const q of Object.values(poses)) {
+    const d = (q.left_hip[1] - top) / span;
+    q.right_foot_index = [q.right_foot_index[0], q.right_foot_index[1] + sink * d]; q.left_foot_index = [q.left_foot_index[0], q.left_foot_index[1] + sink * d];
+    for (const n of ['left_ankle', 'left_foot_index']) q[n] = [q[n][0] - back, q[n][1] - far];
+  }
+  return poses;
+}
 // ---------------------------------------------------------------- run them
 const CASES = [
   ['single-leg squat (right)', slSquat({ side: 'r' }), 'slsquat'],
   ['single-leg squat (left)', slSquat({ side: 'l' }), 'slsquat'],
+  ['single-leg squat, planted toe sinks', tilt(slSquat({ side: 'r' }), { sink: 45, back: 90 }), 'slsquat'],
+  ['two-leg squat, far foot higher in the picture', tilt(twoLegSquat(), { far: 45 }), 'squat'],
   ['running', running(), 'run'],
   ['running, slower cadence', running({ strides: 3, contactS: 0.26, flightS: 0.08 }), 'run'],
   ['side step', sideStep(), 'sidestep'],

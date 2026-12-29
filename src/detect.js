@@ -22,6 +22,12 @@ const range = (a) => {
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
 const mean = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0);
 
+const median5 = (a) => a.map((v, i) => {
+  if (!isNum(v)) return v;
+  const w = a.slice(Math.max(0, i - 2), i + 3).filter(isNum).sort((x, y) => x - y);
+  return w[Math.floor((w.length - 1) / 2)];
+});
+
 export function features(poses) {
   const keys = Object.keys(poses).map(Number).sort((a, b) => a - b);
   const S = { hipY: [], shY: [], wrY: [], anY: [], earW: [], noseX: [], noseY: [],
@@ -29,7 +35,8 @@ export function features(poses) {
               // Per side, plus the hip's horizontal position. The three tasks
               // added here are all asymmetric or lateral, and none of them can
               // be told apart from a squat using two-legged averages.
-              lFootY: [], rFootY: [], hipXa: [], kneeL: [], kneeR: [] };
+              lFootY: [], rFootY: [], hipXa: [], kneeL: [], kneeR: [],
+              ankY: [], ankDX: [], shank: [] };
   for (const fi of keys) {
     const lm = poses[fi];
     const ls = lm.left_shoulder, rs = lm.right_shoulder;
@@ -65,9 +72,21 @@ export function features(poses) {
     S.lFootY.push(fl.length ? Math.max(...fl) : NaN);
     S.rFootY.push(fr.length ? Math.max(...fr) : NaN);
     S.hipXa.push(hp ? hp[0] : NaN);
+    const ay = [la, ra].filter(Boolean).map((q) => q[1]).filter(isNum);
+    S.ankY.push(ay.length ? Math.max(...ay) : NaN);
+    S.ankDX.push(la && ra ? la[0] - ra[0] : NaN);
+    // Angle between the two shins in the picture, 0..180.
+    if (lk && rk && la && ra) {
+      const d = Math.abs(Math.atan2(la[0] - lk[0], la[1] - lk[1]) - Math.atan2(ra[0] - rk[0], ra[1] - rk[1])) * 180 / Math.PI;
+      S.shank.push(Math.min(d, 360 - d));
+    } else S.shank.push(NaN);
     S.kneeL.push(180 - angle3(lh, lk, la));
     S.kneeR.push(180 - angle3(rh, rk, ra));
   }
+
+  /* One or two frames where the model misplaces a foot (or swaps left and right) must not set the floor of the whole clip
+   * or count as a flight: each signal is the median of five frames. A flight is longer than that. */
+  for (const k of ["footY", "ankY", "lFootY", "rFootY", "hipYa", "ankDX", "hipXa", "hipY", "shY", "anY", "knee", "hipA", "kneeL", "kneeR"]) S[k] = median5(S[k]);
 
   let torso = nanmedian(S.torso);
   if (!(torso > 1e-6)) torso = 1;
@@ -97,6 +116,10 @@ export function features(poses) {
    * airborne only if the feet are up AND the hip is higher than the standing
    * reference, which is taken over the frames whose feet are demonstrably
    * down. */
+  /* The toe of a PLANTED foot also sinks in the picture as the athlete goes down (the foot points at the camera a little), so the
+   * lowest toe of the clip is not the floor for the frames standing up: a single-leg squat read as a flight every time
+   * the athlete stood (Bas, 2026-12-29). The ankle hardly moves then, and does leave the floor in a real flight. */
+  const ankSorted = S.ankY.filter(isNum).sort((a, b) => a - b), ankFloor = ankSorted.length ? ankSorted[Math.floor(0.95 * (ankSorted.length - 1))] : -Infinity;
   const grounded = [];
   for (let i = 0; i < S.footY.length; i++) {
     if (isNum(S.footY[i]) && floorY - S.footY[i] <= 0.04 * torso && isNum(S.hipYa[i])) {
@@ -112,7 +135,7 @@ export function features(poses) {
     const y = S.footY[i];
     if (!isNum(y)) { air.push(false); continue; }
     nFoot++;
-    const feetUp = floorY - y > 0.15 * torso;
+    const feetUp = floorY - y > 0.15 * torso && !(ankFloor - S.ankY[i] <= 0.12 * torso);
     const hipUp = isNum(S.hipYa[i]) && standRef - S.hipYa[i] > 0.06 * torso;
     const up = feetUp && hipUp;
     if (up) airborne++;
@@ -145,7 +168,7 @@ export function features(poses) {
    * `bouts` counts separate airborne periods. One is a jump; four in three
    * seconds is running. */
   const upTol = 0.15 * torso, downTol = 0.07 * torso;
-  let oneDown = 0, onFloor = 0, oneUp = 0, nSide = 0, bouts = 0, wasAir = false;
+  let oneDown = 0, onFloor = 0, lHeld = 0, rHeld = 0, lHigh = 0, rHigh = 0, lAhead = 0, rAhead = 0, nSide = 0, bouts = 0, wasAir = false;
   for (let i = 0; i < S.footY.length; i++) {
     const l = S.lFootY[i], r = S.rFootY[i];
     const inAir = air[i];
@@ -153,14 +176,27 @@ export function features(poses) {
     wasAir = inAir;
     if (!isNum(l) || !isNum(r)) continue;
     nSide++;
-    const lUp = floorY - l > upTol, rUp = floorY - r > upTol;
     const lDown = floorY - l < downTol, rDown = floorY - r < downTol;
     if (!inAir) {
       onFloor++;
       if (lDown !== rDown) oneDown++;
     }
-    if ((lUp && rDown) || (rUp && lDown)) oneUp++;
+    // Foot against foot, not against the floor of the clip, for the same reason.
+    if (!inAir && r - l > upTol) lHeld++; else if (!inAir && l - r > upTol) rHeld++;
+    if (r - l > upTol / 2) lHigh++; else if (l - r > upTol / 2) rHigh++;
+    if (S.ankDX[i] > upTol) lAhead++; else if (S.ankDX[i] < -upTol) rAhead++;
   }
+
+  /* In gait the feet take turns: each is the higher one, or the front one, for a good part of the clip. A foot that is
+   * only held up never swaps. */
+  const swap = nSide ? Math.max(Math.min(lHigh, rHigh), Math.min(lAhead, rAhead)) / nSide : 0;
+  /* One foot higher in the picture is not yet a raised foot: seen at an angle, the far foot of an ordinary squat is
+   * higher too. The free leg tells: at the bottom its shin points elsewhere, while the shins of a two-footed squat stay
+   * parallel. Or the foot is held far above the other. */
+  const hy = S.hipYa.filter(isNum).sort((a, b) => a - b), deepY = hy[Math.floor(0.75 * (hy.length - 1))];
+  const deep = S.hipYa.map((v, i) => i).filter((i) => S.hipYa[i] >= deepY);
+  const shinDiff = nanmedian(deep.map((i) => S.shank[i])), footGap = nanmedian(deep.map((i) => Math.abs(S.lFootY[i] - S.rFootY[i]))) / torso;
+  const freeLeg = Math.max(isNum(shinDiff) ? clamp01((shinDiff - 8) / 14) : 0, isNum(footGap) ? clamp01((footGap - 0.4) / 0.15) : 0);
 
   // Peak-to-peak difference between the two knees. On a single-leg squat the
   // working knee bends and the free one does not.
@@ -185,7 +221,9 @@ export function features(poses) {
     countermovement_frac: dip,
     lateral_travel: lateral,
     alternating_frac: onFloor ? oneDown / onFloor : 0,
-    one_foot_up_frac: nSide ? oneUp / nSide : 0,
+    one_foot_up_frac: nSide ? Math.max(lHeld, rHeld) / nSide : 0,
+    feet_swap_frac: swap,
+    free_leg: freeLeg,
     flight_bouts: bouts,
     knee_asymmetry_deg: kneeAsym,
     frames: keys.length,
@@ -202,6 +240,8 @@ function jumpShape(f) {
 }
 
 export function score(f) {
+  const held = clamp01((f.one_foot_up_frac - 0.3) / 0.3) * f.free_leg;     // the same foot, held up
+  const gait = clamp01(f.feet_swap_frac / 0.15);                           // the feet take turns
   return {
     // Hands overhead, whole body rises, elbows do the work, feet free.
     // Overhead is a veto for the same reason flight is one for the squat: a
@@ -219,7 +259,7 @@ export function score(f) {
     // A single-leg squat also has planted feet, a dropping hip and flexing
     // knees, so it scores well as a squat unless the raised foot vetoes it.
     squat: (1 - clamp01(f.flight_frac / 0.04))
-         * (1 - clamp01(f.one_foot_up_frac / 0.55))
+         * (1 - held) * (1 - gait)
          * (1 - clamp01(f.lateral_travel / 1.2)) * mean([
       clamp01(1 - f.hands_overhead_frac / 0.3),
       clamp01(f.knee_rom / 60),
@@ -242,11 +282,11 @@ export function score(f) {
     // Single-leg squat: one foot up for most of the clip, the other planted,
     // knees disagreeing, nothing leaving the floor. The raised-foot term
     // multiplies because without it this is simply a squat.
-    slsquat: clamp01(f.one_foot_up_frac / 0.55)
-           * (1 - clamp01(f.flight_frac / 0.04)) * mean([
+    slsquat: held * (1 - gait)
+           * (1 - clamp01((f.flight_frac - 0.02) / 0.06)) * mean([
       clamp01(1 - f.hands_overhead_frac / 0.3),
       clamp01(f.knee_rom / 40),
-      clamp01(f.knee_asymmetry_deg / 25),
+      Math.max(clamp01(f.knee_asymmetry_deg / 25), f.free_leg),
       clamp01(1 - f.lateral_travel / 1.0),
     ]),
     /* Walking is running with the flight taken out, and that absence is what
@@ -255,7 +295,7 @@ export function score(f) {
      * airborne bout and this is not a walk -- which keeps walk and run nearly
      * disjoint instead of splitting the score of a clip that is clearly one
      * of them. */
-    walk: (1 - clamp01(f.flight_bouts / 2)) * clamp01(f.alternating_frac / 0.6)
+    walk: gait * (1 - clamp01(f.flight_bouts / 2)) * clamp01(f.alternating_frac / 0.6)
         * mean([
       clamp01(1 - f.hands_overhead_frac / 0.3),
       clamp01(f.feet_move / 0.35),
@@ -265,7 +305,7 @@ export function score(f) {
     // Running: repeated flight, single support between flights, low hip rise.
     // Two multiplying terms, because a run without either is not a run: several
     // separate flights, and one foot down at a time when there is contact.
-    run: clamp01((f.flight_bouts - 1) / 2) * clamp01(f.alternating_frac / 0.6)
+    run: gait * clamp01((f.flight_bouts - 1) / 2) * clamp01(f.alternating_frac / 0.6)
        * mean([
       clamp01(1 - f.hands_overhead_frac / 0.3),
       clamp01(f.knee_rom / 45),
