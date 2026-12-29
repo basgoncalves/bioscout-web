@@ -1128,7 +1128,8 @@ export function addSet(result, fps, extra = {}) {
     // On the session's day, at the clock time the set was recorded. A set
     // stamped with today's date inside a session filed on the 6th is a set the
     // day view will not show with its own session.
-    at: onSessionDay(s.started),
+    // A video brings its own time, when it was filmed on the session's day.
+    at: setTime(s.started, extra.at),
     activity: result.activity,
     fps: +fps.toFixed(1),
     reps: result.reps.length,
@@ -1177,7 +1178,7 @@ export function addManualSet(activity, reps, extra = {}) {
   if (!s.sets.length) s.started = uniqueStarted(s.started);
   const set = {
     index: Math.max(0, ...s.sets.map((x) => x.index || 0)) + 1,     // not the count: a set can be deleted
-    at: onSessionDay(s.started),
+    at: setTime(s.started, extra.at),
     activity,
     fps: null,                 // nothing was sampled; not 0, which reads as a rate
     reps: n,
@@ -1337,6 +1338,8 @@ export function setSessionEffort(sessionStarted, effort) {
 
 /** Now, moved onto the session's calendar day. Same clock time, so the sets of
  *  a back-dated session still read in the order they were recorded. */
+/** A time the caller knows (a video's own), when it is on the session's day; else the clock now, on that day. */
+const setTime = (started, at) => (at && new Date(at).toDateString() === new Date(started).toDateString() ? at : onSessionDay(started));
 function onSessionDay(started) {
   const now = new Date();
   const d = new Date(started);

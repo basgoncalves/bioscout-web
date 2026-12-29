@@ -451,3 +451,10 @@
 
 ## Build 401 (2026-12-29) - Offline copies of the other apps are left alone
 - sw.js activate deletes only old caches named bioscout-*. RGB Health and Perry share the origin; before, every BioScout update removed their offline copies.
+
+## Build 402 (2026-12-29) - a past day's training from its videos (profile interface)
+- New training session on a past day opens #dayDlg (src/dayvids.js): the day's videos, each with its movement and load, analysed one after the other. Also behind "Videos from this day" on the recorder. A web page cannot search the gallery: with showDirectoryPicker (Chrome on Android 132+, computers) the camera folder is chosen once and its handle kept in IndexedDB (bioscout-folder); elsewhere the person picks and the date sorts. Date: mvhd in the file, else the name (PXL_ is UTC), else lastModified.
+- addSet/addManualSet take `at`: a video's set carries the time it was filmed.
+- "+ Add sets without a video" (#moreDlg; replaces the by-hand counter here). src/estset.js withEstimates(): hand-counted sets are shown with the mean of the session's videos of that movement (each video once, same load first). Display only: perRep stays empty in the record, so trends and records do not see it. Marked with ≈.
+- analyseVideoFile() now awaits finish(): in a queue of videos the next one could start before the last set was filed.
+- tests/test_dayvids.mjs.
