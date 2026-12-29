@@ -50,10 +50,28 @@ const db = (mode, fn) => new Promise((res, rej) => {
   o.onupgradeneeded = () => o.result.createObjectStore("f"); o.onerror = () => rej(o.error);
   o.onsuccess = () => { const t = o.result.transaction("f", mode), q = fn(t.objectStore("f")); t.oncomplete = () => { res(q.result); o.result.close(); }; t.onerror = () => rej(t.error); };
 });
-export const canFolder = () => typeof window !== "undefined" && typeof window.showDirectoryPicker === "function";
+const hasPicker = () => typeof window !== "undefined" && typeof window.showDirectoryPicker === "function";
+/* Without it, a file input that takes a folder does the same for one visit (Firefox and Samsung Internet on Android).
+ * Not on iPhone: its folders are the Files app, and the videos are not in there. */
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+export const canFolder = () => typeof window !== "undefined" && !isIOS() && (hasPicker() || "webkitdirectory" in document.createElement("input"));
 export const savedFolder = () => db("readonly", (s) => s.get("videos")).catch(() => null);
 const keepFolder = (h) => db("readwrite", (s) => s.put(h, "videos")).catch(() => {});
 export const forgetFolder = () => db("readwrite", (s) => s.delete("videos")).catch(() => {});
+/** {file, t} when a video was filmed on `day`, else null. */
+async function ofDay(name, get, day) {
+  const n = nameDate(name);
+  if (n && localDay(new Date(n.t)) !== day) return null;
+  try {
+    const f = await get(), t = n?.time ? n.t : n || Math.abs(f.lastModified - new Date(day + "T12:00")) < 2 * 864e5 ? await filmedAt(f) : null;
+    return t && localDay(new Date(t)) === day ? { file: f, t } : null;
+  } catch { return null; }                       // moved meanwhile
+}
+/** The same for a list of files (a folder taken by a file input). */
+export async function filesOn(files, day) {
+  const out = []; for (const f of files) if (VID.test(f.name)) { const h = await ofDay(f.name, async () => f, day); if (h) out.push(h); }
+  return out.sort((a, b) => a.t - b.t);
+}
 /** The videos of `day` in a folder and the folders inside it. A name that carries another day is skipped unopened. */
 export async function videosOn(dir, day, { onCount, stop } = {}) {
   const out = []; let seen = 0;
@@ -63,10 +81,7 @@ export async function videosOn(dir, day, { onCount, stop } = {}) {
       if (h.kind === "directory") { if (depth < 2 && !h.name.startsWith(".")) await go(h, depth + 1); continue; }
       if (!VID.test(h.name)) continue;
       if (++seen % 25 === 0) onCount?.(seen);
-      const n = nameDate(h.name);
-      if (n && localDay(new Date(n.t)) !== day) continue;
-      try { const f = await h.getFile(), t = n?.time ? n.t : n ? await filmedAt(f) : localDay(new Date(f.lastModified)) === day || Math.abs(f.lastModified - new Date(day + "T12:00")) < 2 * 864e5 ? await filmedAt(f) : null;
-        if (t && localDay(new Date(t)) === day) out.push({ file: f, t }); } catch { /* moved meanwhile */ }
+      const hit = await ofDay(h.name, () => h.getFile(), day); if (hit) out.push(hit);
     }
   };
   await go(dir, 0);
@@ -79,6 +94,8 @@ export async function videosOn(dir, day, { onCount, stop } = {}) {
 export function makeDayVideos(dlg, { pt, esc, moves, dayName, locale, analyse }) {
   let day = "", items = [], state = "ask", folder = null, count = 0, run = 0;
   const pick = document.createElement("input"); pick.type = "file"; pick.accept = "video/*"; pick.multiple = true; pick.hidden = true; pick.id = "dayVidFile"; dlg.after(pick);
+  const dirIn = document.createElement("input"); dirIn.type = "file"; dirIn.multiple = true; dirIn.webkitdirectory = true; dirIn.hidden = true; dirIn.id = "dayVidDir"; dlg.after(dirIn);
+  let denied = false;
   const hm = (t) => new Date(t).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" });
   const free = () => { for (const it of items) if (it.url) URL.revokeObjectURL(it.url); items = []; };
   const btn = (id, key, cls = "") => `<button type="button" id="${id}" class="${cls}">${esc(pt(key))}</button>`;
@@ -94,10 +111,10 @@ export function makeDayVideos(dlg, { pt, esc, moves, dayName, locale, analyse })
     const body = state === "scan" ? `<p class="dvLead" role="status">${esc(pt("dvScan"))}${count ? ` ${count}` : ""}</p>`
       : state === "list" ? `${mine.length ? `<ul class="dvList">${mine.map(row).join("")}</ul>` : `<p class="dvLead" role="status">${esc(pt("dvNone"))}</p>`}
         ${rest.length ? `<h3>${esc(pt("dvOther"))}</h3><ul class="dvList">${rest.map(row).join("")}</ul>` : ""}
-        ${items.length ? `<button type="button" id="dvGo" class="dvMain"${n ? "" : " disabled"}>${esc(n === 1 ? pt("dvGo1") : pt("dvGo", { n }))}</button>` : ""}`
-      : `<p class="dvLead">${esc(pt(canFolder() ? folder ? "dvAgain" : "dvAsk" : "dvAskPick"))}</p>`;
+        ${items.length ? `<button type="button" id="dvGo" class="dvMain"${n ? "" : " disabled"}>${esc(!n ? pt("dvTick") : n === 1 ? pt("dvGo1") : pt("dvGo", { n }))}</button>` : ""}`
+      : `<p class="dvLead">${denied ? `<b>${esc(pt("dvDenied"))}</b> ` : ""}${esc(canFolder() ? pt(folder ? "dvAgain" : "dvAsk") : pt("dvAskPick", { day: dayName(day) }))}</p>`;
     const src = state === "scan" ? "" : canFolder()
-      ? (state === "ask" ? (folder ? btn("dvLook", "dvLook", "dvMain") : btn("dvFolder", "dvFolder", "dvMain")) : btn("dvFolder", folder ? "dvFolder2" : "dvFolder")) + btn("dvPick", "dvPick")
+      ? (state === "ask" ? (folder ? btn("dvLook", "dvLook", "dvMain") : btn("dvFolder", "dvFolder", "dvMain")) : btn("dvFolder", "dvFolder2")) + btn("dvPick", "dvAll", "dvText dvSmall")
       : btn("dvPick", "dvPick", state === "ask" ? "dvMain" : "");
     const top = dlg.scrollTop;
     dlg.innerHTML = `<h2 tabindex="-1">${esc(pt("dvTitle", { day: dayName(day) }))}</h2>${body}${src}${btn("dvSkip", state === "list" && items.length ? "dvClose" : "dvSkip", "dvText")}`;
@@ -105,7 +122,7 @@ export function makeDayVideos(dlg, { pt, esc, moves, dayName, locale, analyse })
   }
   function wire() {
     const on = (id, fn) => { const b = dlg.querySelector("#" + id); if (b) b.onclick = fn; };
-    on("dvSkip", close); on("dvPick", () => pick.click()); on("dvFolder", choose); on("dvLook", () => look(true));
+    on("dvSkip", close); on("dvPick", () => pick.click()); on("dvFolder", choose); on("dvLook", () => look(true, true));
     on("dvGo", () => { const list = items.filter((x) => x.on).sort((a, b) => a.t - b.t).map(({ file, t, move, kg }) => ({ file, t, move, kg })); close(); analyse(list); });
     dlg.querySelectorAll("li[data-k]").forEach((li) => {
       const it = items[+li.dataset.k], box = li.querySelector("input[type=checkbox]");
@@ -135,11 +152,11 @@ export function makeDayVideos(dlg, { pt, esc, moves, dayName, locale, analyse })
     }
   }
   const show = (list, on) => { const me = ++run; free(); items = list.map((x) => ({ ...x, on: on(x), move: "auto", kg: 0 })); state = "list"; paint(); pictures(me); };
-  async function look(ask) {
+  async function look(ask, tapped) {
     if (!folder) return;
     let ok = false;
     try { ok = (await folder.queryPermission({ mode: "read" })) === "granted" || (ask && (await folder.requestPermission({ mode: "read" })) === "granted"); } catch { ok = false; }
-    if (!ok) { state = "ask"; paint(); return; }
+    if (!ok) { if (tapped) { folder = null; choose(); } else { state = "ask"; paint(); } return; }   // Android forgets it between visits: choose again
     const me = ++run; state = "scan"; count = 0; paint();
     try {
       const list = await videosOn(folder, day, { stop: () => me !== run, onCount: (n) => { count = n; if (me === run) paint(); } });
@@ -147,9 +164,18 @@ export function makeDayVideos(dlg, { pt, esc, moves, dayName, locale, analyse })
     } catch { if (me === run) { await forgetFolder(); folder = null; state = "ask"; paint(); } }   // the folder is gone
   }
   async function choose() {
-    let h; try { h = await window.showDirectoryPicker({ id: "bioscout-videos", mode: "read", startIn: "pictures" }); } catch { return; }   // closed, or refused by the browser
+    denied = false;
+    if (!hasPicker()) { dirIn.click(); return; }
+    let h;
+    try { h = await window.showDirectoryPicker({ id: "bioscout-videos", mode: "read", startIn: "pictures" }); }
+    catch (e) { if (e?.name !== "AbortError") { try { dirIn.click(); return; } catch { /* said below */ } } denied = true; state = "ask"; paint(); return; }
     folder = h; await keepFolder(h); look(true);
   }
+  dirIn.onchange = async () => {
+    const f = [...dirIn.files]; dirIn.value = ""; const me = ++run; state = "scan"; count = 0; paint();
+    const list = await filesOn(f, day); if (me === run) show(list, () => false);
+  };
+  dirIn.addEventListener("cancel", () => { denied = true; state = "ask"; paint(); });
   pick.onchange = async () => {
     const f = [...pick.files]; pick.value = ""; if (!f.length) return;
     const me = ++run; state = "scan"; count = 0; paint();
@@ -159,7 +185,7 @@ export function makeDayVideos(dlg, { pt, esc, moves, dayName, locale, analyse })
   function close() { run++; if (dlg.open) dlg.close(); }
   dlg.addEventListener("close", () => { run++; });
   return { open: async (d) => {
-    day = d; free(); state = "ask"; folder = null; paint(); if (!dlg.open) dlg.showModal(); dlg.querySelector("h2").focus({ preventScroll: true });
-    if (canFolder()) { folder = await savedFolder(); if (folder) await look(true); else paint(); }
+    day = d; free(); state = "ask"; folder = null; denied = false; paint(); if (!dlg.open) dlg.showModal(); dlg.querySelector("h2").focus({ preventScroll: true });
+    if (hasPicker() && canFolder()) { folder = await savedFolder(); if (folder) await look(true); else paint(); }
   } };
 }

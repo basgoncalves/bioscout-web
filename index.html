@@ -2538,7 +2538,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .restBar { display:flex; align-items:center; gap:10px; } body.pfm #restQuick { width:48px; height:48px; min-height:0; flex:none; margin:0; padding:0; display:grid; place-items:center; } #restQuick svg { width:22px; height:22px; fill:currentColor; }
   #dayDlg, #moreDlg { background:var(--bg); color:var(--ink); width:min(480px, calc(100vw - 24px)); max-height:calc(100dvh - 32px); box-sizing:border-box; border:1px solid var(--line); border-radius:24px; padding:22px 20px 12px; overflow-y:auto; }
   #dayDlg h2, #moreDlg h2 { font-size:22px; margin:0 0 10px; outline:none; } #dayDlg h3 { font-size:16px; margin:16px 0 0; } #dayDlg .dvLead, #msFrom { margin:0 0 16px; font-size:15px; line-height:1.45; color:var(--muted); }
-  #dayDlg > button, #moreDlg button { display:block; width:100%; min-height:48px; margin:0 0 10px; border-radius:99px; border:1px solid var(--line); background:none; color:var(--ink); font-size:16px; font-weight:600; } #dayDlg button.dvMain, #moreDlg button.dvMain { background:var(--ink); color:var(--bg); border-color:var(--ink); } #dayDlg button.dvMain:disabled { opacity:.45; } #dayDlg button.dvText, #moreDlg button.dvText { border:0; margin:0; }
+  #dayDlg > button, #moreDlg button { display:block; width:100%; min-height:48px; margin:0 0 10px; border-radius:99px; border:1px solid var(--line); background:none; color:var(--ink); font-size:16px; font-weight:600; } #dayDlg button.dvMain, #moreDlg button.dvMain { background:var(--ink); color:var(--bg); border-color:var(--ink); } #dayDlg button.dvMain:disabled { opacity:.45; } #dayDlg button.dvText, #moreDlg button.dvText { border:0; margin:0; } #dayDlg button.dvSmall { font-size:14.5px; font-weight:500; color:var(--muted); text-decoration:underline; text-underline-offset:4px; }
   .dvList { list-style:none; margin:0 0 14px; padding:0; } .dvList li { border-bottom:1px solid var(--line); padding:8px 0; } .dvList .dvRow { display:flex; align-items:center; gap:12px; margin:0; min-height:56px; cursor:pointer; color:var(--ink); } .dvRow input { width:22px; height:22px; margin:0; flex:none; } .dvPic { width:72px; height:54px; border-radius:10px; overflow:hidden; background:var(--line); flex:none; } .dvPic img { width:100%; height:100%; object-fit:cover; display:block; } .dvTxt b { display:block; font-size:17px; font-variant-numeric:tabular-nums; } .dvTxt small { font-size:14px; color:var(--muted); }
   .dvSet { display:grid; grid-template-columns:1fr 104px; gap:10px; padding:8px 0 4px; } .dvSet[hidden] { display:none; } .dvSet label, #moreDlg label { margin:0; font-size:14px; color:var(--muted); min-width:0; } .dvSet select, .dvSet input, #moreDlg select, #moreDlg input { display:block; width:100%; box-sizing:border-box; min-height:46px; margin-top:5px; font-size:16px; } .msRow { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:14px 0; align-items:end; }
   .estNote { margin:6px 0 0; font-size:13.5px; font-weight:400; color:var(--muted); } #moreSetsBtn { margin:12px 0 4px; } #dayVidBtn[hidden] { display:none !important; }
@@ -3947,8 +3947,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 402;
-window.BUILD_AT = "2026-12-29 12:40";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 403;
+window.BUILD_AT = "2026-12-29 13:26";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -8424,6 +8424,12 @@ function dayVideos() {
   return dayVids || (dayVids = makeDayVideos($("dayDlg"), { pt, esc, locale: () => [], analyse: analyseDayVideos, dayName: (k) => localeDayLong(k),
     moves: () => [...$("activity").options].filter((o) => !o.disabled).map((o) => [o.value, tr(o.value)]) }));
 }
+/** In a session on a past day every "load video" opens that day's videos, not the whole gallery. */
+function pastDayVideos() {
+  const s = getSession(), day = s && dayKey(new Date(s.started));
+  if (LAB || DEMO || assessStep || !day || day >= dayKey(new Date()) || isProtocol(s.sport)) return false;
+  dayVideos().open(day); return true;
+}
 function startTraining(dayKeyStr, sport = null, activity = null) {
   // A day that has not happened yet can be planned, not recorded.
   if (dayKeyStr && dayKeyStr > dayKey(new Date())) { say(tr("planFutureNote"), true); return; }
@@ -12365,7 +12371,7 @@ function wireRecLoad() {
   $("loadDlg").addEventListener("close", paintRecLoad);
   paintRecLoad();
 }
-for (const b of document.querySelectorAll("[data-loadvid]")) b.onclick = () => { if (running) stopCamera(); $("fileInput").click(); };
+for (const b of document.querySelectorAll("[data-loadvid]")) b.onclick = () => { if (running) stopCamera(); if (!pastDayVideos()) $("fileInput").click(); };
 setTimeout(() => {
   // build 317 (v3): the camera screen and the session table share the left column
   if (document.body.classList.contains("v3") && !$("recLeftCol") && $("stage") && $("trainingCard")) {
@@ -12701,7 +12707,8 @@ $("recBtn").onclick = () => {
 };
 
 // --- video file ------------------------------------------------------------
-$("fileBtn").onclick = () => $("fileInput").click();
+$("fileBtn").onclick = () => { if (!pastDayVideos()) $("fileInput").click(); };
+$("dayVidBtn").onclick = () => dayVideos().open(dayKey(new Date(getSession()?.started || Date.now())));
 /* "Box the athlete first": remembered, because whoever analyses broadcast or
  * crowded clips will want it every time and nobody else ever. */
 {

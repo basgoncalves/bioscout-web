@@ -458,3 +458,7 @@
 - "+ Add sets without a video" (#moreDlg; replaces the by-hand counter here). src/estset.js withEstimates(): hand-counted sets are shown with the mean of the session's videos of that movement (each video once, same load first). Display only: perRep stays empty in the record, so trends and records do not see it. Marked with ≈.
 - analyseVideoFile() now awaits finish(): in a queue of videos the next one could start before the last set was filed.
 - tests/test_dayvids.mjs.
+
+## Build 403 (2026-12-29) - a past day's videos: the folder first, never the whole gallery by surprise
+- In a session on a past day, Load video and Analyse a video file open #dayDlg too (pastDayVideos). The whole gallery is only a small link there.
+- Android does not keep a folder's permission between visits; "Show this day's videos" asks again, or reopens the folder window. Without showDirectoryPicker a webkitdirectory input does the job (Firefox, Samsung Internet). iPhone: gallery only.
