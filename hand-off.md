@@ -448,3 +448,6 @@
 
 ## Build 400 (2026-12-29) - Developer mode in every Settings window
 - The Developer mode button and its password box move to whichever Settings window opens (Record, Live feedback, the other screens). It was only in the general one, which version 3 does not show on Record.
+
+## Build 401 (2026-12-29) - Offline copies of the other apps are left alone
+- sw.js activate deletes only old caches named bioscout-*. RGB Health and Perry share the origin; before, every BioScout update removed their offline copies.
