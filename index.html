@@ -2638,6 +2638,18 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   #infoDlg { position:fixed; margin:0; width:min(310px, calc(100vw - 24px)); max-height:none; overflow:visible; padding:14px 16px; border:0; border-radius:16px; background:var(--ink); color:var(--bg); font-size:15px; box-shadow:0 10px 30px rgb(0 0 0 / .3); } #infoDlg::backdrop { background:transparent; backdrop-filter:none; -webkit-backdrop-filter:none; } #infoDlg .infoText { max-height:var(--room, 60vh); overflow-y:auto; } #infoDlg :is(p, div, span, b) { color:var(--bg); font-size:15px; } #infoDlg p { margin:0 0 9px; } #infoDlg .infoText > :last-child { margin-bottom:0; } #infoDlg a { color:inherit; }
   #infoDlg::before { content:""; position:absolute; left:calc(var(--tip, 50%) - 7px); top:-6px; width:14px; height:14px; border-radius:3px; background:var(--ink); transform:rotate(45deg); } #infoDlg.above::before { top:auto; bottom:-6px; }
   #infoDlg > button { position:absolute; width:1px; height:1px; min-height:0; margin:0; padding:0; overflow:hidden; clip-path:inset(50%); }
+
+  /* the Goal window (build 410) */
+  body.pf #goalDlg { width:min(440px, calc(100vw - 24px)); max-height:calc(100dvh - 24px); overflow-y:auto; box-sizing:border-box; border:1px solid var(--line); border-radius:24px; padding:16px 18px 18px; } .gHead { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; } body.pf #goalDlg h2 { margin:0 !important; }
+  #goalDlg .shX { width:44px; height:44px; min-height:0; margin:0 -8px 0 0; padding:0; display:grid; place-items:center; background:none; border:0; color:var(--ink); }
+  .gKind { display:grid; grid-template-columns:1fr 1fr; gap:8px; } body.pf .gKind button { min-height:52px; margin:0; padding:6px 10px; border:0; border-radius:14px; background:var(--hc); color:var(--ink); font-size:16px; font-weight:600; line-height:1.2; } body.pf .gKind button[aria-pressed="true"] { background:var(--hG); color:var(--bg); }
+  .gCard { background:var(--hc); border-radius:18px; padding:12px 14px; margin:14px 0; } .gCols, .gRow { display:grid; grid-template-columns:minmax(0, 1fr) 92px 18px 92px; align-items:center; gap:6px; } .gCols b { font-size:14px; font-weight:500; color:var(--muted); text-align:center; } .gRow { margin:6px 0 0; font-size:16px; font-weight:600; color:var(--ink); } .gRow > i { font-style:normal; text-align:center; color:var(--muted); }
+  .gRow label { position:relative; margin:0; } body.pf #goalDlg .gRow input { width:100%; min-height:48px; box-sizing:border-box; margin:0; border:0; border-radius:12px; background:var(--soft); color:var(--ink); font-size:18px; font-weight:650; text-align:left; padding:0 28px 0 12px; appearance:textfield; -moz-appearance:textfield; } .gRow input::-webkit-inner-spin-button { display:none; } .gRow u { position:absolute; right:10px; top:50%; transform:translateY(-50%); text-decoration:none; font-size:14px; font-weight:400; color:var(--muted); pointer-events:none; }
+  body.pf #goalDlg .gDate { grid-template-columns:minmax(0, 1fr) 208px; border-top:1px solid var(--line); margin-top:4px; padding-top:12px; } body.pf #goalDlg .gDate input { padding:0 12px; font-size:16px; }
+  body.pf #goalBfCam { display:flex; align-items:center; gap:9px; width:auto; min-height:44px; margin:4px 0 0; padding:0; border:0; background:none; color:var(--hG); font-size:15px; font-weight:600; text-align:left; } #goalBfCam svg { width:21px; height:21px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linejoin:round; }
+  #goalPreview dl { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:0 0 14px; text-align:center; } #goalPreview dd { margin:0; font-size:24px; font-weight:750; font-variant-numeric:tabular-nums; } #goalPreview dt { font-size:14px; color:var(--muted); } #goalPreview p { margin:-4px 0 14px; font-size:15px; color:var(--warn); }
+  body.pf #goalSave { width:100%; min-height:54px; margin:0; border:0; border-radius:99px; background:var(--ink); color:var(--bg); font-size:17px; font-weight:700; }
+  @media (max-width:380px) { .gCols, .gRow { grid-template-columns:minmax(0, 1fr) 74px 14px 74px; gap:4px; } .gRow { font-size:14.5px; } body.pf #goalDlg .gRow label input { padding:0 24px 0 8px; font-size:16px; } .gRow u { right:7px; font-size:13px; } body.pf #goalDlg .gDate { grid-template-columns:minmax(0, 1fr) 166px; } }
 </style>
 </head>
 <body>
@@ -3003,33 +3015,25 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
     <!-- The goal: what the athlete wants their weight and body composition to
          do, and by when. energy.js goalPlan turns it into a daily shift. -->
     <dialog id="goalDlg">
-      <h2 style="font-size:16px;margin:0 0 2px" data-i18n="goalTitle">Goal</h2>
-      <p class="sub" style="margin:0 0 10px" data-i18n="goalSub">What you want your weight and body composition to do. The calorie target follows it.</p>
-      <label for="energyGoal" data-i18n="energyGoalLabel">Goal</label>
-      <select id="energyGoal">
-        <option value="lose" data-i18n="goal_lose">Lose fat</option>
-        <option value="maintain" data-i18n="goal_maintain">Keep my weight</option>
-        <option value="recomp" data-i18n="goal_recomp">Recomposition</option>
-        <option value="gain" data-i18n="goal_gain">Build muscle</option>
+      <div class="gHead"><h2><span data-i18n="goalTitle">Goal</span><span data-ihead></span></h2><button type="button" class="shX" id="goalClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <p class="note" data-i18n="goalSub"></p><p class="note" data-i18n="goalFieldsNote"></p>
+      <!-- the list keeps the value; the four buttons set it -->
+      <select id="energyGoal" hidden>
+        <option value="lose">lose</option><option value="maintain">maintain</option><option value="recomp">recomp</option><option value="gain">gain</option>
       </select>
-      <p class="sub" id="goalNow" style="margin:8px 0 0"></p>
-      <div class="row" style="margin-top:8px">
-        <div><label for="goalKg" data-i18n="goalTargetKg">Target weight (kg)</label>
-          <input id="goalKg" type="number" inputmode="decimal" step="0.1" min="30" max="300"></div>
-        <div><label for="goalBy" data-i18n="goalBy">By</label>
-          <input id="goalBy" type="date"></div>
+      <div class="gKind" id="goalKind" role="group">
+        <button type="button" data-goal="lose" data-i18n="goal_lose">Lose fat</button><button type="button" data-goal="gain" data-i18n="goal_gain">Build muscle</button>
+        <button type="button" data-goal="recomp" data-gt="gRecomp"></button><button type="button" data-goal="maintain" data-i18n="goal_maintain">Keep my weight</button>
       </div>
-      <div class="row" style="margin-top:8px">
-        <div><label for="goalBf" data-i18n="goalBf">Body fat now (%)</label>
-          <input id="goalBf" type="number" inputmode="decimal" step="0.5" min="3" max="60"></div>
-        <div><label for="goalBfTarget" data-i18n="goalBfTarget">Target body fat (%)</label>
-          <input id="goalBfTarget" type="number" inputmode="decimal" step="0.5" min="3" max="60"></div>
+      <div class="gCard">
+        <div class="gCols" aria-hidden="true"><span></span><b data-gt="gNow"></b><i></i><b data-gt="gTarget"></b></div>
+        <div class="gRow"><span data-gt="gWeight"></span><label><input id="goalNowKg" type="number" inputmode="decimal" step="0.1" min="20" max="400"><u>kg</u></label><i>→</i><label><input id="goalKg" type="number" inputmode="decimal" step="0.1" min="30" max="300"><u>kg</u></label></div>
+        <div class="gRow"><span data-gt="gFat"></span><label><input id="goalBf" type="number" inputmode="decimal" step="0.5" min="3" max="60"><u>%</u></label><i>→</i><label><input id="goalBfTarget" type="number" inputmode="decimal" step="0.5" min="3" max="60"><u>%</u></label></div>
+        <button id="goalBfCam" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span data-i18n="bfMeasure">Measure body fat with the camera</span></button>
+        <label class="gRow gDate"><span data-i18n="goalBy">By</span><input id="goalBy" type="date"></label>
       </div>
-      <button class="ghost" id="goalBfCam" type="button" style="margin-top:8px" data-i18n="bfMeasure">Measure body fat with the camera</button>
-      <p class="note" data-i18n="goalFieldsNote">All optional. Without a target and a date the plan uses a steady default rate; with a body-fat target and no target weight, the weight that keeps your lean mass is used.</p>
-      <p class="sub" id="goalPreview" style="margin:8px 0 0"></p>
-      <button id="goalSave" style="margin-top:12px" data-i18n="save">Save</button>
-      <button class="ghost" id="goalClose" style="margin-top:8px" data-i18n="close">Close</button>
+      <div id="goalPreview"></div>
+      <button type="button" id="goalSave" data-i18n="save">Save</button>
     </dialog>
     <!-- Camera body fat: front + side silhouette -> Navy equation. bodyfat.js
          does the maths; nothing leaves the device. -->
@@ -4015,8 +4019,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 409;
-window.BUILD_AT = "2026-12-31 09:49";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 410;
+window.BUILD_AT = "2026-12-31 10:08";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -7247,27 +7251,38 @@ function goalFromDialog() {
     bfPct: $("goalBf").value, targetBfPct: $("goalBfTarget").value,
   });
 }
+const goalNowKg = () => { const v = parseFloat($("goalNowKg").value); return v >= 20 && v <= 400 ? v : null; };
+/** What the goal means per week and per day: two numbers, and a line only when the date cannot be met. */
 function paintGoalPreview() {
-  const p = currentGoalPlan(energyCtx(), goalFromDialog());
-  $("goalPreview").textContent = p ? goalSummary(p) : tr("goalNoMass");
+  const plan = goalFromDialog(), p = goalPlan(plan, goalNowKg(), dayKey(new Date())), sg = (v, d) => (v > 0 ? "+" : v < 0 ? "\u2212" : "") + Math.abs(v).toFixed(d);
+  document.querySelectorAll("#goalKind [data-goal]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.goal === plan.goal));
+  const warn = !p ? "" : p.by && p.weeks === 0 ? tr("goalPast") : p.capped ? tr("goalCapped") : "";
+  $("goalPreview").innerHTML = !p ? "" : `<dl><div><dd>${sg(p.rateKgWk, 2)}</dd><dt>${esc(pt("gPerWk"))}</dt></div><div><dd>${sg(p.shiftKcal, 0)}</dd><dt>${esc(pt("gPerDay"))}</dt></div></dl>${warn ? `<p>${esc(warn)}</p>` : ""}`;
 }
 function openGoal() {
-  const g = energyPrefs.plan;
+  const g = energyPrefs.plan, m = goalMass(energyCtx());
   $("energyGoal").value = energyPrefs.goal;
   $("goalKg").value = g.targetKg ?? "";
   $("goalBy").value = g.by ?? "";
   $("goalBf").value = g.bfPct ?? "";
   $("goalBfTarget").value = g.targetBfPct ?? "";
-  const m = goalMass(energyCtx());
-  $("goalNow").textContent = m ? tr("goalNow", { kg: (+m).toFixed(1) }) : tr("goalNoMass");
+  $("goalNowKg").value = m ? (+m).toFixed(1) : ""; $("goalNowKg").dataset.was = $("goalNowKg").value;
+  document.querySelectorAll("#goalDlg [data-gt]").forEach((e) => { e.textContent = pt(e.dataset.gt); });
+  for (const [id, x, y] of [["goalNowKg", "gWeight", "gNow"], ["goalKg", "gWeight", "gTarget"], ["goalBf", "gFat", "gNow"], ["goalBfTarget", "gFat", "gTarget"]]) $(id).setAttribute("aria-label", `${pt(x)}, ${pt(y)}`);
+  $("goalClose").setAttribute("aria-label", tr("close"));
   paintGoalPreview();
-  $("goalDlg").showModal();
+  $("goalDlg").showModal(); $("goalDlg").scrollTop = 0;
 }
+$("goalKind").onclick = (e) => { const b = e.target.closest("[data-goal]"); if (b) { $("energyGoal").value = b.dataset.goal; paintGoalPreview(); } };
+$("goalDlg").addEventListener("click", (e) => { if (e.target === $("goalDlg")) $("goalDlg").close(); });
+$("goalNowKg").addEventListener("input", paintGoalPreview);
 for (const id of ["energyGoal", "goalKg", "goalBy", "goalBf", "goalBfTarget"]) {
   $(id).addEventListener("input", paintGoalPreview);
   $(id).addEventListener("change", paintGoalPreview);
 }
 $("goalSave").onclick = () => {
+  // a weight typed as "now" is today's weight
+  const now = goalNowKg(); if (now && $("goalNowKg").value !== $("goalNowKg").dataset.was) addWeight({ profile: currentAthlete(), kg: now, at: new Date().toISOString() });
   const plan = goalFromDialog(), old = energyPrefs.plan || {}, same = old.goal === plan.goal && old.targetKg === plan.targetKg && goalStart(old, old.goal);
   const fromKg = same || goalMass(energyCtx()); if (fromKg) plan.fromKg = +(+fromKg).toFixed(1);
   energyPrefs = { ...energyPrefs, goal: plan.goal, plan };
@@ -8403,7 +8418,7 @@ $("setLevel").onchange = (e) => {
 
 /* Explanations sit behind an (i) in the profile interface; the lab keeps its own (secinfo.js). */
 wireInfo($("infoDlg"), () => tr("close"));
-if (!LAB && !DEMO) watchNotes(["settingsDlg", "dashboardCard", "results", "trainingCard", "motionCard", "sessionCard", "sessionEndCard", "viewSummary"].map((id) => $(id)),
+if (!LAB && !DEMO) watchNotes(["settingsDlg", "goalDlg", "dashboardCard", "results", "trainingCard", "motionCard", "sessionCard", "sessionEndCard", "viewSummary"].map((id) => $(id)),
   () => document.body.matches(".pf, .pfm"), () => pt("info"));
 
 /* The recorder page in the profile interface: the last set's video under the camera, the rest timer as one button with

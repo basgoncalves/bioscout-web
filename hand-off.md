@@ -486,3 +486,6 @@
 - Water and coffee counters are in Overview too, with the athlete's own metrics; still in Nutrition.
 
 ## Build 409 (2026-12-31) - health questions: protein asked without naming foods, same words as RGB Health
+
+## Build 410 (2026-12-31) - new Goal window
+- Four buttons set the hidden #energyGoal; now and target side by side; "now" can be typed and is logged as today's weight on Save; the plan shows as kg per week and kcal per day, words only when the date cannot be met. Explanations in the (i).
