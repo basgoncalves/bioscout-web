@@ -2704,7 +2704,9 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .mbSize { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:4px; padding:4px; border-radius:20px; background:var(--card); } body.pf #mealDlg .mbSize button { min-width:0; min-height:50px; margin:0; padding:5px 4px; border:0; border-radius:16px; background:none; color:var(--muted); font-size:15.5px; font-weight:600; line-height:1.2; box-shadow:none; } .mbSize small { display:block; font-size:12.5px; font-weight:500; } body.pf #mealDlg .mbSize button[aria-pressed="true"] { background:var(--ink); color:var(--bg); }
   #mealDlg h3 { margin:18px 0 8px; font-size:17px; } .mbGrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(98px, 1fr)); gap:8px; } .mbIng { position:relative; min-width:0; } body.pf #mealDlg .mbAdd { width:100%; height:100%; min-height:112px; margin:0; padding:10px 4px 8px; display:flex; flex-direction:column; align-items:center; gap:3px; border:2px solid transparent; border-radius:16px; background:var(--card); color:var(--ink); font-size:13.5px; font-weight:600; line-height:1.2; box-shadow:none; hyphens:auto; overflow-wrap:anywhere; } .mbAdd svg { width:44px; height:44px; } .mbAdd small { margin-top:auto; color:var(--muted); font-size:12.5px; font-weight:500; } body.pf #mealDlg .mbIng.on .mbAdd { border-color:var(--hN, var(--accent)); }
   .mbN { position:absolute; right:6px; top:6px; min-width:24px; height:24px; padding:0 5px; box-sizing:border-box; border-radius:12px; background:var(--hN, var(--accent)); color:#0c0d10; font-size:14px; font-weight:700; line-height:24px; text-align:center; pointer-events:none; } body.pf #mealDlg .mbLess { position:absolute; left:0; top:0; width:44px; height:44px; min-height:0; margin:0; padding:6px; border:0; background:none; box-shadow:none; color:var(--ink); } .mbLess i { display:block; width:28px; height:28px; border-radius:50%; background:var(--bg); font-style:normal; font-size:20px; font-weight:600; line-height:26px; }
-  .mbOwn { display:grid; grid-template-columns:minmax(0, 1fr) 84px auto; gap:8px; margin-top:10px; } #mealDlg .mbOwn input { min-width:0; width:100%; min-height:46px; margin:0; box-sizing:border-box; font-size:16px; } body.pf #mealDlg .mbOwn button { width:auto; min-height:46px; margin:0; padding:0 16px; border:0; border-radius:99px; background:var(--card); color:var(--ink); font-size:16px; font-weight:600; box-shadow:none; }
+  .mbOwn { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px 8px; padding:12px; border-radius:18px; background:var(--card); } .mbOwn > * { min-width:0; } .mbOwn .w2 { grid-column:1 / -1; } .mbOwn label { margin:0; font-size:14px; color:var(--muted); } #mealDlg .mbOwn input { width:100%; min-height:48px; margin:4px 0 0; box-sizing:border-box; font-size:17px; color:var(--ink); background:var(--bg); }
+  .mbPer { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; border-radius:99px; background:var(--bg); } body.pf #mealDlg .mbPer button { min-width:0; min-height:44px; margin:0; padding:2px 6px; border:0; border-radius:99px; background:none; color:var(--muted); font-size:14.5px; font-weight:600; line-height:1.15; box-shadow:none; } body.pf #mealDlg .mbPer button[aria-pressed="true"] { background:var(--ink); color:var(--bg); }
+  .mbGo { display:flex; gap:8px; } body.pf #mealDlg .mbGo button { flex:1; width:auto; min-height:48px; margin:0; padding:0 16px; border:0; border-radius:99px; background:var(--ink); color:var(--bg); font-size:16px; font-weight:600; box-shadow:none; } body.pf #mealDlg .mbGo .mbOff { background:var(--bg); color:var(--ink); } #mbErr { margin:0; color:var(--warn); font-size:14.5px; line-height:1.35; } #mbErr:empty { display:none; } body.pf #mealDlg .mbIng.now .mbAdd { outline:2px solid var(--ink); outline-offset:2px; }
   .mbFoot { flex:none; display:grid; grid-template-columns:auto minmax(0, 1fr); gap:4px 14px; align-items:center; padding:12px 16px 14px; border-top:1px solid var(--line); background:var(--bg); } .mbSum b { font-size:26px; line-height:1.1; } .mbSum span { display:block; color:var(--muted); font-size:13px; } body.pf #mealDlg .mbFoot .mbSave { min-height:52px; width:100%; margin:0; border:0; border-radius:99px; background:var(--ink); color:var(--bg); font-size:17px; font-weight:700; } .mbFoot .mbSave:disabled { opacity:.4; } .mbMore { grid-column:1 / -1; display:flex; justify-content:center; gap:0 12px; flex-wrap:wrap; } body.pf #mealDlg .mbMore button { width:auto; min-height:44px; margin:0; padding:0 4px; border:0; background:none; color:var(--ink); font-size:14.5px; font-weight:600; text-decoration:underline; text-underline-offset:4px; box-shadow:none; }
 
   /* my meals and the empty plate (build 418) */
@@ -4094,8 +4096,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 418;
-window.BUILD_AT = "2026-12-31 18:56";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 419;
+window.BUILD_AT = "2026-12-31 22:15";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -8124,7 +8126,7 @@ async function openMealBuild() {
   const wire = (sel, fn) => { for (const b of d.querySelectorAll(sel)) b.onclick = () => fn(b); };
   const canKeep = !!getProfile(currentAthlete()), title = (b) => b.name || mealName(b.id, lang);
   let mine = false, cat = "protein", naming = false, sure = false;
-  const start = (b) => { mealBuild = b; naming = sure = false; cat = "protein"; d.innerHTML = ""; build(); (d.querySelector('.mbSize [aria-pressed="true"]') || d.querySelector(".mbSave")).focus({ preventScroll: true }); };
+  const start = (b) => { mealBuild = b; naming = sure = false; cat = "protein"; nf = blank(); d.innerHTML = ""; build(); (d.querySelector('.mbSize [aria-pressed="true"]') || d.querySelector(".mbSave")).focus({ preventScroll: true }); };
   const pick = (focus) => {
     mealBuild = null; naming = sure = false;
     const own = mine ? profileMeals(currentAthlete()).map(unpackMeal).filter(Boolean) : [];
@@ -8139,8 +8141,33 @@ async function openMealBuild() {
     if (focus) d.querySelector(focus)?.focus({ preventScroll: true });
   };
   const kcalOf = (b) => mealKcal(buildItems(b, lang));
+  /* An ingredient of one's own: name, grams, calories (of that amount, or per 100 g). Calories the app knows fill in
+   * and follow the grams until a number is typed. `at` is the one being changed. */
+  const blank = () => ({ at: null, name: "", g: "", k: "", per: "", dens: null, typed: false });
+  let nf = blank();
+  const known = (name) => { const q = name.trim().toLowerCase(), hit = q && Object.values(FOODS).find((f) => f[0].some((w) => w.toLowerCase() === q)); return densityFor(name, profileFoods(currentAthlete())) ?? (hit ? hit[1] : null); };
+  const wireOwn = (b) => {
+    const F = $("mbFood"), G = $("mbGrams"), K = $("mbKcal"), val = (x) => { const v = parseFloat(String(x).replace(",", ".")); return Number.isFinite(v) ? v : null; }, tidy = (v) => String(+v.toFixed(v < 10 ? 1 : 0));
+    const paint = () => { const g = val(nf.g); if (!nf.typed) nf.k = nf.dens == null ? "" : nf.per ? tidy(nf.dens) : g > 0 ? tidy(nf.dens * g / 100) : ""; if (K.value !== nf.k) K.value = nf.k; for (const x of d.querySelectorAll("[data-per]")) x.setAttribute("aria-pressed", String(x.dataset.per === nf.per)); };
+    F.value = nf.name; G.value = nf.g; paint();
+    const calm = () => { $("mbErr").textContent = ""; };
+    F.oninput = () => { calm(); nf.name = F.value; if (!nf.typed && (nf.at == null || known(nf.name) != null)) nf.dens = known(nf.name); paint(); };
+    G.oninput = () => { calm(); nf.g = G.value; paint(); }; K.oninput = () => { calm(); nf.k = K.value; nf.typed = K.value !== ""; };
+    wire("[data-per]", (x) => { if (x.dataset.per === nf.per) return; const g = val(nf.g), k = val(nf.k); nf.per = x.dataset.per; if (nf.typed && k != null && g > 0) nf.k = tidy(nf.per ? k * 100 / g : k * g / 100); K.value = nf.k; paint(); });
+    if (d.querySelector(".mbOff")) wire(".mbOff", () => { nf = blank(); build(".mbSave"); });
+    d.querySelector(".mbOwn").onsubmit = (e) => {
+      e.preventDefault(); const name = nf.name.trim(), g = Math.round(val(nf.g) || 0), k = val(nf.k), no = (el, key) => { $("mbErr").textContent = pt(key); el.focus(); };
+      if (!name) return no(F, "mbErrName"); if (g < 1 || g > 5000) return no(G, "mbErrG");
+      const dens = !nf.typed ? nf.dens : k == null ? null : nf.per ? k : k * 100 / g;
+      if (dens != null && (dens < 0 || dens > 900)) return no(K, "mbErrK");      // nothing edible holds more than pure fat
+      const one = { name, grams: g, kcal100: dens == null ? null : +dens.toFixed(2) };
+      if (nf.typed && dens != null) saveProfileFood(currentAthlete(), name, dens);   // known by name next time
+      if (nf.at == null) b.own.push(one); else b.own[nf.at] = one;
+      nf = blank(); build(".mbOwn [type=submit]");
+    };
+  };
   const build = (focus = null) => {
-    const b = mealBuild, top = d.querySelector(".mbScroll")?.scrollTop || 0, sum = kcalOf(b), items = buildItems(b, lang), kept = $("mbNameIn")?.value, typed = focus === "own" ? null : [d.querySelector("#mbFood")?.value, d.querySelector("#mbGrams")?.value];
+    const b = mealBuild, top = d.querySelector(".mbScroll")?.scrollTop || 0, sum = kcalOf(b), items = buildItems(b, lang), kept = $("mbNameIn")?.value;
     const plateUI = !!MEALS[b.id].own, on = MEALS[b.id].i.map(([k]) => k).filter((k) => b.n[k] > 0);
     const tile = (k) => { const n = b.n[k], g = portion(b.id, k, b.size), name = foodName(k, lang);
         return `<div class="mbIng${n ? " on" : ""}"><button type="button" class="mbAdd" data-add="${k}" aria-label="${esc(pt("mbAddOne", { name, n }))}">${drawFood(k)}<span>${esc(name)}</span><small>${n > 1 ? `${n} \u00d7 ` : ""}${g} g</small></button>${n ? `<span class="mbN" aria-hidden="true">${n}</span><button type="button" class="mbLess" data-less="${k}" aria-label="${esc(pt("mbLess", { name }))}"><i>\u2212</i></button>` : ""}</div>`; };
@@ -8148,15 +8175,18 @@ async function openMealBuild() {
       <div class="mbPic">${drawMeal(b)}</div>
       <div class="mbSize" role="group" aria-label="${esc(pt("mbSize"))}">${Object.keys(SIZES).map((z) => `<button type="button" data-size="${z}" aria-pressed="${z === b.size}">${esc(pt("mbSize_" + z))}<small>${kcalOf({ ...b, size: z }).kcal ?? 0} kcal</small></button>`).join("")}</div>
       ${plateUI ? `${on.length || b.own.length ? `<h3>${esc(pt("mbOn"))}</h3>` : ""}<div class="mbGrid">${on.map(tile).join("")}` : `<h3>${esc(pt("mbIng"))}</h3><div class="mbGrid">${MEALS[b.id].i.map(([k]) => tile(k)).join("")}`}
-        ${b.own.map((o, i) => `<div class="mbIng on"><div class="mbAdd"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="12" fill="#a7b0bd" stroke="#1d232c" stroke-width="1.6"/></svg><span>${esc(o.name)}</span><small>${o.grams} g${o.kcal100 == null ? " \u00b7 ? kcal" : ""}</small></div><button type="button" class="mbLess" data-own="${i}" aria-label="${esc(pt("mbLess", { name: o.name }))}"><i>\u2212</i></button></div>`).join("")}</div>
-      ${plateUI ? `<h3>${esc(pt("mbPut"))}</h3><div class="mbCats" role="group" aria-label="${esc(pt("mbPut"))}">${Object.keys(GROUPS).map((c) => `<button type="button" data-cat="${c}" aria-pressed="${c === cat}">${esc(pt("mbG_" + c))}</button>`).join("")}</div><div class="mbGrid">${GROUPS[cat].filter((k) => !b.n[k]).map(tile).join("")}</div>` : ""}
-      <form class="mbOwn"><input id="mbFood" list="mbFoods" autocomplete="off" maxlength="80" placeholder="${esc(pt("mbElse"))}" aria-label="${esc(pt("mbElse"))}"><datalist id="mbFoods">${foodNames(profileFoods(currentAthlete())).map((n) => `<option value="${esc(n)}">`).join("")}</datalist><input id="mbGrams" type="number" inputmode="decimal" min="1" max="2000" placeholder="g" aria-label="${esc(pt("mbGrams"))}"><button type="submit">${esc(pt("rAdd"))}</button></form></div>
+        ${b.own.map((o, i) => `<div class="mbIng on${nf.at === i ? " now" : ""}"><button type="button" class="mbAdd" data-edit="${i}" aria-label="${esc(pt("mbChange", { name: o.name }))}"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="12" fill="#a7b0bd" stroke="#1d232c" stroke-width="1.6"/></svg><span>${esc(o.name)}</span><small>${o.grams} g<br>${o.kcal100 == null ? "?" : Math.round(o.grams * o.kcal100 / 100)} kcal</small></button><button type="button" class="mbLess" data-own="${i}" aria-label="${esc(pt("mbLess", { name: o.name }))}"><i>\u2212</i></button></div>`).join("")}</div>
+      ${plateUI ? `<h3>${esc(pt("mbPut"))}</h3><div class="mbCats" role="group" aria-label="${esc(pt("mbPut"))}">${Object.keys(GROUPS).map((c) => `<button type="button" data-cat="${c}" aria-pressed="${c === cat}">${esc(pt("mbG_" + c))}</button>`).join("")}<button type="button" class="mbJump">+ ${esc(pt("mbElseH"))}</button></div><div class="mbGrid">${GROUPS[cat].filter((k) => !b.n[k]).map(tile).join("")}</div>` : ""}
+      <h3>${esc(pt(nf.at == null ? "mbElseH" : "mbChangeH"))}</h3><form class="mbOwn" novalidate><label class="w2">${esc(pt("mbNameL"))}<input id="mbFood" list="mbFoods" autocomplete="off" maxlength="80"></label><datalist id="mbFoods">${foodNames(profileFoods(currentAthlete())).map((n) => `<option value="${esc(n)}">`).join("")}</datalist>
+        <label>${esc(pt("mbGrams"))}<input id="mbGrams" type="number" inputmode="decimal" min="1" max="5000" step="any"></label><label>${esc(pt("mbKcal"))}<input id="mbKcal" type="number" inputmode="decimal" min="0" step="any"></label>
+        <div class="mbPer w2" role="group" aria-label="${esc(pt("mbKcal"))}">${[["", "mbPerAll"], ["1", "mbPer100"]].map(([v, k]) => `<button type="button" data-per="${v}">${esc(pt(k))}</button>`).join("")}</div>
+        <p id="mbErr" class="w2" role="alert"></p><div class="mbGo w2">${nf.at == null ? "" : `<button type="button" class="mbOff">${esc(tr("cancel"))}</button>`}<button type="submit">${esc(nf.at == null ? pt("mbAddIt") : tr("save"))}</button></div></form></div>
       <div class="mbFoot"><div class="mbSum" role="status"><b>${!items.length ? "" : sum.complete ? "\u2248 " : "\u2265 "}${sum.kcal ?? 0}</b> kcal<span>${esc(pt("mbAbout", { g: items.reduce((a, x) => a + x.grams, 0) }))}</span></div><button type="button" class="mbSave"${items.length ? "" : " disabled"}>${esc(key === todayKey ? tr("addMealToday") : tr("addMealToDay", { date: shortDate(key) }))}</button>
         <div class="mbMore"><button type="button" class="mbShot">${esc(mealShot ? tr("photoReady") : tr("addPhoto"))}</button>${key === todayKey ? "" : `<button type="button" class="mbNow">${esc(tr("logNow"))}</button>`}${canKeep && items.length && !naming ? `<button type="button" class="mbKeep">${esc(pt(b.mid ? "mbKeepAgain" : "mbKeep"))}</button>` : ""}${b.mid && !naming ? `<button type="button" class="mbDrop">${esc(pt(sure ? "mbDropSure" : "mbDrop"))}</button>` : ""}</div>
         ${naming ? `<form class="mbName"><input id="mbNameIn" maxlength="60" autocomplete="off" placeholder="${esc(pt("mbNamePh"))}" aria-label="${esc(pt("mbNamePh"))}"><button type="submit">${esc(tr("save"))}</button><button type="button" class="mbNo" aria-label="${esc(tr("cancel"))}">\u00d7</button></form>` : ""}</div>`;
     const sc = d.querySelector(".mbScroll"); sc.scrollTop = top;
     if (naming) $("mbNameIn").value = kept ?? b.name ?? (plateUI ? "" : mealName(b.id, lang));
-    if (typed) { $("mbFood").value = typed[0] || ""; $("mbGrams").value = typed[1] || ""; }
+    wireOwn(b);
     wire(".mbBack", () => pick(".mbX")); wire(".mbX", () => d.close());
     wire("[data-cat]", (x) => { cat = x.dataset.cat; build(`[data-cat="${cat}"]`); });
     wire(".mbKeep", () => { naming = true; sure = false; build("#mbNameIn"); $("mbNameIn").select(); }); wire(".mbNo", () => { naming = false; build(".mbKeep"); });
@@ -8167,15 +8197,15 @@ async function openMealBuild() {
     wire("[data-size]", (x) => { b.size = x.dataset.size; build(`[data-size="${b.size}"]`); });
     wire("[data-add]", (x) => { const k = x.dataset.add; b.n[k] = Math.min(MAX_EACH, b.n[k] + 1); sure = false; build(`[data-add="${k}"]`); });
     wire("[data-less]", (x) => { const k = x.dataset.less; b.n[k]--; build(b.n[k] ? `[data-less="${k}"]` : `[data-add="${k}"]`); });
-    wire("[data-own]", (x) => { b.own.splice(+x.dataset.own, 1); build(".mbSave"); });
-    d.querySelector(".mbOwn").onsubmit = (e) => { e.preventDefault(); const name = $("mbFood").value.trim(), g = Math.round(+$("mbGrams").value || 0); if (!name) { $("mbFood").focus(); return; } if (g <= 0) { $("mbGrams").focus(); return; }
-      b.own.push({ name, grams: g, kcal100: densityFor(name, profileFoods(currentAthlete())) }); build("own"); };
+    wire("[data-own]", (x) => { const i = +x.dataset.own; b.own.splice(i, 1); if (nf.at === i) nf = blank(); else if (nf.at > i) nf.at--; build(".mbSave"); });
+    wire(".mbJump", () => { d.querySelector(".mbOwn").scrollIntoView({ block: "center" }); $("mbFood").focus({ preventScroll: true }); });
+    wire("[data-edit]", (x) => { const i = +x.dataset.edit, o = b.own[i]; nf = { at: i, name: o.name, g: String(o.grams), k: "", per: "", dens: o.kcal100, typed: false }; build("#mbGrams"); d.querySelector(".mbOwn").scrollIntoView({ block: "nearest" }); });
     const save = async (at) => { const text = b.name || plateUI ? b.name || pt("mbPlate") : `${mealName(b.id, lang)}, ${pt("mbSize_" + b.size).toLowerCase()}`, shot = mealShot; d.close();
       const meal = addMeal({ profile: currentAthlete(), items, text, kcal: sum.kcal, at, photo: !!shot });
       if (meal && shot) { try { await putPhoto(photoId(meal.at, currentAthlete()), await shrink(shot)); } catch (err) { say(tr("sayPhotoFailed", { err: err.message }), true); } }
       done(); };
     wire(".mbSave", () => save(atOnDay(key))); wire(".mbNow", () => save(null)); wire(".mbShot", () => $("mealShotFile").click());
-    if (focus) d.querySelector(focus === "own" ? "#mbFood" : focus)?.focus({ preventScroll: true });
+    if (focus) d.querySelector(focus)?.focus({ preventScroll: true });
   };
   d._build = () => { if (mealBuild) build(".mbShot"); };
   d.onclose = () => { mealBuild = null; mealShot = null; };

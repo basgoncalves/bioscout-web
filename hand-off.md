@@ -518,3 +518,6 @@
 ## Build 418 (2026-12-31) - my meals, and an empty plate
 - #mealDlg has two tabs: Meals, and My meals with "New plate" (every food, in five groups; each food gets its own part of the drawn plate) and the meals the person saved. Any built meal can be saved, changed and deleted there.
 - Kept on the profile as `myMeals` (profiles.js profileMeals / saveProfileMeal / deleteProfileMeal; mealbuild.js packMeal / unpackMeal), so it is in the export file and the account sync. At most 60.
+
+## Build 419 (2026-12-31) - own ingredients with grams and calories
+- In #mealDlg an ingredient of one's own has a name, grams and calories, for that amount or per 100 g; tapping its tile changes it. Calories the app knows fill in and follow the grams until a number is typed. A typed value is kept on the profile (saveProfileFood). Over 900 kcal per 100 g is refused.
