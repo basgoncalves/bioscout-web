@@ -2665,6 +2665,25 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   body.pfm:not(.pastDay) #viewRecord .recLinks { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); gap:8px; margin:8px 0 6px; } body.pfm .recLinks .recLink:not(.hidden) { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; width:auto; min-height:64px; margin:0; padding:8px 4px; border:0; border-radius:16px; background:var(--card); color:var(--ink); font-size:14px; font-weight:600; line-height:1.15; text-align:center; text-decoration:none; }
   @media (max-width: 380px) { body.pfm #pastBox .msRow input { padding:8px 10px; } body.pfm .recLinks .recLink:not(.hidden) { font-size:13px; hyphens:auto; } } @media (max-width: 340px) { body.pfm:not(.pastDay) #viewRecord .recLinks { grid-auto-flow:row; grid-template-columns:1fr 1fr; } body.pfm .recLinks .recLink:not(.hidden) { flex-direction:row; min-height:48px; } }
   .pmList #delProfileBtn { color:#e5605a !important; } .pmList #delProfileBtn::after { display:none; } body.pf #delDlg { width:min(380px, calc(100vw - 32px)); box-sizing:border-box; background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:24px; padding:20px; } body.pf #delDlg h2 { font-size:22px; margin:0 0 8px; overflow-wrap:anywhere; } #delDlg p { margin:0 0 18px; font-size:16px; line-height:1.45; color:var(--muted); } body.pf #delDlg button { width:100%; min-height:50px; margin:0; border:0; border-radius:99px; font-size:16.5px; font-weight:650; background:var(--card); color:var(--ink); } body.pf #delDlg #delYes { background:#c9413b; color:#fff; margin-bottom:8px; }
+
+  /* the body fat window (build 415): how it goes, the camera full screen, the result */
+  body.pf #bfDlg { width:min(440px, calc(100vw - 24px)); max-height:calc(100dvh - 24px); overflow-y:auto; box-sizing:border-box; border:1px solid var(--line); border-radius:24px; padding:16px 18px 18px; background:var(--bg); color:var(--ink); } body.pf #bfDlg h2 { margin:0 !important; font-size:24px; }
+  #bfDlg .shX { width:44px; height:44px; min-height:0; margin:0 -8px 0 0; padding:0; display:grid; place-items:center; background:none; border:0; color:var(--ink); }
+  #bfDlg:not([data-page="intro"]) .bfIntro, #bfDlg:not([data-page="shoot"]) .bfStage { display:none; }
+  .bfClip { background:var(--hc); border-radius:18px; aspect-ratio:320 / 180; overflow:hidden; } .bfClip svg, #bfPic svg { width:100%; height:100%; display:block; } #bfDlg svg .fig { fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; } #bfDlg svg .fig circle { fill:currentColor; }
+  .bfClip .gnd { stroke:var(--line); stroke-width:3; stroke-linecap:round; } .bfClip .ph path { fill:none; stroke:var(--muted); stroke-width:4; stroke-linecap:round; } .bfClip .ph rect { fill:var(--hG); } .bfClip .dst { stroke:var(--hG); stroke-width:2.5; stroke-dasharray:5 5; } .bfClip text { fill:var(--hG); font-size:15px; font-weight:700; text-anchor:middle; } .bfClip .frm { fill:none; stroke:var(--muted); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; } .bfClip .frm.on { stroke:var(--hG); } .bfClip .fl { fill:#fff; }
+  .bfCap { margin:12px 2px 14px; min-height:48px; font-size:17px; font-weight:600; line-height:1.35; } #bfDlg .gCard { margin:0 0 14px; } #bfDlg .bfH { grid-template-columns:minmax(0, 1fr) 130px; margin:0 0 10px; } .bfIn { position:relative; display:block; } #bfDlg .gKind button { background:var(--soft); min-height:46px; } #bfDlg .gKind button[aria-pressed="true"] { background:var(--hG); }
+  body.pf #bfDlg .bfIn input { width:100%; min-height:48px; box-sizing:border-box; margin:0; border:0; border-radius:12px; background:var(--soft); color:var(--ink); font-size:18px; font-weight:650; padding:0 30px 0 12px; appearance:textfield; -moz-appearance:textfield; }
+  body.pf #bfDlg :is(#bfStart, #bfUse) { width:100%; min-height:54px; margin:0; border:0; border-radius:99px; background:var(--ink); color:var(--bg); font-size:17px; font-weight:700; } body.pf #bfDlg .bfSec { width:100%; min-height:48px; margin:8px 0 0; border:0; border-radius:99px; background:var(--hc); color:var(--ink); font-size:16px; font-weight:600; }
+  #bfLive { margin:12px 2px 0; font-size:15.5px; color:var(--warn); } #bfLive:empty, #bfWarn:empty { display:none; } #bfDlg[data-page="shoot"] #bfLive { display:none; }
+  body.pf #bfDlg[data-page="shoot"] { width:100vw; height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; border-radius:0; background:#000; color:#fff; overflow:hidden; } #bfDlg[data-page="shoot"] .gHead { position:absolute; z-index:3; top:calc(8px + env(safe-area-inset-top, 0px)); right:16px; margin:0; } #bfDlg[data-page="shoot"] .gHead h2 { display:none; } #bfDlg[data-page="shoot"] .shX { color:#fff; background:rgb(0 0 0 / .55); border-radius:50%; margin:0; }
+  #bfDlg .bfStage { position:absolute; inset:0; margin:0; aspect-ratio:auto; border-radius:0; } #bfDlg[data-ok="1"] .bfStage { box-shadow:inset 0 0 0 6px #34c36b; } #bfDlg[data-ok="1"] .bfStage::after { content:""; position:absolute; inset:0; border:6px solid #34c36b; pointer-events:none; }
+  .bfSay { position:absolute; left:0; right:0; top:0; z-index:2; display:flex; flex-direction:column; align-items:center; gap:8px; padding:calc(18px + env(safe-area-inset-top, 0px)) 64px 26px; background:linear-gradient(rgb(0 0 0 / .85) 70%, transparent); color:#fff; text-align:center; } #bfPic { width:84px; height:112px; } #bfPic:empty { display:none; }
+  #bfDlg .bfCue, #bfDlg #bfCue { font-size:clamp(26px, 7.6vw, 44px); font-weight:750; line-height:1.12; letter-spacing:-.02em; text-transform:none; } #bfHint { font-size:clamp(19px, 5.2vw, 28px); font-weight:600; line-height:1.25; color:#ffd34d; } #bfHint:empty { display:none; }
+  #bfDlg .bfNum { position:absolute; inset:0; z-index:1; display:grid; place-items:center; color:#fff; font-size:clamp(150px, 48vw, 320px); text-shadow:0 4px 30px rgb(0 0 0 / .7); } #bfDlg .bfNum[hidden], #bfDlg .bfTools [hidden] { display:none; }
+  .bfTools { position:absolute; z-index:3; left:16px; right:16px; bottom:calc(18px + env(safe-area-inset-bottom, 0px)); display:flex; justify-content:space-between; align-items:center; gap:10px; } body.pf #bfDlg .bfTools button { width:52px; height:52px; min-height:0; margin:0; padding:0; border:0; border-radius:50%; display:grid; place-items:center; background:rgb(0 0 0 / .6); color:#fff; } body.pf #bfDlg #bfAnyway:not([hidden]) { width:auto; padding:0 20px; border-radius:99px; font-size:16px; font-weight:650; } .bfTools svg { width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; } #bfVoice[aria-pressed="true"] .off, #bfVoice[aria-pressed="false"] .on { display:none; } #bfVoice { grid-column:3; }
+  #bfDlg .bfBig { margin:4px 0 0; text-align:center; font-size:60px; font-weight:750; letter-spacing:-.03em; line-height:1.05; } #bfDlg .bfBig.no { font-size:22px; letter-spacing:0; padding:16px 0; line-height:1.3; } .bfRange { margin:4px 0 16px; text-align:center; color:var(--muted); font-size:15.5px; } #bfTrio { background:var(--hc); border-radius:18px; padding:12px 14px; margin:0 0 14px; text-align:center; } #bfWarn { margin:0 0 14px; font-size:15px; color:var(--warn); } #bfDlg details { margin-top:14px; } #bfDlg summary { font-size:15.5px; font-weight:600; }
+  body.pf #bfDlg .bfTools #bfAnyway { width:auto; padding:0 20px; border-radius:26px; white-space:nowrap; } body.pf #bfDlg .bfTools button[hidden] { display:block; visibility:hidden; }
 </style>
 </head>
 <body>
@@ -3051,42 +3070,48 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
     </dialog>
     <!-- Camera body fat: front + side silhouette -> Navy equation. bodyfat.js
          does the maths; nothing leaves the device. -->
-    <dialog id="bfDlg">
-      <h2 style="font-size:16px;margin:0 0 2px" data-i18n="bfTitle">Body fat from the camera</h2>
-      <p class="sub" style="margin:0 0 8px" data-i18n="bfSub">Press Start, face the camera, and turn sideways when told. Wear tight clothing, stand 2–3 m away with the phone upright at waist height, and breathe out normally.</p>
-      <div class="row">
-        <div><label for="bfHeight" data-i18n="bfHeight">Height (m)</label>
-          <input id="bfHeight" type="number" inputmode="decimal" step="0.01" min="1" max="2.4"></div>
-        <div><label for="bfSex" data-i18n="bfSex">Equation</label>
-          <select id="bfSex"><option value="male" data-i18n="bfMale">Male</option><option value="female" data-i18n="bfFemale">Female</option></select></div>
+    <!-- Three pages in one window: how it goes, the camera, the result (data-page). -->
+    <dialog id="bfDlg" data-page="intro">
+      <div class="gHead"><h2><span id="bfTitle"></span><span data-ihead></span></h2><button type="button" class="shX" id="bfClose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <p class="note" data-i18n="bfSub"></p><p class="note" data-i18n="bfPoseNote"></p><p class="note" data-i18n="bfMethodNote"></p>
+      <div class="bfIntro">
+        <div class="bfClip" id="bfClip"></div>
+        <p class="bfCap" id="bfCap"></p>
+        <div class="gCard">
+          <label class="gRow bfH"><span id="bfHLbl"></span><span class="bfIn"><input id="bfHeight" type="number" inputmode="decimal" step="0.01" min="1" max="2.4"><u>m</u></span></label>
+          <select id="bfSex" hidden><option value="male">male</option><option value="female">female</option></select>
+          <div class="gKind" id="bfSexPick" role="group"><button type="button" data-sex="male" data-i18n="bfMale">Male</button><button type="button" data-sex="female" data-i18n="bfFemale">Female</button></div>
+        </div>
+        <button id="bfStart" type="button"></button>
       </div>
       <div class="bfStage">
         <video id="bfVideo" playsinline muted></video>
         <canvas id="bfCanvas"></canvas>
-        <div id="bfCount" class="bfCount hidden"><div id="bfCue" class="bfCue"></div><div id="bfNum" class="bfNum"></div></div>
+        <div class="bfSay" aria-live="assertive"><div id="bfPic"></div><b id="bfCue"></b><span id="bfHint"></span></div>
+        <div id="bfNum" class="bfNum" hidden></div>
+        <div class="bfTools"><button id="bfFlip" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8.5 8.5 0 0 1 15-1M20 15a8.5 8.5 0 0 1-15 1M19 3v5h-5M5 21v-5h5"/></svg></button>
+          <button id="bfAnyway" type="button" hidden></button>
+          <button id="bfVoice" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5z"/><path class="on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></div>
       </div>
-      <p class="sub" id="bfLive" style="margin:6px 0 0"></p>
-      <button id="bfStart" type="button" style="margin-top:8px" data-i18n="bfStart">Start</button>
-      <button class="ghost" id="bfFlip" type="button" style="margin-top:8px" data-i18n="bfFlip">Switch camera</button>
-      <p class="note" id="bfPose" data-i18n="bfPoseNote">Front: arms held out about 45° so they do not touch your body. Side: arms hanging relaxed at your sides, chin level.</p>
+      <p id="bfLive" role="status"></p>
       <div id="bfResult" class="hidden">
         <div class="bfBig" id="bfBig"></div>
-        <p class="sub" id="bfDetail" style="margin:4px 0 0"></p>
-        <p class="sub" id="bfWarn" style="margin:4px 0 0;color:var(--warn,#c60)"></p>
-        <details style="margin-top:8px"><summary data-i18n="bfTapeTitle">Calibrate with a tape measure (once)</summary>
-          <p class="note" style="margin-top:4px" data-i18n="bfTapeNote">Measure yourself with a tape right after taking the pictures. The ratio is kept for this athlete and corrects every later camera measurement.</p>
+        <p class="bfRange" id="bfDetail"></p>
+        <dl class="hTrio" id="bfTrio"></dl>
+        <p id="bfWarn"></p>
+        <button id="bfUse" type="button" data-i18n="bfUse">Use this value</button>
+        <button id="bfAgain" type="button" class="bfSec"></button>
+        <details><summary data-i18n="bfTapeTitle">Calibrate with a tape measure (once)</summary>
+          <p class="note" data-i18n="bfTapeNote">Measure yourself with a tape right after taking the pictures.</p>
           <div class="row">
             <div><label for="bfTapeNeck" data-i18n="bfNeck">Neck (cm)</label><input id="bfTapeNeck" type="number" inputmode="decimal" step="0.5"></div>
             <div><label for="bfTapeWaist" data-i18n="bfWaist">Waist (cm)</label><input id="bfTapeWaist" type="number" inputmode="decimal" step="0.5"></div>
             <div><label for="bfTapeHip" data-i18n="bfHip">Hips (cm)</label><input id="bfTapeHip" type="number" inputmode="decimal" step="0.5"></div>
           </div>
-          <button class="ghost" id="bfTapeSave" type="button" style="margin-top:8px" data-i18n="bfTapeSave">Save calibration</button>
-          <button class="ghost" id="bfTapeClear" type="button" style="margin-top:8px" data-i18n="bfTapeClear">Forget calibration</button>
+          <button class="bfSec" id="bfTapeSave" type="button" data-i18n="bfTapeSave">Save calibration</button>
+          <button class="bfSec" id="bfTapeClear" type="button" data-i18n="bfTapeClear">Forget calibration</button>
         </details>
-        <button id="bfUse" type="button" style="margin-top:10px" data-i18n="bfUse">Use this value</button>
       </div>
-      <button class="ghost" id="bfClose" type="button" style="margin-top:8px" data-i18n="close">Close</button>
-      <p class="note" data-i18n="bfMethodNote">US Navy circumference equation (Hodgdon &amp; Beckett). Circumferences are ellipses fitted to your silhouette's width and depth, scaled by your height. The equation alone is about ±3.5 % against DEXA; the camera adds more, so read the range, and compare measurements taken the same way over weeks rather than trusting one.</p>
     </dialog>
   </section>
 
@@ -4033,8 +4058,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 414;
-window.BUILD_AT = "2026-12-31 11:00";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 415;
+window.BUILD_AT = "2026-12-31 13:55";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -4441,6 +4466,7 @@ import { renderDashboard, homeCalendarHTML, homeLogs, homeTracks, mealFormHTML, 
 import { probe as probeHelper, fetchClip } from "./src/fetcher.js";
 import { DEFAULT_TAGS, liveTags, toggleTag, stepTag, quickMoodAt } from "./src/diary.js";
 import { collectWeights, weightNear, latestWeight } from "./src/weight.js";
+import { playClip, poseSVG } from "./src/bfclip.js";
 import { measureFrame, combineFrames, circumferences, bodyFatEstimate,
          calibrationFrom, viewOf, implausibleSites } from "./src/bodyfat.js";
 import { collectCups } from "./src/water.js";
@@ -7314,7 +7340,7 @@ $("goalClose").onclick = () => $("goalDlg").close();
  * mask switched on) so it never disturbs a training session's.
  * Per-athlete: the last two views and the tape calibration. */
 const BF_KEY = "bioscout.bodyfat.v1";
-const bf = { stream: null, lm: null, facing: "environment", loop: 0, busy: false, holdUntil: 0,
+const bf = { stream: null, lm: null, facing: "user", run: 0, clip: null, voice: true,      // the front camera: whoever measures alone must see the words
              front: null, side: null, result: null, circ: null };
 function bfStore() { try { return JSON.parse(localStorage.getItem(BF_KEY) || "{}"); } catch { return {}; } }
 function bfSaveStore(all) { try { localStorage.setItem(BF_KEY, JSON.stringify(all)); } catch { /* full */ } }
@@ -7350,7 +7376,6 @@ async function bfOpenCamera() {
   return true;
 }
 function bfStopCamera() {
-  window.cancelAnimationFrame(bf.loop); bf.loop = 0;
   bf.stream?.getTracks().forEach((t) => t.stop()); bf.stream = null;
 }
 /** One detection; returns { lms, mask, w, h } or null. The mask is copied. */
@@ -7377,37 +7402,63 @@ function bfDraw(det, rows = null) {
     for (const y of Object.values(rows)) if (Number.isFinite(y)) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(det.w, y); ctx.stroke(); }
   }
 }
-function bfLiveLoop() {
-  let last = 0;
-  const tick = (t) => {
-    bf.loop = requestAnimationFrame(tick);
-    if (bf.busy || t - last < 120 || t < bf.holdUntil) return;
-    last = t;
-    const det = bfDetect();
-    bfDraw(det);
-    if (!det) { $("bfLive").textContent = tr("bfNoBody"); return; }
-    const view = viewOf(det.lms, det.w, det.h);
-    const f = measureFrame({ ...det, heightM: bfHeight() || 1.75, sex: $("bfSex").value, view });
-    const bits = [view ? tr(view === "front" ? "bfSeeFront" : "bfSeeSide") : tr("bfSeeUnsure")];
-    for (const w of f.warn || []) bits.push(bfWarnText(w));
-    $("bfLive").textContent = bits.join(" · ");
-  };
-  bf.loop = requestAnimationFrame(tick);
-}
 const BF_WARN = { notWhole: "bfWarn_notWhole", armsTouch: "bfWarn_armsTouch", noBody: "bfWarn_noBody",
                   notFront: "bfWarn_notFront", notSide: "bfWarn_notSide" };
 const bfWarnText = (w) => (BF_WARN[w] ? tr(BF_WARN[w]) : w);
 const bfHeight = () => { const h = parseFloat($("bfHeight").value); return h > 1 && h < 2.4 ? h : null; };
 const bfSleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** Count down with a big cue over the picture, then average 15 frames. */
-async function bfShoot(which, heightM, seconds, cue) {
-  $("bfCue").textContent = cue;
-  for (let n = seconds; n > 0; n--) { $("bfNum").textContent = n; await bfSleep(1000); }
-  $("bfCue").textContent = tr("bfCueHold");
-  $("bfNum").textContent = "●";
+function bfPage(p) { $("bfDlg").dataset.page = p; $("bfDlg").scrollTop = 0; $("bfResult").classList.toggle("hidden", p !== "result"); }
+function bfSpeak(text) {
+  if (!bf.voice || !text || !window.speechSynthesis) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = { en: "en-GB", pt: "pt-PT", de: "de-DE" }[getLang()] || "en-GB"; speechSynthesis.speak(u); } catch { /* no voice on this device */ }
+}
+function bfCue(big, small = "", pic = null) {
+  $("bfCue").textContent = big; $("bfHint").textContent = small;
+  if (pic !== null) $("bfPic").innerHTML = pic ? poseSVG(pic) : "";
+}
+/** What is wrong with the picture for this view, as a text key, or null when it can be measured. `arms` asks for the arms
+ *  to be off the body; loose clothes can make that impossible, so it is dropped after a while. */
+function bfProblem(det, which, heightM, arms) {
+  if (!det) return "bNo";
+  const f = measureFrame({ ...det, heightM, sex: $("bfSex").value, view: which });
+  if (f.warn.includes("noBody")) return "bNo";
+  if (f.warn.includes("notWhole")) return "bWhole";
+  if (viewOf(det.lms, det.w, det.h) !== which) return which === "front" ? "bFace" : "bTurn";
+  return arms && which === "front" && f.warn.includes("armsTouch") ? "bArms" : null;
+}
+/** One view: say what to do, wait until the whole body is seen the right way round, count down, take 15 frames. Moving
+ *  out of the picture during the countdown goes back to waiting. */
+async function bfShoot(which, heightM, run) {
+  const alive = () => run === bf.run, big = pt(which === "front" ? "bFront" : "bSide"), sub = which === "side" ? pt("bSideSub") : "";
+  const t0 = performance.now(); let hint = null, saidAt = 0;
+  bf.anyway = false; $("bfAnyway").hidden = true; $("bfNum").hidden = true;
+  $("bfDlg").dataset.ok = ""; bfCue(big, sub, which); bfSpeak(`${big}. ${sub}`);
+  await bfSleep(which === "side" ? 2600 : 1800);
+  for (;;) {
+    let good = 0;
+    while (alive() && good < 6 && !bf.anyway) {                    // about a second of a good picture
+      const det = bfDetect(), p = bfProblem(det, which, heightM, performance.now() - t0 < 12000); bfDraw(det);
+      good = p ? 0 : good + 1;
+      if (p !== hint) { hint = p; $("bfHint").textContent = p ? pt(p) : sub; saidAt = performance.now() - 3500; }
+      if (p && performance.now() - saidAt > 6000) { saidAt = performance.now(); bfSpeak(pt(p)); }
+      if (performance.now() - t0 > 25000) $("bfAnyway").hidden = false;
+      await bfSleep(140);
+    }
+    if (!alive()) return false;
+    $("bfDlg").dataset.ok = "1"; $("bfAnyway").hidden = true; $("bfNum").hidden = false; bfCue(pt("bHold"), "", "");
+    let lost = 0;
+    for (let k = 5; k > 0 && lost < 4; k--) {
+      $("bfNum").textContent = k; bfSpeak(k === 5 ? pt("bHold") : k < 4 ? String(k) : "");
+      for (let i = 0; i < 7 && alive(); i++) { const det = bfDetect(); bfDraw(det); lost = !bf.anyway && bfProblem(det, which, heightM, false) ? lost + 1 : 0; if (lost > 3) break; await bfSleep(140); }
+      if (!alive()) return false;
+    }
+    if (lost < 4) break;
+    $("bfNum").hidden = true; $("bfDlg").dataset.ok = ""; bfCue(big, sub, which); hint = null;
+  }
+  $("bfNum").textContent = "\u25CF";
   const frames = []; let lastDet = null, views = 0;
-  for (let i = 0; i < 15; i++) {
+  for (let i = 0; i < 15 && alive(); i++) {
     const det = bfDetect();
     if (det) {
       const f = measureFrame({ ...det, heightM, sex: $("bfSex").value, view: which });
@@ -7416,38 +7467,43 @@ async function bfShoot(which, heightM, seconds, cue) {
     }
     await bfSleep(120);
   }
+  if (!alive()) return false;
   const comb = combineFrames(frames);
   if (comb.n < 5) return false;
   if (views < frames.length / 2) comb.warn.push(which === "front" ? "notFront" : "notSide");
   bf[which] = comb;
   bfDraw(lastDet.det, lastDet.f.rows);
-  return true;
+  $("bfNum").textContent = "\u2713"; bfCue(pt(which === "front" ? "bFrontOk" : "bDone"), "", ""); bfSpeak(pt(which === "front" ? "bFrontOk" : "bDone"));
+  await bfSleep(1300); $("bfNum").hidden = true;
+  return alive();
 }
-/** One button: front, then a spoken-size cue to turn, then side. */
+/** Start: the camera opens, front, side, result. Closing the window or starting again ends an older run. */
 async function bfRun() {
-  if (bf.busy) return;
   const heightM = bfHeight();
-  if (!heightM) { $("bfLive").textContent = tr("bfNeedHeight"); return; }
-  bf.busy = true;
+  if (!heightM) { $("bfLive").textContent = tr("bfNeedHeight"); $("bfHeight").focus(); return; }
+  const run = ++bf.run, back = (text) => { bfStopCamera(); bfIntro(); $("bfLive").textContent = text; };
   bf.front = bf.side = bf.result = null;
-  $("bfResult").classList.add("hidden");
-  $("bfStart").disabled = true;
-  const cnt = $("bfCount");
-  cnt.classList.remove("hidden");
-  try {
-    if (!(await bfShoot("front", heightM, 10, tr("bfCueFront")))) { $("bfLive").textContent = tr("bfCaptureFailed"); return; }
-    if (!(await bfShoot("side", heightM, 6, tr("bfCueTurn")))) { $("bfLive").textContent = tr("bfCaptureFailed"); return; }
-    $("bfCue").textContent = tr("bfCueDone"); $("bfNum").textContent = "✓";
-    await bfSleep(1500);
-    $("bfLive").textContent = tr("bfGotSide");
-    bf.holdUntil = performance.now() + 4000;   // let them see the measured rows
-    bfCompute();
-    $("bfResult").scrollIntoView({ behavior: "smooth", block: "nearest" });
-  } finally { cnt.classList.add("hidden"); bf.busy = false; $("bfStart").disabled = false; }
+  $("bfLive").textContent = ""; bf.clip?.(); bf.clip = null;
+  bfPage("shoot"); $("bfNum").hidden = true; bfDraw(null); bfCue(tr("bfLoading"), "", "");
+  bfSpeak(" ");                                                    // phones only let a page talk from inside a tap
+  const [lm, cam] = await Promise.all([bfLandmarker().catch(() => null), bfOpenCamera()]);
+  if (run !== bf.run) { if (!$("bfDlg").open) bfStopCamera(); return; }
+  if (!cam) { const t = $("bfLive").textContent; back(t); return; }
+  if (!lm) { back(tr("bfEngineFailed")); return; }
+  for (const which of ["front", "side"]) {
+    const ok = await bfShoot(which, heightM, run);
+    if (run !== bf.run) return;
+    if (!ok) { back(tr("bfCaptureFailed")); return; }
+  }
+  bfStopCamera(); bfPage("result"); bfCompute();
 }
+function bfIntro() {
+  bfPage("intro"); bf.clip?.();
+  bf.clip = playClip($("bfClip"), (i) => { $("bfCap").textContent = `${i + 1}. ${pt("bStep" + (i + 1))}`; });
+}
+function bfPaintSex() { document.querySelectorAll("#bfSexPick [data-sex]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.sex === $("bfSex").value)); }
 function bfCompute() {
   const done = bf.front && bf.side;
-  $("bfResult").classList.toggle("hidden", !done);
   if (!done) return;
   const sex = $("bfSex").value, heightM = bfHeight();
   const raw = circumferences(bf.front, bf.side);
@@ -7461,12 +7517,9 @@ function bfCompute() {
   const cm = (v) => (v ? v.toFixed(1) : "–");
   const odd = implausibleSites(circ);
   const show = e && !odd.length;
-  $("bfBig").textContent = show ? `${e.bf.toFixed(1)} %` : tr("bfNoResult");
-  $("bfDetail").textContent = show
-    ? tr("bfRange", { lo: e.low.toFixed(0), hi: e.high.toFixed(0) }) + " · " +
-      tr("bfCircs", { neck: cm(circ.neck), waist: cm(circ.waist), hip: cm(circ.hip) }) +
-      (calibrated ? " · " + tr("bfCalibrated") : "")
-    : tr("bfCircs", { neck: cm(circ.neck), waist: cm(circ.waist), hip: cm(circ.hip) });
+  $("bfBig").textContent = show ? `${e.bf.toFixed(1)} %` : tr("bfNoResult"); $("bfBig").classList.toggle("no", !show);
+  $("bfDetail").textContent = show ? tr("bfRange", { lo: e.low.toFixed(0), hi: e.high.toFixed(0) }) + (calibrated ? " \u00b7 " + tr("bfCalibrated") : "") : "";
+  $("bfTrio").innerHTML = [["bfNeck", circ.neck], ["bfWaist", circ.waist], ["bfHip", circ.hip]].map(([k, v]) => `<div><dd>${cm(v)}</dd><dt>${esc(tr(k))}</dt></div>`).join("");
   const warns = [...new Set([...bf.front.warn, ...bf.side.warn])];
   $("bfWarn").textContent = [...warns.map((w) => bfWarnText(w)),
     ...(odd.length ? [tr("bfImplausible", { sites: odd.join(", ") })] : [])].join(" ");
@@ -7479,22 +7532,24 @@ async function openBodyFat() {
   $("bfHeight").value = prof.heightM || $("height")?.value || "";
   $("bfSex").value = prof.sex === "F" ? "female" : "male";
   bf.front = bf.side = bf.result = null;
-  $("bfResult").classList.add("hidden");
   const cal = bfMine().calib || {};
   $("bfTapeNeck").value = ""; $("bfTapeWaist").value = ""; $("bfTapeHip").value = "";
   $("bfTapeClear").disabled = !Object.keys(cal).length;
+  for (const [id, k] of [["bfTitle", "bTitle"], ["bfHLbl", "bHeight"], ["bfStart", "bStart"], ["bfAgain", "bAgain"], ["bfAnyway", "bAnyway"]]) $(id).textContent = pt(k);
+  $("bfClose").setAttribute("aria-label", tr("close")); $("bfFlip").setAttribute("aria-label", tr("bfFlip")); $("bfVoice").setAttribute("aria-label", pt("bVoice"));
+  $("bfVoice").setAttribute("aria-pressed", bf.voice);
+  $("bfLive").textContent = ""; bfPaintSex(); bfIntro();
   $("bfDlg").showModal();
-  $("bfLive").textContent = tr("bfLoading");
-  const [lm, cam] = await Promise.all([bfLandmarker().catch(() => null), bfOpenCamera()]);
-  if (!lm) { $("bfLive").textContent = tr("bfEngineFailed"); return; }
-  if (cam) bfLiveLoop();
+  bfLandmarker().catch(() => null);                                // ready by the time Start is tapped
 }
 $("goalBfCam").onclick = () => openBodyFat();
 $("bfStart").onclick = () => bfRun();
 $("bfFlip").onclick = async () => {
-  bf.facing = bf.facing === "user" ? "environment" : "user";
-  if (await bfOpenCamera()) bfLiveLoop();
+  bf.facing = bf.facing === "user" ? "environment" : "user"; await bfOpenCamera();
 };
+$("bfAgain").onclick = () => bfRun(); $("bfAnyway").onclick = () => { bf.anyway = true; };
+$("bfVoice").onclick = () => { bf.voice = !bf.voice; $("bfVoice").setAttribute("aria-pressed", bf.voice); if (!bf.voice) window.speechSynthesis?.cancel(); };
+$("bfSexPick").onclick = (e) => { const b = e.target.closest("[data-sex]"); if (b) { $("bfSex").value = b.dataset.sex; bfPaintSex(); bfCompute(); } };
 $("bfSex").onchange = () => bfCompute();
 $("bfHeight").onchange = () => bfCompute();
 $("bfTapeSave").onclick = () => {
@@ -7514,7 +7569,7 @@ $("bfUse").onclick = () => {
   $("bfDlg").close();
 };
 $("bfClose").onclick = () => $("bfDlg").close();
-$("bfDlg").addEventListener("close", () => { bfStopCamera(); bf.busy = false; });
+$("bfDlg").addEventListener("close", () => { bf.run++; bfStopCamera(); bf.clip?.(); bf.clip = null; window.speechSynthesis?.cancel(); });
 
 /* ---- the effort prompt ----------------------------------------------------
  * Rating chips plus a heart-rate box, under the rest timer. `effortTarget`
@@ -8436,7 +8491,7 @@ $("setLevel").onchange = (e) => {
 
 /* Explanations sit behind an (i) in the profile interface; the lab keeps its own (secinfo.js). */
 wireInfo($("infoDlg"), () => tr("close"));
-if (!LAB && !DEMO) watchNotes(["settingsDlg", "goalDlg", "dashboardCard", "results", "trainingCard", "motionCard", "sessionCard", "sessionEndCard", "viewSummary"].map((id) => $(id)),
+if (!LAB && !DEMO) watchNotes(["settingsDlg", "goalDlg", "bfDlg", "dashboardCard", "results", "trainingCard", "motionCard", "sessionCard", "sessionEndCard", "viewSummary"].map((id) => $(id)),
   () => document.body.matches(".pf, .pfm"), () => pt("info"));
 
 /* The recorder page in the profile interface: the last set's video under the camera, the rest timer as one button with

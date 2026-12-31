@@ -501,3 +501,8 @@
 ## Build 414 (2026-12-31) - sets by hand on any day, compact recorder buttons, delete in the menu
 - #pastBox (sets, reps, kg, Add) shows for today too (handSets()); the import button in it only on past days. Camera button, then small tiles (.recLinks).
 - "Delete athlete" is under "Switch athlete" and asks first (#delDlg); it used to delete at one tap in Edit profile. deleteProfile removes the profile only, its records stay under the name.
+
+## Build 415 (2026-12-31) - body fat window: clip, full-screen camera with big words, result
+- src/bfclip.js draws the stick-figure clip (SVG from a time). #bfDlg has three pages (data-page intro, shoot, result).
+- bfShoot waits until the whole body is in the picture the right way round (bfProblem), then counts down from 5; leaving the picture goes back to waiting. "Take it anyway" shows after 25 s. It used to measure on a timer whatever was in the picture.
+- Front camera first (the words are on the screen), spoken instructions with a mute button; the camera opens on Start, not with the window.

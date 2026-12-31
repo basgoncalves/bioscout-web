@@ -87,3 +87,13 @@ ok(B.implausibleSites({ neck: 38, waist: 85, hip: 98 }).length === 0, "normal bo
 
 if (bad) { console.error(`bodyfat: ${bad} failed`); process.exit(1); }
 console.log("bodyfat: ok");
+{ // the instruction clip: every moment draws, steps go in order, the two poses differ
+  const c = await import("../src/bfclip.js"); let last = -1;
+  for (let t = 0; t < c.CLIP_LEN; t += 0.1) {
+    const svg = c.clipAt(t), k = c.stepAt(t);
+    if (/NaN|undefined/.test(svg)) throw new Error("clip draws badly at " + t);
+    if (k < last) throw new Error("clip steps out of order at " + t); last = k;
+  }
+  if (c.poseSVG("front") === c.poseSVG("side")) throw new Error("front and side poses look the same");
+  console.log("ok instruction clip");
+}
