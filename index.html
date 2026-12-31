@@ -2489,7 +2489,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   body.pf .pfEnd { margin-top:38px; } body.pf .pfEnd > #shareBtn { margin:22px 0 12px; min-height:50px; border-radius:99px; background:var(--card); border-color:transparent; font-weight:600; }
   body.pf #dashboardCard > .daybox { border:1px solid var(--warn); border-radius:16px; padding:16px; }
 
-  body.pf #viewLogin > .card { background:none; border:0; padding:0; } body.pf #viewLogin h2 { font-size:32px !important; font-weight:760; margin:22px 0 6px !important; }
+  body.pf #viewLogin > .card { background:none; border:0; padding:0; } body.pf #viewLogin h2 { font-size:32px !important; font-weight:760; margin:22px 0 16px !important; }
   body.pf #viewLogin input { min-height:52px; } body.pf #createProfileBtn { margin-top:14px; min-height:54px; border-radius:99px; background:var(--ink); color:var(--bg); border:0; font-weight:700; }
   body.pf #settingsDlg, body.pf #goalDlg { background:var(--bg); } body.pf #settingsDlg h2, body.pf #goalDlg h2 { font-size:24px !important; margin:0 0 14px !important; }
   body.pf #settingsDlg > .row:first-of-type { display:grid; grid-template-columns:1fr 1fr; align-items:end; } body.pf #settingsDlg input, body.pf #settingsDlg select { min-height:46px; }
@@ -2705,8 +2705,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   <section id="viewLogin">
     <button type="button" class="ghost hubBtn" data-i18n="devHubBack">‹ Developer page</button>
     <div class="card">
-      <h2 style="font-size:17px;margin:0 0 2px" data-i18n="whoIsTraining">Who is training?</h2>
-      <p class="sub" style="margin:0 0 12px" data-i18n="pickAthlete">Pick an athlete, or add one.</p>
+      <h2 id="loginTitle" style="font-size:17px">Select Profile</h2>
       <div id="profileList"></div>
       <div class="row" style="margin:12px 0 0">
         <div style="flex:1">
@@ -4017,8 +4016,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 411;
-window.BUILD_AT = "2026-12-31 10:47";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 412;
+window.BUILD_AT = "2026-12-31 10:53";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -8383,6 +8382,7 @@ const currentAthlete = () => $("profile").value || null;
 
 /** The login screen: every saved athlete as a button. */
 function renderLogin() {
+  $("loginTitle").textContent = pt("selProfile");
   paintLevels();
   // The lab demo's stand-in athlete is not somebody to log in as.
   const profiles = listProfiles().profiles.filter((p) => p.name !== LAB_NAME);
@@ -8407,6 +8407,7 @@ function paintLevels() {
 }
 $("lang").addEventListener("change", () => setTimeout(() => {      // the heading is on every page: redraw the one in sight
   paintLevels(); if (LAB || DEMO) return;
+  $("loginTitle").textContent = pt("selProfile");
   paintRest(); if (currentView === "viewDash") renderDash(); else if (currentView === "viewAssess") renderAssess(); else if (currentView === "viewSession") renderSessionView();
 }));
 $("setLevel").onchange = (e) => {
