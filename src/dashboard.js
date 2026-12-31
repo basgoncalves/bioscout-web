@@ -844,7 +844,8 @@ function mealsHTML(day, key, todayKey) {
     const shot = m.photo
       ? `<img class="mealShot" data-at="${esc(m.at)}" alt="" width="44" height="44">`
       : "";
-    const what = m.items && m.items.length ? describe(m.items) : m.text;
+    // A meal put together by tapping has a name of its own ("Burger, large"); a typed one is its foods.
+    const foods = m.items && m.items.length ? describe(m.items) : "", what = m.text && !foods.startsWith(m.text) ? m.text : foods || m.text;
     const sum = m.items && m.items.length ? mealKcal(m.items) : null;
     const kcal = sum ? sum.kcal : m.kcal;
     // A total that could not cover every item is marked, not rounded up into

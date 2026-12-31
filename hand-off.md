@@ -510,3 +510,7 @@
 ## Build 416 (2026-12-31) - how to do each movement
 - A ? next to the Movement menu (#moveHelpBtn, profile interface only) and in the add-sets window (#msHelp) opens #moveDlg: a drawn person doing the movement, 3 to 5 frames with captions, what it is, three tips. On "whole trial" or "detect" it lists all exercises.
 - src/movedraw.js: key poses (MOVES) and the SVG figure; src/movetext.js: the words in en, pt, de. Both load on the first tap. A new movement in the menu needs an entry in both (tests/test_movehelp.mjs fails otherwise).
+
+## Build 417 (2026-12-31) - meals put together by tapping
+- "Add meal" in the profile interface opens #mealDlg: 12 meals as pictures, then size (small 0.65, medium 1, large 1.4), ingredients to tap in and out (up to 4 of each), any other food by name and grams, live picture and calories. The old typed form stays behind "Something else" and in the lab.
+- src/mealbuild.js: foods (kcal per 100 g, generic), meals (grams of one medium portion), arithmetic, drawings. tests/test_mealbuild.mjs. The log keeps every ingredient in `items`, the list shows "Burger, large".
