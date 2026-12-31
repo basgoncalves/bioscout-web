@@ -213,6 +213,17 @@ const overnight = [session("2026-08-14T21:00:00.000Z", [
   ok(trainedDays(new Map([D("2026-09-05", [1]), D("2026-09-04", [1]), D("2026-09-11", [1, 2]), D("2026-09-10", [])]), "2026-09-11") === 2, "training days: seven days, days not sets");
 }
 
+/* --- the calendar showing one thing (build 413) --- */
+{
+  const { homeTracks, homeCalendarHTML } = await import("../src/dashboard.js");
+  const at = "2026-09-10T10:00:00", v = { metrics: [{ id: "a1", name: "Vit", unit: "", step: 0.5, icon: "pill", colour: "#9a6be0" }], metricLog: [{ m: "a1", at, v: 0.5 }] };
+  const tk = homeTracks([], [], [{ at, mood: 4, quick: true }], [{ at, kg: 80 }], [], [], [], [], [], [], v), by = (id) => tk.find((x) => x.id === id);
+  ok(by("m-a1").of("2026-09-10").text === (0.5).toLocaleString() && by("weight").of("2026-09-10").text === "80.0" && by("mood").of("2026-09-10").v === 4, "each thing's amount for the day, half doses too");
+  ok(by("weight").of("2026-09-11") === null && by("water").of("2026-09-10") === null, "a day without it carries nothing");
+  const h = homeCalendarHTML(new Map(), 2026, 8, "2026-09-11", [], new Date(2026, 8, 11), tk, "weight");
+  ok((h.match(/<em>/g) || []).length === 1 && (h.match(/data-day=/g) || []).length === 35, "one icon in the month, every day still a button");
+}
+
 console.log(bad ? `\nFAIL  ${bad} check(s)` : "\nALL CHECKS PASSED");
 process.exit(bad ? 1 : 0);
 

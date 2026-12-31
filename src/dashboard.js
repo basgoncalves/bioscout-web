@@ -1529,6 +1529,7 @@ const HI = {
   cal: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M4 10h16"/>',
   train: '<path d="M4 9v6M7 6.5v11M17 6.5v11M20 9v6M7 12h10"/>', food: '<path d="M7 3v7a2.5 2.5 0 0 0 5 0V3M9.5 3v18M17 21V3c-2 1.5-3 4-3 7.5h3"/>',
   sleep: '<path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z"/>', goal: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/>',
+  scale: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 10a5.5 5.5 0 0 1 8 0l-2 2h-4z"/>',
   water: '<path d="M12 3.5c3.5 4.200 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2-5.800 5.5-10z"/>',
 };
 /** The day in the bar: Today, Yesterday, or its date. */
@@ -1545,10 +1546,44 @@ function homeBarHTML(sel, todayKey, tab) {
       <button type="button" id="menuBtn" aria-label="${esc(say("profileH"))}"></button></div>
     <div class="hTabs" role="tablist">${HOME_TABS.map((t) => `<button type="button" role="tab" data-tab="${t}" aria-selected="${t === tab}">${esc(say("tab_" + t))}</button>`).join("")}</div></div>`;
 }
-/** The month over the page. A day closes it (index.html). */
-export function homeCalendarHTML(logs, year, month, sel, plans, today = new Date()) {
-  return `${calendarHTML(logs, year, month, sel, dayKey(today), "all", plannedDays(plans || []), true)}
-    <div class="calFoot"><button type="button" class="pfText" id="calToday">${esc(say("today"))}</button><button type="button" class="pfText" id="calClose">${esc(tr("close"))}</button></div>`;
+const faceSVG = (v) => { const i = Math.max(0, Math.min(4, Math.round(v) - 1));
+  return `<svg class="cFace" viewBox="0 0 24 24" style="--fc:${FACE_COLOURS[i]}" aria-hidden="true"><circle class="fc" cx="12" cy="12" r="10.2"/><circle class="eye" cx="8.8" cy="9.6" r="1.3"/><circle class="eye" cx="15.2" cy="9.6" r="1.3"/><path class="mouth${i === 4 ? " open" : ""}" d="${FACE_MOUTHS[i]}"/></svg>`; };
+/** What the calendar can show one at a time. Each: id, label, of(day) -> {v, icon, text} or null, and mean(v) as text
+ *  for the month's average (none for training and mood words). */
+export function homeTracks(sessions, meals, diary, weights, cycle, sleep, vitals, cardio, water, coffee, view) {
+  const days = collectDays(sessions, cardio), md = collectMeals(meals), dd = collectDiary(diary), wt = collectWeights(weights), sl = collectSleep(sleep),
+        vt = collectVitals(vitals), wa = collectWater(water), co = collectCoffee(coffee), own = collectMetrics(view.metricLog), on = (id) => shows(view.level || null, id);
+  const ic = (cls, k) => `<i class="${cls}">${svgIc(HI[k])}</i>`, mi = (icon, colour) => iconSVG({ icon, colour }), whole = (v) => Math.round(v).toLocaleString();
+  const k = (v) => (v >= 1000 ? `${(v / 1000).toFixed(v < 9950 ? 1 : 0)}k` : v.toLocaleString([], { maximumFractionDigits: v < 100 ? 1 : 0 })), hm = (v) => `${Math.floor(v / 60)}:${String(Math.round(v) % 60).padStart(2, "0")}`;
+  const T = (id, label, get, icon, text, mean) => ({ id, label, mean, of: (key) => { const v = get(key); return v ? { v, icon: icon(v), text: text(v) } : null; } });
+  return [
+    { id: "train", label: tr("modeTraining"), of: (key) => { const d = days.get(key), min = Math.round((d?.cardioSeconds || 0) / 60);
+      return d && (d.sets.length || min) ? { v: 1, icon: ic("t", "train"), text: d.sets.length ? nSets(d.sets.length) : `${min} min` } : null; } },
+    on("mood") && T("mood", say("mood"), (x) => dd.get(x)?.mood, faceSVG, () => "", null),
+    T("sleep", tr("sleep"), (x) => sl.get(x)?.minutes, () => ic("s", "sleep"), hm, (v) => fmtSleep(Math.round(v))),
+    T("weight", tr("weightTitle"), (x) => { const w = weightNear(wt, x); return w && w.offset === 0 ? w.kg : null; }, () => ic("g", "scale"), (v) => v.toFixed(1), (v) => `${v.toFixed(1)} kg`),
+    T("water", tr("water"), (x) => wa.get(x)?.n, () => glassSVG(true), (v) => fmtVolume(v, "water"), (v) => fmtVolume(v, "water")),
+    on("coffee") && T("coffee", tr("coffee"), (x) => co.get(x)?.n, () => cupSVG(true), (v) => fmtVolume(v, "coffee"), (v) => fmtVolume(Math.round(v * 10) / 10, "coffee")),
+    on("meals") && T("meals", tr("meals"), (x) => (md.get(x)?.counted ? md.get(x).kcal : null), () => ic("n", "food"), whole, (v) => `${whole(v)} kcal`),
+    on("vitals") && T("steps", tr("steps"), (x) => vt.get(x)?.steps, () => mi("shoe", "#1fae6b"), k, whole),
+    on("vitals") && T("hr", tr("restingHr"), (x) => vt.get(x)?.restingHr, () => mi("heart", "#e9584c"), whole, whole),
+    ...(view.metrics || []).map((m) => T("m-" + m.id, m.name, (x) => own.get(m.id)?.get(x), () => iconSVG(m), (v) => k(v), (v) => fmtMetric(m, Math.round(v * 10) / 10))),
+  ].filter(Boolean);
+}
+/** The month over the page. A day closes it (index.html). `tracks` and `pick`: the list on top, and what it is set to;
+ *  with one picked, a day carries that thing's icon and amount, and nothing when it was not logged. */
+export function homeCalendarHTML(logs, year, month, sel, plans, today = new Date(), tracks = [], pick = "all") {
+  const one = tracks.find((x) => x.id === pick), foot = (mid) => `<div class="calFoot"><button type="button" class="pfText" id="calToday">${esc(say("today"))}</button><span>${esc(mid)}</span><button type="button" class="pfText" id="calClose">${esc(tr("close"))}</button></div>`;
+  const list = tracks.length ? `<select id="calPick" aria-label="${esc(say("calShow"))}"><option value="all">${esc(say("calAll"))}</option>${tracks.map((x) => `<option value="${esc(x.id)}"${x === one ? " selected" : ""}>${esc(x.label)}</option>`).join("")}</select>` : "";
+  const html = list + calendarHTML(one ? new Map() : logs, year, month, sel, dayKey(today), "all", one && one.id !== "train" ? new Set() : plannedDays(plans || []), true);
+  if (!one) return html + foot("");
+  const vals = [];
+  const out = html.replace('<div class="cal">', '<div class="cal calOne">').replace(/<button type="button" class="day([^"]*)" data-day="([^"]+)"[^>]*>[\s\S]*?<\/button>/g, (_, cls, key) => {
+    const x = one.of(key), out = / out\b/.test(cls); if (x && !out) vals.push(x.v);
+    const name = localeDay(key).toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" }) + ", " + one.label + ": " + (x ? (one.id === "mood" ? tr(MOODS.find((m) => m.v === Math.round(x.v))?.key) : x.text) : say("none"));
+    return `<button type="button" class="day${cls}" data-day="${key}" aria-label="${esc(name)}"><span>${+key.slice(8)}</span>${x ? `<em>${x.icon}</em>${x.text ? `<small>${esc(x.text)}</small>` : ""}` : ""}</button>`;
+  });
+  return out + foot(!vals.length ? say("none") : nDays(vals.length) + (one.mean ? " \u00b7 \u2300 " + one.mean(vals.reduce((p, q) => p + q, 0) / vals.length) : ""));
 }
 /** A closed ring with a number in it: value 0 to 1, null for not known. */
 function bigRing(v, text, sub, colour, label) {

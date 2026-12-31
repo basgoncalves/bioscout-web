@@ -494,3 +494,6 @@
 - Header (version, Update, colours, language) above the day bar; the bar sticks to the top once the header scrolls away. The goal row shows a tick only when the goal is reached.
 
 ## Build 412 (2026-12-31) - login heading is "Select Profile", without the line under it
+
+## Build 413 (2026-12-31) - the calendar can show one thing at a time
+- A list on top (#calPick, homeTracks): training, mood, sleep, weight, water, coffee, meals, steps, resting heart rate and own metrics. A logged day gets that icon and amount; the foot says how many days and the average. The choice is kept in bioscout.calshow.v1.
