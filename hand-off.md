@@ -497,3 +497,7 @@
 
 ## Build 413 (2026-12-31) - the calendar can show one thing at a time
 - A list on top (#calPick, homeTracks): training, mood, sleep, weight, water, coffee, meals, steps, resting heart rate and own metrics. A logged day gets that icon and amount; the foot says how many days and the average. The choice is kept in bioscout.calshow.v1.
+
+## Build 414 (2026-12-31) - sets by hand on any day, compact recorder buttons, delete in the menu
+- #pastBox (sets, reps, kg, Add) shows for today too (handSets()); the import button in it only on past days. Camera button, then small tiles (.recLinks).
+- "Delete athlete" is under "Switch athlete" and asks first (#delDlg); it used to delete at one tap in Edit profile. deleteProfile removes the profile only, its records stay under the name.

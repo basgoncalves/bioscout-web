@@ -2493,7 +2493,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   body.pf #viewLogin input { min-height:52px; } body.pf #createProfileBtn { margin-top:14px; min-height:54px; border-radius:99px; background:var(--ink); color:var(--bg); border:0; font-weight:700; }
   body.pf #settingsDlg, body.pf #goalDlg { background:var(--bg); } body.pf #settingsDlg h2, body.pf #goalDlg h2 { font-size:24px !important; margin:0 0 14px !important; }
   body.pf #settingsDlg > .row:first-of-type { display:grid; grid-template-columns:1fr 1fr; align-items:end; } body.pf #settingsDlg input, body.pf #settingsDlg select { min-height:46px; }
-  body.pf #settingsDlg button.ghost { background:var(--card); border-color:transparent; } body.pf #delProfileBtn { color:#e5605a; }
+  body.pf #settingsDlg button.ghost { background:var(--card); border-color:transparent; } 
   @media (min-width: 760px) {
     :root[data-layout="desktop"] body.pf .dashCols { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:56px; }
     :root[data-layout="desktop"] body.pf .dashLeft { display:block; position:static; }
@@ -2656,6 +2656,15 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   body.pf .calOne button.day.today { text-decoration:none; } .calOne .today > span { text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:3px; }
   .calOne .day small { font-size:11px; font-weight:500; line-height:1.2; white-space:nowrap; letter-spacing:-.02em; color:var(--ink); } .calOne .day:not(:has(em)) > span { color:var(--muted); font-weight:500; } .calOne .hIc { fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; } .calOne i.t { color:var(--hT); } .calOne i.n { color:var(--hN); } .calOne i.s { color:var(--hS); } .calOne i.g { color:var(--hG); }
   .cFace .fc { fill:var(--fc); } .cFace .eye { fill:#fff; } .cFace .mouth { fill:none; stroke:#fff; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; } .cFace .mouth.open { fill:#fff; }
+
+  /* the recorder's buttons (build 414): sets by hand in one row, the camera, then the other ways as small tiles */
+  body.pfm #pastBox .msRow { grid-template-columns:repeat(3, minmax(0, 1fr)) auto; gap:8px; margin:10px 0 0; } body.pfm #pastBox #pdAdd { width:auto; min-height:46px; padding:0 16px; font-size:16px; white-space:nowrap; } body.pfm:not(.pastDay) #pastBox #pdAdd { background:var(--card); color:var(--ink); border-color:transparent; }
+  #pdImport[hidden] { display:none !important; } body.pfm #viewRecord:has(#stage.on) #pastBox { display:none; } body.pfm #activityRow select { margin-bottom:0; }
+  body.pfm:not(.pastDay) #viewRecord #startBtn:not(.hidden) { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:52px; margin:14px 0 0; font-size:17px; } body.pfm #startBtn::before, body.pfm .recLinks .recLink::before { content:""; flex:none; width:22px; height:22px; background:currentColor; -webkit-mask:var(--ic) center/contain no-repeat; mask:var(--ic) center/contain no-repeat; }
+  body.pfm #startBtn { --ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='6' width='12' height='12' rx='3'/%3E%3Cpath d='M15 11l6-3v8l-6-3'/%3E%3C/svg%3E"); } body.pfm #fileBtn { --ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='4' width='16' height='16' rx='3'/%3E%3Cpath d='M10 9l5 3-5 3z'/%3E%3C/svg%3E"); } body.pfm #dayVidBtn { --ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='5' width='16' height='15' rx='3'/%3E%3Cpath d='M8 3v4M16 3v4M4 10h16M10.5 13l3.5 2-3.5 2z'/%3E%3C/svg%3E"); } body.pfm #ytBtn { --ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7L12 6.3M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7L12 17.7'/%3E%3C/svg%3E"); } body.pfm #screenRecBtn { --ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='13' rx='2.5'/%3E%3Cpath d='M8 21h8M12 17v4'/%3E%3C/svg%3E"); }
+  body.pfm:not(.pastDay) #viewRecord .recLinks { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); gap:8px; margin:8px 0 6px; } body.pfm .recLinks .recLink:not(.hidden) { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; width:auto; min-height:64px; margin:0; padding:8px 4px; border:0; border-radius:16px; background:var(--card); color:var(--ink); font-size:14px; font-weight:600; line-height:1.15; text-align:center; text-decoration:none; }
+  @media (max-width: 380px) { body.pfm #pastBox .msRow input { padding:8px 10px; } body.pfm .recLinks .recLink:not(.hidden) { font-size:13px; hyphens:auto; } } @media (max-width: 340px) { body.pfm:not(.pastDay) #viewRecord .recLinks { grid-auto-flow:row; grid-template-columns:1fr 1fr; } body.pfm .recLinks .recLink:not(.hidden) { flex-direction:row; min-height:48px; } }
+  .pmList #delProfileBtn { color:#e5605a !important; } .pmList #delProfileBtn::after { display:none; } body.pf #delDlg { width:min(380px, calc(100vw - 32px)); box-sizing:border-box; background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:24px; padding:20px; } body.pf #delDlg h2 { font-size:22px; margin:0 0 8px; overflow-wrap:anywhere; } #delDlg p { margin:0 0 18px; font-size:16px; line-height:1.45; color:var(--muted); } body.pf #delDlg button { width:100%; min-height:50px; margin:0; border:0; border-radius:99px; font-size:16.5px; font-weight:650; background:var(--card); color:var(--ink); } body.pf #delDlg #delYes { background:#c9413b; color:#fff; margin-bottom:8px; }
 </style>
 </head>
 <body>
@@ -2750,6 +2759,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
         <button type="button" id="shareBtn" data-i18n="shareMonth">Share</button>
         <button type="button" id="chatBtn" data-i18n="chat_open">Help &amp; chat</button>
         <button type="button" id="switchUserBtn" data-i18n="switchAthlete">Switch athlete</button>
+        <button type="button" id="delProfileBtn"></button>
       </div>
       <p class="sub" data-i18n="dashboardCap"></p>
     </div>
@@ -2757,6 +2767,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
     <input id="mealShotFile" type="file" accept="image/*" capture="environment" class="hidden">
     <div id="dashboardCard"></div>
     <dialog id="calDlg"></dialog>
+    <dialog id="delDlg"><h2></h2><p></p><button type="button" id="delYes"></button><button type="button" id="delNo"></button></dialog>
     <dialog id="settingsDlg">
       <h2 style="font-size:16px;margin:0 0 10px" data-i18n="profileSettings">Profile settings</h2>
       <fieldset id="setLevel" class="lvPick"></fieldset>
@@ -2810,7 +2821,6 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
     </div>
     <div class="row" style="margin-bottom:11px">
       <button class="ghost" id="saveProfileBtn" style="margin:0;padding:9px" data-i18n="saveProfile">Save profile</button>
-      <button class="ghost" id="delProfileBtn" style="margin:0;padding:9px" data-i18n="delete">Delete</button>
     </div>
     <!-- Account: shown only when src/cloud_config.js names a server. Signed
          out it is a login form; signed in it says who, which athlete syncs,
@@ -4023,8 +4033,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 413;
-window.BUILD_AT = "2026-12-31 10:56";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 414;
+window.BUILD_AT = "2026-12-31 11:00";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -5361,11 +5371,13 @@ function importFile(text) {
   }
 }
 $("delProfileBtn").onclick = () => {
-  const n = $("profile").value;
+  const n = $("profile").value, d = $("delDlg");
   if (!n) return;
-  deleteProfile(n);
-  refreshProfiles("");
-  say(tr("profileDeleted", { name: n }));
+  d.querySelector("h2").textContent = pt("delAsk", { name: n }); d.querySelector("p").textContent = pt("delWhat");
+  $("delYes").textContent = pt("delAth"); $("delNo").textContent = pt("msCancel");
+  $("delNo").onclick = () => d.close();
+  $("delYes").onclick = () => { d.close(); deleteProfile(n); refreshProfiles(""); renderLogin(); showView("viewLogin"); say(tr("profileDeleted", { name: n })); };
+  d.showModal(); $("delNo").focus();
 };
 
 /* ---- account and sync ------------------------------------------------------
@@ -8547,25 +8559,32 @@ function pastDay() {
   const s = getSession(), day = s && dayKey(new Date(s.started));
   return LAB || DEMO || assessStep || !day || day >= dayKey(new Date()) || isProtocol(s.sport) ? null : day;
 }
+/** Whether sets can be typed in on the recorder: any training of one's own, except where a test needs its video. */
+function handSets() { const s = getSession(); return !LAB && !DEMO && !!s && !assessStep && !isProtocol(s.sport) && s.sport !== "rtp"; }
 function pastDayVideos() { const day = pastDay(); if (day) dayVideos().open(day); return !!day; }
 /* A session on a past day has nothing to film: sets are typed in, and one button imports the videos. The camera, the
  * other ways to load a video, live feedback and the rest timer are left out (body.pastDay). */
 function paintPastDay() {
   const day = pastDay(), box = $("pastBox"), act = $("activity");
-  document.body.classList.toggle("pastDay", !!day); box.hidden = !day;
-  if (!day) return;
-  if (act.value === "auto" && !dayRun) {          // typed sets need a named movement
+  const hand = handSets();
+  document.body.classList.toggle("pastDay", !!day); box.hidden = !hand;
+  if (!LAB && !DEMO) for (const [id, k] of [["fileBtn", "rFile"], ["dayVidBtn", "rDay"], ["ytBtn", "rUrl"], ["screenRecBtn", "rScreen"]]) { delete $(id).dataset.i18n; $(id).textContent = pt(k); }
+  if (!hand) return;
+  if (day && act.value === "auto" && !dayRun) {          // typed sets need a named movement
     const first = (getSession().sets || []).map((x) => x.activity).filter((a) => [...act.options].some((o) => o.value === a && !o.disabled)).at(-1) || [...act.options].find((o) => o.value !== "auto" && !o.disabled)?.value;
     if (first) { act.value = first; act.dispatchEvent(new Event("change", { bubbles: true })); }
   }
   if (box.dataset.for !== day + getLang()) {
+    const keep = ["pdSets", "pdReps", "pdKg"].map((id) => $(id)?.value);
     box.dataset.for = day + getLang();
     box.innerHTML = `<form><div class="msRow"><label>${esc(pt("msSets"))}<input id="pdSets" type="number" inputmode="numeric" min="1" max="20" value="1" required></label>
-      <label>${esc(pt("msReps"))}<input id="pdReps" type="number" inputmode="numeric" min="1" max="999" value="10" required></label>
-      <label>${esc(pt("msKg"))}<input id="pdKg" type="number" inputmode="decimal" min="0" max="500" step="0.5" placeholder="0"></label></div>
-      <button type="submit" id="pdAdd">${esc(pt("pdAdd"))}</button><p id="pdFrom" class="estNote"></p></form>
-      <button type="button" class="ghost" id="pdImport"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg>${esc(pt("pdImport"))}</button>`;
-    box.querySelector("form").onsubmit = (e) => { e.preventDefault(); addSetsByHand($("activity").value, $("pdSets").value, $("pdReps").value, kgOf($("pdKg"))); };
+      <label>${esc(pt("rReps"))}<input id="pdReps" type="number" inputmode="numeric" min="1" max="999" value="10" required></label>
+      <label>${esc(pt("rKg"))}<input id="pdKg" type="number" inputmode="decimal" min="0" max="500" step="0.5" placeholder="0"></label><button type="submit" id="pdAdd">${esc(pt("rAdd"))}</button></div><p id="pdFrom" class="estNote"></p></form>
+      <button type="button" class="ghost" id="pdImport"${day ? "" : " hidden"}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg>${esc(pt("pdImport"))}</button>`;
+    box.querySelector("form").onsubmit = (e) => { e.preventDefault();
+      if (act.value === "auto") { say(pt("rPick"), true); act.focus(); return; }          // "detect it" needs a video; a typed set needs a name
+      addSetsByHand($("activity").value, $("pdSets").value, $("pdReps").value, kgOf($("pdKg"))); };
+    ["pdSets", "pdReps", "pdKg"].forEach((id, k) => { if (keep[k]) $(id).value = keep[k]; });
     $("pdKg").oninput = paintFrom; $("pdImport").onclick = pastDayVideos;
     if (!act.dataset.pd) { act.dataset.pd = "1"; act.addEventListener("change", () => { if (!$("pastBox").hidden) paintFrom(); }); }
   }
@@ -9278,7 +9297,7 @@ function renderDash(fromSync = false) {
   $("whoSince").textContent = [prof?.ageY ? pt("years", { n: prof.ageY }) : "", prof?.heightM ? `${(+prof.heightM).toFixed(2)} m` : "",
                                kgNow ? `${(+kgNow).toFixed(1)} kg` : ""].filter(Boolean).join(", ");
 
-  $("menuTitle").textContent = pt("profileH"); $("athSummaryBtn").textContent = pt("summary");
+  $("menuTitle").textContent = pt("profileH"); $("athSummaryBtn").textContent = pt("summary"); $("delProfileBtn").textContent = pt("delAth");
   $("levelBtn").firstElementChild.textContent = pt("lvType"); $("levelBtn").lastElementChild.textContent = view.level ? pt("lv_" + view.level) : "";
   $("menuBtn").innerHTML = $("whoAvatar").innerHTML; $("menuBtn").onclick = openMenu;
   $("dayPrev").onclick = () => stepDay(-1); $("dayNext").onclick = () => stepDay(1); $("dayPick").onclick = () => openCalendar();
@@ -9823,7 +9842,7 @@ function renderTraining() {
   const card = $("trainingCard");
   const real = getSession(), sess = LAB || DEMO ? real : withEstimates(real);
   paintPastDay();
-  $("dayVidBtn").hidden = LAB || DEMO || !!assessStep || isProtocol(real?.sport); $("dayVidBtn").textContent = pt("dvBtn");
+  $("dayVidBtn").hidden = LAB || DEMO || !!assessStep || isProtocol(real?.sport); 
   // An assessment test picks its own movement, whatever the session's sport.
   applySport(assessStep ? null : (sess?.sport || null));
   renderBodyMap();
@@ -9862,7 +9881,7 @@ function renderTraining() {
       <th>${vars.length
             ? LAB ? `<select id="peakVar" class="thsel">${varOpts}</select>` : `<span id="peakName">${esc(spec ? spec.label : "")}</span>`
             : tr("peakCol")}</th><th>${tr("time")}</th>${LAB ? "" : "<th></th>"}</tr></thead>
-      <tbody>${rows}</tbody></table>${LAB || DEMO ? "" : `${sess.sets.some((s) => s.est) ? `<p class="estNote">${esc(pt("estNote"))}</p>` : ""}${pastDay() ? "" : `<button type="button" class="ghost" id="moreSetsBtn">${esc(pt("msBtn"))}</button>`}`}
+      <tbody>${rows}</tbody></table>${LAB || DEMO ? "" : `${sess.sets.some((s) => s.est) ? `<p class="estNote">${esc(pt("estNote"))}</p>` : ""}${handSets() ? "" : `<button type="button" class="ghost" id="moreSetsBtn">${esc(pt("msBtn"))}</button>`}`}
     ${LAB ? `<div id="peakChartBox" style="margin-top:10px">${peakVar ? setChart(series, peakVar, pairSeries) : ""}</div>` : ""}
     ${repEditorHTML(real)}
     <div id="summaryBox"></div>
