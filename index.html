@@ -2590,10 +2590,10 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   body.pf { --hT:#c8620a; --hG:#1f78c1; --hN:#2c8a57; --hS:#6a57d3; --hW:#2b83d6; --hc:#f4f4f2; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.pf { --hT:#ffa23f; --hG:#58b4ff; --hN:#5fd08c; --hS:#9d8dff; --hW:#5aaeff; --hc:#16171b; } }
   :root[data-theme="dark"] body.pf { --hT:#ffa23f; --hG:#58b4ff; --hN:#5fd08c; --hS:#9d8dff; --hW:#5aaeff; --hc:#16171b; }
-  body.pfDash:not(.pfMenu) :is(.topBar, .whoRow), body.pfMenu #dashboardCard { display:none; }
-  body.pfDash .wrap { padding-top:0; }
+  body.pfDash:not(.pfMenu) .whoRow, body.pfMenu #dashboardCard { display:none; }
+  body.pfDash .topBar { margin:0 0 6px; }
   .hTop { position:sticky; top:0; z-index:20; background:var(--bg); padding:calc(10px + env(safe-area-inset-top, 0px)) 0 10px; }
-  .hBar { display:grid; grid-template-columns:44px 1fr 44px; align-items:center; margin-bottom:8px; } .hLogo { border-radius:8px; display:block; }
+  .hBar { display:grid; grid-template-columns:44px 1fr 44px; align-items:center; margin-bottom:8px; }
   .hDay { display:flex; align-items:center; justify-content:center; gap:4px; min-width:0; }
   .hTop svg, .pmHead svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; display:block; }
   body.pf .hDay button { width:44px; height:44px; min-height:0; margin:0; padding:0; border:0; border-radius:50%; display:grid; place-items:center; background:none; color:var(--ink); }
@@ -2629,7 +2629,6 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   body.pf #calDlg .calnav { display:flex; justify-content:center; align-items:center; } body.pf #calDlg .calmonth { order:0; flex:0 1 190px; text-align:center; font-size:17px; font-weight:650; color:var(--ink); } .calFoot { display:flex; justify-content:space-between; margin-top:6px; }
   @media (prefers-reduced-motion: no-preference) { #calDlg[open] { animation:calIn .2s ease-out; } @keyframes calIn { from { transform:translateY(-16px); opacity:0; } } }
 
-  body.pfMenu .wrap { display:flex; flex-direction:column; } body.pfMenu .topBar { order:5; margin-top:28px; padding-top:18px; border-top:1px solid var(--line); }
   .pmHead { display:grid; grid-template-columns:44px 1fr 44px; align-items:center; text-align:center; font-size:17px; margin:10px 0 16px; } body.pf #menuBack { width:44px; height:44px; min-height:0; margin:0; padding:0; border:0; background:none; color:var(--ink); display:grid; place-items:center; }
   .pmList { margin:20px 0 12px; padding:0 16px; border-radius:18px; background:var(--hc); } body.pf .pmList button { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:56px; margin:0; padding:0; border:0; border-radius:0; background:none; color:var(--ink); font-size:17px; font-weight:550; text-align:left; } body.pf .pmList button[hidden] { display:none; } body.pf .pmList button + button { border-top:1px solid var(--line); } .pmList small { margin-left:auto; color:var(--muted); font-size:14.5px; font-weight:400; }
   body.pf .pmList button#athSummaryBtn { padding:0; font-size:17px; }
@@ -2731,8 +2730,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   </section>
 
   <section id="viewDash" class="hidden">
-    <!-- The profile menu: opened by the picture in the day bar (body.pfMenu). The app's own header, with colours,
-         text size and language, shows under it. -->
+    <!-- The profile menu: opened by the picture in the day bar (body.pfMenu). The app's own header stays above it. -->
     <div class="whoRow">
       <div class="pmHead"><button type="button" id="menuBack" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5l-7 7 7 7"/></svg></button><b id="menuTitle"></b></div>
       <div class="whoTop"><span id="whoAvatar" hidden></span>
@@ -4019,8 +4017,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 410;
-window.BUILD_AT = "2026-12-31 10:08";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 411;
+window.BUILD_AT = "2026-12-31 10:47";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.

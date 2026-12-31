@@ -489,3 +489,6 @@
 
 ## Build 410 (2026-12-31) - new Goal window
 - Four buttons set the hidden #energyGoal; now and target side by side; "now" can be typed and is logged as today's weight on Save; the plan shows as kg per week and kcal per day, words only when the date cannot be met. Explanations in the (i).
+
+## Build 411 (2026-12-31) - the app header is back on the profile page
+- Header (version, Update, colours, language) above the day bar; the bar sticks to the top once the header scrolls away. The goal row shows a tick only when the goal is reached.

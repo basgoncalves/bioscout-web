@@ -1538,7 +1538,7 @@ function dayName(key, todayKey) {
 }
 function homeBarHTML(sel, todayKey, tab) {
   const ch = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-  return `<div class="hTop"><div class="hBar"><img class="hLogo" src="assets/icons/logo.png" alt="BioScout" width="30" height="30">
+  return `<div class="hTop"><div class="hBar"><span></span>
       <div class="hDay"><button type="button" id="dayPrev" aria-label="${esc(say("prevDay"))}">${ch("M14.5 5l-7 7 7 7")}</button>
         <button type="button" id="dayPick" aria-haspopup="dialog" aria-label="${esc(say("pickDay") + ": " + localeDay(sel).toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" }))}"><span>${esc(dayName(sel, todayKey))}</span>${svgIc(HI.cal)}</button>
         <button type="button" id="dayNext" aria-label="${esc(say("nextDay"))}">${ch("M9.5 5l7 7-7 7")}</button></div>
@@ -1649,7 +1649,7 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
         ${hRow('data-tab="training"', "train", "t", tr("modeTraining"), trained)}
         ${hRow('data-tab="nutrition"', "food", "n", say("tab_nutrition"), eaten != null && !casual ? (target ? `${kcal(eaten)} / ${kcal(target)} kcal` : `${kcal(eaten)} kcal`) : waterDays.get(sel)?.n ? fmtVolume(waterDays.get(sel).n, "water") : "")}
         ${hRow('data-tab="sleep"', "sleep", "s", tr("sleep"), night?.minutes != null ? fmtSleep(night.minutes) : "")}
-        ${hRow('data-go="goal"', "goal", "g", g?.set ? tr("goal_" + g.kind) : say("goal"), gText === tr("goal_" + g?.kind) ? "\u2713" : gText)}
+        ${hRow('data-go="goal"', "goal", "g", g?.set ? tr("goal_" + g.kind) : say("goal"), gText !== tr("goal_" + g?.kind) ? gText : gp && !gp.left ? "\u2713" : g?.to != null ? `\u2192 ${(+g.to).toFixed(1)} kg` : "")}
       </section>
       ${last ? `<section class="hc">${activityHTML(last, day ? "" : say("tLast"))}</section>` : ""}
       <section class="hc hLines">${drinkHTML("water", waterDays.get(sel))}${on("coffee") ? drinkHTML("coffee", coffeeDays.get(sel)) : ""}
