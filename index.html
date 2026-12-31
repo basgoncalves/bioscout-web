@@ -2684,6 +2684,16 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .bfTools { position:absolute; z-index:3; left:16px; right:16px; bottom:calc(18px + env(safe-area-inset-bottom, 0px)); display:flex; justify-content:space-between; align-items:center; gap:10px; } body.pf #bfDlg .bfTools button { width:52px; height:52px; min-height:0; margin:0; padding:0; border:0; border-radius:50%; display:grid; place-items:center; background:rgb(0 0 0 / .6); color:#fff; } body.pf #bfDlg #bfAnyway:not([hidden]) { width:auto; padding:0 20px; border-radius:99px; font-size:16px; font-weight:650; } .bfTools svg { width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; } #bfVoice[aria-pressed="true"] .off, #bfVoice[aria-pressed="false"] .on { display:none; } #bfVoice { grid-column:3; }
   #bfDlg .bfBig { margin:4px 0 0; text-align:center; font-size:60px; font-weight:750; letter-spacing:-.03em; line-height:1.05; } #bfDlg .bfBig.no { font-size:22px; letter-spacing:0; padding:16px 0; line-height:1.3; } .bfRange { margin:4px 0 16px; text-align:center; color:var(--muted); font-size:15.5px; } #bfTrio { background:var(--hc); border-radius:18px; padding:12px 14px; margin:0 0 14px; text-align:center; } #bfWarn { margin:0 0 14px; font-size:15px; color:var(--warn); } #bfDlg details { margin-top:14px; } #bfDlg summary { font-size:15.5px; font-weight:600; }
   body.pf #bfDlg .bfTools #bfAnyway { width:auto; padding:0 20px; border-radius:26px; white-space:nowrap; } body.pf #bfDlg .bfTools button[hidden] { display:block; visibility:hidden; }
+
+  /* how to do a movement (build 416): the ? next to the menu, and its window */
+  :is(body.pf, body.pfm) .mvQ { width:46px; height:46px; min-height:0; margin:0; padding:0; border:0; border-radius:50%; background:var(--card); color:var(--ink); font-size:20px; font-weight:700; line-height:1; } .mvQ[hidden] { display:none; }
+  :is(body.pf, body.pfm) #activityRow > div:has(#moveHelpBtn:not([hidden])), #moreDlg .mvRow { display:grid; grid-template-columns:minmax(0, 1fr) auto; column-gap:8px; align-items:center; } :is(body.pf, body.pfm) #activityRow > div:has(#moveHelpBtn:not([hidden])) > label { grid-column:1 / -1; } #moreDlg .mvRow { align-items:end; } :is(body.pf, body.pfm) #moreDlg .mvRow .mvQ { width:48px; height:48px; margin:0; border-radius:50%; background:var(--hc, var(--card)); border:0; }
+  :is(body.pf, body.pfm) #moveDlg { width:min(480px, calc(100vw - 24px)); max-height:calc(100dvh - 24px); overflow-y:auto; overscroll-behavior:contain; box-sizing:border-box; border:1px solid var(--line); border-radius:24px; padding:16px 18px 20px; background:var(--bg); color:var(--ink); } :is(body.pf, body.pfm) #moveDlg h2 { margin:0 !important; font-size:24px; line-height:1.2; overflow-wrap:anywhere; } #moveDlg .shX { width:44px; height:44px; min-height:0; margin:0 -8px 0 0; padding:0; display:grid; place-items:center; background:none; border:0; color:var(--ink); }
+  :is(body.pf, body.pfm) #moveDlg .mvBig { display:block; position:relative; width:100%; height:min(300px, 38dvh); min-height:0; margin:0; padding:8px; box-sizing:border-box; border:0; border-radius:18px; background:var(--hc, var(--card)); color:var(--ink); } .mvBig svg, .mvStrip svg, .mvAll svg { display:block; width:100%; height:100%; } .mvBig .mvPl { position:absolute; right:10px; bottom:10px; width:34px; height:34px; padding:8px; box-sizing:border-box; border-radius:50%; background:var(--bg); fill:currentColor; }
+  .mvStrip { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); gap:6px; margin:8px 0 16px; } :is(body.pf, body.pfm) #moveDlg .mvStrip button { display:flex; flex-direction:column; gap:6px; min-width:0; min-height:0; margin:0; padding:6px 4px 8px; border:2px solid transparent; border-radius:14px; background:var(--hc, var(--card)); color:var(--muted); font-size:13px; font-weight:600; line-height:1.25; text-align:center; hyphens:auto; overflow-wrap:break-word; } :is(body.pf, body.pfm) #moveDlg .mvStrip button[aria-current="true"] { border-color:var(--hT, var(--accent)); color:var(--ink); } .mvStrip i { display:block; width:100%; height:74px; } .mvStrip span { width:100%; }
+  #moveDlg .mvWhat { margin:0 0 14px; font-size:16px; line-height:1.45; } #moveDlg h3 { margin:0 0 8px; font-size:17px; } #moveDlg .mvTips { margin:0; padding:0; list-style:none; display:grid; gap:10px; } .mvTips li { position:relative; padding-left:28px; font-size:16px; line-height:1.4; } .mvTips li::before { content:""; position:absolute; left:4px; top:4px; width:6px; height:11px; border:solid var(--hT, var(--accent)); border-width:0 2.5px 2.5px 0; transform:rotate(42deg); }
+  .mvAll { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; } :is(body.pf, body.pfm) #moveDlg .mvAll button { display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0; min-height:0; margin:0; padding:8px 6px 10px; border:0; border-radius:16px; background:var(--hc, var(--card)); color:var(--ink); font-size:12.5px; letter-spacing:-.01em; font-weight:600; line-height:1.25; hyphens:auto; overflow-wrap:anywhere; } .mvAll i { display:block; width:100%; height:78px; }
+  @media (min-width: 560px) { .mvAll { grid-template-columns:repeat(4, minmax(0, 1fr)); } } @media (max-width: 380px) { .mvStrip:has(button:nth-child(4)) { grid-auto-flow:row; grid-template-columns:1fr 1fr; } }
 </style>
 </head>
 <body>
@@ -3067,6 +3077,11 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       </div>
       <div id="goalPreview"></div>
       <button type="button" id="goalSave" data-i18n="save">Save</button>
+    </dialog>
+    <!-- How to do a movement: a drawn person, the frames, what it is, tips (src/movedraw.js, src/movetext.js). -->
+    <dialog id="moveDlg" aria-labelledby="mvTitle">
+      <div class="gHead"><h2 id="mvTitle"></h2><button type="button" class="shX" id="mvClose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div id="mvBody"></div>
     </dialog>
     <!-- Camera body fat: front + side silhouette -> Navy equation. bodyfat.js
          does the maths; nothing leaves the device. -->
@@ -3709,6 +3724,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
           <option value="neck" data-i18n="neck">Neck lateral flexion</option>
           <option value="neck" data-plane="fe" data-i18n="neck_fe">Neck flexion / extension</option>
         </select>
+        <button type="button" id="moveHelpBtn" class="mvQ" aria-haspopup="dialog" hidden>?</button>
       </div>
     </div>
     <!-- Racket strokes only: the one number the ball's speed needs that the
@@ -4058,8 +4074,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 415;
-window.BUILD_AT = "2026-12-31 13:55";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 416;
+window.BUILD_AT = "2026-12-31 15:53";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -13039,6 +13055,35 @@ async function analyseDayVideos(list) {
 /* Sets done without filming: movement, how many, reps, load. Their numbers come from the videos of the same movement
  * in this session (src/estset.js). */
 const kgOf = (el) => Math.min(500, Math.max(0, parseFloat(String(el.value).replace(",", ".")) || 0));
+/* How to do a movement: a drawn person that moves, its frames, what it is and tips. Loaded when first asked for. */
+const helpIdOf = (o) => (o ? (o.dataset.plane === "fe" ? "neck_fe" : o.value) : "");
+async function openMoveHelp(id) {
+  const [{ MOVES, drawMove, playMove }, { moveText }] = await Promise.all([import("./src/movedraw.js"), import("./src/movetext.js")]);
+  const d = $("moveDlg"), body = $("mvBody"), stop = () => { d._play?.stop(); d._play = null; };
+  const show = (m) => {
+    stop(); d.scrollTop = 0; $("mvClose").setAttribute("aria-label", tr("close"));
+    if (!MOVES[m]) {                                                  // "whole trial" and "detect" are no exercise: all of them, to pick from
+      $("mvTitle").textContent = pt("xhPick");
+      body.innerHTML = `<div class="mvAll">${[...$("activity").options].filter((o) => !o.disabled).map((o) => [helpIdOf(o), o.textContent]).filter(([k]) => MOVES[k]).map(([k, n]) => `<button type="button" data-mv="${k}"><i>${drawMove(k, k === "neck" ? 1 : k === "wallsit" || k === "sideplank" ? 2 : MOVES[k].k.length > 3 ? 2 : 1)}</i>${esc(n)}</button>`).join("")}</div>`;
+      for (const b of body.querySelectorAll("[data-mv]")) b.onclick = () => show(b.dataset.mv);
+      return;
+    }
+    const t = moveText(m, getLang()), opt = [...$("activity").options].find((o) => helpIdOf(o) === m);
+    $("mvTitle").textContent = opt ? opt.textContent : tr(m);
+    body.innerHTML = `<button type="button" class="mvBig"><div style="height:100%"></div><svg class="mvPl" viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
+      <div class="mvStrip">${t.frames.map((f, i) => `<button type="button" data-i="${i}"><i>${drawMove(m, i)}</i><span>${i + 1}. ${esc(f)}</span></button>`).join("")}</div>
+      <p class="mvWhat">${esc(t.what)}</p><h3>${esc(pt("xhTips"))}</h3><ul class="mvTips">${t.tips.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+    const big = body.querySelector(".mvBig"), fr = [...body.querySelectorAll(".mvStrip button")];
+    const p = d._play = playMove(big.firstElementChild, m, (i) => fr.forEach((b, k) => b.setAttribute("aria-current", String(k === i))));
+    const paint = () => { big.setAttribute("aria-label", pt(p.playing ? "vpause" : "vplay")); big.querySelector(".mvPl path").setAttribute("d", p.playing ? "M6 4h4v16H6zM14 4h4v16h-4z" : "M7 4l13 8-13 8z"); };
+    big.onclick = () => { if (p.playing) p.pause(); else p.play(); paint(); }; paint();
+    fr.forEach((b, i) => { b.onclick = () => { p.show(i); paint(); }; });
+  };
+  d.onclose = stop; show(id); if (!d.open) d.showModal();
+}
+$("mvClose").onclick = () => $("moveDlg").close();
+$("moveDlg").addEventListener("click", (e) => { if (e.target === $("moveDlg")) $("moveDlg").close(); });
+if (!LAB) { const b = $("moveHelpBtn"), name = () => b.setAttribute("aria-label", pt("xhHow")); b.hidden = false; name(); b.onclick = () => { name(); openMoveHelp(helpIdOf($("activity").selectedOptions[0])); }; }
 /** Where a typed set's biomechanics will come from, in words. */
 function estFromText(activity, addedKg) {
   const s = sourcesFor(getSession(), { activity, addedKg, assistKg: 0 }), n = s.sets.length;
@@ -13061,14 +13106,14 @@ function openMoreSets() {
   const order = [...seen, ...opts.map((o) => o.value).filter((v) => !seen.includes(v))], cur = $("activity").value;
   const first = last && seen.includes(last.activity) ? last.activity : cur !== "auto" ? cur : order[0];
   d.innerHTML = `<form method="dialog"><h2>${esc(pt("msTitle"))}</h2>
-    <label>${esc(pt("msMove"))}<select id="msMove">${order.map((v) => `<option value="${esc(v)}"${v === first ? " selected" : ""}>${esc(tr(v))}</option>`).join("")}</select></label>
+    <div class="mvRow"><label>${esc(pt("msMove"))}<select id="msMove">${order.map((v) => `<option value="${esc(v)}"${v === first ? " selected" : ""}>${esc(tr(v))}</option>`).join("")}</select></label><button type="button" class="mvQ" id="msHelp" aria-label="${esc(pt("xhHow"))}">?</button></div>
     <div class="msRow"><label>${esc(pt("msSets"))}<input id="msSets" type="number" inputmode="numeric" min="1" max="20" value="1" required></label>
     <label>${esc(pt("msReps"))}<input id="msReps" type="number" inputmode="numeric" min="1" max="999" value="${last?.reps || 10}" required></label>
     <label>${esc(pt("msKg"))}<input id="msKg" type="number" inputmode="decimal" min="0" max="500" step="0.5" value="${last?.addedKg || ""}" placeholder="0"></label></div>
     <p id="msFrom" role="status"></p><button type="submit" class="dvMain">${esc(pt("msSave"))}</button><button type="button" class="dvText" id="msCancel">${esc(pt("msCancel"))}</button></form>`;
   const from = () => { $("msFrom").textContent = estFromText($("msMove").value, kgOf($("msKg"))); };
   $("msMove").onchange = $("msKg").oninput = from; from();
-  $("msCancel").onclick = () => d.close();
+  $("msCancel").onclick = () => d.close(); $("msHelp").onclick = () => openMoveHelp($("msMove").value);
   d.querySelector("form").onsubmit = (e) => { e.preventDefault(); const v = [$("msMove").value, $("msSets").value, $("msReps").value, kgOf($("msKg"))]; d.close(); addSetsByHand(...v); };
   d.showModal();
 }

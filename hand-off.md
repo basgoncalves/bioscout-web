@@ -506,3 +506,7 @@
 - src/bfclip.js draws the stick-figure clip (SVG from a time). #bfDlg has three pages (data-page intro, shoot, result).
 - bfShoot waits until the whole body is in the picture the right way round (bfProblem), then counts down from 5; leaving the picture goes back to waiting. "Take it anyway" shows after 25 s. It used to measure on a timer whatever was in the picture.
 - Front camera first (the words are on the screen), spoken instructions with a mute button; the camera opens on Start, not with the window.
+
+## Build 416 (2026-12-31) - how to do each movement
+- A ? next to the Movement menu (#moveHelpBtn, profile interface only) and in the add-sets window (#msHelp) opens #moveDlg: a drawn person doing the movement, 3 to 5 frames with captions, what it is, three tips. On "whole trial" or "detect" it lists all exercises.
+- src/movedraw.js: key poses (MOVES) and the SVG figure; src/movetext.js: the words in en, pt, de. Both load on the first tap. A new movement in the menu needs an entry in both (tests/test_movehelp.mjs fails otherwise).
