@@ -202,10 +202,12 @@ const overnight = [session("2026-08-14T21:00:00.000Z", [
 {
   const { goalProgress, trainedDays } = await import("../src/dashboard.js");
   const g = { set: true, kind: "lose", start: 80, to: 76 };
-  ok(goalProgress(g, 80) === 0 && goalProgress(g, 78) === 0.5 && goalProgress(g, 76) === 1 && goalProgress(g, 75) === 1, "losing: the way from start to target");
-  ok(goalProgress(g, 82) === 0, "going the wrong way is 0, not negative");
-  ok(goalProgress({ set: true, kind: "gain", start: 70, to: 74 }, 73) === 0.75, "gaining runs the other way");
-  ok(goalProgress({ set: true, kind: "maintain", start: 80, to: null }, 80.8) === 1 && goalProgress({ set: true, kind: "maintain", start: 80, to: null }, 83) === 0.5, "keeping: full within 1 kg");
+  const near = (x, v, left) => x && Math.abs(x.v - v) < 1e-9 && Math.abs(x.left - left) < 1e-9;
+  ok(near(goalProgress({ set: true, kind: "gain", start: 82.6, to: 83 }, 82.6), 0.92, 0.4), "82.6 of 83 kg: nearly there, not 0 (Bas, 2026-12-31)");
+  ok(near(goalProgress({ ...g, start: 96 }, 86), 0.5, 10) && near(goalProgress({ ...g, start: 96 }, 97), 0, 21), "a long way: from the starting weight, never below 0");
+  ok(near(goalProgress(g, 76), 1, 0) && near(goalProgress(g, 75), 1, 0), "reached, or past it");
+  const keep = { set: true, kind: "maintain", start: 80, to: null };
+  ok(near(goalProgress(keep, 80.8), 1, 0) && near(goalProgress(keep, 78), 0.6, 2), "keeping: within 1 kg is reached");
   ok(goalProgress({ set: true, kind: "lose", start: 80, to: null }, 79) === null && goalProgress({ set: false }, 79) === null && goalProgress(g, null) === null, "unknown is null, not 0");
   const D = (key, sets) => [key, { key, sets, reps: 0, sessions: new Set(), cardio: [] }];
   ok(trainedDays(new Map([D("2026-09-05", [1]), D("2026-09-04", [1]), D("2026-09-11", [1, 2]), D("2026-09-10", [])]), "2026-09-11") === 2, "training days: seven days, days not sets");

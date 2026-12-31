@@ -480,3 +480,7 @@
 - Overview rings: health (rate(), BMI only) in the middle, training days of the last 7 on the left (full at 5), goalProgress on the right. plan.fromKg is the weight a goal started at; older goals use goalStart().
 - Name, edit, friends, chat, share, summary and the app header moved to the profile menu behind the picture (body.pfMenu, a history step).
 - Explanations: put a <p class="note"> in a card and infotips.js makes the (i); it now opens as a balloon beside it (#infoDlg).
+
+## Build 408 (2026-12-31) - goal band shows the kg left; water and coffee in Overview
+- goalProgress returns {v, left}: closeness to the target (empty 5 kg away, or at the starting weight if further). The share of the way from the start read 0% at 82.6 of 83 kg.
+- Water and coffee counters are in Overview too, with the athlete's own metrics; still in Nutrition.

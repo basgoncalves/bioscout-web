@@ -1571,20 +1571,20 @@ function ringsHTML({ health, train, goal }) {
       <circle class="tr" cx="170" cy="100" r="60" style="stroke:${hc}"/>${health ? `<circle class="va" cx="170" cy="100" r="60" style="stroke:${hc}" stroke-dasharray="${(C * health).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 170 100)"/>` : ""}</svg>
     <button type="button" class="rT" data-tab="training"><b>${esc(train.text)}</b><span>${esc(say("tab_training"))}</span></button>
     <button type="button" class="rH" data-go="${health == null ? "body" : "summary"}"><b>${pct}</b><span>${esc(say("health"))}</span></button>
-    <button type="button" class="rG" data-go="goal"><b>${esc(goal.text)}</b><span>${esc(say("goal"))}</span></button>
+    <button type="button" class="rG" data-go="goal"><b>${esc(goal.text)}</b><span>${esc(goal.sub)}</span></button>
     <p class="note">${esc(say("iHealth"))}</p><p class="note">${esc(say("iTrain", { n: TRAIN_FULL }))}</p><p class="note">${esc(say("iGoal"))}</p></div>`;
 }
-/** How far along the goal is, 0 to 1. Losing or gaining: the way from the starting weight to the target. Keeping: full
- *  within 1 kg of the starting weight, empty 5 kg away. Null without a target or a weight. */
+/** How close the weight is to the goal: `left` in kg (0 when reached) and `v`, 0 to 1. The band is empty 5 kg away, or at
+ *  the starting weight when that was further, so 0.4 kg to go is nearly full and a long way down still moves. Keeping
+ *  the weight counts as reached within 1 kg. Null without a target or a weight. */
 export function goalProgress(g, kg) {
   if (!g?.set || kg == null) return null;
-  const c = (x) => Math.max(0, Math.min(1, x));
-  if ((g.kind === "lose" || g.kind === "gain") && g.to != null) {
-    const sign = g.kind === "lose" ? 1 : -1, way = (g.start - g.to) * sign, left = (kg - g.to) * sign;
-    return left <= 0.05 ? 1 : g.start != null && way > 0 ? c(1 - left / way) : 0;
-  }
-  const ref = g.to ?? g.start;
-  return ref == null || g.kind === "lose" || g.kind === "gain" ? null : c(1 - (Math.abs(kg - ref) - 1) / 4);
+  const aim = g.kind === "lose" || g.kind === "gain", ref = g.to ?? (aim ? null : g.start);
+  if (ref == null) return null;
+  const off = g.kind === "lose" ? kg - ref : g.kind === "gain" ? ref - kg : Math.abs(kg - ref);
+  if (off < (aim ? 0.05 : 1.001)) return { v: 1, left: 0 };
+  const room = Math.max(5, aim && g.start != null ? Math.abs(g.start - ref) : 0);
+  return { v: Math.max(0, 1 - off / room), left: off };
 }
 /** Days with training in the seven days up to `key`. */
 export function trainedDays(days, key) {
@@ -1642,7 +1642,7 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
     const cycleBox = cycleHTML(cycleDays, sel, todayKey), last = casual ? day?.cardio?.at(-1) || (sel === todayKey && !day ? [...(cardio || [])].pop() : null) : null;
     const gText = g?.set ? (kgSel != null && g.to != null && Math.abs(kgSel - g.to) >= 0.05 ? `${(+kgSel).toFixed(1)} \u2192 ${(+g.to).toFixed(1)} kg` : tr("goal_" + g.kind)) : "";
     body = `${ringsHTML({ health: rate(health).score, train: { v: nTrain / TRAIN_FULL, text: `${nTrain}/${TRAIN_FULL}` },
-        goal: { v: gp, text: gp != null ? `${Math.round(gp * 100)}%` : g?.set ? "\u2013" : say("setIt") } })}
+        goal: { v: gp?.v, sub: gp?.left ? say("toGoal") : say("goal"), text: gp ? (gp.left ? `${gp.left.toFixed(1)} kg` : "\u2713") : g?.set ? "\u2013" : say("setIt") } })}
       ${draft}${startHTML(view.start)}
       ${sel > todayKey ? "" : `<div class="quickActs"><button type="button" class="qaMain" id="newTrainingBtn">${esc(tr("newTrainingSession"))}</button></div>`}
       <div class="hGrid"><section class="hc hRows">
@@ -1652,14 +1652,15 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
         ${hRow('data-go="goal"', "goal", "g", g?.set ? tr("goal_" + g.kind) : say("goal"), gText === tr("goal_" + g?.kind) ? "\u2713" : gText)}
       </section>
       ${last ? `<section class="hc">${activityHTML(last, day ? "" : say("tLast"))}</section>` : ""}
+      <section class="hc hLines">${drinkHTML("water", waterDays.get(sel))}${on("coffee") ? drinkHTML("coffee", coffeeDays.get(sel)) : ""}
+        ${metrics.map((m) => metricHTML(m, mDays.get(m.id)?.get(sel) || 0)).join("")}
+        <div class="pfLine pfAdd"><button type="button" class="pfText" id="metricAdd">${esc(say("mAdd"))}</button></div></section>
       <section class="hc hLines">
         ${line("weight", tr("weightTitle"), near && near.offset === 0 ? `${near.kg.toFixed(1)} kg` : "", weightDayHTML(wts, sel, todayKey), open)}
         ${!on("mood") ? "" : line("mood", say("mood"), "", diaryHTML(mood, sel, todayKey, moodTrend(diaryDays, 30, today)), open, moodFacesHTML(mood?.quick ?? null))}
         ${!on("vitals") ? "" : line("vitals", tr("vitals"), vit ? vitalsInfo(vit) : "", vitalsHTML(vitalsDays, sel, todayKey, meanSteps(vitalsDays, 14, today)), open)}
         ${cycleBox && !casual ? line("cycle", tr("cycle"), "", cycleBox, open, "<span></span>") : ""}
       </section>
-      <section class="hc hLines">${metrics.map((m) => metricHTML(m, mDays.get(m.id)?.get(sel) || 0)).join("")}
-        <div class="pfLine pfAdd"><button type="button" class="pfText" id="metricAdd">${esc(say("mAdd"))}</button></div></section>
       ${casual ? "" : hCard("progress", say("progress"), summaryHTML(days, wts, { ...view, mDays }))}</div>`;
   } else if (tab === "training") {
     const items = casual ? day?.cardio || [] : [];
