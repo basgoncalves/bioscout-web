@@ -514,3 +514,7 @@
 ## Build 417 (2026-12-31) - meals put together by tapping
 - "Add meal" in the profile interface opens #mealDlg: 12 meals as pictures, then size (small 0.65, medium 1, large 1.4), ingredients to tap in and out (up to 4 of each), any other food by name and grams, live picture and calories. The old typed form stays behind "Something else" and in the lab.
 - src/mealbuild.js: foods (kcal per 100 g, generic), meals (grams of one medium portion), arithmetic, drawings. tests/test_mealbuild.mjs. The log keeps every ingredient in `items`, the list shows "Burger, large".
+
+## Build 418 (2026-12-31) - my meals, and an empty plate
+- #mealDlg has two tabs: Meals, and My meals with "New plate" (every food, in five groups; each food gets its own part of the drawn plate) and the meals the person saved. Any built meal can be saved, changed and deleted there.
+- Kept on the profile as `myMeals` (profiles.js profileMeals / saveProfileMeal / deleteProfileMeal; mealbuild.js packMeal / unpackMeal), so it is in the export file and the account sync. At most 60.

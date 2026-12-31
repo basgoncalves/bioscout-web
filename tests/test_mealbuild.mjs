@@ -1,5 +1,5 @@
 // Meals built from ingredients: the choices are complete, sizes scale, the energy adds up, every drawing is sound.
-import { MEALS, FOODS, SIZES, newBuild, buildItems, portion, drawMeal, drawFood, foodName, mealName } from "../src/mealbuild.js";
+import { MEALS, FOODS, SIZES, GROUPS, MENU, newBuild, packMeal, unpackMeal, buildItems, portion, drawMeal, drawFood, foodName, mealName } from "../src/mealbuild.js";
 import { mealKcal } from "../src/foods.js";
 let bad = 0; const ok = (c, m, x = "") => { if (!c) { bad++; console.error("FAIL", m, x); } };
 const kcal = (b) => mealKcal(buildItems(b, "en")).kcal, used = new Set();
@@ -8,8 +8,8 @@ for (const [id, m] of Object.entries(MEALS)) {
   for (const l of ["en", "pt", "de"]) ok(mealName(id, l), id + " named in " + l);
   for (const [k, g] of m.i) { used.add(k); ok(FOODS[k], `${id}: ${k} exists`); ok(g > 0, `${id}: ${k} weighs something`); }
   const b = newBuild(id), by = Object.fromEntries(Object.keys(SIZES).map((s) => [s, kcal({ ...b, size: s })]));
-  ok(by.s < by.m && by.m < by.l, id + " grows with its size", JSON.stringify(by));
-  ok(by.m > 60 && by.m < 1100, id + " is a believable medium meal", by.m);
+  if (!m.own) ok(by.s < by.m && by.m < by.l, id + " grows with its size", JSON.stringify(by));
+  if (!m.own) ok(by.m > 60 && by.m < 1100, id + " is a believable medium meal", by.m);
   console.log(id.padEnd(10), by.s, by.m, by.l);
   for (const size of Object.keys(SIZES)) for (const n of [0, 1, 4]) { const t = drawMeal({ ...b, size, n: Object.fromEntries(m.i.map(([k]) => [k, n])), own: n ? [{ name: "x", grams: 10, kcal100: 10 }] : [] }); ok(!/NaN|undefined|Infinity/.test(t), `${id} draws, ${size} ${n}`); }
 }
@@ -19,4 +19,14 @@ ok(kcal(b) - before === Math.round(40 * 4.02) - Math.round(20 * 4.02), "one more
 b.n.cheese = 0; ok(!buildItems(b, "en").some((i) => i.name === foodName("cheese", "en")), "none is left out of the log");
 b.own.push({ name: "Something", grams: 50, kcal100: null }); ok(mealKcal(buildItems(b, "de")).complete === false, "a food without energy leaves the total partial");
 ok(portion("burger", "beef", "l") === 155 && portion("burger", "mustard", "s") === 5, "portions are round numbers");
+{ // the empty plate holds every food once, and a meal of one's own comes back as it was saved
+  const all = Object.values(GROUPS).flat(); ok(new Set(all).size === all.length, "a food is in one group only");
+  ok(Object.keys(FOODS).every((k) => all.includes(k)), "every food can go on the plate", Object.keys(FOODS).filter((k) => !all.includes(k)).join());
+  ok(!MENU.includes("mine") && MENU.length === 12, "the plate is not among the ready meals");
+  const p = newBuild("mine"); ok(buildItems(p, "en").length === 0 && kcal(p) === null, "it starts empty");
+  p.n.chicken = 1; p.n.rice = 2; p.size = "l"; p.own.push({ name: "Bolo", grams: 60, kcal100: 380 });
+  const back = unpackMeal(JSON.parse(JSON.stringify(packMeal(p, "  Lunch at work ", null))));
+  ok(back.name === "Lunch at work" && back.mid && kcal(back) === kcal(p) && back.size === "l", "saved and opened again", kcal(back));
+  ok(unpackMeal({ meal: "gone" }) === null && unpackMeal({ meal: "burger", n: { beef: 99, zzz: 2 }, size: "xxl" }).n.beef === 4, "damaged or newer records do no harm");
+}
 if (bad) { console.error(bad + " FAILED"); process.exit(1); } console.log("mealbuild: ok");

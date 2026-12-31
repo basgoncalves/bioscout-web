@@ -46,6 +46,32 @@ export const MEALS = {
   smoothie: { n: ["Smoothie", "Batido", "Smoothie"], kind: "glass", i: [["milk", 200, 1], ["juice", 200, 0], ["greek", 100, 0], ["banana", 100, 1], ["berries", 80, 1], ["mango", 80, 0], ["apple", 80, 0], ["pineapple", 80, 0], ["spinach", 30, 0], ["avocado", 50, 0], ["oats", 30, 0], ["protein", 30, 0], ["pb", 16, 0], ["honey", 10, 0], ["seeds", 8, 0]] },
   soup: { n: ["Soup", "Sopa", "Suppe"], kind: "round", bowl: "#7a6f9b", i: [["broth", 300, 1], ["veg", 100, 1], ["potatoes", 80, 0], ["carrot", 40, 0], ["lentils", 90, 0], ["beans", 80, 0], ["noodles", 90, 0], ["rice", 70, 0], ["chicken", 70, 0], ["tofu", 70, 0], ["egg", 50, 0], ["creamy", 30, 0], ["croutons", 15, 0], ["bready", 40, 0], ["oil", 6, 0]] },
 };
+/* An empty plate to fill from every food, in these groups. A food weighs here what it weighs in the first meal that
+ * has it, unless said otherwise. */
+export const GROUPS = {
+  protein: ["chicken", "steak", "pork", "beef", "salmon", "tuna", "prawns", "egg", "tofu", "meatballs", "crispy", "veggie", "kebab", "ham", "bacon", "salami", "beans", "lentils", "chickpeas", "edamame", "protein"],
+  carbs: ["rice", "potatoes", "pasta", "fries", "quinoa", "noodles", "bready", "wholemeal", "bread", "tortilla", "bun", "oats", "granola", "croutons", "dough"],
+  veg: ["veg", "broccoli", "leaves", "tomato", "cucumber", "carrot", "peppers", "corn", "mushrooms", "spinach", "lettuce", "rocket", "onion", "avocado", "olives", "pickles", "jalapeno", "banana", "apple", "berries", "mango", "pineapple"],
+  dairy: ["cheese", "mozzarella", "feta", "parmesan", "greek", "milk", "sour", "creamy"],
+  extras: ["oil", "butter", "gravy", "tomsauce", "bolognese", "cream", "pesto", "ketchup", "mayo", "mustard", "bbq", "yogsauce", "salsa", "hummus", "dressing", "soy", "nuts", "seeds", "honey", "pb", "choc", "juice", "broth"],
+};
+const PLATE_G = { chicken: 140, steak: 160, pork: 140, salmon: 140, tuna: 100, prawns: 100, tofu: 130, ham: 40, beans: 100, lentils: 120, rice: 160, pasta: 180, quinoa: 150, noodles: 180, bread: 40, wholemeal: 40, oats: 50, dough: 110, broccoli: 90, leaves: 40, tomato: 60, cucumber: 50, carrot: 60, avocado: 60, mozzarella: 50, tomsauce: 80, bolognese: 120, cream: 60 };
+MEALS.mine = { n: ["New plate", "Novo prato", "Neuer Teller"], kind: "plate", bowl: "#e9ecef", own: true,
+  i: Object.values(GROUPS).flat().map((k) => [k, PLATE_G[k] || Object.values(MEALS).flatMap((m) => m.i).find(([q]) => q === k)[1], 0]) };
+/** The meals to choose from; the empty plate is offered under the person's own meals. */
+export const MENU = Object.keys(MEALS).filter((k) => !MEALS[k].own);
+
+/** What is kept of a meal of one's own, on the profile: only what it holds. */
+export const packMeal = (b, name, mid) => ({ mid: mid || Date.now().toString(36), name: String(name).trim().slice(0, 60), meal: b.id, size: b.size, n: Object.fromEntries(Object.entries(b.n).filter(([, v]) => v > 0)), own: b.own.map((o) => ({ ...o })) });
+/** Back to a meal that can be changed. Foods or meals this build does not know are left out; null when nothing is left to show. */
+export function unpackMeal(s) {
+  if (!s || !MEALS[s.meal]) return null;
+  const b = newBuild(s.meal);
+  for (const k of Object.keys(b.n)) b.n[k] = Math.max(0, Math.min(MAX_EACH, Math.round(+s.n?.[k]) || 0));
+  b.size = SIZES[s.size] ? s.size : "m"; b.mid = s.mid; b.name = s.name;
+  b.own = (Array.isArray(s.own) ? s.own : []).filter((o) => o && o.name && +o.grams > 0).map((o) => ({ name: String(o.name).slice(0, 80), grams: Math.round(+o.grams), kcal100: Number.isFinite(o.kcal100) ? o.kcal100 : null }));
+  return b;
+}
 export const mealName = (id, lang) => say(MEALS[id].n, lang);
 export const foodName = (id, lang) => say(FOODS[id][0], lang);
 export const MAX_EACH = 4;
@@ -132,6 +158,34 @@ function round(b) {
   });
   return g;
 }
+/** A plate from above: every food has its own part of it, larger for more grams. */
+function plate(b) {
+  const cx = 150, cy = 96, R = 88, r0 = R - 13;
+  const parts = MEALS[b.id].i.filter(([k]) => b.n[k] > 0).map(([k, g]) => ({ k, g: g * b.n[k], n: b.n[k], c: FOODS[k][2], s: FOODS[k][3] })).concat(b.own.map((o) => ({ k: o.name, g: o.grams, n: 1, c: "#a7b0bd", s: "" })));
+  let g = `<ellipse cx="${cx}" cy="${cy + 3}" rx="${R + 2}" ry="${R + 1}" fill="#00000030"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="#eef0f3" stroke="${INK}" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="${r0}" fill="#dfe3e8"/>`;
+  if (!parts.length) return `${g}<path d="M${cx - 14} ${cy}h28M${cx} ${cy - 14}v28" stroke="#8a93a0" stroke-width="5" stroke-linecap="round"/>`;
+  const w = parts.map((p) => Math.max(5, Math.sqrt(p.g))), all = w.reduce((a, x) => a + x, 0);
+  let a0 = -Math.PI / 2;
+  const at = (r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)], tops = [];
+  parts.forEach((p, i) => {
+    const span = (w[i] / all) * 2 * Math.PI, a1 = a0 + span, q = dice(seedOf(p.k)), soft = ["base", "pool", "bread", "bun"].includes(p.s);
+    if (soft) {
+      const [x0, y0] = at(r0 - 4, a0), [x1, y1] = at(r0 - 4, a1);
+      g += parts.length === 1 ? `<circle cx="${cx}" cy="${cy}" r="${r0 - 10}" fill="${p.c}" stroke="${INK}" stroke-width="1.4"/>` : `<path d="M${cx} ${cy}L${f1(x0)} ${f1(y0)}A${r0 - 4} ${r0 - 4} 0 ${span > Math.PI ? 1 : 0} 1 ${f1(x1)} ${f1(y1)}z" fill="${p.c}" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>`;
+      for (let j = 0; j < 9 + span * 9; j++) { const [x, y] = at(14 + Math.sqrt(q()) * (r0 - 26), a0 + span * (0.12 + 0.76 * q())); g += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="3.4" ry="1.7" transform="rotate(${f1(q() * 180)} ${f1(x)} ${f1(y)})" fill="#0000001f"/>`; }
+    } else {
+      const big = p.s === "slab" || p.s === "egg" || p.s === "toast" || p.s === "sheet" || p.s === "cheese", count = big ? p.n : Math.min(16, Math.max(2, Math.round((p.s === "sauce" ? 1.5 : 5) * p.n * Math.min(1.6, 0.6 + span / 2))));
+      for (let j = 0; j < count; j++) {
+        // Pieces side by side in their part: turn by turn across it, from the rim inwards.
+        const row = big ? Math.floor(j / 2) : j % 3, a = a0 + span * (big ? (count === 1 ? 0.5 : 0.28 + 0.44 * (j % 2)) : 0.16 + 0.68 * (((j * 0.618) + 0.3) % 1)), r = big ? r0 * (count > 2 ? 0.72 - 0.38 * row : 0.55) : r0 * (0.84 - 0.24 * row);
+        const [x, y] = at(r, a), z = p.s === "slab" ? 1.75 : big ? 1.35 : 1, t = bit(p.s === "cheese" ? "melt" : p.s, p.c, 0, 0, p.s === "egg" ? 0 : p.s === "slab" ? (a * 180) / Math.PI + 90 : q() * 180, !p.s);
+        tops.push(`<g transform="translate(${f1(x)} ${f1(y)}) scale(${z})">${t}</g>`);
+      }
+    }
+    a0 = a1;
+  });
+  return g + tops.join("");
+}
 function glass(b) {
   const list = MEALS[b.id].i.filter(([k]) => b.n[k] > 0), parts = list.map(([k, g]) => [FOODS[k][2], g * b.n[k]]), sum = parts.reduce((a, [, g]) => a + g, 0);
   const mixc = [1, 3, 5].map((at) => (sum ? Math.round(parts.reduce((a, [c, g]) => a + parseInt(c.slice(at, at + 2), 16) * g, 0) / sum) : 0)), h = Math.min(130, sum * 0.3), y = 172 - h, half = 34 + (h / 130) * 11;
@@ -143,7 +197,7 @@ function glass(b) {
 /** The meal as it is now; a small one is drawn smaller. */
 export function drawMeal(b) {
   const k = MEALS[b.id].kind, s = { s: 0.78, m: 0.9, l: 1 }[b.size];
-  return `<svg viewBox="0 0 300 192" aria-hidden="true"><g transform="translate(${f1(150 - 150 * s)} ${f1((k === "round" ? 96 : 188) * (1 - s))}) scale(${s})">${k === "stack" ? stack(b) : k === "glass" ? glass(b) : round(b)}</g></svg>`;
+  return `<svg viewBox="0 0 300 192" aria-hidden="true"><g transform="translate(${f1(150 - 150 * s)} ${f1((k === "round" || k === "plate" ? 96 : 188) * (1 - s))}) scale(${s})">${k === "stack" ? stack(b) : k === "glass" ? glass(b) : k === "plate" ? plate(b) : round(b)}</g></svg>`;
 }
 /** One ingredient on its own, for its button. */
 export function drawFood(k) {

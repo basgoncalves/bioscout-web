@@ -421,6 +421,25 @@ export function saveProfileFood(name, food, kcal100) {
   return saveProfile(p);
 }
 
+/** The athlete's own meals (mealbuild.js packMeal), newest first, on the profile so they travel with them. */
+const MYMEALS_MAX = 60;
+export function profileMeals(name) {
+  const v = getProfile(name)?.myMeals;
+  return Array.isArray(v) ? v : [];
+}
+export function saveProfileMeal(name, meal) {
+  const p = getProfile(name);
+  if (!p || !meal?.mid || !meal.name) return false;
+  p.myMeals = [meal, ...profileMeals(name).filter((x) => x.mid !== meal.mid)].slice(0, MYMEALS_MAX);
+  return saveProfile(p);
+}
+export function deleteProfileMeal(name, mid) {
+  const p = getProfile(name);
+  if (!p) return false;
+  p.myMeals = profileMeals(name).filter((x) => x.mid !== mid);
+  return saveProfile(p);
+}
+
 /** The athlete's own tag list, kept on the profile so it travels with them. */
 export function profileTags(name) {
   return getProfile(name)?.tags || null;
