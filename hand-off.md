@@ -474,3 +474,9 @@
 - detect.js: a flight needs the ankles off the floor too (the toe of a planted foot sinks in the picture with depth); walking and running need the feet to swap (feet_swap_frac); a raised foot needs a free leg (free_leg: angle between the shins at the bottom), so a two-footed squat filmed at an angle is a squat again. Two cases added to test_newtasks.mjs, both failed before.
 - Recorder: one Share button (paintShareBtn) for the set just analysed and the session; the window has "This set" / "Full session". Past-day pictures carry the training day's date; the session card leaves the minutes out above four hours.
 - detect.js: foot, hip and knee signals are the median of five frames, so a few misplaced frames no longer decide the movement (same clip: 5 of 5 runs right).
+
+## Build 407 (2026-12-31) - the profile page as an app home: day bar, four tabs, rings
+- dashboard.js renderDashboard draws one tab (view.tab: overview, training, nutrition, sleep) under a sticky bar (homeBarHTML). The calendar is a window over the page (#calDlg, homeCalendarHTML/openCalendar); a day closes it. Styles: end of <style id="profile388">.
+- Overview rings: health (rate(), BMI only) in the middle, training days of the last 7 on the left (full at 5), goalProgress on the right. plan.fromKg is the weight a goal started at; older goals use goalStart().
+- Name, edit, friends, chat, share, summary and the app header moved to the profile menu behind the picture (body.pfMenu, a history step).
+- Explanations: put a <p class="note"> in a card and infotips.js makes the (i); it now opens as a balloon beside it (#infoDlg).

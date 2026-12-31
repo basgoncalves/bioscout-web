@@ -1,7 +1,7 @@
 /* Explanations behind an (i), in the profile interface.
  *
  * The pages write their explanations as <p class="note"> under the thing they explain. Here each one is hidden and
- * its text opens from an (i) next to the nearest heading, in a small window (a phone has no room for a bubble).
+ * its text opens from an (i) next to the nearest heading, in a balloon that points at it. A tap anywhere closes it.
  * The notes stay in the page, so a language change still reaches them. What a person must see stays in sight:
  * warnings (.banner, .bad), a note that is the only content (.keep), alerts, and the account deletion text. */
 const SKIP = ".keep, .banner, .bad, .warn, .inTip, [id], [role=alert]", OUT = ".dangerBox, [data-sec=cycle], .iTipBody, #addDlg, #infoDlg";
@@ -52,7 +52,14 @@ export function wireInfo(dlg, close) {
     b._n = b._n.filter((n) => n.isConnected); const seen = new Set();
     for (const n of b._n) { const k = n.textContent.trim(); if (seen.has(k)) continue; seen.add(k); const c = n.cloneNode(true); c.classList.remove("inTip", "note"); c.removeAttribute("style"); for (const x of [c, ...c.querySelectorAll("[id]")]) x.removeAttribute("id"); box.append(c); }
     const x = document.createElement("button"); x.type = "button"; x.className = "ghost"; x.textContent = close(); x.onclick = () => dlg.close();
-    dlg.replaceChildren(box, x); dlg.showModal(); dlg.scrollTop = 0;
+    box.className = "infoText";
+    dlg.replaceChildren(box, x); dlg.showModal(); box.scrollTop = 0;
+    // Under the (i) when there is room, else above it; never past the edge of the screen.
+    const at = b.getBoundingClientRect(), w = dlg.offsetWidth, W = document.documentElement.clientWidth, H = window.innerHeight, mid = at.left + at.width / 2;
+    const left = Math.max(12, Math.min(W - w - 12, mid - w / 2)), under = H - at.bottom, below = under >= dlg.offsetHeight + 24 || under >= at.top;
+    dlg.classList.toggle("above", !below);
+    dlg.style.setProperty("--tip", `${Math.max(18, Math.min(w - 18, mid - left))}px`); dlg.style.setProperty("--room", `${Math.max(120, (below ? under : at.top) - 40)}px`);
+    dlg.style.left = `${left}px`; dlg.style.top = below ? `${at.bottom + 12}px` : "auto"; dlg.style.bottom = below ? "auto" : `${H - at.top + 12}px`;
   }, true);
-  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener("click", (e) => { if (!e.target.closest("a")) dlg.close(); });
 }

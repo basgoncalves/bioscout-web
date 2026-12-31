@@ -363,7 +363,6 @@ function calendarHTML(days, year, month, selected, todayKey, mode, planned = new
       <button type="button" class="ghost calbtn" id="dashPrev" aria-label="${esc(strip ? say("prevWeek") : tr("prevMonth"))}">‹</button>
       <div class="calmonth">${esc(title)}</div>
       <button type="button" class="ghost calbtn" id="dashNext" aria-label="${esc(strip ? say("nextWeek") : tr("nextMonth"))}">›</button>
-      <button type="button" class="pfText" id="calToggle" aria-expanded="${!strip}">${esc(say(strip ? "month" : "week"))}</button>
     </div>
     <div class="cal${strip ? " strip" : ""}">${heads.join("")}${cells}</div>`;
 }
@@ -583,7 +582,7 @@ export function achievementsHTML(list) {
     <p class="sub" style="margin:2px 0 8px">${esc(tr("achBadges", {
       n: badgeCount(list), max: list.length * MILESTONES.length }))}</p>
     ${rows}
-    <p class="sub" style="margin:8px 0 0">${esc(tr("achNote"))}</p></div>`;
+    <p class="note" style="margin:8px 0 0">${esc(tr("achNote"))}</p></div>`;
 }
 
 /* ---- training plans -------------------------------------------------------
@@ -681,7 +680,7 @@ function dayHTML(day, key, reactionLines = "", { plans = [], todayKey = key } = 
       <th>${esc(tr("duration"))}</th><th>${esc(tr("distance"))}</th>
       <th>${esc(tr("avgHrCol"))}</th></tr></thead>
       <tbody>${cardioRows}</tbody></table>
-    ${cardio.some((c) => !c.src) ? `<p class="sub" style="margin:8px 0 0">${esc(tr("cardioSource"))}</p>` : ""}` : "";
+    ${cardio.some((c) => !c.src) ? `<p class="note" style="margin:8px 0 0">${esc(tr("cardioSource"))}</p>` : ""}` : "";
 
   /* Sets and cardio get separate summaries. Reps-and-load and
    * time-and-distance do not average into one sentence, and a day with only a
@@ -696,88 +695,11 @@ function dayHTML(day, key, reactionLines = "", { plans = [], todayKey = key } = 
     <table><thead><tr><th>${esc(tr("time"))}</th><th>${esc(tr("movement"))}</th>
       <th>${esc(tr("sets"))}</th><th>${esc(tr("reps"))}</th></tr></thead>
       <tbody>${rows}</tbody></table>
-    <p class="sub" style="margin:8px 0 0">${esc(tr("tapSessionHint"))}</p>` : ""}${cardioBlock}${reactionLines}${btns}
+    <p class="note" style="margin:8px 0 0">${esc(tr("tapSessionHint"))}</p>` : ""}${cardioBlock}${reactionLines}${btns}
   </div>`;
 }
 
-/**
- * Calories per day across the month on show.
- *
- * The mean is over days that actually have a figure, and the caption says how
- * many those were. Averaging over all thirty would divide by days nobody
- * logged and report a number far below anything eaten -- an average that
- * flatters by accident is worse than no average.
- *
- * There is no target line. The app has no basis for one.
- */
-function intakeHTML(mealDays, weights, year, month) {
-  const p = (n) => String(n).padStart(2, "0");
-  const last = new Date(year, month + 1, 0).getDate();
-  const bars = [];
-  let sum = 0, logged = 0;
-  for (let i = 1; i <= last; i++) {
-    const key = `${year}-${p(month + 1)}-${p(i)}`;
-    const day = mealDays.get(key);
-    const kcal = day && day.counted ? day.kcal : null;
-    if (kcal) { sum += kcal; logged++; }
-    bars.push({ key, kcal, day: i });
-  }
-  const mean = logged ? Math.round(sum / logged) : null;
-  const max = Math.max(1, ...bars.map((b) => b.kcal || 0));
 
-  const wSeries = weightSeries(weights, year, month);
-  const known = wSeries.filter((w) => w.kg !== null);
-  const wLine = known.length
-    ? `<span> · ${esc(tr("weightRange", {
-        lo: Math.min(...known.map((w) => w.kg)).toFixed(1),
-        hi: Math.max(...known.map((w) => w.kg)).toFixed(1) }))}</span>`
-    : "";
-
-  if (!logged) {
-    return `<p class="sub" style="margin:2px 0 0">${esc(tr("noIntakeThisMonth"))}${wLine}</p>`;
-  }
-
-  // The mean is drawn as a rule across the bars so a day reads against it at a
-  // glance, which is the comparison asked for -- not against a goal.
-  const meanPct = Math.round((100 * mean) / max);
-  return `
-    <p class="sub" style="margin:2px 0 8px">${esc(tr("intakeMean", { kcal: mean, n: logged }))}${wLine}</p>
-    <div class="intake">
-      <div class="meanline" style="bottom:${meanPct}%"><span>${mean}</span></div>
-      ${bars.map((b) => `<div class="ibar${b.kcal ? "" : " none"}"
-        title="${esc(b.kcal ? tr("kcalOnDay", { kcal: b.kcal, date: b.key }) : tr("noneLogged", { date: b.key }))}">
-        <i style="height:${b.kcal ? Math.round((100 * b.kcal) / max) : 0}%"></i></div>`).join("")}
-    </div>`;
-}
-
-/**
- * The health dial: one arc, coloured by score, with the metrics under it.
- *
- * The arc is the score and the number in the middle is the score, so the two
- * cannot disagree. Each metric that fed it is named with its own value, so a
- * rating is never a number with no visible source -- and the caveat rides
- * along, because a dial is exactly the sort of thing that gets believed.
- */
-function healthHTML(ctx) {
-  /* Just the dial, the number and the words under it (Bas, 2026-10-09). The
-   * metric breakdown and the "add BMI" line went; the space is the weight's. */
-  const r = rate(ctx);
-  const pct = r.score === null ? 0 : Math.round(r.score * 100);
-  const colour = scoreColour(r.score);
-  const C = 2 * Math.PI * 34;
-  return `<div class="health">
-    <svg viewBox="0 0 80 80" class="dial" role="img"
-      aria-label="${esc(tr("healthLabel", { pct }))}">
-      <circle cx="40" cy="40" r="34" fill="none" stroke="var(--bg)" stroke-width="9"/>
-      ${r.score === null ? "" : `<circle cx="40" cy="40" r="34" fill="none" stroke="${colour}"
-        stroke-width="9" stroke-linecap="round" stroke-dasharray="${(C * r.score).toFixed(1)} ${C.toFixed(1)}"
-        transform="rotate(-90 40 40)"/>`}
-      <text x="40" y="44" text-anchor="middle" class="dialText"
-        fill="${colour}">${r.score === null ? "\u2014" : pct}</text>
-    </svg>
-    <div class="healthText">${esc(tr("healthRating"))}</div>
-  </div>`;
-}
 
 /** The selected day's meals, and the form to add one to it. */
 /* One glass or cup, drawn: the outline always, the drink only when it was
@@ -847,9 +769,8 @@ function startHTML(steps) {
 
 /** The last seven days in the numbers this kind of profile is about (levels.js). */
 function weekHTML(level, days, sleepDays, vitalsDays, today) {
-  const list = weekNumbers(level, days, sleepDays, vitalsDays, pace, today);
-  return `<div class="pfWeek${level === "casual" ? " few" : ""}"><div class="pfHead"><h2>${esc(say("wk"))}</h2>
-      <button type="button" class="pfText" id="levelBtn">${esc(say(level ? "lv_" + level : "lvPick"))}</button></div>
+  const list = weekNumbers(level, days, sleepDays, vitalsDays, pace, today).filter(([k]) => !["sleep", "hr", "steps"].includes(k));
+  return `<div class="pfWeek${level === "casual" ? " few" : ""}"><h3>${esc(say("wk"))}</h3>
     <dl>${list.map(([k, v]) => `<div><dt>${esc(say("wk_" + k))}</dt><dd${v == null ? ' class="none"' : ""}>${esc(v ?? "\u2013")}</dd></div>`).join("")}</dl></div>`;
 }
 /** One activity with its map: the picture opens it. */
@@ -861,19 +782,6 @@ function activityHTML(c, title) {
       <span class="sub">${esc(new Date(c.at).toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" }))}</span></span></button>${c.route ? osm() : ""}</div>`;
 }
 
-/** The goal, first thing on the page: where the athlete is, where they are going, and by when. */
-function goalHTML(g) {
-  if (!g || !g.set) return "";
-  const kg = (x) => (+x).toFixed(1);
-  const left = g.from != null && g.to != null ? Math.abs(g.from - g.to) : null;
-  const passed = left != null && ((g.kind === "lose" && g.from <= g.to) || (g.kind === "gain" && g.from >= g.to) || left < 0.05);
-  const when = g.by ? localeDay(g.by).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" }) : null;
-  return `<div class="pfGoal"><div class="pfHead"><h2>${esc(tr("goal_" + g.kind))}</h2>
-      <button type="button" class="pfText" id="energyGoalBtn">${esc(say("change"))}</button></div>
-    ${left != null ? `<p class="pfBig">${kg(g.from)} <span aria-hidden="true">→</span> ${kg(g.to)} <small>kg</small></p>
-      <p class="sub">${esc([passed ? say("there") : say("toGo", { kg: kg(left) }), when ? say("by", { date: when }) : ""].filter(Boolean).join(", "))}</p>`
-      : when ? `<p class="sub">${esc(say("by", { date: when }))}</p>` : ""}</div>`;
-}
 
 /**
  * The energy box: what the day's training cost and what the day's intake
@@ -921,7 +829,7 @@ function energyHTML(e, key) {
         <th>${esc(tr("energyBasis"))}</th></tr></thead><tbody>${rows}</tbody></table>`
       : `<p class="sub" style="margin:6px 0 0">${esc(tr("energyNoTraining"))}</p>`}
     ${e.needs ? `<p class="sub" style="margin:6px 0 0">${esc(tr("energyNeeds"))}</p>` : ""}
-    ${e.dayTotal != null ? `<p class="sub" style="margin:6px 0 0">${esc(tr("energyDayTotal", {
+    ${e.dayTotal != null ? `<p class="note" style="margin:6px 0 0">${esc(tr("energyDayTotal", {
         kcal: e.dayTotal, bmr: e.bmr, base: e.base }))}</p>` : ""}
     ${e.goalText ? `<p class="sub" style="margin:6px 0 0"><b>${esc(tr("goalTitle"))}:</b> ${esc(e.goalText)}</p>` : ""}
     ${macroBlock}
@@ -951,7 +859,7 @@ function mealsHTML(day, key, todayKey) {
   // Only over the meals that carry a figure, and it says so. A total that
   // quietly ignores three untyped meals is a wrong number, not a partial one.
   const sum = day && day.counted
-    ? `<p class="sub" style="margin:6px 0 0">${esc(tr("kcalFromN", {
+    ? `<p class="note" style="margin:6px 0 0">${esc(tr("kcalFromN", {
         kcal: day.kcal, n: day.counted, total: day.meals.length }))}</p>`
     : "";
 
@@ -1611,6 +1519,88 @@ function quickActsHTML(key, todayKey, level) {
   </div>`;
 }
 
+/* ---- the home page (build 407) --------------------------------------------
+ * A bar with the day, four sections, and in each one ring and a few cards (Bas, 2026-12-31). Little text on the page:
+ * a <p class="note"> becomes the balloon of the (i) on its card's heading (infotips.js). */
+export const HOME_TABS = ["overview", "training", "nutrition", "sleep"];
+const TRAIN_FULL = 5, SLEEP_FULL = 480;             // days a week, minutes a night: where the band is full
+const svgIc = (d) => `<svg class="hIc" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const HI = {
+  cal: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M4 10h16"/>',
+  train: '<path d="M4 9v6M7 6.5v11M17 6.5v11M20 9v6M7 12h10"/>', food: '<path d="M7 3v7a2.5 2.5 0 0 0 5 0V3M9.5 3v18M17 21V3c-2 1.5-3 4-3 7.5h3"/>',
+  sleep: '<path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z"/>', goal: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/>',
+  water: '<path d="M12 3.5c3.5 4.200 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2-5.800 5.5-10z"/>',
+};
+/** The day in the bar: Today, Yesterday, or its date. */
+function dayName(key, todayKey) {
+  const off = Math.round((localeDay(key) - localeDay(todayKey)) / 864e5);
+  return off === 0 ? say("today") : off === -1 ? say("yday") : localeDay(key).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
+}
+function homeBarHTML(sel, todayKey, tab) {
+  const ch = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  return `<div class="hTop"><div class="hBar"><img class="hLogo" src="assets/icons/logo.png" alt="BioScout" width="30" height="30">
+      <div class="hDay"><button type="button" id="dayPrev" aria-label="${esc(say("prevDay"))}">${ch("M14.5 5l-7 7 7 7")}</button>
+        <button type="button" id="dayPick" aria-haspopup="dialog" aria-label="${esc(say("pickDay") + ": " + localeDay(sel).toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" }))}"><span>${esc(dayName(sel, todayKey))}</span>${svgIc(HI.cal)}</button>
+        <button type="button" id="dayNext" aria-label="${esc(say("nextDay"))}">${ch("M9.5 5l7 7-7 7")}</button></div>
+      <button type="button" id="menuBtn" aria-label="${esc(say("profileH"))}"></button></div>
+    <div class="hTabs" role="tablist">${HOME_TABS.map((t) => `<button type="button" role="tab" data-tab="${t}" aria-selected="${t === tab}">${esc(say("tab_" + t))}</button>`).join("")}</div></div>`;
+}
+/** The month over the page. A day closes it (index.html). */
+export function homeCalendarHTML(logs, year, month, sel, plans, today = new Date()) {
+  return `${calendarHTML(logs, year, month, sel, dayKey(today), "all", plannedDays(plans || []), true)}
+    <div class="calFoot"><button type="button" class="pfText" id="calToday">${esc(say("today"))}</button><button type="button" class="pfText" id="calClose">${esc(tr("close"))}</button></div>`;
+}
+/** A closed ring with a number in it: value 0 to 1, null for not known. */
+function bigRing(v, text, sub, colour, label) {
+  const C = 2 * Math.PI * 62, x = v == null ? 0 : Math.max(0, Math.min(1, v));
+  return `<div class="hRing" style="--rc:${colour}"><svg viewBox="0 0 150 150" role="img" aria-label="${esc(label)}">
+      <circle class="tr" cx="75" cy="75" r="62"/>${x > 0 ? `<circle class="va" cx="75" cy="75" r="62" stroke-dasharray="${(C * x).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 75 75)"/>` : ""}</svg>
+    <div class="hNum"><b>${esc(text)}</b><span>${esc(sub)}</span></div></div>`;
+}
+/** Health in the middle, training on its left, the goal on its right. Each part is a button. */
+function ringsHTML({ health, train, goal }) {
+  const at = (deg, r = 88) => { const t = deg * Math.PI / 180; return `${(170 + r * Math.cos(t)).toFixed(1)} ${(100 - r * Math.sin(t)).toFixed(1)}`; };
+  const FROM = 48, C = 2 * Math.PI * 60;             // each band runs from 48 degrees below the middle to 48 above
+  const band = (left, v, cls) => {
+    const seg = (x) => (left ? `M${at(180 + FROM)}A88 88 0 0 1 ${at(180 + FROM - 2 * FROM * x)}` : `M${at(-FROM)}A88 88 0 0 0 ${at(-FROM + 2 * FROM * x)}`);
+    return `<path class="tr ${cls}" d="${seg(1)}"/>${v ? `<path class="va ${cls}" d="${seg(Math.max(0.02, Math.min(1, v)))}"/>` : ""}`;
+  };
+  const hc = scoreColour(health), pct = health == null ? "\u2013" : String(Math.round(health * 100));
+  return `<div class="hRings"><div class="hInfo"><span data-ihead></span></div>
+    <svg viewBox="0 0 340 200" aria-hidden="true">${band(true, train.v, "t")}${band(false, goal.v, "g")}
+      <circle class="tr" cx="170" cy="100" r="60" style="stroke:${hc}"/>${health ? `<circle class="va" cx="170" cy="100" r="60" style="stroke:${hc}" stroke-dasharray="${(C * health).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 170 100)"/>` : ""}</svg>
+    <button type="button" class="rT" data-tab="training"><b>${esc(train.text)}</b><span>${esc(say("tab_training"))}</span></button>
+    <button type="button" class="rH" data-go="${health == null ? "body" : "summary"}"><b>${pct}</b><span>${esc(say("health"))}</span></button>
+    <button type="button" class="rG" data-go="goal"><b>${esc(goal.text)}</b><span>${esc(say("goal"))}</span></button>
+    <p class="note">${esc(say("iHealth"))}</p><p class="note">${esc(say("iTrain", { n: TRAIN_FULL }))}</p><p class="note">${esc(say("iGoal"))}</p></div>`;
+}
+/** How far along the goal is, 0 to 1. Losing or gaining: the way from the starting weight to the target. Keeping: full
+ *  within 1 kg of the starting weight, empty 5 kg away. Null without a target or a weight. */
+export function goalProgress(g, kg) {
+  if (!g?.set || kg == null) return null;
+  const c = (x) => Math.max(0, Math.min(1, x));
+  if ((g.kind === "lose" || g.kind === "gain") && g.to != null) {
+    const sign = g.kind === "lose" ? 1 : -1, way = (g.start - g.to) * sign, left = (kg - g.to) * sign;
+    return left <= 0.05 ? 1 : g.start != null && way > 0 ? c(1 - left / way) : 0;
+  }
+  const ref = g.to ?? g.start;
+  return ref == null || g.kind === "lose" || g.kind === "gain" ? null : c(1 - (Math.abs(kg - ref) - 1) / 4);
+}
+/** Days with training in the seven days up to `key`. */
+export function trainedDays(days, key) {
+  return windowDays(days, 7, localeDay(key)).filter((d) => d.sets.length || (d.cardio || []).length).length;
+}
+const hCard = (id, title, body, cls = "") => `<section class="hc ${cls}" data-sec="${id}">${title ? `<h3>${esc(title)}</h3>` : ""}<div class="pfBody">${body}</div></section>`;
+const hRow = (attr, icon, cls, label, value) => `<button type="button" class="hRow" ${attr}><i class="${cls}">${svgIc(HI[icon])}</i><span class="pfName">${esc(label)}</span><span class="pfVal${value ? "" : " none"}">${esc(value || "\u2013")}</span></button>`;
+
+function weekSleepHTML(sleepDays, sel) {
+  const list = Array.from({ length: 7 }, (_, i) => { const d = localeDay(sel); d.setDate(d.getDate() - 6 + i); return { d, m: sleepDays.get(dayKey(d))?.minutes ?? null }; });
+  if (!list.some((x) => x.m)) return `<p class="sub">${esc(say("none"))}</p>`;
+  const top = Math.max(600, ...list.map((x) => x.m || 0)), pc = (m) => (100 * m / top).toFixed(1);
+  return `<div class="hNights"><i class="ref" style="bottom:${pc(420)}%;height:${pc(120)}%"></i>${list.map((x) => `<div><i class="b${x.m >= 420 && x.m <= 540 ? " ok" : ""}" style="height:${x.m ? pc(x.m) : 0}%"></i></div>`).join("")}</div>
+    <div class="hNightsL">${list.map((x) => `<div><b>${x.m ? `${Math.floor(x.m / 60)}:${String(x.m % 60).padStart(2, "0")}` : "\u2013"}</b>${esc(x.d.toLocaleDateString([], { weekday: "narrow" }))}</div>`).join("")}</div>`;
+}
+
 /**
  * The whole dashboard as one HTML string.
  *
@@ -1629,102 +1619,79 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
   const vitalsDays = collectVitals(vitals);
   const waterDays = collectWater(water);
   const coffeeDays = collectCoffee(coffee);
-  const o = overall(days, today);
   const todayKey = dayKey(today);
-  // "cycle" is deliberately not a mode here: it already has its own section,
-  // rendered under the diary on every day (see cycleHTML below), so it does
-  // not also need to be a peer of Training/Meals/Diary/Sleep/Vitals in this
-  // list. Sleep and vitals have no such section of their own tucked under
-  // another one, so they stay normal peer modes -- the calendar can shade
-  // nights or step counts the same way it shades meals or diary entries.
-
-  // An athlete with no training but a week of meals still has a dashboard.
-  /* No special empty state. Every section already says when it has nothing --
-   * and the old shortcut rendered a calendar and an Add button ONLY, which
-   * meant the first thing anybody wanted to log could not be logged until
-   * something else existed. */
-  const monthSessions = new Set();
-  for (const [key, d0] of days) {
-    if (key.startsWith(`${view.year}-${String(view.month + 1).padStart(2, "0")}`)) {
-      for (const s of d0.sessions) monthSessions.add(s);
-    }
-  }
   const nowW = weightOn(wts, todayKey);
   const sel = view.selected, open = view.openLines || new Set();
   const day = days.get(sel), meal = mealDays.get(sel), mood = diaryDays.get(sel), night = sleepDays.get(sel),
         vit = vitalsDays.get(sel), near = weightNear(wts, sel);
   const plans = planProgress(plansOn(view.plans || [], sel), day?.sets || []);
   const reactionLines = reactionLinesHTML(view.reaction || [], sel, today);
-  const n = monthSessions.size;
-  const health = { heightM: view.heightM, weightKg: nowW ? nowW.kg : null, sex: view.sex, ageY: view.ageY };
+  const health = { heightM: view.heightM, weightKg: (weightOn(wts, sel) || nowW)?.kg ?? null, sex: view.sex, ageY: view.ageY };
   const trained = day ? [day.sets.length ? nSets(day.sets.length) : "", day.cardioSeconds ? fmtDuration(day.cardioSeconds) : ""]
     .filter(Boolean).join(", ") : plans.length ? say("planned") : "";
   const metrics = view.metrics || [], mDays = collectMetrics(view.metricLog);
-  const own = new Map(); for (const m of metrics) for (const k of (mDays.get(m.id) || new Map()).keys()) own.set(k, true);
-  const level = view.level || null, on = (id) => shows(level, id);
-  const cycleBox = cycleHTML(cycleDays, sel, todayKey);
-  const week = weekHTML(level, days, sleepDays, vitalsDays, today);
+  const level = view.level || null, on = (id) => shows(level, id), casual = level === "casual";
+  const tab = HOME_TABS.includes(view.tab) ? view.tab : "overview", upTo = sel > todayKey ? todayKey : sel;
+  const g = view.goal, kgSel = health.weightKg, gp = goalProgress(g, kgSel), e = view.energy || null;
+  const nTrain = trainedDays(days, upTo), eaten = meal?.counted ? Math.round(meal.kcal) : null, target = e?.macros?.kcal ? Math.round(e.macros.kcal / 10) * 10 : null;
+  const kcal = (x) => x.toLocaleString([], { maximumFractionDigits: 0 });
   const draft = view.draft ? `<div class="pfStart"><p class="sub">${esc(say("tDraft", view.draft))}</p><button type="button" class="ghost" id="draftBtn">${esc(say("tOpen"))}</button></div>` : "";
-  const dayTitle = localeDay(sel).toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
-  const strip = (all) => `<div class="pfCal">
-      <div class="pfHead" id="dayHead"><h2>${esc(dayTitle)}</h2>${
-        sel === todayKey ? "" : `<button type="button" class="pfText" id="calToday">${esc(say("today"))}</button>`}</div>
-      ${calendarHTML(all, view.year, view.month, sel, todayKey, "all", plannedDays(view.plans || []), view.calOpen !== false)}
-    </div>`;
-  if (level === "casual") {
-    // Someone who just moves: four numbers, the map, and the day. Everything logged before stays stored.
-    const items = day?.cardio || [], last = sel === todayKey && !day ? [...(cardio || [])].pop() : null;
-    return `${draft}${startHTML(view.start)}${week}${quickActsHTML(sel, todayKey, level)}
-      ${activityHTML(last, say("tLast"))}
-      ${strip(anyLogDays([days, waterDays, coffeeDays, own], [], days))}
-      ${items.length ? [...items].reverse().map((c) => activityHTML(c, "")).join("") : ""}
-      <div class="dashRight">${day?.sets.length || plans.length ? line("train", tr("modeTraining"), trained, dayHTML(day && { ...day, cardio: [] }, sel, reactionLines, { todayKey, plans }), open) : items.length ? "" : line("train", tr("modeTraining"), "", `<p class="sub">${esc(say("tNone"))}</p>`, open)}
-      ${drinkHTML("water", waterDays.get(sel))}
-      ${drinkHTML("coffee", coffeeDays.get(sel))}
-      ${metrics.map((m) => metricHTML(m, mDays.get(m.id)?.get(sel) || 0)).join("")}
-      <div class="pfLine pfAdd"><button type="button" class="pfText" id="metricAdd">${esc(say("mAdd"))}</button></div></div>`;
+  const week = weekHTML(level, days, sleepDays, vitalsDays, localeDay(upTo));
+  let body = "";
+  if (tab === "overview") {
+    const cycleBox = cycleHTML(cycleDays, sel, todayKey), last = casual ? day?.cardio?.at(-1) || (sel === todayKey && !day ? [...(cardio || [])].pop() : null) : null;
+    const gText = g?.set ? (kgSel != null && g.to != null && Math.abs(kgSel - g.to) >= 0.05 ? `${(+kgSel).toFixed(1)} \u2192 ${(+g.to).toFixed(1)} kg` : tr("goal_" + g.kind)) : "";
+    body = `${ringsHTML({ health: rate(health).score, train: { v: nTrain / TRAIN_FULL, text: `${nTrain}/${TRAIN_FULL}` },
+        goal: { v: gp, text: gp != null ? `${Math.round(gp * 100)}%` : g?.set ? "\u2013" : say("setIt") } })}
+      ${draft}${startHTML(view.start)}
+      ${sel > todayKey ? "" : `<div class="quickActs"><button type="button" class="qaMain" id="newTrainingBtn">${esc(tr("newTrainingSession"))}</button></div>`}
+      <div class="hGrid"><section class="hc hRows">
+        ${hRow('data-tab="training"', "train", "t", tr("modeTraining"), trained)}
+        ${hRow('data-tab="nutrition"', "food", "n", say("tab_nutrition"), eaten != null && !casual ? (target ? `${kcal(eaten)} / ${kcal(target)} kcal` : `${kcal(eaten)} kcal`) : waterDays.get(sel)?.n ? fmtVolume(waterDays.get(sel).n, "water") : "")}
+        ${hRow('data-tab="sleep"', "sleep", "s", tr("sleep"), night?.minutes != null ? fmtSleep(night.minutes) : "")}
+        ${hRow('data-go="goal"', "goal", "g", g?.set ? tr("goal_" + g.kind) : say("goal"), gText === tr("goal_" + g?.kind) ? "\u2713" : gText)}
+      </section>
+      ${last ? `<section class="hc">${activityHTML(last, day ? "" : say("tLast"))}</section>` : ""}
+      <section class="hc hLines">
+        ${line("weight", tr("weightTitle"), near && near.offset === 0 ? `${near.kg.toFixed(1)} kg` : "", weightDayHTML(wts, sel, todayKey), open)}
+        ${!on("mood") ? "" : line("mood", say("mood"), "", diaryHTML(mood, sel, todayKey, moodTrend(diaryDays, 30, today)), open, moodFacesHTML(mood?.quick ?? null))}
+        ${!on("vitals") ? "" : line("vitals", tr("vitals"), vit ? vitalsInfo(vit) : "", vitalsHTML(vitalsDays, sel, todayKey, meanSteps(vitalsDays, 14, today)), open)}
+        ${cycleBox && !casual ? line("cycle", tr("cycle"), "", cycleBox, open, "<span></span>") : ""}
+      </section>
+      <section class="hc hLines">${metrics.map((m) => metricHTML(m, mDays.get(m.id)?.get(sel) || 0)).join("")}
+        <div class="pfLine pfAdd"><button type="button" class="pfText" id="metricAdd">${esc(say("mAdd"))}</button></div></section>
+      ${casual ? "" : hCard("progress", say("progress"), summaryHTML(days, wts, { ...view, mDays }))}</div>`;
+  } else if (tab === "training") {
+    const items = casual ? day?.cardio || [] : [];
+    body = `${bigRing(nTrain / TRAIN_FULL, `${nTrain}/${TRAIN_FULL}`, say("daysWk"), "var(--hT)", `${say("tab_training")}: ${nTrain}/${TRAIN_FULL}`)}
+      ${draft}${quickActsHTML(sel, todayKey, level)}
+      <div class="hGrid">${items.length ? `<section class="hc">${[...items].reverse().map((c) => activityHTML(c, "")).join("")}</section>` : ""}
+      ${items.length && !day.sets.length && !plans.length ? "" : hCard("train", dayName(sel, todayKey), dayHTML(casual && day ? { ...day, cardio: [] } : day, sel, reactionLines, { todayKey, plans }))}
+      <section class="hc hWeek">${week}</section>
+      ${casual ? "" : hCard("volume", tr("weeklyVolume"), volumeHTML(days, today) || `<p class="sub">${esc(say("none"))}</p>`)}
+      ${view.achievements && on("ach") ? `<section class="hc hLines">${line("ach", tr("achievements"), `${badgeCount(view.achievements)} / ${Math.max(1, view.achievements.length) * MILESTONES.length}`, achievementsHTML(view.achievements), open)}</section>` : ""}</div>`;
+  } else if (tab === "nutrition") {
+    const w = waterDays.get(sel)?.n || 0, m = e?.macros;
+    body = `${casual ? bigRing(w / DRINKS.water.max, fmtVolume(w, "water"), tr("water"), "var(--hW)", tr("water"))
+        : bigRing(eaten != null && target ? eaten / target : null, eaten != null ? kcal(eaten) : "\u2013", target ? say("ofKcal", { n: kcal(target) }) : "kcal", "var(--hN)", tr("meals"))}
+      <div class="hGrid">${casual ? "" : hCard("meals", tr("meals"), mealsHTML(meal, sel, todayKey))}
+      <section class="hc hLines">${drinkHTML("water", waterDays.get(sel))}${on("coffee") ? drinkHTML("coffee", coffeeDays.get(sel)) : ""}</section>
+      ${m && !casual ? hCard("macros", say("macroH"), `<dl class="hTrio"><div><dd>${m.protein_g} g</dd><dt>${esc(tr("macroProtein"))}</dt></div><div><dd>${m.carb_g} g</dd><dt>${esc(tr("macroCarb"))}</dt></div><div><dd>${m.fat_g} g</dd><dt>${esc(tr("macroFat"))}</dt></div></dl><p class="note">${esc(tr("energyNote"))}</p>`) : ""}
+      ${on("energy") ? `<section class="hc hLines">${line("energy", tr("energyTitle"), e?.dayTotal != null ? String(e.dayTotal) : "", energyHTML(e, sel), open)}</section>` : ""}</div>`;
+  } else {
+    const mean = meanSleep(sleepDays, 14, localeDay(upTo)), min = night?.minutes ?? null;
+    body = `${bigRing(min == null ? null : min / SLEEP_FULL, min == null ? "\u2013" : `${Math.floor(min / 60)}:${String(min % 60).padStart(2, "0")}`, say("hoursN"), "var(--hS)", tr("sleep"))}
+      <div class="hGrid">${hCard("sleep", dayName(sel, todayKey), sleepHTML(sleepDays, sel, todayKey, null))}
+      ${hCard("nights", say("nights7"), `${weekSleepHTML(sleepDays, upTo)}${mean ? `<p class="hFoot"><span>${esc(say("nights14"))}</span><b>${esc(fmtSleep(mean.mean))}</b></p>` : ""}<p class="note">${esc(say("iSleep"))}</p>`)}</div>`;
   }
+  return `${homeBarHTML(sel, todayKey, tab)}<div class="hTab" data-on="${tab}">${body}</div>`;
+}
 
-  return `
-    ${draft}<div class="pfHealth">${healthHTML(health)}
-      <div><b>${esc(tr("healthRating"))}</b>${rate(health).score === null ? `<p class="sub">${esc(say("hNone"))}</p>` : ""}
-        <button type="button" class="pfText" id="athSummaryBtn">${esc(say("summary"))}</button></div></div>
-    ${startHTML(view.start)}
-    ${goalHTML(view.goal)}
-    ${week}
-    ${quickActsHTML(sel, todayKey, level)}
-    <div class="dashCols"><div class="dashLeft">
-    ${strip(anyLogDays([days, mealDays, diaryDays, sleepDays, vitalsDays,
-                        cycleDays, waterDays, coffeeDays, own], wts, days))}
-    <div class="pfTrends"><h2>${esc(say("progress"))}</h2>
-      <p class="sub">${esc(say(n === 1 ? "monthLine1" : "monthLine", { n }))}</p>
-      ${summaryHTML(days, wts, { ...view, mDays })}
-      ${volumeHTML(days, today)}
-    </div>
-    </div><div class="dashRight">
-    <h2 class="dayHead2">${esc(localeDay(sel)
-      .toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" }))}</h2>
-    ${line("train", tr("modeTraining"), trained, dayHTML(day, sel, reactionLines, { todayKey, plans }), open)}
-    ${line("weight", tr("weightTitle"), near && near.offset === 0 ? `${near.kg.toFixed(1)} kg` : "", weightDayHTML(wts, sel, todayKey), open)}
-    ${!on("meals") ? "" : line("meals", tr("meals"), !meal ? "" : meal.counted ? `${Math.round(meal.kcal)} kcal` : String(meal.meals.length),
-           mealsHTML(meal, sel, todayKey), open)}
-    ${drinkHTML("water", waterDays.get(sel))}
-    ${on("coffee") ? drinkHTML("coffee", coffeeDays.get(sel)) : ""}
-    ${metrics.map((m) => metricHTML(m, mDays.get(m.id)?.get(sel) || 0)).join("")}
-    <div class="pfLine pfAdd"><button type="button" class="pfText" id="metricAdd">${esc(say("mAdd"))}</button></div>
-    ${line("mood", say("mood"), "", diaryHTML(mood, sel, todayKey, moodTrend(diaryDays, 30, today)), open,
-           moodFacesHTML(mood?.quick ?? null))}
-    ${line("sleep", tr("sleep"), night && night.minutes != null ? fmtSleep(night.minutes) : "",
-           sleepHTML(sleepDays, sel, todayKey, meanSleep(sleepDays, 14, today)), open)}
-    ${!on("vitals") ? "" : line("vitals", tr("vitals"), vit ? vitalsInfo(vit) : "", vitalsHTML(vitalsDays, sel, todayKey, meanSteps(vitalsDays, 14, today)), open)}
-    ${!on("energy") ? "" : line("energy", tr("energyTitle"), view.energy?.dayTotal != null ? String(view.energy.dayTotal) : "", energyHTML(view.energy || null, sel), open)}
-    ${cycleBox ? line("cycle", tr("cycle"), "", cycleBox, open, "<span></span>") : ""}
-    </div></div>
-    <div class="pfEnd">
-    ${view.achievements ? line("ach", tr("achievements"), `${badgeCount(view.achievements)} / ${Math.max(1, view.achievements.length) * MILESTONES.length}`,
-                               achievementsHTML(view.achievements), open) : ""}
-    <button class="ghost" id="shareBtn">${esc(tr("shareMonth"))}</button>
-    <p class="sub">${esc(tr("dashboardCap"))}</p></div>`;
+/** Every day with something logged, for the calendar. */
+export function homeLogs(sessions, meals, diary, weights, cycle, sleep, vitals, cardio, water, coffee, view) {
+  const days = collectDays(sessions, cardio), own = new Map();
+  for (const m of view.metrics || []) for (const k of (collectMetrics(view.metricLog).get(m.id) || new Map()).keys()) own.set(k, true);
+  return anyLogDays([days, collectMeals(meals), collectDiary(diary), collectSleep(sleep), collectVitals(vitals), collectCycle(cycle), collectWater(water), collectCoffee(coffee), own], collectWeights(weights), days);
 }
 
 /**

@@ -150,7 +150,7 @@ try {
     :root[data-layout="desktop"] .dashRight > .daybox:first-of-type,
     :root[data-layout="desktop"] .dashRight > .dayHead2 + * { margin-top:0; }
     /* Everything that is not the dashboard stays a readable column. */
-    :root[data-layout="desktop"] section:not(#viewDash) { max-width:880px; margin:0 auto; }
+    :root[data-layout="desktop"] section:not(#viewDash, .hc) { max-width:880px; margin:0 auto; }
     :root[data-layout="desktop"] dialog { width:min(92vw,560px); }
     :root[data-layout="desktop"] .whoBtns { max-width:720px; }
     :root[data-layout="desktop"] #dayHead { display:none; }
@@ -2425,7 +2425,6 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   body.pf .calmonth { text-align:left; font-size:15px; font-weight:500; color:var(--muted); order:-1; }
   body.pf button.calbtn { width:44px; height:44px; padding:0; border:0; background:none; font-size:24px; font-weight:400; }
   body.pf button.calbtn:hover { background:var(--card); }
-  body.pf #calToggle { margin-left:8px; }
   body.pf .cal { gap:5px; }
   body.pf .cal.strip button.day:not(.wk) { display:none; }
   body.pf button.day { aspect-ratio:auto; height:46px; border-radius:12px; font-weight:600; font-variant-numeric:tabular-nums; background:none; border:2px solid transparent; }
@@ -2497,7 +2496,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   body.pf #settingsDlg button.ghost { background:var(--card); border-color:transparent; } body.pf #delProfileBtn { color:#e5605a; }
   @media (min-width: 760px) {
     :root[data-layout="desktop"] body.pf .dashCols { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:56px; }
-    :root[data-layout="desktop"] body.pf .dashLeft { display:block; position:static; } :root[data-layout="desktop"] body.pf #calToggle { display:none; }
+    :root[data-layout="desktop"] body.pf .dashLeft { display:block; position:static; }
     :root[data-layout="desktop"] body.pf .dayHead2 { font-size:22px; font-weight:700; margin:0; min-height:44px; display:flex; align-items:center; } :root[data-layout="desktop"] body.pf #dayHead { display:none; }
     :root[data-layout="desktop"] body.pf .quickActs { flex-direction:row; align-items:center; gap:20px; } :root[data-layout="desktop"] body.pf button.qaMain { width:auto; min-width:280px; } :root[data-layout="desktop"] body.pf .qaRow { flex:1; }
     :root[data-layout="desktop"] body.pf #viewLogin { max-width:480px; }
@@ -2586,6 +2585,58 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   body.pfm .aDone { margin:14px 0 10px; font-size:17px; font-weight:650; } body.pfm .aTest .pfBody { display:grid; gap:12px; } body.pfm .aTest .pfBody > * { margin:0; } body.pfm .aTest .pfBody label { margin-bottom:-6px; } body.pfm .aTest .pfBody input { max-width:120px; } body.pfm .aTest .pfBody button { min-height:52px; }
   body.pfm #assessCard > .daybox { margin-top:22px; padding-top:18px; } body.pfm #assessCard > .daybox > div:first-child { font-size:19px; }
   @media (max-width:380px) { body.pf .pfBig { font-size:38px; } body.pf summary button.faceBtn { width:38px; } }
+
+  /* ---- the home page (build 407): a day bar, four sections, one ring each, then cards ---- */
+  body.pf { --hT:#c8620a; --hG:#1f78c1; --hN:#2c8a57; --hS:#6a57d3; --hW:#2b83d6; --hc:#f4f4f2; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.pf { --hT:#ffa23f; --hG:#58b4ff; --hN:#5fd08c; --hS:#9d8dff; --hW:#5aaeff; --hc:#16171b; } }
+  :root[data-theme="dark"] body.pf { --hT:#ffa23f; --hG:#58b4ff; --hN:#5fd08c; --hS:#9d8dff; --hW:#5aaeff; --hc:#16171b; }
+  body.pfDash:not(.pfMenu) :is(.topBar, .whoRow), body.pfMenu #dashboardCard { display:none; }
+  body.pfDash .wrap { padding-top:0; }
+  .hTop { position:sticky; top:0; z-index:20; background:var(--bg); padding:calc(10px + env(safe-area-inset-top, 0px)) 0 10px; }
+  .hBar { display:grid; grid-template-columns:44px 1fr 44px; align-items:center; margin-bottom:8px; } .hLogo { border-radius:8px; display:block; }
+  .hDay { display:flex; align-items:center; justify-content:center; gap:4px; min-width:0; }
+  .hTop svg, .pmHead svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; display:block; }
+  body.pf .hDay button { width:44px; height:44px; min-height:0; margin:0; padding:0; border:0; border-radius:50%; display:grid; place-items:center; background:none; color:var(--ink); }
+  body.pf .hDay #dayPick { width:auto; min-width:126px; padding:0 16px; border-radius:99px; background:var(--hc); display:flex; align-items:center; justify-content:center; gap:9px; font-size:16px; font-weight:650; white-space:nowrap; } .hDay #dayPick .hIc { width:18px; height:18px; }
+  body.pf #menuBtn { width:44px; height:44px; min-height:0; margin:0; padding:0; border:0; background:none; display:grid; place-items:center; justify-self:end; } #menuBtn > * { width:36px !important; height:36px !important; font-size:16px !important; } #menuBtn img { width:100%; height:100%; }
+  .hTabs { display:grid; grid-template-columns:repeat(4, 1fr); padding:3px; border-radius:99px; background:var(--hc); }
+  body.pf .hTabs button { min-width:0; min-height:40px; margin:0; padding:0 2px; border:0; border-radius:99px; background:none; color:var(--muted); font-size:14.5px; font-weight:600; white-space:nowrap; } body.pf .hTabs button[aria-selected="true"] { background:var(--ink); color:var(--bg); }
+  body.pf .hTop button:focus-visible, body.pf .hRings button:focus-visible, body.pf .hRow:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+  .hRings { position:relative; max-width:400px; aspect-ratio:340 / 200; margin:14px auto 22px; } .hRings > svg { width:100%; height:100%; display:block; }
+  .hRings path, .hRings circle, .hRing circle { fill:none; stroke-linecap:round; } .hRings path { stroke-width:11; } .hRings circle, .hRing circle { stroke-width:11; } .hRings .tr, .hRing .tr { opacity:.2; } .hRings .t { stroke:var(--hT); } .hRings .g { stroke:var(--hG); }
+  body.pf .hRings button:not(.iBtn) { position:absolute; width:auto; margin:0; padding:0; min-height:0; border:0; background:none; color:var(--ink); display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:400; } .hRings button b { font-size:21px; font-weight:750; line-height:1.1; font-variant-numeric:tabular-nums; } .hRings button span { font-size:13px; color:var(--muted); margin-top:2px; }
+  .hRings .rH { left:34%; right:34%; top:23%; bottom:23%; border-radius:50% !important; } .hRings .rH b { font-size:44px; letter-spacing:-.03em; line-height:1; } .hRings .rT { left:0; width:23% !important; top:25%; bottom:25%; } .hRings .rG { right:0; width:23% !important; top:25%; bottom:25%; } .hRings .rT b { color:var(--hT); } .hRings .rG b { color:var(--hG); }
+  .hInfo { position:absolute; right:4px; top:0; z-index:1; }
+  .hRing { position:relative; width:172px; height:172px; margin:16px auto 26px; } .hRing svg { width:100%; height:100%; display:block; } .hRing circle { stroke:var(--rc); } .hNum { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; } .hNum b { font-size:38px; font-weight:750; letter-spacing:-.03em; line-height:1.05; font-variant-numeric:tabular-nums; } .hNum span { font-size:13.5px; color:var(--muted); }
+
+  .hGrid { display:grid; gap:12px; } .hTab { padding-bottom:28px; }
+  :root body.pf .hGrid > .hc { margin:0; max-width:none; }
+  .hc { background:var(--hc); border-radius:18px; padding:14px 16px; min-width:0; --card:var(--soft); } .hc.hRows, .hc.hLines { padding:4px 16px; } .hc h3 { margin:0 0 8px; font-size:16px; font-weight:650; display:flex; align-items:center; min-height:26px; }
+  .hc .pfBody { padding:0; } .hc details .pfBody { padding:0 0 16px; } .hc .pfWeek { margin:0; } .hc .pfAct { margin:0; } .hc .vbars { margin:0; } .hc .vol > .sub { display:none; }
+  body.pf .hc details.pfLine, body.pf .hc .pfCount, body.pf .hc .pfAdd { border-top:0; border-bottom:0 !important; } body.pf .hc.hLines > * + * { border-top:1px solid var(--line) !important; }
+  body.pf button.hRow { display:flex; align-items:center; gap:12px; width:100%; min-height:58px; margin:0; padding:0; border:0; border-radius:0; background:none; color:var(--ink); text-align:left; font-weight:400; } button.hRow + button.hRow { border-top:1px solid var(--line) !important; }
+  .hRow i { flex:none; width:34px; height:34px; border-radius:50%; display:grid; place-items:center; } .hRow .t { color:var(--hT); } .hRow .g { color:var(--hG); } .hRow .n { color:var(--hN); } .hRow .s { color:var(--hS); } .hRow i { background:color-mix(in srgb, currentColor 15%, transparent); } .hRow .hIc { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .hTrio { display:grid; grid-template-columns:repeat(3, 1fr); margin:4px 0 0; } .hTrio dd { margin:0; font-size:21px; font-weight:700; } .hTrio dt { color:var(--muted); font-size:14px; }
+  .hNights { position:relative; display:grid; grid-template-columns:repeat(7, 1fr); gap:10px; height:120px; align-items:end; } .hNights > div { height:100%; display:flex; align-items:flex-end; position:relative; } .hNights .b { display:block; width:100%; border-radius:6px 6px 3px 3px; background:color-mix(in srgb, var(--hS) 50%, var(--hc)); } .hNights .b.ok { background:var(--hS); } .hNights .ref { position:absolute; left:0; right:0; border-radius:6px; background:color-mix(in srgb, var(--hS) 16%, transparent); }
+  .hNightsL { display:grid; grid-template-columns:repeat(7, 1fr); gap:10px; margin-top:6px; text-align:center; color:var(--muted); font-size:13px; } .hNightsL b { display:block; color:var(--ink); font-weight:600; font-variant-numeric:tabular-nums; } .hFoot { display:flex; justify-content:space-between; margin:12px 0 0; padding-top:12px; border-top:1px solid var(--line); font-size:15px; } .hFoot span { color:var(--muted); }
+  body.pf .hTab .quickActs { margin:0 0 18px; } body.pf .hTab .pfStart { margin:0 0 20px; }
+  @media (max-width: 400px) { body.pf .hc summary button.faceBtn { width:33px !important; min-width:0; padding:2px; } body.pf .hc details[data-sec="mood"] > summary { gap:6px; } }
+  @media (min-width: 760px) { body.pf .hTab[data-on="overview"] .quickActs { justify-content:center; } .hGrid { grid-template-columns:1fr 1fr; align-items:start; } :root[data-layout="desktop"] body.pfDash .wrap { max-width:940px; } .hTabs { max-width:560px; margin:0 auto; } }
+
+  #calDlg { margin:0 auto; top:0; width:min(480px, 100vw); max-width:none; max-height:none; box-sizing:border-box; border:0; border-radius:0 0 24px 24px; background:var(--hc, var(--card)); color:var(--ink); padding:calc(12px + env(safe-area-inset-top, 0px)) 16px 10px; } #calDlg::backdrop { background:rgb(0 0 0 / .55); }
+  body.pf #calDlg .calnav { display:flex; justify-content:center; align-items:center; } body.pf #calDlg .calmonth { order:0; flex:0 1 190px; text-align:center; font-size:17px; font-weight:650; color:var(--ink); } .calFoot { display:flex; justify-content:space-between; margin-top:6px; }
+  @media (prefers-reduced-motion: no-preference) { #calDlg[open] { animation:calIn .2s ease-out; } @keyframes calIn { from { transform:translateY(-16px); opacity:0; } } }
+
+  body.pfMenu .wrap { display:flex; flex-direction:column; } body.pfMenu .topBar { order:5; margin-top:28px; padding-top:18px; border-top:1px solid var(--line); }
+  .pmHead { display:grid; grid-template-columns:44px 1fr 44px; align-items:center; text-align:center; font-size:17px; margin:10px 0 16px; } body.pf #menuBack { width:44px; height:44px; min-height:0; margin:0; padding:0; border:0; background:none; color:var(--ink); display:grid; place-items:center; }
+  .pmList { margin:20px 0 12px; padding:0 16px; border-radius:18px; background:var(--hc); } body.pf .pmList button { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:56px; margin:0; padding:0; border:0; border-radius:0; background:none; color:var(--ink); font-size:17px; font-weight:550; text-align:left; } body.pf .pmList button[hidden] { display:none; } body.pf .pmList button + button { border-top:1px solid var(--line); } .pmList small { margin-left:auto; color:var(--muted); font-size:14.5px; font-weight:400; }
+  body.pf .pmList button#athSummaryBtn { padding:0; font-size:17px; }
+  .pmList button::after { content:""; flex:none; width:8px; height:8px; margin-right:4px; border:solid var(--muted); border-width:2px 2px 0 0; transform:rotate(45deg); }
+
+  #infoDlg { position:fixed; margin:0; width:min(310px, calc(100vw - 24px)); max-height:none; overflow:visible; padding:14px 16px; border:0; border-radius:16px; background:var(--ink); color:var(--bg); font-size:15px; box-shadow:0 10px 30px rgb(0 0 0 / .3); } #infoDlg::backdrop { background:transparent; backdrop-filter:none; -webkit-backdrop-filter:none; } #infoDlg .infoText { max-height:var(--room, 60vh); overflow-y:auto; } #infoDlg :is(p, div, span, b) { color:var(--bg); font-size:15px; } #infoDlg p { margin:0 0 9px; } #infoDlg .infoText > :last-child { margin-bottom:0; } #infoDlg a { color:inherit; }
+  #infoDlg::before { content:""; position:absolute; left:calc(var(--tip, 50%) - 7px); top:-6px; width:14px; height:14px; border-radius:3px; background:var(--ink); transform:rotate(45deg); } #infoDlg.above::before { top:auto; bottom:-6px; }
+  #infoDlg > button { position:absolute; width:1px; height:1px; min-height:0; margin:0; padding:0; overflow:hidden; clip-path:inset(50%); }
 </style>
 </head>
 <body>
@@ -2667,20 +2718,28 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   </section>
 
   <section id="viewDash" class="hidden">
+    <!-- The profile menu: opened by the picture in the day bar (body.pfMenu). The app's own header, with colours,
+         text size and language, shows under it. -->
     <div class="whoRow">
+      <div class="pmHead"><button type="button" id="menuBack" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5l-7 7 7 7"/></svg></button><b id="menuTitle"></b></div>
       <div class="whoTop"><span id="whoAvatar" hidden></span>
-        <div class="whoText"><h1 id="whoName" class="whoName"></h1><div class="sub" id="whoSince"></div></div>
-        <button class="pfText" id="settingsBtn" data-i18n="editProfile">Edit profile</button></div>
-      <div class="whoBtns">
-        <button class="pfText" id="feedBtn" data-i18n="feed" hidden>Feed</button>
-        <button class="pfText" id="friendsBtn" data-i18n="friends" hidden>Friends</button>
-        <button class="pfText" id="chatBtn" data-i18n="chat_open">Help &amp; chat</button>
-        <button class="pfText" id="switchUserBtn" data-i18n="switchAthlete">Switch athlete</button>
+        <div class="whoText"><h1 id="whoName" class="whoName"></h1><div class="sub" id="whoSince"></div></div></div>
+      <div class="pmList">
+        <button type="button" id="settingsBtn" data-i18n="editProfile">Edit profile</button>
+        <button type="button" id="levelBtn"><span></span><small></small></button>
+        <button type="button" id="athSummaryBtn"></button>
+        <button type="button" id="feedBtn" data-i18n="feed" hidden>Feed</button>
+        <button type="button" id="friendsBtn" data-i18n="friends" hidden>Friends</button>
+        <button type="button" id="shareBtn" data-i18n="shareMonth">Share</button>
+        <button type="button" id="chatBtn" data-i18n="chat_open">Help &amp; chat</button>
+        <button type="button" id="switchUserBtn" data-i18n="switchAthlete">Switch athlete</button>
       </div>
+      <p class="sub" data-i18n="dashboardCap"></p>
     </div>
     <!-- capture= asks for the camera directly; without a file is fine too. -->
     <input id="mealShotFile" type="file" accept="image/*" capture="environment" class="hidden">
     <div id="dashboardCard"></div>
+    <dialog id="calDlg"></dialog>
     <dialog id="settingsDlg">
       <h2 style="font-size:16px;margin:0 0 10px" data-i18n="profileSettings">Profile settings</h2>
       <fieldset id="setLevel" class="lvPick"></fieldset>
@@ -3955,8 +4014,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 406;
-window.BUILD_AT = "2026-12-29 22:48";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 407;
+window.BUILD_AT = "2026-12-31 09:19";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -4357,7 +4416,7 @@ import { stillKeeper, makePicture, makeClip, shareFacts, postMeta, pickType,
          extFor, sessionFacts, sessionMeta, makeSessionCard, checkUpload, toJpeg,
          assessFacts, assessMeta, makeAssessCard,
          UPLOAD_MAX_BYTES } from "./src/sharepost.js";
-import { renderDashboard, mealFormHTML, diaryFormHTML,
+import { renderDashboard, homeCalendarHTML, homeLogs, mealFormHTML, diaryFormHTML,
          cycleFormHTML, cycleViewHTML, dayKey, allSessions,
          collectDays, percentile, achievementsHTML } from "./src/dashboard.js";
 import { probe as probeHelper, fetchClip } from "./src/fetcher.js";
@@ -7208,7 +7267,8 @@ for (const id of ["energyGoal", "goalKg", "goalBy", "goalBf", "goalBfTarget"]) {
   $(id).addEventListener("change", paintGoalPreview);
 }
 $("goalSave").onclick = () => {
-  const plan = goalFromDialog();
+  const plan = goalFromDialog(), old = energyPrefs.plan || {}, same = old.goal === plan.goal && old.targetKg === plan.targetKg && goalStart(old, old.goal);
+  const fromKg = same || goalMass(energyCtx()); if (fromKg) plan.fromKg = +(+fromKg).toFixed(1);
   energyPrefs = { ...energyPrefs, goal: plan.goal, plan };
   saveEnergyPrefs();
   try { localStorage.setItem("bioscout.goalset.v1", "1"); } catch { /* per visit */ }
@@ -8130,7 +8190,7 @@ function showView(id, push = true) {
   for (const b of document.querySelectorAll("#v3Tabs [data-view]")) { const on = b.dataset.view === id; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); }
   $("navBar").classList.toggle("hidden", id === "viewLogin" || id === "viewDash");
   document.body.classList.toggle("pf", id === "viewLogin" || id === "viewDash");
-  document.body.classList.toggle("pfDash", id === "viewDash");
+  document.body.classList.toggle("pfDash", id === "viewDash"); document.body.classList.remove("pfMenu");
   if (id === "viewDash") simpleFull = false;
   paintSimple();
   document.body.classList.toggle("pfm", !LAB && id !== "viewLogin" && id !== "viewDash");
@@ -9125,15 +9185,44 @@ function countMetric(id, change) {
 
 /* Which lines of the day are open, and whether the calendar shows the month or one week: remembered on this
  * device. Side by side on a computer there is room for the month, so it always shows there. */
-let linesNow = null, calOpenNow = null;
+let linesNow = null;
 function openLines() {
   if (!linesNow) { try { linesNow = new Set(JSON.parse(localStorage.getItem("bioscout.lines.v1") || "[]")); } catch { linesNow = new Set(); } }
   return linesNow;
 }
-function calIsOpen() {
-  if (document.documentElement.dataset.layout === "desktop" && window.matchMedia("(min-width: 760px)").matches) return true;
-  if (calOpenNow === null) { try { calOpenNow = localStorage.getItem("bioscout.calopen.v1") === "1"; } catch { calOpenNow = false; } }
-  return calOpenNow;
+/** The month, over the page. Paging months keeps it open; a day closes it and shows that day. */
+function openCalendar(year = null, month = null) {
+  const d = $("calDlg"), [y, m] = dashView.selected.split("-").map(Number), Y = year ?? y, M = month ?? m - 1;
+  const logs = homeLogs(dashboardData(), myMeals(), myDiary(), myWeights(), myCycle(), mySleep(), myVitals(), myCardio(), myWater(), myCoffee(),
+                        { metrics: myMetrics(), metricLog: myMetricLog() });
+  d.innerHTML = homeCalendarHTML(logs, Y, M, dashView.selected, myPlans());
+  const page = (n) => { const x = new Date(Y, M + n, 1); openCalendar(x.getFullYear(), x.getMonth()); $(n < 0 ? "dashPrev" : "dashNext").focus(); };
+  $("dashPrev").onclick = () => page(-1); $("dashNext").onclick = () => page(1);
+  $("calToday").onclick = () => { d.close(); pickDay(dayKey(new Date())); }; $("calClose").onclick = () => d.close();
+  d.querySelectorAll("button.day[data-day]").forEach((b) => { b.onclick = () => { d.close(); pickDay(b.dataset.day); }; });
+  d.onclick = (e) => { if (e.target === d) d.close(); };
+  if (!d.open) { d.showModal(); d.querySelector(".day.sel")?.focus({ preventScroll: true }); }
+}
+function pickDay(key) {
+  const [y, m] = key.split("-").map(Number);
+  dashView = { ...dashView, selected: key, year: y, month: m - 1 };
+  renderDash();
+}
+const stepDay = (n) => { const [y, m, k] = dashView.selected.split("-").map(Number); pickDay(dayKey(new Date(y, m - 1, k + n, 12))); };
+function openTab(tab) {
+  dashView = { ...dashView, tab }; renderDash(true); window.scrollTo(0, 0);
+  $("dashboardCard").querySelector(`.hTabs [data-tab="${tab}"]`)?.focus({ preventScroll: true });
+}
+/** The profile menu. It is a step in the history, so the phone's Back button leaves it. */
+function openMenu() { history.pushState({ view: "viewDash", menu: 1 }, "", "#viewDash"); document.body.classList.add("pfMenu"); window.scrollTo(0, 0); $("menuBack").focus({ preventScroll: true }); }
+$("menuBack").onclick = () => { if (history.state?.menu) history.back(); else { document.body.classList.remove("pfMenu"); renderDash(true); } };
+/** The weight the goal started from: kept since build 407; for an older goal, the logged weight furthest from the
+ *  target in the last six months. */
+function goalStart(plan, kind) {
+  if (plan.fromKg) return plan.fromKg;
+  const since = Date.now() - 183 * 864e5, kgs = myWeights().filter((w) => +new Date(w.at) > since).map((w) => +w.kg).filter(Number.isFinite);
+  if (!kgs.length) return null;
+  return kind === "gain" ? Math.min(...kgs) : kind === "lose" ? Math.max(...kgs) : kgs.at(-1);
 }
 
 function renderDash(fromSync = false) {
@@ -9148,12 +9237,12 @@ function renderDash(fromSync = false) {
                  ageY: prof?.ageY ?? null, achievements: myAchievements(),
                  reaction: myReaction(), plans: myPlans(),
                  energy: energyForDay(dashView.selected), openLines: openLines(),
-                 calOpen: calIsOpen(), metrics: myMetrics(), metricLog: myMetricLog(), level: levelOf(prof) };
+                 metrics: myMetrics(), metricLog: myMetricLog(), level: levelOf(prof) };
   const dr = draftOf(currentAthlete()); if (dr) view.draft = { km: kmText(dr.t.metres), time: clock(trackSeconds(dr.t)) };
   const kgNow = goalMass(energyCtx()), plan = energyPrefs.plan || {};
   let goalSaved = false; try { goalSaved = localStorage.getItem("bioscout.goalset.v1") === "1"; } catch { /* no store */ }
   view.goal = { set: goalSaved || !!(plan.targetKg || plan.by || plan.targetBfPct) || energyPrefs.goal !== "maintain",
-                kind: energyPrefs.goal, from: kgNow ? +kgNow : null, to: plan.targetKg ?? null, by: plan.by ?? null };
+                kind: energyPrefs.goal, from: kgNow ? +kgNow : null, to: plan.targetKg ?? null, by: plan.by ?? null, start: goalStart(plan, energyPrefs.goal) };
   view.start = [{ id: "stBody", done: !!(prof?.heightM && prof?.dob) }, { id: "stWeight", done: !!(myWeights().length || prof?.massKg) },
                 { id: "stGoal", done: view.goal.set }, { id: "stTrain", done: dashboardData().some((s) => (s.sets || []).length) || !!myCardio().length }];
   if (view.level === "casual") view.start = [{ id: "stRoute", done: !!myCardio().length || dashboardData().some((s) => (s.sets || []).length) }];
@@ -9165,26 +9254,14 @@ function renderDash(fromSync = false) {
   $("whoSince").textContent = [prof?.ageY ? pt("years", { n: prof.ageY }) : "", prof?.heightM ? `${(+prof.heightM).toFixed(2)} m` : "",
                                kgNow ? `${(+kgNow).toFixed(1)} kg` : ""].filter(Boolean).join(", ");
 
-  const step = (n) => {
-    if (!calIsOpen()) {                       // the week strip: the same weekday, a week away
-      const [y, m, k] = dashView.selected.split("-").map(Number), w = new Date(y, m - 1, k + 7 * n, 12);
-      return pickDay(dayKey(w));
-    }
-    const d = new Date(dashView.year, dashView.month + n, 1);
-    dashView = { ...dashView, year: d.getFullYear(), month: d.getMonth() };
-    renderDash();
-  };
-  const pickDay = (key) => {
-    const [y, m] = key.split("-").map(Number);
-    dashView = { ...dashView, selected: key, year: y, month: m - 1 };
-    renderDash();
-  };
-  if ($("calToday")) $("calToday").onclick = () => pickDay(dayKey(new Date()));
-  if ($("calToggle")) $("calToggle").onclick = () => {
-    const open = !calIsOpen();
-    try { localStorage.setItem("bioscout.calopen.v1", open ? "1" : "0"); } catch { /* per visit */ }
-    calOpenNow = open; if (open) renderDash(); else pickDay(dashView.selected);
-  };
+  $("menuTitle").textContent = pt("profileH"); $("athSummaryBtn").textContent = pt("summary");
+  $("levelBtn").firstElementChild.textContent = pt("lvType"); $("levelBtn").lastElementChild.textContent = view.level ? pt("lv_" + view.level) : "";
+  $("menuBtn").innerHTML = $("whoAvatar").innerHTML; $("menuBtn").onclick = openMenu;
+  $("dayPrev").onclick = () => stepDay(-1); $("dayNext").onclick = () => stepDay(1); $("dayPick").onclick = () => openCalendar();
+  card.querySelectorAll("button[data-tab]").forEach((b) => { b.onclick = () => openTab(b.dataset.tab); });
+  card.querySelectorAll("button[data-go]").forEach((b) => {
+    b.onclick = () => ({ goal: () => openGoal(), body: () => $("settingsBtn").click(), summary: () => $("athSummaryBtn").click() })[b.dataset.go]();
+  });
   card.querySelectorAll("details.pfLine").forEach((d) => {
     d.addEventListener("toggle", () => {
       const s = openLines(); if (d.open) s.add(d.dataset.sec); else s.delete(d.dataset.sec);
@@ -9197,12 +9274,6 @@ function renderDash(fromSync = false) {
     })[b.dataset.start]();
   });
   if ($("energySetupBtn")) $("energySetupBtn").onclick = () => openEnergySetup();
-  if ($("energyGoalBtn")) $("energyGoalBtn").onclick = () => openGoal();
-  if ($("dashPrev")) $("dashPrev").onclick = () => step(-1);
-  if ($("dashNext")) $("dashNext").onclick = () => step(1);
-  card.querySelectorAll("button.day[data-day]").forEach((b) => {
-    b.onclick = () => { dashView = { ...dashView, selected: b.dataset.day }; renderDash(); };
-  });
 
   /* Trends: which chart (weight, training times, ...) and over what window,
    * remembered on this device. */
@@ -9338,7 +9409,7 @@ function renderDash(fromSync = false) {
     const open = getAssess(currentAthlete());
     const openN = open ? ASSESS_TESTS.filter((t) =>
       countReps(t, open.tests?.[t.id]).counted >= t.floor).length : 0;
-    if (openN) {
+    if (openN && !["nutrition", "sleep"].includes(dashView.tab)) {
       const nag = document.createElement("div");
       nag.className = "daybox";
       nag.style.borderColor = "var(--warn)";

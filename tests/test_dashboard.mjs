@@ -198,6 +198,19 @@ const overnight = [session("2026-08-14T21:00:00.000Z", [
   okp(percentile([9, 1, 5], 0.5) === 5, "input order does not matter");
 }
 
+/* --- the home page's goal band and training band (build 407) --- */
+{
+  const { goalProgress, trainedDays } = await import("../src/dashboard.js");
+  const g = { set: true, kind: "lose", start: 80, to: 76 };
+  ok(goalProgress(g, 80) === 0 && goalProgress(g, 78) === 0.5 && goalProgress(g, 76) === 1 && goalProgress(g, 75) === 1, "losing: the way from start to target");
+  ok(goalProgress(g, 82) === 0, "going the wrong way is 0, not negative");
+  ok(goalProgress({ set: true, kind: "gain", start: 70, to: 74 }, 73) === 0.75, "gaining runs the other way");
+  ok(goalProgress({ set: true, kind: "maintain", start: 80, to: null }, 80.8) === 1 && goalProgress({ set: true, kind: "maintain", start: 80, to: null }, 83) === 0.5, "keeping: full within 1 kg");
+  ok(goalProgress({ set: true, kind: "lose", start: 80, to: null }, 79) === null && goalProgress({ set: false }, 79) === null && goalProgress(g, null) === null, "unknown is null, not 0");
+  const D = (key, sets) => [key, { key, sets, reps: 0, sessions: new Set(), cardio: [] }];
+  ok(trainedDays(new Map([D("2026-09-05", [1]), D("2026-09-04", [1]), D("2026-09-11", [1, 2]), D("2026-09-10", [])]), "2026-09-11") === 2, "training days: seven days, days not sets");
+}
+
 console.log(bad ? `\nFAIL  ${bad} check(s)` : "\nALL CHECKS PASSED");
 process.exit(bad ? 1 : 0);
 

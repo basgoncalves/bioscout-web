@@ -76,21 +76,21 @@ const ok = (c, m, extra = "") => {
 {
   globalThis.localStorage = globalThis.localStorage || { getItem: () => null, setItem: () => {} };
   if (!globalThis.navigator) Object.defineProperty(globalThis, "navigator", { value: { languages: ["en"] }, configurable: true });
-  const { renderDashboard } = await import("../src/dashboard.js");
+  const { renderDashboard, homeCalendarHTML } = await import("../src/dashboard.js");
   const today = new Date(2026, 8, 11, 18);
   const plan = (day, id) => normalizePlan({ id, day, profile: "Bas", sport: "strength",
     items: [{ activity: "pushup", sets: 3, reps: 10 }] });
   const sess = { started: "2026-09-11T09:00:00", profile: "Bas", sets: [
     { at: "2026-09-11T09:01:00", activity: "pushup", reps: 10 },
     { at: "2026-09-11T09:04:00", activity: "pushup", reps: 9 }] };
-  const view = (sel) => ({ year: 2026, month: 8, selected: sel, mode: "training",
+  const view = (sel) => ({ year: 2026, month: 8, selected: sel, tab: "training",
                            plans: [plan("2026-09-11", "t"), plan("2026-09-14", "f")] });
   const draw = (sel) => renderDashboard([sess], [], [], [], [], [], [], [], [], [], view(sel), today);
   const fut = draw("2026-09-14");
   ok(!fut.includes('id="newTrainingBtn"') && !fut.includes('id="trainImport"') && !fut.includes('id="assessBtn"'),
      "a future day offers no recording, import or test");
   ok(fut.includes('id="planAddBtn"') && fut.includes('data-plan="f"'), "only planning, and its plan");
-  ok(/class="[^"]*\bplanned\b[^"]*" data-day="2026-09-14"/.test(fut), "the planned day is marked in the calendar");
+  ok(/class="[^"]*\bplanned\b[^"]*" data-day="2026-09-14"/.test(homeCalendarHTML(new Map(), 2026, 8, "2026-09-14", view("2026-09-14").plans, today)), "the planned day is marked in the calendar");
   const now = draw("2026-09-11");
   ok(now.includes('id="newTrainingBtn"') && now.includes("2/3 sets"), "today: record as usual, plan shows 2 of 3 sets done");
   ok(now.includes('class="planStart"'), "and an unfinished plan today can be started");

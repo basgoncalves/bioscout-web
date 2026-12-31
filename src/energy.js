@@ -473,6 +473,7 @@ export function cleanGoal(g) {
     bfPct: num(o.bfPct, 2, 70),
     targetBfPct: num(o.targetBfPct, 2, 70),
     by: typeof o.by === "string" && /^\d{4}-\d{2}-\d{2}$/.test(o.by) ? o.by : null,
+    ...(num(o.fromKg, 20, 400) !== null ? { fromKg: num(o.fromKg, 20, 400) } : {}),   // the weight the goal was set at
   };
 }
 
