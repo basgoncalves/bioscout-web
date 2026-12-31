@@ -484,3 +484,5 @@
 ## Build 408 (2026-12-31) - goal band shows the kg left; water and coffee in Overview
 - goalProgress returns {v, left}: closeness to the target (empty 5 kg away, or at the starting weight if further). The share of the way from the start read 0% at 82.6 of 83 kg.
 - Water and coffee counters are in Overview too, with the athlete's own metrics; still in Nutrition.
+
+## Build 409 (2026-12-31) - health questions: protein asked without naming foods, same words as RGB Health
