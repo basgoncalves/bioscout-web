@@ -1625,6 +1625,9 @@ function wheelHTML(mid, parts, notes) {
     ${notes.map((n) => `<p class="note">${esc(n)}</p>`).join("")}</div>
     <div class="hMac">${parts.map((p) => (p.tab ? `<button type="button" class="m${p.id}" data-tab="${p.tab}">${cell(p)}</button>` : `<div class="m${p.id}">${cell(p)}</div>`)).join("")}</div>`;
 }
+/** An average adult's day, shown until there is a weight, a height and an age to work out one's own: the EU reference
+ *  intakes (Regulation 1169/2011, Annex XIII). */
+const GENERAL_DAY = { kcal: 2000, protein_g: 50, carb_g: 260, fat_g: 70 };
 /** What the day holds against what the person needs, as boxes: a tap on one opens its scale (index.html wires it).
  *  lo, hi: where the good part of the scale starts and ends; either may be missing. Calories, protein, carbs and fat
  *  come from macroTargets; fibre 25 g (EFSA), saturated fat under 10 % of energy and salt under 5 g (WHO), sugars 90 g
@@ -1635,7 +1638,7 @@ export function nutrientNeeds(m, sex) {
     sugar: k ? { aim: 90 * k / 2000, hi: 90 * k / 2000, max: true } : {}, sat: k ? { aim: k * 0.1 / 9, hi: k * 0.1 / 9, max: true } : {}, salt: { aim: 5, hi: 5, max: true },
     water: { aim: sex === "F" ? 1.6 : 2, lo: sex === "F" ? 1.6 : 2 } };
 }
-function nutrientsHTML(eaten, mac, needs, litres, isToday, openId) {
+function nutrientsHTML(eaten, mac, needs, litres, isToday, openId, general) {
   const nf = (v, unit) => v.toLocaleString([], { maximumFractionDigits: unit === "L" || (unit === "g" && v < 10) ? 1 : 0 });
   const L = [["kcal", say("nuKcal"), eaten ?? 0, "kcal", false], ["protein", tr("macroProtein"), mac.g[0], "g", mac.part[0]], ["carbs", tr("macroCarb"), mac.g[1], "g", mac.part[1]], ["fat", tr("macroFat"), mac.g[2], "g", mac.part[2]],
     ["fibre", say("nuFibre"), mac.g[3], "g", mac.part[3]], ["sugar", say("nuSugar"), mac.g[4], "g", mac.part[4]], ["sat", say("nuSat"), mac.g[5], "g", mac.part[5]], ["salt", say("nuSalt"), mac.g[6], "g", mac.part[6]], ["water", tr("water"), litres, "L", false]]
@@ -1649,7 +1652,7 @@ function nutrientsHTML(eaten, mac, needs, litres, isToday, openId) {
     return `<div class="nuScale" role="img" aria-label="${esc(`${x.label}: ${amount(x.v)}, ${say(zones.find((z) => z[0] === x.zone)[3])}`)}"><div class="nuCuts">${cuts.map((v) => `<span style="left:${pc(v).toFixed(1)}%">${esc(x.id === "kcal" ? nf(v, "kcal") : amount(v))}</span>`).join("")}</div>
       <div class="nuBar">${zones.map(([z, a, b]) => `<i class="z${z}" style="width:${(pc(b) - pc(a)).toFixed(2)}%"></i>`).join("")}<u class="z${x.zone}" style="left:${pc(x.v).toFixed(1)}%"></u></div>
       <div class="nuNames">${zones.map(([z, a, b, k]) => `<span style="left:${((pc(a) + pc(b)) / 2).toFixed(1)}%">${esc(say(k))}</span>`).join("")}</div></div>
-      <p><b>${esc(x.zone === "low" ? say(isToday ? "nuToGo" : "nuUnder", { n: amount(gap) }) : x.zone === "high" ? say("nuAbove", { n: amount(gap) }) : say(x.max ? "nuFine" : "nuThere"))}</b> ${esc(say("nuW_" + x.id))}${x.part ? ` ${esc(say("nuPart"))}` : ""}</p>`;
+      <p><b>${esc(x.zone === "low" ? say(isToday ? "nuToGo" : "nuUnder", { n: amount(gap) }) : x.zone === "high" ? say("nuAbove", { n: amount(gap) }) : say(x.max ? "nuFine" : "nuThere"))}</b> ${esc(say(general && ["kcal", "protein", "carbs", "fat"].includes(x.id) ? "genDay" : "nuW_" + x.id))}${x.part ? ` ${esc(say("nuPart"))}` : ""}</p>`;
   };
   let out = "";
   for (let i = 0; i < L.length; i += 3) out += `<div class="nuRow">${L.slice(i, i + 3).map(box).join("")}</div>${L.slice(i, i + 3).map((x) => `<div class="nuOpen" id="nu-${x.id}"${x.id === openId ? "" : " hidden"}>${scale(x)}</div>`).join("")}`;
@@ -1736,7 +1739,7 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
   const level = view.level || null, on = (id) => shows(level, id), casual = level === "casual";
   const tab = HOME_TABS.includes(view.tab) ? view.tab : "overview", upTo = sel > todayKey ? todayKey : sel;
   const g = view.goal, kgSel = health.weightKg, gp = goalProgress(g, kgSel), e = view.energy || null;
-  const nTrain = trainedDays(days, upTo), eaten = meal?.counted ? Math.round(meal.kcal) : null, target = e?.macros?.kcal ? Math.round(e.macros.kcal / 10) * 10 : null;
+  const nTrain = trainedDays(days, upTo), eaten = meal?.counted ? Math.round(meal.kcal) : null, own = e?.macros?.kcal ? e.macros : null, needed = own || GENERAL_DAY, target = Math.round(needed.kcal / 10) * 10;
   const kcal = (x) => x.toLocaleString([], { maximumFractionDigits: 0 });
   const draft = view.draft ? `<div class="pfStart"><p class="sub">${esc(say("tDraft", view.draft))}</p><button type="button" class="ghost" id="draftBtn">${esc(say("tOpen"))}</button></div>` : "";
   const week = weekHTML(level, days, sleepDays, vitalsDays, localeDay(upTo));
@@ -1780,12 +1783,13 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
       ${casual ? "" : hCard("volume", tr("weeklyVolume"), volumeHTML(days, today) || `<p class="sub">${esc(say("none"))}</p>`)}
       ${view.achievements && on("ach") ? `<section class="hc hLines">${line("ach", tr("achievements"), `${badgeCount(view.achievements)} / ${Math.max(1, view.achievements.length) * MILESTONES.length}`, achievementsHTML(view.achievements), open)}</section>` : ""}</div>`;
   } else if (tab === "nutrition") {
-    const w = waterDays.get(sel)?.n || 0, m = e?.macros, mac = macroParts(meal, m, view.foodMacros);
+    const w = waterDays.get(sel)?.n || 0, m = needed, mac = macroParts(meal, m, view.foodMacros);
     body = `${casual ? bigRing(w / DRINKS.water.max, fmtVolume(w, "water"), tr("water"), "var(--hW)", tr("water"))
-        : wheelHTML({ v: eaten != null && target ? eaten / target : null, text: eaten != null ? kcal(eaten) : "\u2013", sub: target ? say("ofKcal", { n: kcal(target) }) : "kcal", colour: "var(--hN)" },
-          mac.parts.map((x) => ({ id: x.id, label: x.label, v: x.aim ? x.g / x.aim : null, text: String(x.g), unit: `${x.aim ? ` / ${x.aim}` : ""} g` })), [say("iMac"), m ? tr("energyNote") : ""].filter(Boolean))
+        : wheelHTML({ v: eaten != null && target ? eaten / target : null, text: eaten != null ? kcal(eaten) : "\u2013", sub: `/ ${kcal(target)} kcal`, colour: "var(--hN)" },
+          mac.parts.map((x) => ({ id: x.id, label: x.label, v: x.aim ? x.g / x.aim : null, text: String(x.g), unit: `${x.aim ? ` / ${x.aim}` : ""} g` })), [say("iMac"), own ? tr("energyNote") : ""].filter(Boolean))
+          + (own ? "" : `<button type="button" class="hGeneral" data-go="body">${esc(say("genDay"))}${e?.missing?.length ? ` <u>${esc(say("genAdd", { what: e.missing.map((x) => say("gen_" + x)).join(", ") }))}</u>` : ""}</button>`)
           + (mac.unknown ? `<p class="hMacNote">${esc(say("mcMiss", { n: kcal(mac.unknown) }))}</p>` : "")}
-      <div class="hGrid">${casual ? "" : hCard("meals", tr("meals"), mealsHTML(meal, sel, todayKey, view.canEdit))}${casual ? "" : hCard("nutri", say("nuH"), nutrientsHTML(eaten, mac, nutrientNeeds(m, view.sex), w * DRINKS.water.cupL, sel === todayKey, view.nut))}
+      <div class="hGrid">${casual ? "" : hCard("meals", tr("meals"), mealsHTML(meal, sel, todayKey, view.canEdit))}${casual ? "" : hCard("nutri", say("nuH"), nutrientsHTML(eaten, mac, nutrientNeeds(m, view.sex), w * DRINKS.water.cupL, sel === todayKey, view.nut, !own))}
       <section class="hc hLines">${drinkHTML("water", waterDays.get(sel))}${on("coffee") ? drinkHTML("coffee", coffeeDays.get(sel)) : ""}</section>
       ${on("energy") ? `<section class="hc hLines">${line("energy", tr("energyTitle"), e?.dayTotal != null ? String(e.dayTotal) : "", energyHTML({ ...e, macros: null }, sel), open)}</section>` : ""}</div>`;
   } else {

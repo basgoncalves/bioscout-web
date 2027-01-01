@@ -555,3 +555,6 @@
 ## Build 427 (2027-01-01) - training at a glance
 - Training tab, top (not for casual profiles): the body from the front and behind with each muscle group coloured by its sets a week, the days ring, the three exercises with the most volume; week, month or year (dashView.trainWin, kept with the summary choice). Tapping the figure lists the groups.
 - dashboard.js LOAD holds the colours: green 12 to 20 sets (Baz-Valle et al. 2022), red from 32 (rule of thumb). trainsummary.js weeklySets, weeksIn (a new user's month is not divided by weeks before the first training), topExercises (reps x liftedKg). bodymap.js bodyHeatHTML.
+
+## Build 428 (2027-01-01) - always a recommendation
+- Nutrition circle: eaten, and "/ target kcal" under it. Without a weight, height or age the EU reference intakes stand in (dashboard.js GENERAL_DAY), and a line says so, names what is missing and opens the profile. A logged weight now counts when the profile has none.

@@ -2764,6 +2764,9 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .tScale { width:100%; max-width:120px; } .tScale > i { display:block; height:7px; border-radius:9px; } .tScale > span { position:relative; display:block; height:16px; margin-top:2px; } .tScale em { position:absolute; transform:translateX(-50%); font-style:normal; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; } .tScale em:first-child { transform:none; } .tBody small { font-size:12.5px; color:var(--muted); text-align:center; }
   .tBest { min-width:0; } .tBest h3 { margin:0 0 6px; font-size:13px; font-weight:600; color:var(--muted); } .tBest ol { list-style:none; margin:0; padding:0; display:grid; gap:9px; } .tBest li { display:grid; line-height:1.2; } .tBest li span { font-size:14px; overflow-wrap:anywhere; hyphens:auto; } .tBest li b { font-size:16px; font-variant-numeric:tabular-nums; } .tBest small, .tBest p { margin:0; font-size:12.5px; color:var(--muted); }
   .tLoads { margin-top:14px; } .tLoads[hidden] { display:none; } .hInfoRow { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:8px; } .hInfoRow span { font-size:13px; color:var(--muted); white-space:nowrap; } .tLoad { display:grid; grid-template-columns:minmax(0, 92px) 1fr 30px minmax(64px, auto); gap:8px; align-items:center; min-height:32px; font-size:14.5px; } .tLoad > span { overflow-wrap:anywhere; } .tLoad i { height:8px; border-radius:9px; overflow:hidden; background:var(--line); } .tLoad u { display:block; height:100%; border-radius:9px; } .tLoad b { text-align:right; font-variant-numeric:tabular-nums; } .tLoad em { font-style:normal; font-size:13px; color:var(--muted); } .tLoads p { margin:10px 0 0; font-size:13.5px; line-height:1.4; color:var(--muted); }
+
+  /* General values until the profile is complete (build 428). */
+  body.pf button.hGeneral { display:block; width:auto; max-width:360px; min-height:44px; margin:-8px auto 18px; padding:6px 14px; border:0; background:none; box-shadow:none; color:var(--muted); font-size:14px; line-height:1.35; font-weight:400; text-align:center; } .hGeneral u { color:var(--ink); font-weight:600; }
 </style>
 </head>
 <body>
@@ -4147,8 +4150,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 427;
-window.BUILD_AT = "2027-01-01 20:20";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 428;
+window.BUILD_AT = "2027-01-01 20:35";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -7315,6 +7318,7 @@ function energyForDay(key) {
     });
   }
   const ctx = energyCtx();
+  if (!LAB && !ctx.massKg) ctx.massKg = goalMass(ctx) || null;      // a logged weight will do when the profile has none
   const day = dayEnergy({ ctx, trainingKcal: kcal, activity: energyPrefs.activity });
   const meals = collectMeals(myMeals()).get(key);
   const plan = currentGoalPlan(ctx);
@@ -7339,6 +7343,7 @@ function energyForDay(key) {
      * date of birth, and a day figure quietly absent is indistinguishable
      * from one that is zero. */
     needs: !day,
+    missing: [!ctx.massKg && "weight", !ctx.heightM && "height", !ctx.ageY && "dob"].filter(Boolean),
     eaten: meals && meals.counted ? Math.round(meals.kcal) : null,
     macros,
     goalText: plan ? goalSummary(plan) : null,
