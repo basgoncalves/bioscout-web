@@ -534,3 +534,7 @@
 ## Build 422 (2027-01-01) - sleep quality
 - Sleep tab: "How did you sleep?", five faces, one tap (again takes it back). Field `q` on the sleep record, 1 to 5, 0 = taken back, absent = never said; a night may have a rating and no times. Shown in the overview row, under the last 7 nights, as a 14-night mean and as its own list in the calendar. Not part of the health score.
 - syncmeta.js wholeNight: merging two copies of a night keeps times from one and the rating from the other.
+
+## Build 423 (2027-01-01) - protein, carbs and fat on the overview wheel
+- dashboard.js wheelHTML: health in the middle; around it protein, carbs, fat (a third each, full at the day's target from macroTargets); outside training and the goal. Under it the grams, eaten / target, which open the Nutrition tab; the same line replaces the bare targets there. The casual profile, which has no meals, keeps the old rings (ringsHTML).
+- src/macros.js: [protein, carbs, fat] per 100 g for every food in mealbuild.js, foodlook.js and foods.js, found by the logged name in any language, so meals logged earlier count too. A new food there needs a line here (tests/test_macros.mjs fails otherwise). Own foods and calories typed alone are not guessed: their kcal are shown as missing.

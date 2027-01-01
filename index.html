@@ -2729,6 +2729,19 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   /* how the night was (build 422) */
   body.pf .slq { margin:2px 0 14px; } .slq > div:first-child { display:flex; justify-content:space-between; gap:10px; align-items:baseline; margin-bottom:10px; font-size:16px; } .slq > div:first-child b { font-weight:600; } .slq > div:first-child span { color:var(--muted); } body.pf .slq .faces { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:4px; } body.pf .slq .faceBtn { width:100%; min-width:0; min-height:52px; height:52px; margin:0; padding:4px; display:grid; place-items:center; } body.pf .slq .faceBtn svg { width:42px; height:42px; }
   .hNightsL em { display:block; height:24px; margin-top:5px; } .hNightsL em svg { width:22px; height:22px; }
+
+  /* The overview wheel with protein, carbs and fat (build 423). */
+  body.pf { --mP:#cf3f6b; --mC:#a87800; --mF:#7a5bd0; } :root[data-theme="dark"] body.pf { --mP:#ff7a9e; --mC:#f5c542; --mF:#a897ff; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.pf { --mP:#ff7a9e; --mC:#f5c542; --mF:#a897ff; } }
+  .hRings.hWheel { aspect-ratio:340 / 236; margin:10px auto 8px; } .hWheel path { stroke-width:10; } .hWheel circle { stroke-width:9; }
+  .hWheel path.mp { stroke:var(--mP); } .hWheel path.mc { stroke:var(--mC); } .hWheel path.mf { stroke:var(--mF); } .hWheel path.tr { opacity:.24; }
+  .hRings.hWheel .rH { left:34%; right:34%; top:26%; bottom:26%; } .hRings.hWheel .rT, .hRings.hWheel .rG { top:0; bottom:auto; width:27% !important; min-height:48px !important; }
+  .hRings.hWheel .rT { align-items:flex-start; } .hRings.hWheel .rG { align-items:flex-end; } .hWheel .hInfo { top:auto; bottom:0; right:0; }
+  .hMac { display:grid; grid-template-columns:repeat(3, auto); justify-content:space-around; gap:8px; max-width:400px; margin:0 auto 18px; } .hc .hMac { margin:4px 0 6px; max-width:none; }
+  body.pf .hMac > * { width:auto; min-width:0; min-height:48px; margin:0; padding:2px 0; border:0; background:none; color:var(--ink); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-weight:400; }
+  .hMac span { display:flex; align-items:center; gap:6px; font-size:13.5px; color:var(--muted); white-space:nowrap; } .hMac i { width:9px; height:9px; border-radius:50%; flex:none; } .hMac .mp i { background:var(--mP); } .hMac .mc i { background:var(--mC); } .hMac .mf i { background:var(--mF); }
+  .hMac b { font-size:20px; font-weight:750; font-variant-numeric:tabular-nums; white-space:nowrap; } .hMac small { font-size:13.5px; font-weight:500; color:var(--muted); }
+  body.pf .hMac button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:10px; } .hMacNote { max-width:400px; margin:-10px auto 18px; text-align:center; font-size:13.5px; color:var(--muted); } .hc .hMacNote { margin:0 0 8px; }
 </style>
 </head>
 <body>
@@ -4112,8 +4125,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 422;
-window.BUILD_AT = "2027-01-01 12:57";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 423;
+window.BUILD_AT = "2027-01-01 19:25";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
