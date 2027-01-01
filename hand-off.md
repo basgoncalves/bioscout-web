@@ -551,3 +551,7 @@
 - Nutrition tab, "Energy and nutrients": nine boxes (calories, protein, carbs, fat, fibre, sugars, saturated fat, salt, water); a tap opens the scale under the row (dashView.nut keeps which). dashboard.js nutrientNeeds has the limits and their sources. The Energy line under it no longer repeats the macro table (the lab's does).
 - macros.js numbers have seven values per 100 g: protein, carbs, fat, fibre, sugars, saturated fat, salt (NUTRIENTS). `m100` on items and `foodMacros` on the profile may still have three. A food without a value makes that nutrient "at least" (part).
 - Tap a logged meal to change it: mealbuild.js mealToBuild, profiles.js updateMeal (same `at`, new `u`). Meals keep `form` ("burger:l") from now on; older ones open as a plate. Foods logged in pieces keep their entry (`raw`) until a weight is given; a meal with calories only asks for its weight.
+
+## Build 427 (2027-01-01) - training at a glance
+- Training tab, top (not for casual profiles): the body from the front and behind with each muscle group coloured by its sets a week, the days ring, the three exercises with the most volume; week, month or year (dashView.trainWin, kept with the summary choice). Tapping the figure lists the groups.
+- dashboard.js LOAD holds the colours: green 12 to 20 sets (Baz-Valle et al. 2022), red from 32 (rule of thumb). trainsummary.js weeklySets, weeksIn (a new user's month is not divided by weeks before the first training), topExercises (reps x liftedKg). bodymap.js bodyHeatHTML.

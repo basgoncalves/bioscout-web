@@ -2755,6 +2755,15 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .nuBar u { position:absolute; top:50%; width:20px; height:20px; box-sizing:border-box; border-radius:50%; background:var(--bg); border:5px solid var(--hN); transform:translate(-50%, -50%); transition:left .25s; } .nuBar u.zlow { border-color:var(--hG); } .nuBar u.zhigh { border-color:var(--hT); } @media (prefers-reduced-motion: reduce) { .nuBar u { transition:none; } }
   body.pf .hc button.mealEdit { width:auto; min-height:44px; margin:0; padding:4px 0; border:0; background:none; color:var(--ink); box-shadow:none; font:inherit; text-align:inherit; display:inline-flex; flex-direction:column; align-items:flex-end; justify-content:center; gap:1px; } .mealEdit small { font-size:13px; color:var(--muted); text-decoration:underline; }
   .mbMore4 summary { min-height:44px; display:flex; align-items:center; font-size:14.5px; color:var(--muted); cursor:pointer; } #mealDlg .mbMore4 summary { list-style:none; } #mealDlg .mbMore4 summary::before, .mbMore4 summary::-webkit-details-marker { display:none; } .mbMore4 summary::after { content:""; flex:none; width:8px; height:8px; margin:0 4px 0 auto; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); } .mbMore4[open] summary::after { transform:rotate(-135deg); } .mbMore4 .mbMacs { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+
+  /* Training at a glance: body figure, days, top exercises (build 427). */
+  body.pf { --b0:#c3c8ce; --b1:#35a853; --b2:#f2c12e; --b3:#dd3b32; } :root[data-theme="dark"] body.pf { --b0:#4a4f57; --b1:#3fbf63; --b2:#ffd23f; --b3:#ff5148; } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.pf { --b0:#4a4f57; --b1:#3fbf63; --b2:#ffd23f; --b3:#ff5148; } }
+  .tTop { max-width:520px; margin:14px auto 22px; } .tWin { display:grid; grid-template-columns:repeat(3, 1fr); max-width:300px; margin:0 auto 14px; padding:3px; border-radius:99px; background:var(--hc); } body.pf .tWin button { min-width:0; min-height:40px; margin:0; padding:0 4px; border:0; border-radius:99px; background:none; color:var(--muted); font-size:14px; font-weight:600; box-shadow:none; } body.pf .tWin button[aria-pressed="true"] { background:var(--ink); color:var(--bg); }
+  .tCols { display:grid; grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr); gap:10px; align-items:center; } .tCols .hRing { width:132px; height:132px; margin:0; } .tCols .hNum b { font-size:29px; } .tCols .hNum span { font-size:12.5px; }
+  body.pf button.tBody { width:auto; min-width:0; margin:0; padding:0; border:0; border-radius:12px !important; background:none; color:var(--ink); box-shadow:none; display:flex; flex-direction:column; align-items:center; gap:4px; font-weight:400; } body.pf button.tBody:focus-visible { outline:2px solid var(--accent); outline-offset:4px; } .tFig { display:flex; justify-content:center; width:100%; } .tFig svg { flex:1 1 0; min-width:0; max-width:62px; height:auto; } .tFig g { stroke:var(--bg); stroke-width:1.1; fill:color-mix(in srgb, var(--b0) 45%, var(--bg)); } .tFig g.bm-hair { fill:color-mix(in srgb, var(--b0) 70%, var(--bg)); }
+  .tScale { width:100%; max-width:120px; } .tScale > i { display:block; height:7px; border-radius:9px; } .tScale > span { position:relative; display:block; height:16px; margin-top:2px; } .tScale em { position:absolute; transform:translateX(-50%); font-style:normal; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; } .tScale em:first-child { transform:none; } .tBody small { font-size:12.5px; color:var(--muted); text-align:center; }
+  .tBest { min-width:0; } .tBest h3 { margin:0 0 6px; font-size:13px; font-weight:600; color:var(--muted); } .tBest ol { list-style:none; margin:0; padding:0; display:grid; gap:9px; } .tBest li { display:grid; line-height:1.2; } .tBest li span { font-size:14px; overflow-wrap:anywhere; hyphens:auto; } .tBest li b { font-size:16px; font-variant-numeric:tabular-nums; } .tBest small, .tBest p { margin:0; font-size:12.5px; color:var(--muted); }
+  .tLoads { margin-top:14px; } .tLoads[hidden] { display:none; } .hInfoRow { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:8px; } .hInfoRow span { font-size:13px; color:var(--muted); white-space:nowrap; } .tLoad { display:grid; grid-template-columns:minmax(0, 92px) 1fr 30px minmax(64px, auto); gap:8px; align-items:center; min-height:32px; font-size:14.5px; } .tLoad > span { overflow-wrap:anywhere; } .tLoad i { height:8px; border-radius:9px; overflow:hidden; background:var(--line); } .tLoad u { display:block; height:100%; border-radius:9px; } .tLoad b { text-align:right; font-variant-numeric:tabular-nums; } .tLoad em { font-style:normal; font-size:13px; color:var(--muted); } .tLoads p { margin:10px 0 0; font-size:13.5px; line-height:1.4; color:var(--muted); }
 </style>
 </head>
 <body>
@@ -4138,8 +4147,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 426;
-window.BUILD_AT = "2027-01-01 20:05";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 427;
+window.BUILD_AT = "2027-01-01 20:20";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -9456,7 +9465,7 @@ function defaultDashView() {
   let sum = {};
   try { sum = JSON.parse(localStorage.getItem("bioscout.summary.v1") || "{}") || {}; } catch { /* none */ }
   return { year: y, month: m - 1, selected: pick, mode: "training",
-           summaryChart: sum.chart || "weight", summaryWin: sum.win || "month" };
+           summaryChart: sum.chart || "weight", summaryWin: sum.win || "month", trainWin: sum.train || "week" };
 }
 
 /* - / + beside a number field. A tap moves it by data-step; holding repeats,
@@ -9656,11 +9665,13 @@ function renderDash(fromSync = false) {
    * remembered on this device. */
   const saveSum = () => {
     try { localStorage.setItem("bioscout.summary.v1", JSON.stringify({
-      chart: dashView.summaryChart, win: dashView.summaryWin })); } catch { /* per visit */ }
+      chart: dashView.summaryChart, win: dashView.summaryWin, train: dashView.trainWin })); } catch { /* per visit */ }
   };
   if ($("sumChart")) $("sumChart").onchange = (e) => {
     dashView = { ...dashView, summaryChart: e.target.value }; saveSum(); renderDash();
   };
+  card.querySelectorAll("button[data-twin]").forEach((b) => { b.onclick = () => { dashView = { ...dashView, trainWin: b.dataset.twin }; saveSum(); renderDash(true); card.querySelector(`[data-twin="${dashView.trainWin}"]`)?.focus({ preventScroll: true }); }; });
+  if ($("loadBtn")) $("loadBtn").onclick = () => { const on = $("loadList").hidden; dashView.loadOpen = on; $("loadList").hidden = !on; $("loadBtn").setAttribute("aria-expanded", String(on)); if (on) $("loadList").scrollIntoView({ block: "nearest" }); };
   card.querySelectorAll("button.sumWin").forEach((b) => {
     b.onclick = () => { dashView = { ...dashView, summaryWin: b.dataset.win }; saveSum(); renderDash(); };
   });

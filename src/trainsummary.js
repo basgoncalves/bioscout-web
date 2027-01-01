@@ -19,6 +19,7 @@
 
 import { REGIONS, REGION_EXERCISES, regionsFor } from "./bodymap.js";
 import { netVerticalKg } from "./loaddir.js";
+import { liftedKg } from "./energy.js";
 
 /* "weight" is drawn from the weigh-ins (weight.js), not from here; it is in
  * the list because it is picked from the same menu. */
@@ -187,4 +188,34 @@ export function muscleBalance(list) {
   }
   const regions = BALANCE_REGIONS.map((r) => ({ region: r, reps: by.get(r) }));
   return { regions, sets, max: Math.max(0, ...regions.map((r) => r.reps)) };
+}
+
+/** How many weeks a window of `n` days stands for: from the first training ever when that is inside it, at least one. */
+export function weeksIn(days, n, today = new Date()) {
+  const first = [...days.keys()].sort()[0]; if (!first) return n / 7;
+  const [y, m, d] = first.split("-").map(Number), had = Math.round((new Date(today.getFullYear(), today.getMonth(), today.getDate()) - new Date(y, m - 1, d)) / 86400000) + 1;
+  return Math.max(1, Math.min(n, had) / 7);
+}
+/** Sets a week per muscle group, most first. A set counts for every group its movement trains, as in the studies the
+ *  12 to 20 range comes from (Baz-Valle et al. 2022). Runs, walks and sports have no sets and are not in it. */
+export function weeklySets(list, weeks = 1) {
+  const by = new Map(BALANCE_REGIONS.map((r) => [r, 0]));
+  for (const d of list) for (const s of d.sets || []) if (s.activity) for (const r of regionsFor(s.activity)) if (by.has(r)) by.set(r, by.get(r) + 1);
+  return [...by].map(([region, n]) => ({ region, sets: n / weeks })).sort((a, b) => b.sets - a.sets);
+}
+/** kg moved in one rep: liftedKg, and for the movements it has no entry for (deadlift, curl, row, press ...) the load
+ *  itself, with the part of the body that goes up with it: head, arms and trunk in a deadlift, all but the shins in a lunge. */
+const BODY_PART = { deadlift: 0.68, lunge: 0.85 };
+const movedKg = (s) => liftedKg(s) ?? Math.max(0, (Number(s.massKg) || 0) * (BODY_PART[s.activity] || 0) + (netVerticalKg(s) || 0));
+/** The exercises with the most volume: reps times the weight that moved (the moving part of the body, plus or minus the
+ *  load). `massKg` stands in where a set has no body weight. Without any weight they go by reps. */
+export function topExercises(list, n = 3, massKg = null) {
+  const by = new Map();
+  for (const d of list) for (const s of d.sets || []) {
+    if (!s.activity || !(s.reps > 0) || !regionsFor(s.activity).length) continue;
+    const r = by.get(s.activity) || { activity: s.activity, kg: 0, reps: 0, sets: 0 };
+    r.kg += s.reps * movedKg(s.massKg > 0 ? s : { ...s, massKg }); r.reps += s.reps; r.sets++;
+    by.set(s.activity, r);
+  }
+  return [...by.values()].sort((a, b) => b.kg - a.kg || b.reps - a.reps).slice(0, n);
 }
