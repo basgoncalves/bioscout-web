@@ -530,3 +530,7 @@
 - Model: OpenCLIP ViT-B/32 LAION-2B, picture half, 8-bit ONNX in 4 parts (96 MB) + ONNX Runtime Web 1.22.0 (11 MB). Downloaded on the first use only, after a button that says so; then in the heavy cache (path has /vendor/). words.bin = the 182 names of foodlook.js NAMES as numbers, same order: a new name needs a new row (made with open_clip, prompts averaged).
 - Keep assets/vendor/food OUT of sw_offline.js when that list is generated again, or every user downloads 107 MB at install.
 - Measured on 75 Food-101 photos (names and thresholds were tuned on the same ones, so expect less): main food first 66, in the first five 71; 88 % of what it puts on the plate is there. Side dishes are its weak point.
+
+## Build 422 (2027-01-01) - sleep quality
+- Sleep tab: "How did you sleep?", five faces, one tap (again takes it back). Field `q` on the sleep record, 1 to 5, 0 = taken back, absent = never said; a night may have a rating and no times. Shown in the overview row, under the last 7 nights, as a 14-night mean and as its own list in the calendar. Not part of the health score.
+- syncmeta.js wholeNight: merging two copies of a night keeps times from one and the rating from the other.

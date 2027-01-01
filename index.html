@@ -2725,6 +2725,10 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .mbSnap { display:grid; grid-template-columns:minmax(0, 1.6fr) minmax(0, 1fr); gap:8px; margin-top:12px; } body.pf #mealDlg .mbSnap button { display:flex; align-items:center; justify-content:center; gap:10px; min-width:0; min-height:56px; margin:0; padding:6px 12px; border:0; border-radius:18px; background:var(--card); color:var(--ink); font-size:16px; font-weight:600; line-height:1.2; box-shadow:none; } body.pf #mealDlg .mbSnap [data-snap="plateCam"] { background:var(--ink); color:var(--bg); } .mbSnap svg { flex:none; width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
   .mbPhoto { display:flex; justify-content:center; margin:8px 0 10px; } .mbPhoto > div { position:relative; display:inline-block; line-height:0; } .mbPhoto img { max-width:100%; max-height:min(340px, 40dvh); border-radius:18px; cursor:crosshair; } .mbPhoto i { position:absolute; width:46px; height:46px; margin:-23px 0 0 -23px; border:3px solid #fff; border-radius:50%; box-shadow:0 0 0 2px #0009, inset 0 0 0 2px #0006; pointer-events:none; }
   .mbSee { display:grid; gap:8px; margin-bottom:14px; font-size:15px; line-height:1.4; } .mbSee p { margin:0; } .mbSee progress { width:100%; height:10px; accent-color:var(--hN, var(--accent)); } body.pf #mealDlg .mbSee .mbGet { min-height:50px; width:100%; margin:0; border:0; border-radius:99px; background:var(--ink); color:var(--bg); font-size:16px; font-weight:600; } .mbChips { display:flex; flex-wrap:wrap; gap:6px; } body.pf #mealDlg .mbChips button { width:auto; min-height:44px; margin:0; padding:0 14px; border:0; border-radius:99px; background:var(--card); color:var(--ink); font-size:15px; font-weight:600; box-shadow:none; }
+
+  /* how the night was (build 422) */
+  body.pf .slq { margin:2px 0 14px; } .slq > div:first-child { display:flex; justify-content:space-between; gap:10px; align-items:baseline; margin-bottom:10px; font-size:16px; } .slq > div:first-child b { font-weight:600; } .slq > div:first-child span { color:var(--muted); } body.pf .slq .faces { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:4px; } body.pf .slq .faceBtn { width:100%; min-width:0; min-height:52px; height:52px; margin:0; padding:4px; display:grid; place-items:center; } body.pf .slq .faceBtn svg { width:42px; height:42px; }
+  .hNightsL em { display:block; height:24px; margin-top:5px; } .hNightsL em svg { width:22px; height:22px; }
 </style>
 </head>
 <body>
@@ -4108,8 +4112,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 421;
-window.BUILD_AT = "2027-01-01 11:37";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 422;
+window.BUILD_AT = "2027-01-01 12:57";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -9668,6 +9672,13 @@ function renderDash(fromSync = false) {
   if ($("assessBtn")) $("assessBtn").onclick = () => openAssess();
   if ($("athSummaryBtn")) $("athSummaryBtn").onclick = () => { showView("viewSummary"); renderAthSummary(); };
   if ($("openCycleBtn")) $("openCycleBtn").onclick = () => openCycle(dashView.selected);
+  // How the night was: one tap keeps it (again: takes it back), together with times already typed.
+  for (const b of card.querySelectorAll("button[data-sleepq]")) b.onclick = () => {
+    const v = +b.dataset.sleepq, bed = $("sleepBed").value, wake = $("sleepWake").value, on = b.classList.contains("on");
+    setSleep({ profile: currentAthlete(), at: atOnDay(dashView.selected), q: on ? 0 : v, ...(bed && wake ? { bed, wake } : {}) });
+    renderDash();
+    if ($("sleepBed")) { if (bed) $("sleepBed").value = bed; if (wake) $("sleepWake").value = wake; document.querySelector(`button[data-sleepq="${v}"]`)?.focus({ preventScroll: true }); }
+  };
   if ($("sleepSave")) $("sleepSave").onclick = () => {
     if (!setSleep({ profile: currentAthlete(), at: atOnDay(dashView.selected),
                     bed: $("sleepBed").value, wake: $("sleepWake").value })) {

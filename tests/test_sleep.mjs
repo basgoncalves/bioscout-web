@@ -9,8 +9,9 @@
  */
 process.env.TZ = process.env.TZ || "Europe/Vienna";
 
-import { parseHM, toHM, duration, fmt, collectSleep, meanSleep, dayKey }
+import { parseHM, toHM, duration, fmt, collectSleep, meanSleep, meanQuality, quality, dayKey }
   from "../src/sleep.js";
+import { mergeRecords } from "../src/syncmeta.js";
 
 let bad = 0;
 const ok = (cond, label, detail = "") => {
@@ -82,6 +83,19 @@ ok(duration("bed", "07:00") === null, "an unparseable time is no duration");
 }
 
 ok(dayKey("2026-08-15T06:00:00.000Z") === "2026-08-15", "a night is filed on the morning it ended");
+
+/* ---- how it was --------------------------------------------------------- */
+{
+  const at = (d) => new Date(2026, 7, d, 8).toISOString(), days = collectSleep([{ at: at(10), bed: "23:00", wake: "07:00", q: 4 }, { at: at(11), bed: "", wake: "", q: 2 }, { at: at(12), bed: "23:00", wake: "07:00", q: 0 }]);
+  ok(days.get("2026-08-10").q === 4 && days.get("2026-08-11").q === 2 && days.get("2026-08-11").minutes === null, "a rating with and without times");
+  ok(days.get("2026-08-12").q === null && quality(6) === null && quality("3") === 3 && quality(undefined) === null, "taken back or impossible is not a rating");
+  const m = meanQuality(days, 7, new Date(2026, 7, 12, 12)); ok(m.mean === 3 && m.nights === 2, "the mean rests on rated nights only"); ok(meanQuality(new Map()) === null, "and is null without any");
+  const n = (o, u) => ({ profile: "A", at: at(10), bed: "", wake: "", u, ...o }), one = (a, b) => mergeRecords("sleep", [a], [b]).list[0];
+  const phone = n({ q: 5 }, "2026-08-10T08:00"), watch = n({ bed: "22:50", wake: "06:40" }, "2026-08-10T09:00");
+  for (const w of [one(phone, watch), one(watch, phone)]) ok(w.q === 5 && w.bed === "22:50", "times from the watch and the rating from the phone are one night", JSON.stringify(w));
+  ok(one(n({ bed: "23:00", wake: "07:00", q: 0 }, "2"), n({ q: 3 }, "1")).q === 0, "a rating taken back stays back");
+  ok(mergeRecords("sleep", [one(phone, watch)], [watch]).updated === 0, "importing the same file again changes nothing");
+}
 
 console.log(bad ? `\nFAIL  ${bad} check(s)` : "\nALL CHECKS PASSED");
 process.exit(bad ? 1 : 0);

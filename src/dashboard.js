@@ -29,7 +29,7 @@ import { collectWeights, weightOn, weightSeries, weightNear, weightWindow } from
 import { collectCycle, cycleStarts, cycleLengths, lengthStats, predictNext,
          dayOfCycle, phaseModel, cycleDayKey, LUTEAL_DAYS, FLOWS } from "./cycle.js";
 import { itemKcal, mealKcal, describe, UNITS } from "./foods.js";
-import { collectSleep, meanSleep, duration as sleepMins, fmt as fmtSleep } from "./sleep.js";
+import { collectSleep, meanSleep, meanQuality, duration as sleepMins, fmt as fmtSleep } from "./sleep.js";
 import { collectVitals, meanSteps } from "./vitals.js";
 import { collectWater, collectCoffee, fmtVolume, DRINKS } from "./water.js";
 import { collectReaction, reactionTrend } from "./reaction.js";
@@ -1000,12 +1000,12 @@ function ringHTML(model, cycleDays, todayKey) {
 /** The night that ended on this day, and the form to record it. */
 function sleepHTML(sleepDays, key, todayKey, trend) {
   const hit = sleepDays.get(key);
-  const line = hit
+  const line = hit && (hit.bed || hit.wake)
     ? (hit.minutes === null
         ? `<p class="sub" style="margin:6px 0 0">${esc(tr("sleepUnclear", { bed: hit.bed, wake: hit.wake }))}</p>`
         : `<p class="sub" style="margin:6px 0 0">${esc(tr("sleepLine", {
             dur: fmtSleep(hit.minutes), bed: hit.bed, wake: hit.wake }))}</p>`)
-    : `<p class="sub" style="margin:6px 0 0">${esc(tr("noSleepThatDay"))}</p>`;
+    : hit?.q ? "" : `<p class="sub" style="margin:6px 0 0">${esc(tr("noSleepThatDay"))}</p>`;
 
   /* Said with the number of nights behind it. "7 h 20" from three nights and
    * from fourteen are different claims, and most fortnights have gaps. */
@@ -1016,7 +1016,9 @@ function sleepHTML(sleepDays, key, todayKey, trend) {
 
   return `<div class="daybox">
     <div style="font-weight:600">${esc(tr("sleep"))}</div>
-    ${trendLine}${line}
+    ${trendLine}
+    <div class="slq"><div><b>${esc(say("slqAsk"))}</b><span>${hit?.q ? esc(qWord(hit.q)) : ""}</span></div>${qualityFacesHTML(hit?.q ?? null)}</div>
+    ${line}
     <div class="row" style="margin-top:8px">
       <div>
         <label for="sleepBed">${esc(tr("toBed"))}</label>
@@ -1308,12 +1310,15 @@ const FACE_MOUTHS = [
   "M8.5 15 Q12 17.6 15.5 15",      // 4 good
   "M7.5 14 Q12 20 16.5 14 Z",      // 5 great (open)
 ];
-function moodFacesHTML(current) {
-  return `<div class="faces" role="radiogroup" aria-label="${esc(tr("moodToday"))}">${MOODS.map((m, i) => {
+const moodFacesHTML = (current) => facesHTML(current, "mood", tr("moodToday"), (m) => tr(m.key));
+const qWord = (q) => say("slq" + Math.max(1, Math.min(5, Math.round(q))));
+const qualityFacesHTML = (current) => facesHTML(current, "sleepq", say("slqAsk"), (m) => qWord(m.v));
+function facesHTML(current, attr, label, word) {
+  return `<div class="faces" role="radiogroup" aria-label="${esc(label)}">${MOODS.map((m, i) => {
     const on = current === m.v;
     const c = FACE_COLOURS[i];
-    return `<button type="button" class="faceBtn${on ? " on" : ""}" data-mood="${m.v}" role="radio"
-        aria-checked="${on}" aria-label="${esc(tr(m.key))}" title="${esc(tr(m.key))}" style="--fc:${c}">
+    return `<button type="button" class="faceBtn${on ? " on" : ""}" data-${attr}="${m.v}" role="radio"
+        aria-checked="${on}" aria-label="${esc(word(m))}" title="${esc(word(m))}" style="--fc:${c}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle class="fc" cx="12" cy="12" r="10.2"/>
         <circle class="eye" cx="8.8" cy="9.6" r="1.3"/><circle class="eye" cx="15.2" cy="9.6" r="1.3"/>
         <path class="mouth${i === 4 ? " open" : ""}" d="${FACE_MOUTHS[i]}"/></svg></button>`;
@@ -1562,6 +1567,7 @@ export function homeTracks(sessions, meals, diary, weights, cycle, sleep, vitals
       return d && (d.sets.length || min) ? { v: 1, icon: ic("t", "train"), text: d.sets.length ? nSets(d.sets.length) : `${min} min` } : null; } },
     on("mood") && T("mood", say("mood"), (x) => dd.get(x)?.mood, faceSVG, () => "", null),
     T("sleep", tr("sleep"), (x) => sl.get(x)?.minutes, () => ic("s", "sleep"), hm, (v) => fmtSleep(Math.round(v))),
+    T("sleepq", say("slq"), (x) => sl.get(x)?.q, faceSVG, () => "", (v) => `${qWord(v)} (${v.toFixed(1)}/5)`),
     T("weight", tr("weightTitle"), (x) => { const w = weightNear(wt, x); return w && w.offset === 0 ? w.kg : null; }, () => ic("g", "scale"), (v) => v.toFixed(1), (v) => `${v.toFixed(1)} kg`),
     T("water", tr("water"), (x) => wa.get(x)?.n, () => glassSVG(true), (v) => fmtVolume(v, "water"), (v) => fmtVolume(v, "water")),
     on("coffee") && T("coffee", tr("coffee"), (x) => co.get(x)?.n, () => cupSVG(true), (v) => fmtVolume(v, "coffee"), (v) => fmtVolume(Math.round(v * 10) / 10, "coffee")),
@@ -1581,7 +1587,7 @@ export function homeCalendarHTML(logs, year, month, sel, plans, today = new Date
   const vals = [];
   const out = html.replace('<div class="cal">', '<div class="cal calOne">').replace(/<button type="button" class="day([^"]*)" data-day="([^"]+)"[^>]*>[\s\S]*?<\/button>/g, (_, cls, key) => {
     const x = one.of(key), out = / out\b/.test(cls); if (x && !out) vals.push(x.v);
-    const name = localeDay(key).toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" }) + ", " + one.label + ": " + (x ? (one.id === "mood" ? tr(MOODS.find((m) => m.v === Math.round(x.v))?.key) : x.text) : say("none"));
+    const name = localeDay(key).toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" }) + ", " + one.label + ": " + (x ? (one.id === "mood" ? tr(MOODS.find((m) => m.v === Math.round(x.v))?.key) : one.id === "sleepq" ? qWord(x.v) : x.text) : say("none"));
     return `<button type="button" class="day${cls}" data-day="${key}" aria-label="${esc(name)}"><span>${+key.slice(8)}</span>${x ? `<em>${x.icon}</em>${x.text ? `<small>${esc(x.text)}</small>` : ""}` : ""}</button>`;
   });
   return out + foot(!vals.length ? say("none") : nDays(vals.length) + (one.mean ? " \u00b7 \u2300 " + one.mean(vals.reduce((p, q) => p + q, 0) / vals.length) : ""));
@@ -1630,11 +1636,11 @@ const hCard = (id, title, body, cls = "") => `<section class="hc ${cls}" data-se
 const hRow = (attr, icon, cls, label, value) => `<button type="button" class="hRow" ${attr}><i class="${cls}">${svgIc(HI[icon])}</i><span class="pfName">${esc(label)}</span><span class="pfVal${value ? "" : " none"}">${esc(value || "\u2013")}</span></button>`;
 
 function weekSleepHTML(sleepDays, sel) {
-  const list = Array.from({ length: 7 }, (_, i) => { const d = localeDay(sel); d.setDate(d.getDate() - 6 + i); return { d, m: sleepDays.get(dayKey(d))?.minutes ?? null }; });
-  if (!list.some((x) => x.m)) return `<p class="sub">${esc(say("none"))}</p>`;
+  const list = Array.from({ length: 7 }, (_, i) => { const d = localeDay(sel); d.setDate(d.getDate() - 6 + i); const n = sleepDays.get(dayKey(d)); return { d, m: n?.minutes ?? null, q: n?.q ?? null }; });
+  if (!list.some((x) => x.m || x.q)) return `<p class="sub">${esc(say("none"))}</p>`;
   const top = Math.max(600, ...list.map((x) => x.m || 0)), pc = (m) => (100 * m / top).toFixed(1);
   return `<div class="hNights"><i class="ref" style="bottom:${pc(420)}%;height:${pc(120)}%"></i>${list.map((x) => `<div><i class="b${x.m >= 420 && x.m <= 540 ? " ok" : ""}" style="height:${x.m ? pc(x.m) : 0}%"></i></div>`).join("")}</div>
-    <div class="hNightsL">${list.map((x) => `<div><b>${x.m ? `${Math.floor(x.m / 60)}:${String(x.m % 60).padStart(2, "0")}` : "\u2013"}</b>${esc(x.d.toLocaleDateString([], { weekday: "narrow" }))}</div>`).join("")}</div>`;
+    <div class="hNightsL">${list.map((x) => `<div><b>${x.m ? `${Math.floor(x.m / 60)}:${String(x.m % 60).padStart(2, "0")}` : "\u2013"}</b>${esc(x.d.toLocaleDateString([], { weekday: "narrow" }))}${list.some((y) => y.q) ? `<em${x.q ? ` role="img" aria-label="${esc(qWord(x.q))}"` : ""}>${x.q ? faceSVG(x.q) : ""}</em>` : ""}</div>`).join("")}</div>`;
 }
 
 /**
@@ -1684,7 +1690,7 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
       <div class="hGrid"><section class="hc hRows">
         ${hRow('data-tab="training"', "train", "t", tr("modeTraining"), trained)}
         ${hRow('data-tab="nutrition"', "food", "n", say("tab_nutrition"), eaten != null && !casual ? (target ? `${kcal(eaten)} / ${kcal(target)} kcal` : `${kcal(eaten)} kcal`) : waterDays.get(sel)?.n ? fmtVolume(waterDays.get(sel).n, "water") : "")}
-        ${hRow('data-tab="sleep"', "sleep", "s", tr("sleep"), night?.minutes != null ? fmtSleep(night.minutes) : "")}
+        ${hRow('data-tab="sleep"', "sleep", "s", tr("sleep"), [night?.minutes != null ? fmtSleep(night.minutes) : "", night?.q ? qWord(night.q) : ""].filter(Boolean).join(" \u00b7 "))}
         ${hRow('data-go="goal"', "goal", "g", g?.set ? tr("goal_" + g.kind) : say("goal"), gText !== tr("goal_" + g?.kind) ? gText : gp && !gp.left ? "\u2713" : g?.to != null ? `\u2192 ${(+g.to).toFixed(1)} kg` : "")}
       </section>
       ${last ? `<section class="hc">${activityHTML(last, day ? "" : say("tLast"))}</section>` : ""}
@@ -1716,10 +1722,10 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
       ${m && !casual ? hCard("macros", say("macroH"), `<dl class="hTrio"><div><dd>${m.protein_g} g</dd><dt>${esc(tr("macroProtein"))}</dt></div><div><dd>${m.carb_g} g</dd><dt>${esc(tr("macroCarb"))}</dt></div><div><dd>${m.fat_g} g</dd><dt>${esc(tr("macroFat"))}</dt></div></dl><p class="note">${esc(tr("energyNote"))}</p>`) : ""}
       ${on("energy") ? `<section class="hc hLines">${line("energy", tr("energyTitle"), e?.dayTotal != null ? String(e.dayTotal) : "", energyHTML(e, sel), open)}</section>` : ""}</div>`;
   } else {
-    const mean = meanSleep(sleepDays, 14, localeDay(upTo)), min = night?.minutes ?? null;
+    const mean = meanSleep(sleepDays, 14, localeDay(upTo)), mq = meanQuality(sleepDays, 14, localeDay(upTo)), min = night?.minutes ?? null;
     body = `${bigRing(min == null ? null : min / SLEEP_FULL, min == null ? "\u2013" : `${Math.floor(min / 60)}:${String(min % 60).padStart(2, "0")}`, say("hoursN"), "var(--hS)", tr("sleep"))}
       <div class="hGrid">${hCard("sleep", dayName(sel, todayKey), sleepHTML(sleepDays, sel, todayKey, null))}
-      ${hCard("nights", say("nights7"), `${weekSleepHTML(sleepDays, upTo)}${mean ? `<p class="hFoot"><span>${esc(say("nights14"))}</span><b>${esc(fmtSleep(mean.mean))}</b></p>` : ""}<p class="note">${esc(say("iSleep"))}</p>`)}</div>`;
+      ${hCard("nights", say("nights7"), `${weekSleepHTML(sleepDays, upTo)}${mean ? `<p class="hFoot"><span>${esc(say("nights14"))}</span><b>${esc(fmtSleep(mean.mean))}</b></p>` : ""}${mq ? `<p class="hFoot"><span>${esc(say("slq14"))}</span><b>${esc(`${qWord(mq.mean)} (${mq.mean.toFixed(1)}/5)`)}</b></p>` : ""}<p class="note">${esc(say("iSleep"))}</p>`)}</div>`;
   }
   return `${homeBarHTML(sel, todayKey, tab)}<div class="hTab" data-on="${tab}">${body}</div>`;
 }

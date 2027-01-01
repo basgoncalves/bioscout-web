@@ -86,6 +86,13 @@ export function buried(tombIndex, kind, rec) {
 
 export const tombIndex = (tombs) => new Map((tombs || []).map((t) => [tombKey(t), t]));
 
+/* A night's times and its rating are entered apart, often on two devices (a watch file has times only). The newer record
+ * stands, and takes from the older what it says nothing about. */
+function wholeNight(a, b) {
+  const times = !(a.bed && a.wake) && b.bed && b.wake, q = a.q === undefined && b.q !== undefined;
+  return times || q ? { ...a, ...(times ? { bed: b.bed, wake: b.wake } : {}), ...(q ? { q: b.q } : {}) } : a;
+}
+
 /**
  * Merge `incoming` into `local` for one store.
  *
@@ -109,7 +116,8 @@ export function mergeRecords(kind, local = [], incoming = [], tombs = []) {
     if (!valid(kind, x) || buried(idx, kind, x)) continue;
     const i = at.get(id(x));
     if (i === undefined) { at.set(id(x), out.length); out.push(x); added++; continue; }
-    if (String(x.u || "") > String(out[i].u || "")) { out[i] = x; updated++; }
+    if (String(x.u || "") > String(out[i].u || "")) { out[i] = kind === "sleep" ? wholeNight(x, out[i]) : x; updated++; }
+    else if (kind === "sleep") { const w = wholeNight(out[i], x); if (w !== out[i]) { out[i] = w; updated++; } }
   }
   const list = out.filter((x) => {
     if (!buried(idx, kind, x)) return true;

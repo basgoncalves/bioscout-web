@@ -527,18 +527,20 @@ export function listSleep() {
   return Array.isArray(s) ? s : [];
 }
 
-export function setSleep({ profile = null, at, bed = "", wake = "" }) {
+/** A night's times, its rating `q` (1 to 5, 0 takes it back), or both; what is not given stays as it was. */
+export function setSleep({ profile = null, at, bed = "", wake = "", q }) {
   if (!at) return null;
-  const entry = { at, profile, bed: String(bed).slice(0, 5), wake: String(wake).slice(0, 5),
-                  u: stamp() };
-  if (!entry.bed || !entry.wake) return null;
-  const day = String(at).slice(0, 10);
-  const all = listSleep().filter(
-    (x) => !(x.profile === entry.profile && String(x.at).slice(0, 10) === day));
-  all.push(entry);
-  all.sort((a, b) => String(a.at).localeCompare(String(b.at)));
+  const day = String(at).slice(0, 10), mine = (x) => x.profile === profile && String(x.at).slice(0, 10) === day;
+  const all = listSleep(), old = all.find(mine), timed = bed && wake, rated = q !== undefined && q >= 0 && q <= 5;
+  if (!timed && !rated) return null;
+  const entry = { at, profile, bed: String(timed ? bed : old?.bed || "").slice(0, 5), wake: String(timed ? wake : old?.wake || "").slice(0, 5), u: stamp() };
+  const r = rated ? Math.round(q) : old?.q; if (r !== undefined) entry.q = r;
+  if (!entry.bed && !entry.q) { clearSleep(at, profile); return entry; }      // nothing left to say about this night
+  const rest = all.filter((x) => !mine(x));
+  rest.push(entry);
+  rest.sort((a, b) => String(a.at).localeCompare(String(b.at)));
   unbury("sleep", entry);
-  write(SLKEY, all.slice(-SLEEP_MAX));
+  write(SLKEY, rest.slice(-SLEEP_MAX));
   return entry;
 }
 

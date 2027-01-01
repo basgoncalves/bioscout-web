@@ -65,6 +65,10 @@ export function dayKey(iso) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
+/** How the person says they slept, 1 (very badly) to 5 (very well); null when not said. Their word, never worked out
+ *  from the times. A rating taken back is kept as 0, so that an older copy from another device does not bring it back. */
+export const quality = (q) => (Number.isInteger(+q) && +q >= 1 && +q <= 5 ? +q : null);
+
 /** One athlete's nights, keyed by the morning they ended on. */
 export function collectSleep(entries, profile = null) {
   const days = new Map();
@@ -72,7 +76,7 @@ export function collectSleep(entries, profile = null) {
     if (profile && e.profile !== profile) continue;
     const key = dayKey(e.at);
     if (!key) continue;
-    days.set(key, { key, bed: e.bed, wake: e.wake, minutes: duration(e.bed, e.wake) });
+    days.set(key, { key, bed: e.bed, wake: e.wake, minutes: duration(e.bed, e.wake), q: quality(e.q) });
   }
   return days;
 }
@@ -93,4 +97,11 @@ export function meanSleep(days, n = 14, today = new Date()) {
     cur.setDate(cur.getDate() - 1);
   }
   return count ? { mean: sum / count, nights: count } : null;
+}
+
+/** Mean rating over the last `n` days, the same way: only the nights that were rated. */
+export function meanQuality(days, n = 14, today = new Date()) {
+  const cur = new Date(today.getFullYear(), today.getMonth(), today.getDate()), got = [];
+  for (let i = 0; i < n; i++) { const q = days.get(dayKey(cur))?.q; if (q) got.push(q); cur.setDate(cur.getDate() - 1); }
+  return got.length ? { mean: got.reduce((a, b) => a + b, 0) / got.length, nights: got.length } : null;
 }
