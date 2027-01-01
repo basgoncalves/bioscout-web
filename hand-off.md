@@ -561,3 +561,6 @@
 
 ## Build 429 (2027-01-01) - days out of 7, 30 and 365, and a day view
 - The training rings count trained days out of the days there are (TRAIN_FULL is 7, was 5), in Overview and Training. Training has Day next to Week, Month and Year: the ring shows that day's sets (or minutes of a route), the body figure uses half the week's scale.
+
+## Build 430 (2027-01-01) - muscle balance in the Training tab
+- The radar from Overview's Progress (dashboard.js balanceHTML) is a card in Training too, over the period chosen at the top of that tab.
