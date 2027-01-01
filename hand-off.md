@@ -521,3 +521,6 @@
 
 ## Build 419 (2026-12-31) - own ingredients with grams and calories
 - In #mealDlg an ingredient of one's own has a name, grams and calories, for that amount or per 100 g; tapping its tile changes it. Calories the app knows fill in and follow the grams until a number is typed. A typed value is kept on the profile (saveProfileFood). Over 900 kcal per 100 g is refused.
+
+## Build 420 (2027-01-01) - grams of every ingredient
+- #mealDlg lists what is in the meal as rows: - / + in grams (1, 5 or 10 at a time), a field to type in, "+1 portion", and x. mealbuild.js gramsOf / setGrams / sized; grams set by hand are in `b.g` and in saved meals (`g`).

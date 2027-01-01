@@ -62,13 +62,14 @@ MEALS.mine = { n: ["New plate", "Novo prato", "Neuer Teller"], kind: "plate", bo
 export const MENU = Object.keys(MEALS).filter((k) => !MEALS[k].own);
 
 /** What is kept of a meal of one's own, on the profile: only what it holds. */
-export const packMeal = (b, name, mid) => ({ mid: mid || Date.now().toString(36), name: String(name).trim().slice(0, 60), meal: b.id, size: b.size, n: Object.fromEntries(Object.entries(b.n).filter(([, v]) => v > 0)), own: b.own.map((o) => ({ ...o })) });
+export const packMeal = (b, name, mid) => ({ mid: mid || Date.now().toString(36), name: String(name).trim().slice(0, 60), meal: b.id, size: b.size, n: Object.fromEntries(Object.entries(b.n).filter(([, v]) => v > 0)), g: { ...b.g }, own: b.own.map((o) => ({ ...o })) });
 /** Back to a meal that can be changed. Foods or meals this build does not know are left out; null when nothing is left to show. */
 export function unpackMeal(s) {
   if (!s || !MEALS[s.meal]) return null;
   const b = newBuild(s.meal);
   for (const k of Object.keys(b.n)) b.n[k] = Math.max(0, Math.min(MAX_EACH, Math.round(+s.n?.[k]) || 0));
-  b.size = SIZES[s.size] ? s.size : "m"; b.mid = s.mid; b.name = s.name;
+  b.size = SIZES[s.size] ? s.size : "m"; for (const [k, g] of Object.entries(s.g || {})) if (b.n[k] > 0 && +g >= 1 && +g <= 5000) b.g[k] = Math.round(+g);
+  b.mid = s.mid; b.name = s.name;
   b.own = (Array.isArray(s.own) ? s.own : []).filter((o) => o && o.name && +o.grams > 0).map((o) => ({ name: String(o.name).slice(0, 80), grams: Math.round(+o.grams), kcal100: Number.isFinite(o.kcal100) ? o.kcal100 : null }));
   return b;
 }
@@ -77,15 +78,31 @@ export const foodName = (id, lang) => say(FOODS[id][0], lang);
 export const MAX_EACH = 4;
 
 /** A meal as it starts: medium, with its usual ingredients. `own` holds foods added by name: { name, grams, kcal100 }. */
-export const newBuild = (id) => ({ id, size: "m", n: Object.fromEntries(MEALS[id].i.map(([k, , d]) => [k, d])), own: [] });
+export const newBuild = (id) => ({ id, size: "m", n: Object.fromEntries(MEALS[id].i.map(([k, , d]) => [k, d])), g: {}, own: [] });
 /** Grams of one portion at a size: to 5 g from 20 g up, to 1 g below. */
 export function portion(id, food, size) {
   const g = MEALS[id].i.find(([k]) => k === food)[1] * SIZES[size];
   return g >= 20 ? Math.round(g / 5) * 5 : Math.max(1, Math.round(g));
 }
+/** Grams of a food in the meal: what the person set, or its portions. */
+export const gramsOf = (b, k) => (b.n[k] > 0 ? b.g?.[k] ?? portion(b.id, k, b.size) * b.n[k] : 0);
+/** Set a food's grams. The number of portions follows, for the drawing; whole portions stay portions, so a size change keeps them round. */
+export function setGrams(b, k, grams) {
+  const g = Math.max(0, Math.min(5000, Math.round(grams) || 0)), one = portion(b.id, k, b.size);
+  b.g = b.g || {}; delete b.g[k];
+  b.n[k] = g ? Math.max(1, Math.min(MAX_EACH, Math.round(g / one))) : 0;
+  if (g && g !== one * b.n[k]) b.g[k] = g;
+}
+/** The same meal at another size: grams set by hand grow and shrink with it. */
+export function sized(b, size) {
+  const f = SIZES[size] / SIZES[b.size];
+  return { ...b, size, n: { ...b.n }, g: Object.fromEntries(Object.entries(b.g || {}).map(([k, g]) => [k, Math.max(1, Math.round(g * f))])) };
+}
+/** How far one tap moves a number of grams. */
+export const stepOf = (g) => (g < 10 ? 1 : g < 50 ? 5 : 10);
 /** The meal's items as the food log keeps them. */
 export function buildItems(b, lang) {
-  return MEALS[b.id].i.filter(([k]) => b.n[k] > 0).map(([k]) => { const g = portion(b.id, k, b.size) * b.n[k]; return { name: foodName(k, lang), grams: g, qty: g, unit: "g", kcal100: FOODS[k][1] }; })
+  return MEALS[b.id].i.filter(([k]) => b.n[k] > 0).map(([k]) => { const g = gramsOf(b, k); return { name: foodName(k, lang), grams: g, qty: g, unit: "g", kcal100: FOODS[k][1] }; })
     .concat(b.own.map((o) => ({ name: o.name, grams: o.grams, qty: o.grams, unit: "g", kcal100: o.kcal100 })));
 }
 
@@ -161,7 +178,7 @@ function round(b) {
 /** A plate from above: every food has its own part of it, larger for more grams. */
 function plate(b) {
   const cx = 150, cy = 96, R = 88, r0 = R - 13;
-  const parts = MEALS[b.id].i.filter(([k]) => b.n[k] > 0).map(([k, g]) => ({ k, g: g * b.n[k], n: b.n[k], c: FOODS[k][2], s: FOODS[k][3] })).concat(b.own.map((o) => ({ k: o.name, g: o.grams, n: 1, c: "#a7b0bd", s: "" })));
+  const parts = MEALS[b.id].i.filter(([k]) => b.n[k] > 0).map(([k]) => ({ k, g: gramsOf(b, k), n: b.n[k], c: FOODS[k][2], s: FOODS[k][3] })).concat(b.own.map((o) => ({ k: o.name, g: o.grams, n: 1, c: "#a7b0bd", s: "" })));
   let g = `<ellipse cx="${cx}" cy="${cy + 3}" rx="${R + 2}" ry="${R + 1}" fill="#00000030"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="#eef0f3" stroke="${INK}" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="${r0}" fill="#dfe3e8"/>`;
   if (!parts.length) return `${g}<path d="M${cx - 14} ${cy}h28M${cx} ${cy - 14}v28" stroke="#8a93a0" stroke-width="5" stroke-linecap="round"/>`;
   const w = parts.map((p) => Math.max(5, Math.sqrt(p.g))), all = w.reduce((a, x) => a + x, 0);
@@ -187,7 +204,7 @@ function plate(b) {
   return g + tops.join("");
 }
 function glass(b) {
-  const list = MEALS[b.id].i.filter(([k]) => b.n[k] > 0), parts = list.map(([k, g]) => [FOODS[k][2], g * b.n[k]]), sum = parts.reduce((a, [, g]) => a + g, 0);
+  const list = MEALS[b.id].i.filter(([k]) => b.n[k] > 0), parts = list.map(([k]) => [FOODS[k][2], gramsOf(b, k)]), sum = parts.reduce((a, [, g]) => a + g, 0);
   const mixc = [1, 3, 5].map((at) => (sum ? Math.round(parts.reduce((a, [c, g]) => a + parseInt(c.slice(at, at + 2), 16) * g, 0) / sum) : 0)), h = Math.min(130, sum * 0.3), y = 172 - h, half = 34 + (h / 130) * 11;
   const bits = list.filter(([k]) => !["pool", "sauce", "base"].includes(FOODS[k][3])).slice(0, 6);
   return `${sum ? `<path d="M${f1(150 - half)} ${f1(y)}H${f1(150 + half)}L182 172Q181 178 174 178H126Q119 178 118 172z" fill="rgb(${mixc.join(",")})"/><ellipse cx="150" cy="${f1(y)}" rx="${f1(half)}" ry="7" fill="rgb(${mixc.map((v) => Math.min(255, v + 18)).join(",")})"/>` : ""}

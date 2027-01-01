@@ -45,7 +45,7 @@
  * served for ever. The served index.html said 144 and the running app said
  * 136. Deriving the cache name from the build keeps the two in step and
  * guarantees the file differs on every release. */
-const BUILD = 419;
+const BUILD = 420;
 /* build 387: fully offline. sw_offline.js (tools/offline_list.py) lists the rest of the app's files: the small
  * ones are kept at install; Simulate's ~100 MB (Pyodide + numpy/scipy, the OpenSim models and bones) is kept the
  * first time Simulate is opened online (the page sends {cmd:"offlineSimulate"}), then everything runs offline. */

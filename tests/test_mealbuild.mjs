@@ -1,5 +1,5 @@
 // Meals built from ingredients: the choices are complete, sizes scale, the energy adds up, every drawing is sound.
-import { MEALS, FOODS, SIZES, GROUPS, MENU, newBuild, packMeal, unpackMeal, buildItems, portion, drawMeal, drawFood, foodName, mealName } from "../src/mealbuild.js";
+import { MEALS, FOODS, SIZES, GROUPS, MENU, newBuild, packMeal, unpackMeal, gramsOf, setGrams, sized, stepOf, buildItems, portion, drawMeal, drawFood, foodName, mealName } from "../src/mealbuild.js";
 import { mealKcal } from "../src/foods.js";
 let bad = 0; const ok = (c, m, x = "") => { if (!c) { bad++; console.error("FAIL", m, x); } };
 const kcal = (b) => mealKcal(buildItems(b, "en")).kcal, used = new Set();
@@ -28,5 +28,13 @@ ok(portion("burger", "beef", "l") === 155 && portion("burger", "mustard", "s") =
   const back = unpackMeal(JSON.parse(JSON.stringify(packMeal(p, "  Lunch at work ", null))));
   ok(back.name === "Lunch at work" && back.mid && kcal(back) === kcal(p) && back.size === "l", "saved and opened again", kcal(back));
   ok(unpackMeal({ meal: "gone" }) === null && unpackMeal({ meal: "burger", n: { beef: 99, zzz: 2 }, size: "xxl" }).n.beef === 4, "damaged or newer records do no harm");
+}
+{ // grams set by hand
+  const p = newBuild("mine"); setGrams(p, "steak", 160); ok(p.n.steak === 1 && p.g.steak === undefined, "one portion is one portion");
+  setGrams(p, "steak", 215); ok(gramsOf(p, "steak") === 215 && buildItems(p, "en")[0].grams === 215, "any number of grams");
+  ok(kcal(p) === Math.round(215 * 2.2), "the energy follows", kcal(p)); ok(gramsOf(sized(p, "l"), "steak") === 301 && gramsOf(p, "steak") === 215, "a size change scales them, on a copy");
+  ok(gramsOf(unpackMeal(JSON.parse(JSON.stringify(packMeal(p, "x")))), "steak") === 215, "and they are kept with the meal");
+  setGrams(p, "steak", 900); ok(p.n.steak === 4 && gramsOf(p, "steak") === 900, "more than four portions"); setGrams(p, "steak", 0); ok(!buildItems(p, "en").length, "none");
+  ok(stepOf(8) === 1 && stepOf(20) === 5 && stepOf(160) === 10, "steps suit the amount");
 }
 if (bad) { console.error(bad + " FAILED"); process.exit(1); } console.log("mealbuild: ok");
