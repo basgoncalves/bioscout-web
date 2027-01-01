@@ -1600,50 +1600,29 @@ function bigRing(v, text, sub, colour, label) {
       <circle class="tr" cx="75" cy="75" r="62"/>${x > 0 ? `<circle class="va" cx="75" cy="75" r="62" stroke-dasharray="${(C * x).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 75 75)"/>` : ""}</svg>
     <div class="hNum"><b>${esc(text)}</b><span>${esc(sub)}</span></div></div>`;
 }
-/** Health in the middle, training on its left, the goal on its right. Each part is a button. */
-function ringsHTML({ health, train, goal }) {
-  const at = (deg, r = 88) => { const t = deg * Math.PI / 180; return `${(170 + r * Math.cos(t)).toFixed(1)} ${(100 - r * Math.sin(t)).toFixed(1)}`; };
-  const FROM = 48, C = 2 * Math.PI * 60;             // each band runs from 48 degrees below the middle to 48 above
-  const band = (left, v, cls) => {
-    const seg = (x) => (left ? `M${at(180 + FROM)}A88 88 0 0 1 ${at(180 + FROM - 2 * FROM * x)}` : `M${at(-FROM)}A88 88 0 0 0 ${at(-FROM + 2 * FROM * x)}`);
-    return `<path class="tr ${cls}" d="${seg(1)}"/>${v ? `<path class="va ${cls}" d="${seg(Math.max(0.02, Math.min(1, v)))}"/>` : ""}`;
-  };
-  const hc = scoreColour(health), pct = health == null ? "\u2013" : String(Math.round(health * 100));
-  return `<div class="hRings"><div class="hInfo"><span data-ihead></span></div>
-    <svg viewBox="0 0 340 200" aria-hidden="true">${band(true, train.v, "t")}${band(false, goal.v, "g")}
-      <circle class="tr" cx="170" cy="100" r="60" style="stroke:${hc}"/>${health ? `<circle class="va" cx="170" cy="100" r="60" style="stroke:${hc}" stroke-dasharray="${(C * health).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 170 100)"/>` : ""}</svg>
-    <button type="button" class="rT" data-tab="training"><b>${esc(train.text)}</b><span>${esc(say("tab_training"))}</span></button>
-    <button type="button" class="rH" data-go="${health == null ? "body" : "summary"}"><b>${pct}</b><span>${esc(say("health"))}</span></button>
-    <button type="button" class="rG" data-go="goal"><b>${esc(goal.text)}</b><span>${esc(goal.sub)}</span></button>
-    <p class="note">${esc(say("iHealth"))}</p><p class="note">${esc(say("iTrain", { n: TRAIN_FULL }))}</p><p class="note">${esc(say("iGoal"))}</p></div>`;
-}
 /** Protein, carbs and fat eaten on a day against the day's targets: what the wheel and the Nutrition tab show. */
 function macroParts(meal, target, own) {
   const x = dayMacros(meal?.meals, own);
   return { unknown: Math.round(x.unknown), parts: [["p", "macroProtein", x.p, target?.protein_g], ["c", "macroCarb", x.c, target?.carb_g], ["f", "macroFat", x.f, target?.fat_g]]
     .map(([id, key, g, aim]) => ({ id, label: tr(key), g: Math.round(g), aim: aim > 0 ? aim : null })) };
 }
-function macroLegendHTML(m) {
-  const say1 = (x) => (x.aim ? say("mcOf", { name: x.label, g: x.g, n: x.aim }) : `${x.label}: ${x.g} g`);
-  return `<div class="hMac">${m.parts.map((x) => `<button type="button" class="m${x.id}" data-tab="nutrition" aria-label="${esc(say1(x))}"><span><i></i>${esc(x.label)}</span><b>${x.g}<small>${x.aim ? ` / ${x.aim}` : ""} g</small></b></button>`).join("")}</div>${m.unknown ? `<p class="hMacNote">${esc(say("mcMiss", { n: m.unknown.toLocaleString() }))}</p>` : ""}`;
-}
-/** The overview wheel: health in the middle, around it the day's protein, carbs and fat (a third of the ring each, full at
- *  the day's target), outside training on the left and the goal on the right. */
-function wheelHTML({ health, train, goal, macros }) {
-  const CX = 170, CY = 118, at = (deg, r) => { const t = deg * Math.PI / 180; return `${(CX + r * Math.sin(t)).toFixed(1)} ${(CY - r * Math.cos(t)).toFixed(1)}`; };   // degrees from the top, clockwise
-  const arc = (r, a, b, v, cls) => {
-    const seg = (x) => { const e = a + (b - a) * x; return `M${at(a, r)}A${r} ${r} 0 ${Math.abs(e - a) > 180 ? 1 : 0} ${b > a ? 1 : 0} ${at(e, r)}`; };
+/** A number in the middle with its own ring, and around it three parts, a third of the circle each, that fill up; under it
+ *  what the parts say. parts: { id (colour class), label, text, unit, v (0 to 1, null for not known), tab }; a part with a
+ *  tab is a button. `mid`: { v, text, sub, colour, go }. */
+function wheelHTML(mid, parts, notes) {
+  const CX = 120, CY = 120, R = 80, C = 2 * Math.PI * R, at = (deg, r) => { const t = deg * Math.PI / 180; return `${(CX + r * Math.sin(t)).toFixed(1)} ${(CY - r * Math.cos(t)).toFixed(1)}`; };   // degrees from the top, clockwise
+  const arc = (i, v, cls) => {
+    const r = 109, from = 120 * i + 6, seg = (x) => `M${at(from, r)}A${r} ${r} 0 0 1 ${at(from + 108 * x, r)}`;
     return `<path class="tr ${cls}" d="${seg(1)}"/>${v > 0 ? `<path class="va ${cls}" d="${seg(Math.max(0.02, Math.min(1, v)))}"/>` : ""}`;
   };
-  const hc = scoreColour(health), R = 64, C = 2 * Math.PI * R;
-  return `<div class="hRings hWheel"><div class="hInfo"><span data-ihead></span></div>
-    <svg viewBox="0 0 340 236" aria-hidden="true">${arc(110, 222, 318, train.v, "t")}${arc(110, 138, 42, goal.v, "g")}
-      ${macros.parts.map((x, i) => arc(87, 120 * i + 7, 120 * i + 113, x.aim ? x.g / x.aim : 0, "m" + x.id)).join("")}
-      <circle class="tr" cx="${CX}" cy="${CY}" r="${R}" style="stroke:${hc}"/>${health ? `<circle class="va" cx="${CX}" cy="${CY}" r="${R}" style="stroke:${hc}" stroke-dasharray="${(C * health).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${CX} ${CY})"/>` : ""}</svg>
-    <button type="button" class="rT" data-tab="training"><b>${esc(train.text)}</b><span>${esc(say("tab_training"))}</span></button>
-    <button type="button" class="rH" data-go="${health == null ? "body" : "summary"}"><b>${health == null ? "\u2013" : Math.round(health * 100)}</b><span>${esc(say("health"))}</span></button>
-    <button type="button" class="rG" data-go="goal"><b>${esc(goal.text)}</b><span>${esc(goal.sub)}</span></button>
-    <p class="note">${esc(say("iHealth"))}</p><p class="note">${esc(say("iMac"))}</p><p class="note">${esc(say("iTrain", { n: TRAIN_FULL }))}</p><p class="note">${esc(say("iGoal"))}</p></div>${macroLegendHTML(macros)}`;
+  const num = `<b>${esc(mid.text)}</b><span>${esc(mid.sub)}</span>`, x = mid.v == null ? 0 : Math.max(0, Math.min(1, mid.v));
+  const cell = (p) => `<span><i></i>${esc(p.label)}</span><b>${esc(p.text)}<small>${esc(p.unit)}</small></b>`;
+  return `<div class="hWheel" style="--rc:${mid.colour}"><div class="hInfo"><span data-ihead></span></div>
+    <svg viewBox="0 0 240 240" aria-hidden="true">${parts.map((p, i) => arc(i, p.v, "m" + p.id)).join("")}
+      <circle class="tr" cx="${CX}" cy="${CY}" r="${R}"/>${x > 0 ? `<circle class="va" cx="${CX}" cy="${CY}" r="${R}" stroke-dasharray="${(C * x).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${CX} ${CY})"/>` : ""}</svg>
+    ${mid.go ? `<button type="button" class="rH" data-go="${mid.go}">${num}</button>` : `<div class="rH">${num}</div>`}
+    ${notes.map((n) => `<p class="note">${esc(n)}</p>`).join("")}</div>
+    <div class="hMac">${parts.map((p) => (p.tab ? `<button type="button" class="m${p.id}" data-tab="${p.tab}">${cell(p)}</button>` : `<div class="m${p.id}">${cell(p)}</div>`)).join("")}</div>`;
 }
 /** How close the weight is to the goal: `left` in kg (0 when reached) and `v`, 0 to 1. The band is empty 5 kg away, or at
  *  the starting weight when that was further, so 0.4 kg to go is nearly full and a long way down still moves. Keeping
@@ -1712,8 +1691,13 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
   if (tab === "overview") {
     const cycleBox = cycleHTML(cycleDays, sel, todayKey), last = casual ? day?.cardio?.at(-1) || (sel === todayKey && !day ? [...(cardio || [])].pop() : null) : null;
     const gText = g?.set ? (kgSel != null && g.to != null && Math.abs(kgSel - g.to) >= 0.05 ? `${(+kgSel).toFixed(1)} \u2192 ${(+g.to).toFixed(1)} kg` : tr("goal_" + g.kind)) : "";
-    body = `${(casual ? ringsHTML : wheelHTML)({ macros: casual ? null : macroParts(meal, e?.macros, view.foodMacros), health: rate(health).score, train: { v: nTrain / TRAIN_FULL, text: `${nTrain}/${TRAIN_FULL}` },
-        goal: { v: gp?.v, sub: gp?.left ? say("toGoal") : say("goal"), text: gp ? (gp.left ? `${gp.left.toFixed(1)} kg` : "\u2713") : g?.set ? "\u2013" : say("setIt") } })}
+    const score = rate(health).score, slept = night?.minutes ?? null, drunk = waterDays.get(sel)?.n || 0;
+    body = `${wheelHTML({ v: score, text: score == null ? "\u2013" : String(Math.round(score * 100)), sub: say("health"), colour: scoreColour(score), go: score == null ? "body" : "summary" }, [
+      { id: "s", label: tr("sleep"), v: slept == null ? null : slept / SLEEP_FULL, text: slept == null ? "\u2013" : `${Math.floor(slept / 60)}:${String(slept % 60).padStart(2, "0")}`, unit: slept == null ? "" : ` / ${SLEEP_FULL / 60} h`, tab: "sleep" },
+      { id: "t", label: say("tab_training"), v: nTrain / TRAIN_FULL, text: String(nTrain), unit: ` / ${TRAIN_FULL} ${say("whDays")}`, tab: "training" },
+      casual ? { id: "w", label: tr("water"), v: drunk / DRINKS.water.max, text: fmtVolume(drunk, "water"), unit: "", tab: "nutrition" }
+        : { id: "n", label: say("tab_nutrition"), v: eaten != null && target ? eaten / target : null, text: eaten == null ? "\u2013" : kcal(eaten), unit: target ? ` / ${kcal(target)}` : eaten == null ? "" : " kcal", tab: "nutrition" }],
+      [say("iHealth"), say("whSleep", { n: SLEEP_FULL / 60 }), say("iTrain", { n: TRAIN_FULL }), casual ? "" : say("whFood")].filter(Boolean))}
       ${draft}${startHTML(view.start)}
       ${sel > todayKey ? "" : `<div class="quickActs"><button type="button" class="qaMain" id="newTrainingBtn">${esc(tr("newTrainingSession"))}</button></div>`}
       <div class="hGrid"><section class="hc hRows">
@@ -1743,12 +1727,13 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
       ${casual ? "" : hCard("volume", tr("weeklyVolume"), volumeHTML(days, today) || `<p class="sub">${esc(say("none"))}</p>`)}
       ${view.achievements && on("ach") ? `<section class="hc hLines">${line("ach", tr("achievements"), `${badgeCount(view.achievements)} / ${Math.max(1, view.achievements.length) * MILESTONES.length}`, achievementsHTML(view.achievements), open)}</section>` : ""}</div>`;
   } else if (tab === "nutrition") {
-    const w = waterDays.get(sel)?.n || 0, m = e?.macros;
+    const w = waterDays.get(sel)?.n || 0, m = e?.macros, mac = macroParts(meal, m, view.foodMacros);
     body = `${casual ? bigRing(w / DRINKS.water.max, fmtVolume(w, "water"), tr("water"), "var(--hW)", tr("water"))
-        : bigRing(eaten != null && target ? eaten / target : null, eaten != null ? kcal(eaten) : "\u2013", target ? say("ofKcal", { n: kcal(target) }) : "kcal", "var(--hN)", tr("meals"))}
+        : wheelHTML({ v: eaten != null && target ? eaten / target : null, text: eaten != null ? kcal(eaten) : "\u2013", sub: target ? say("ofKcal", { n: kcal(target) }) : "kcal", colour: "var(--hN)" },
+          mac.parts.map((x) => ({ id: x.id, label: x.label, v: x.aim ? x.g / x.aim : null, text: String(x.g), unit: `${x.aim ? ` / ${x.aim}` : ""} g` })), [say("iMac"), m ? tr("energyNote") : ""].filter(Boolean))
+          + (mac.unknown ? `<p class="hMacNote">${esc(say("mcMiss", { n: kcal(mac.unknown) }))}</p>` : "")}
       <div class="hGrid">${casual ? "" : hCard("meals", tr("meals"), mealsHTML(meal, sel, todayKey))}
       <section class="hc hLines">${drinkHTML("water", waterDays.get(sel))}${on("coffee") ? drinkHTML("coffee", coffeeDays.get(sel)) : ""}</section>
-      ${m && !casual ? hCard("macros", say("macroH"), `${macroLegendHTML(macroParts(meal, m, view.foodMacros)).replaceAll('<button type="button"', "<div").replaceAll("</button>", "</div>").replaceAll(' data-tab="nutrition"', ' role="group"')}<p class="note">${esc(tr("energyNote"))}</p>`) : ""}
       ${on("energy") ? `<section class="hc hLines">${line("energy", tr("energyTitle"), e?.dayTotal != null ? String(e.dayTotal) : "", energyHTML(e, sel), open)}</section>` : ""}</div>`;
   } else {
     const mean = meanSleep(sleepDays, 14, localeDay(upTo)), mq = meanQuality(sleepDays, 14, localeDay(upTo)), min = night?.minutes ?? null;

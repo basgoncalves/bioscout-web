@@ -542,3 +542,7 @@
 ## Build 424 (2027-01-01) - own ingredients with protein, carbs and fat
 - #mealDlg "Something else" no longer opens the old typed form (that stays in the lab): it opens the own-ingredient form on its own (`solo`), with a button to the food list. Saving the meal also takes what is still in the form.
 - The form has protein, carbs and fat in grams, optional, for the amount or per 100 g like the calories. Calories left empty are worked out once all three are typed. Kept on the item as `m100` [p, c, f] and on the profile as `foodMacros` (profiles.js), which also fills in the same food in meals logged earlier. A food with only some of the three counts for those, and its calories stay listed as missing.
+
+## Build 425 (2027-01-01) - one wheel for Overview, one for Nutrition
+- dashboard.js wheelHTML(mid, parts, notes) draws both. Overview: health in the middle, around it sleep (full at SLEEP_FULL), training (days of the last 7) and nutrition (kcal of the day's target); casual profiles have water in place of calories. The goal left the wheel, its row stays. Nutrition: calories in the middle, protein, carbs and fat around them; the "Targets for the day" card is gone, its note is in the (i).
+- This replaces ringsHTML and the build 423 wheel.

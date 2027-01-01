@@ -2601,12 +2601,9 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   body.pf #menuBtn { width:44px; height:44px; min-height:0; margin:0; padding:0; border:0; background:none; display:grid; place-items:center; justify-self:end; } #menuBtn > * { width:36px !important; height:36px !important; font-size:16px !important; } #menuBtn img { width:100%; height:100%; }
   .hTabs { display:grid; grid-template-columns:repeat(4, 1fr); padding:3px; border-radius:99px; background:var(--hc); }
   body.pf .hTabs button { min-width:0; min-height:40px; margin:0; padding:0 2px; border:0; border-radius:99px; background:none; color:var(--muted); font-size:14.5px; font-weight:600; white-space:nowrap; } body.pf .hTabs button[aria-selected="true"] { background:var(--ink); color:var(--bg); }
-  body.pf .hTop button:focus-visible, body.pf .hRings button:focus-visible, body.pf .hRow:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  body.pf .hTop button:focus-visible, body.pf .hRow:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 
-  .hRings { position:relative; max-width:400px; aspect-ratio:340 / 200; margin:14px auto 22px; } .hRings > svg { width:100%; height:100%; display:block; }
-  .hRings path, .hRings circle, .hRing circle { fill:none; stroke-linecap:round; } .hRings path { stroke-width:11; } .hRings circle, .hRing circle { stroke-width:11; } .hRings .tr, .hRing .tr { opacity:.2; } .hRings .t { stroke:var(--hT); } .hRings .g { stroke:var(--hG); }
-  body.pf .hRings button:not(.iBtn) { position:absolute; width:auto; margin:0; padding:0; min-height:0; border:0; background:none; color:var(--ink); display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:400; } .hRings button b { font-size:21px; font-weight:750; line-height:1.1; font-variant-numeric:tabular-nums; } .hRings button span { font-size:13px; color:var(--muted); margin-top:2px; }
-  .hRings .rH { left:34%; right:34%; top:23%; bottom:23%; border-radius:50% !important; } .hRings .rH b { font-size:44px; letter-spacing:-.03em; line-height:1; } .hRings .rT { left:0; width:23% !important; top:25%; bottom:25%; } .hRings .rG { right:0; width:23% !important; top:25%; bottom:25%; } .hRings .rT b { color:var(--hT); } .hRings .rG b { color:var(--hG); }
+  .hRing circle { fill:none; stroke-linecap:round; stroke-width:11; } .hRing .tr { opacity:.2; }
   .hInfo { position:absolute; right:4px; top:0; z-index:1; }
   .hRing { position:relative; width:172px; height:172px; margin:16px auto 26px; } .hRing svg { width:100%; height:100%; display:block; } .hRing circle { stroke:var(--rc); } .hNum { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; } .hNum b { font-size:38px; font-weight:750; letter-spacing:-.03em; line-height:1.05; font-variant-numeric:tabular-nums; } .hNum span { font-size:13.5px; color:var(--muted); }
 
@@ -2622,7 +2619,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .hNightsL { display:grid; grid-template-columns:repeat(7, 1fr); gap:10px; margin-top:6px; text-align:center; color:var(--muted); font-size:13px; } .hNightsL b { display:block; color:var(--ink); font-weight:600; font-variant-numeric:tabular-nums; } .hFoot { display:flex; justify-content:space-between; margin:12px 0 0; padding-top:12px; border-top:1px solid var(--line); font-size:15px; } .hFoot span { color:var(--muted); }
   body.pf .hTab .quickActs { margin:0 0 18px; } body.pf .hTab .pfStart { margin:0 0 20px; }
   .hRow .pfName { flex:0 1 auto; min-width:0; } .hRow .pfVal { flex:1 0 auto; }
-  @media (max-width: 400px) { .hRings .rG b, .hRings .rT b { font-size:18px; } .hRings button.rG span { font-size:12px; } button.hRow :is(.pfName, .pfVal) { font-size:16px; } button.hRow { gap:9px !important; } body.pf .hc summary button.faceBtn { width:33px !important; min-width:0; padding:2px; } body.pf .hc details[data-sec="mood"] > summary { gap:6px; } }
+  @media (max-width: 400px) { button.hRow :is(.pfName, .pfVal) { font-size:16px; } button.hRow { gap:9px !important; } body.pf .hc summary button.faceBtn { width:33px !important; min-width:0; padding:2px; } body.pf .hc details[data-sec="mood"] > summary { gap:6px; } }
   @media (min-width: 760px) { body.pf .hTab[data-on="overview"] .quickActs { justify-content:center; } .hGrid { grid-template-columns:1fr 1fr; align-items:start; } :root[data-layout="desktop"] body.pfDash .wrap { max-width:940px; } .hTabs { max-width:560px; margin:0 auto; } }
 
   #calDlg { margin:0 auto; top:0; width:min(480px, 100vw); max-width:none; max-height:none; box-sizing:border-box; border:0; border-radius:0 0 24px 24px; background:var(--hc, var(--card)); color:var(--ink); padding:calc(12px + env(safe-area-inset-top, 0px)) 16px 10px; } #calDlg::backdrop { background:rgb(0 0 0 / .55); }
@@ -2733,13 +2730,13 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   /* The overview wheel with protein, carbs and fat (build 423). */
   body.pf { --mP:#cf3f6b; --mC:#a87800; --mF:#7a5bd0; } :root[data-theme="dark"] body.pf { --mP:#ff7a9e; --mC:#f5c542; --mF:#a897ff; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.pf { --mP:#ff7a9e; --mC:#f5c542; --mF:#a897ff; } }
-  .hRings.hWheel { aspect-ratio:340 / 236; margin:10px auto 8px; } .hWheel path { stroke-width:10; } .hWheel circle { stroke-width:9; }
-  .hWheel path.mp { stroke:var(--mP); } .hWheel path.mc { stroke:var(--mC); } .hWheel path.mf { stroke:var(--mF); } .hWheel path.tr { opacity:.24; }
-  .hRings.hWheel .rH { left:34%; right:34%; top:26%; bottom:26%; } .hRings.hWheel .rT, .hRings.hWheel .rG { top:0; bottom:auto; width:27% !important; min-height:48px !important; }
-  .hRings.hWheel .rT { align-items:flex-start; } .hRings.hWheel .rG { align-items:flex-end; } .hWheel .hInfo { top:auto; bottom:0; right:0; }
+  .hWheel { position:relative; width:min(250px, 68vw); aspect-ratio:1; margin:14px auto 12px; } .hWheel > svg { width:100%; height:100%; display:block; } .hWheel :is(path, circle) { fill:none; stroke-linecap:round; stroke-width:12; } .hWheel circle { stroke:var(--rc); } .hWheel .tr { opacity:.22; }
+  .hWheel .mp { stroke:var(--mP); } .hWheel .mc { stroke:var(--mC); } .hWheel .mf { stroke:var(--mF); } .hWheel .ms { stroke:var(--hS); } .hWheel .mt { stroke:var(--hT); } .hWheel .mn { stroke:var(--hN); } .hWheel .mw { stroke:var(--hW); }
+  body.pf .hWheel .rH { position:absolute; inset:23%; width:auto; margin:0; padding:0; min-height:0; border:0; border-radius:50%; background:none; color:var(--ink); display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:400; } .hWheel .rH b { font-size:42px; font-weight:750; letter-spacing:-.03em; line-height:1.05; font-variant-numeric:tabular-nums; } .hWheel .rH span { font-size:14px; color:var(--muted); }
+  body.pf .hWheel button.rH:focus-visible { outline:2px solid var(--accent); outline-offset:2px; } .hWheel .hInfo { left:calc(100% + 4px); right:auto; top:0; }
   .hMac { display:grid; grid-template-columns:repeat(3, auto); justify-content:space-around; gap:8px; max-width:400px; margin:0 auto 18px; } .hc .hMac { margin:4px 0 6px; max-width:none; }
   body.pf .hMac > * { width:auto; min-width:0; min-height:48px; margin:0; padding:2px 0; border:0; background:none; color:var(--ink); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-weight:400; }
-  .hMac span { display:flex; align-items:center; gap:6px; font-size:13.5px; color:var(--muted); white-space:nowrap; } .hMac i { width:9px; height:9px; border-radius:50%; flex:none; } .hMac .mp i { background:var(--mP); } .hMac .mc i { background:var(--mC); } .hMac .mf i { background:var(--mF); }
+  .hMac span { display:flex; align-items:center; gap:6px; font-size:13.5px; color:var(--muted); white-space:nowrap; } .hMac i { width:9px; height:9px; border-radius:50%; flex:none; } .hMac .mp i { background:var(--mP); } .hMac .mc i { background:var(--mC); } .hMac .mf i { background:var(--mF); } .hMac .ms i { background:var(--hS); } .hMac .mt i { background:var(--hT); } .hMac .mn i { background:var(--hN); } .hMac .mw i { background:var(--hW); }
   .hMac b { font-size:20px; font-weight:750; font-variant-numeric:tabular-nums; white-space:nowrap; } .hMac small { font-size:13.5px; font-weight:500; color:var(--muted); }
   body.pf .hMac button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:10px; } .hMacNote { max-width:400px; margin:-10px auto 18px; text-align:center; font-size:13.5px; color:var(--muted); } .hc .hMacNote { margin:0 0 8px; }
 
@@ -4129,8 +4126,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 424;
-window.BUILD_AT = "2027-01-01 19:45";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 425;
+window.BUILD_AT = "2027-01-01 19:50";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
