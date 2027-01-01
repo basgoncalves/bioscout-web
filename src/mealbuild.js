@@ -55,7 +55,7 @@ export const GROUPS = {
   dairy: ["cheese", "mozzarella", "feta", "parmesan", "greek", "milk", "sour", "creamy"],
   extras: ["oil", "butter", "gravy", "tomsauce", "bolognese", "cream", "pesto", "ketchup", "mayo", "mustard", "bbq", "yogsauce", "salsa", "hummus", "dressing", "soy", "nuts", "seeds", "honey", "pb", "choc", "juice", "broth"],
 };
-const PLATE_G = { chicken: 140, steak: 160, pork: 140, salmon: 140, tuna: 100, prawns: 100, tofu: 130, ham: 40, beans: 100, lentils: 120, rice: 160, pasta: 180, quinoa: 150, noodles: 180, bread: 40, wholemeal: 40, oats: 50, dough: 110, broccoli: 90, leaves: 40, tomato: 60, cucumber: 50, carrot: 60, avocado: 60, mozzarella: 50, tomsauce: 80, bolognese: 120, cream: 60 };
+const PLATE_G = { corn: 80, bacon: 30, mushrooms: 60, chicken: 140, steak: 160, pork: 140, salmon: 140, tuna: 100, prawns: 100, tofu: 130, ham: 40, beans: 100, lentils: 120, rice: 160, pasta: 180, quinoa: 150, noodles: 180, bread: 40, wholemeal: 40, oats: 50, dough: 110, broccoli: 90, leaves: 40, tomato: 60, cucumber: 50, carrot: 60, avocado: 60, mozzarella: 50, tomsauce: 80, bolognese: 120, cream: 60 };
 MEALS.mine = { n: ["New plate", "Novo prato", "Neuer Teller"], kind: "plate", bowl: "#e9ecef", own: true,
   i: Object.values(GROUPS).flat().map((k) => [k, PLATE_G[k] || Object.values(MEALS).flatMap((m) => m.i).find(([q]) => q === k)[1], 0]) };
 /** The meals to choose from; the empty plate is offered under the person's own meals. */
@@ -70,7 +70,7 @@ export function unpackMeal(s) {
   for (const k of Object.keys(b.n)) b.n[k] = Math.max(0, Math.min(MAX_EACH, Math.round(+s.n?.[k]) || 0));
   b.size = SIZES[s.size] ? s.size : "m"; for (const [k, g] of Object.entries(s.g || {})) if (b.n[k] > 0 && +g >= 1 && +g <= 5000) b.g[k] = Math.round(+g);
   b.mid = s.mid; b.name = s.name;
-  b.own = (Array.isArray(s.own) ? s.own : []).filter((o) => o && o.name && +o.grams > 0).map((o) => ({ name: String(o.name).slice(0, 80), grams: Math.round(+o.grams), kcal100: Number.isFinite(o.kcal100) ? o.kcal100 : null }));
+  b.own = (Array.isArray(s.own) ? s.own : []).filter((o) => o && o.name && +o.grams > 0).map((o) => ({ name: String(o.name).slice(0, 80), grams: Math.round(+o.grams), kcal100: Number.isFinite(o.kcal100) ? o.kcal100 : null, ...(o.dish ? { dish: String(o.dish) } : {}) }));
   return b;
 }
 export const mealName = (id, lang) => say(MEALS[id].n, lang);
@@ -96,7 +96,8 @@ export function setGrams(b, k, grams) {
 /** The same meal at another size: grams set by hand grow and shrink with it. */
 export function sized(b, size) {
   const f = SIZES[size] / SIZES[b.size];
-  return { ...b, size, n: { ...b.n }, g: Object.fromEntries(Object.entries(b.g || {}).map(([k, g]) => [k, Math.max(1, Math.round(g * f))])) };
+  return { ...b, size, n: { ...b.n }, g: Object.fromEntries(Object.entries(b.g || {}).map(([k, g]) => [k, Math.max(1, Math.round(g * f))])),
+           own: b.own.map((o) => (o.dish ? { ...o, grams: Math.max(1, Math.round(o.grams * f)) } : o)) };      // a dish from a photo too; weights typed by the person stay
 }
 /** How far one tap moves a number of grams. */
 export const stepOf = (g) => (g < 10 ? 1 : g < 50 ? 5 : 10);

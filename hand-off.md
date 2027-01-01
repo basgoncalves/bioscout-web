@@ -524,3 +524,9 @@
 
 ## Build 420 (2027-01-01) - grams of every ingredient
 - #mealDlg lists what is in the meal as rows: - / + in grams (1, 5 or 10 at a time), a field to type in, "+1 portion", and x. mealbuild.js gramsOf / setGrams / sized; grams set by hand are in `b.g` and in saved meals (`g`).
+
+## Build 421 (2027-01-01) - a photo of the plate
+- #mealDlg: "Photo of your plate" / "From gallery". The photo is recognised on the device (src/food_worker.js, src/foodlook.js, assets/vendor/food) and fills the plate with usual portions; likely others are offered, and a tap in the picture checks that spot. Grams are NOT measured from the photo.
+- Model: OpenCLIP ViT-B/32 LAION-2B, picture half, 8-bit ONNX in 4 parts (96 MB) + ONNX Runtime Web 1.22.0 (11 MB). Downloaded on the first use only, after a button that says so; then in the heavy cache (path has /vendor/). words.bin = the 182 names of foodlook.js NAMES as numbers, same order: a new name needs a new row (made with open_clip, prompts averaged).
+- Keep assets/vendor/food OUT of sw_offline.js when that list is generated again, or every user downloads 107 MB at install.
+- Measured on 75 Food-101 photos (names and thresholds were tuned on the same ones, so expect less): main food first 66, in the first five 71; 88 % of what it puts on the plate is there. Side dishes are its weak point.

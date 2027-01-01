@@ -2720,6 +2720,11 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   body.pf #mealDlg .mbRow button { min-width:0; min-height:0; margin:0; padding:0; border:0; background:none; color:var(--ink); box-shadow:none; } body.pf #mealDlg .mbRow .mbWho { width:100%; min-height:52px; display:grid; grid-template-columns:38px minmax(0, 1fr); align-items:center; gap:6px; text-align:left; font-size:15px; font-weight:600; line-height:1.2; border-radius:12px; } .mbWho svg { width:38px; height:38px; } .mbWho > span { overflow-wrap:anywhere; hyphens:auto; } .mbWho small { display:block; margin-top:2px; font-size:13px; font-weight:500; color:var(--muted); } .mbWho u { color:var(--ink); text-underline-offset:3px; white-space:nowrap; }
   .mbStep { display:grid; grid-template-columns:42px 64px 42px; align-items:center; border-radius:99px; background:var(--bg); } body.pf #mealDlg .mbStep button { width:42px; height:46px; font-size:23px; font-weight:600; line-height:1; } .mbStep label { position:relative; margin:0; display:block; } #mealDlg .mbStep input { width:100%; min-height:44px; margin:0; padding:0 17px 0 0; box-sizing:border-box; border:0; background:none; color:var(--ink); font-size:17px; font-weight:700; text-align:right; appearance:textfield; -moz-appearance:textfield; } .mbStep input::-webkit-inner-spin-button { display:none; } .mbStep label span { position:absolute; right:4px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:14px; pointer-events:none; } body.pf #mealDlg .mbRow .mbOut { width:40px; height:48px; font-size:22px; color:var(--muted); }
   @media (max-width: 370px) { .mbRow { grid-template-columns:minmax(0, 1fr) 40px; } .mbRow .mbStep { grid-column:1 / -1; grid-row:2; grid-template-columns:1fr 84px 1fr; margin:0 6px 4px 2px; } body.pf #mealDlg .mbStep button { width:100%; } }
+
+  /* a photo of the plate, recognised on the device (build 421) */
+  .mbSnap { display:grid; grid-template-columns:minmax(0, 1.6fr) minmax(0, 1fr); gap:8px; margin-top:12px; } body.pf #mealDlg .mbSnap button { display:flex; align-items:center; justify-content:center; gap:10px; min-width:0; min-height:56px; margin:0; padding:6px 12px; border:0; border-radius:18px; background:var(--card); color:var(--ink); font-size:16px; font-weight:600; line-height:1.2; box-shadow:none; } body.pf #mealDlg .mbSnap [data-snap="plateCam"] { background:var(--ink); color:var(--bg); } .mbSnap svg { flex:none; width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
+  .mbPhoto { display:flex; justify-content:center; margin:8px 0 10px; } .mbPhoto > div { position:relative; display:inline-block; line-height:0; } .mbPhoto img { max-width:100%; max-height:min(340px, 40dvh); border-radius:18px; cursor:crosshair; } .mbPhoto i { position:absolute; width:46px; height:46px; margin:-23px 0 0 -23px; border:3px solid #fff; border-radius:50%; box-shadow:0 0 0 2px #0009, inset 0 0 0 2px #0006; pointer-events:none; }
+  .mbSee { display:grid; gap:8px; margin-bottom:14px; font-size:15px; line-height:1.4; } .mbSee p { margin:0; } .mbSee progress { width:100%; height:10px; accent-color:var(--hN, var(--accent)); } body.pf #mealDlg .mbSee .mbGet { min-height:50px; width:100%; margin:0; border:0; border-radius:99px; background:var(--ink); color:var(--bg); font-size:16px; font-weight:600; } .mbChips { display:flex; flex-wrap:wrap; gap:6px; } body.pf #mealDlg .mbChips button { width:auto; min-height:44px; margin:0; padding:0 14px; border:0; border-radius:99px; background:var(--card); color:var(--ink); font-size:15px; font-weight:600; box-shadow:none; }
 </style>
 </head>
 <body>
@@ -2819,6 +2824,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       <p class="sub" data-i18n="dashboardCap"></p>
     </div>
     <!-- capture= asks for the camera directly; without a file is fine too. -->
+    <input id="plateCam" type="file" accept="image/*" capture="environment" class="hidden"><input id="plateFile" type="file" accept="image/*" class="hidden">
     <input id="mealShotFile" type="file" accept="image/*" capture="environment" class="hidden">
     <div id="dashboardCard"></div>
     <dialog id="calDlg"></dialog>
@@ -4102,8 +4108,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 420;
-window.BUILD_AT = "2027-01-01 11:18";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 421;
+window.BUILD_AT = "2027-01-01 11:37";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -8123,23 +8129,80 @@ function wireMealForm(key, todayKey) {
   if ($("mealAddNow")) $("mealAddNow").onclick = () => logMeal(null);
 }
 
+/* Food in a photo: a worker on this device (food_worker.js). Started on first use, kept while the page is open. */
+const foodEye = { w: null, n: 0, wait: new Map(), onLoad: null,
+  ask(m, move) {
+    if (!this.w) {
+      this.w = new Worker(new URL("./src/food_worker.js", import.meta.url), { type: "module" });
+      this.w.onmessage = ({ data }) => { if (data.load != null) { this.onLoad?.(data.load); return; } const f = this.wait.get(data.id); if (f) { this.wait.delete(data.id); if (data.error) f[1](new Error(data.error)); else f[0](data); } };
+      this.w.onerror = (e) => { for (const f of this.wait.values()) f[1](new Error(e.message || "worker")); this.wait.clear(); this.w = null; };
+    }
+    return new Promise((ok, no) => { const id = ++this.n; this.wait.set(id, [ok, no]); this.w.postMessage({ ...m, id }, move || []); });
+  },
+  /** Is the recogniser on this device already? */
+  async here() { if (this.w) return true; try { for (let i = 0; i < 4; i++) if (!(await caches.match(new URL(`./assets/vendor/food/eye-${i}.bin`, location.href).href))) return false; return true; } catch { return false; } },
+};
+
 /* A meal by tapping: choose it, choose the size, tap ingredients in and out. The picture and the calories follow. */
 let mealBuild = null;
 async function openMealBuild() {
   const { MEALS, MENU, GROUPS, SIZES, FOODS, MAX_EACH, newBuild, packMeal, unpackMeal, buildItems, portion, gramsOf, setGrams, sized, stepOf, drawMeal, drawFood, foodName, mealName } = await import("./src/mealbuild.js");
+  const { DISHES, lookName } = await import("./src/foodlook.js");
   const d = $("mealDlg"), key = dashView.selected, todayKey = dayKey(new Date()), lang = getLang(), X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   const head = (t, back) => `<div class="gHead">${back ? `<button type="button" class="mbBack" aria-label="${esc(pt("mbBack"))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>` : ""}<h2 id="mbTitle">${esc(t)}</h2><button type="button" class="mbX" aria-label="${esc(tr("close"))}">${X}</button></div>`;
   const wire = (sel, fn) => { for (const b of d.querySelectorAll(sel)) b.onclick = () => fn(b); };
+  /* The photo being looked at: { url, pic, state: ask|load|look|done|fail, maybe, spot }. */
+  let snap = null;
+  const dropSnap = () => { if (snap) { URL.revokeObjectURL(snap.url); snap.pic?.close?.(); snap = null; mealShot = null; } };
+  const isOn = (b, k) => (DISHES[k] ? b.own.some((o) => o.dish === k) : b.n[k] > 0);
+  const addSeen = (b, k) => { if (isOn(b, k)) return; if (DISHES[k]) b.own.push({ name: lookName(k, lang), grams: DISHES[k][2], kcal100: DISHES[k][1], dish: k }); else setGrams(b, k, portion(b.id, k, b.size)); };
+  const seenHTML = (b) => { const s = snap, chips = (L) => `<div class="mbChips">${L.filter((k) => !isOn(b, k)).map((k) => `<button type="button" data-seen="${k}">+ ${esc(lookName(k, lang))}</button>`).join("")}</div>`;
+    return `<div class="mbPhoto"><div><img src="${s.url}" alt="${esc(pt("mbPhotoAlt"))}">${s.spot ? `<i style="left:${(s.spot.x * 100).toFixed(1)}%;top:${(s.spot.y * 100).toFixed(1)}%"></i>` : ""}</div></div><div class="mbSee" role="status">${
+      s.state === "ask" ? `<p>${esc(pt("mbGetWhy"))}</p><button type="button" class="mbGet">${esc(pt("mbGet"))}</button>`
+      : s.state === "load" ? `<p>${esc(pt("mbGetting"))}</p><progress max="1" value="${s.p || 0}"></progress>`
+      : s.state === "look" ? `<p>${esc(pt("mbLooking"))}</p>`
+      : s.state === "fail" ? `<p>${esc(pt("mbSeeFail"))}</p><button type="button" class="mbGet">${esc(pt("mbAgain"))}</button>`
+      : s.spot ? (s.spot.keys ? `<p>${esc(pt("mbHere"))}</p>${chips(s.spot.keys)}` : `<p>${esc(pt("mbLooking"))}</p>`)
+      : `<p>${esc(pt(s.none ? "mbSeeNone" : "mbSeeTap"))}</p>${s.maybe.some((k) => !isOn(b, k)) ? `<p>${esc(pt("mbMaybe"))}</p>${chips(s.maybe)}` : ""}`}</div>`; };
+  const lookNow = async (s) => {
+    const fresh = () => snap === s && d.open && mealBuild;
+    try {
+      s.state = "load"; build(); foodEye.onLoad = (p) => { if (!fresh()) return; s.p = p; const bar = d.querySelector(".mbSee progress"); if (bar) bar.value = p; };
+      await foodEye.ask({ cmd: "start" }); if (!fresh()) return;
+      s.state = "look"; build(); const got = await foodEye.ask({ cmd: "photo", bitmap: await createImageBitmap(s.pic) }); if (!fresh()) return;
+      for (const k of got.on) addSeen(mealBuild, k);
+      s.maybe = got.maybe; s.none = !got.on.length; s.state = "done"; build();
+    } catch (e) { console.warn("food photo:", e); if (fresh()) { s.state = "fail"; build(); } }
+  };
+  const takeSnap = async (file) => {
+    if (!file) return; let pic;
+    try { pic = await createImageBitmap(file, { imageOrientation: "from-image" }); const k = Math.min(1, 1280 / Math.max(pic.width, pic.height)), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(pic.width * k)); c.height = Math.max(1, Math.round(pic.height * k)); const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(pic, 0, 0, c.width, c.height); pic.close?.(); pic = await createImageBitmap(c);
+      dropSnap(); snap = { url: URL.createObjectURL(await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.85))), pic, state: "ask", maybe: [], spot: null }; }
+    catch (e) { say(tr("sayPhotoFailed", { err: e.message }), true); return; }
+    mealShot = file; const s = snap; start(newBuild("mine"), true); if (await foodEye.here() && snap === s) lookNow(s);
+  };
+  const wireSeen = (b) => {
+    const s = snap, img = d.querySelector(".mbPhoto img"); if (!s || !img) return;
+    wire(".mbGet", () => lookNow(s)); wire("[data-seen]", (x) => { addSeen(b, x.dataset.seen); build(".mbSave"); });
+    img.onclick = async (e) => {
+      if (s.state !== "done") return;
+      const q = img.getBoundingClientRect(), spot = s.spot = { x: (e.clientX - q.left) / q.width, y: (e.clientY - q.top) / q.height, keys: null }; build();
+      try { const got = await foodEye.ask({ cmd: "spot", x: spot.x, y: spot.y }); spot.keys = got.spot; } catch { spot.keys = []; }
+      if (snap === s && s.spot === spot && d.open && mealBuild) build();
+    };
+  };
+  $("plateCam").onchange = $("plateFile").onchange = (e) => { const f = e.target.files[0]; e.target.value = ""; takeSnap(f); };
   const canKeep = !!getProfile(currentAthlete()), title = (b) => b.name || mealName(b.id, lang);
   let mine = false, cat = "protein", naming = false, sure = false;
-  const start = (b) => { mealBuild = b; naming = sure = false; cat = "protein"; nf = blank(); d.innerHTML = ""; build(); (d.querySelector('.mbSize [aria-pressed="true"]') || d.querySelector(".mbSave")).focus({ preventScroll: true }); };
+  const start = (b, keepSnap) => { if (!keepSnap) dropSnap(); mealBuild = b; naming = sure = false; cat = "protein"; nf = blank(); d.innerHTML = ""; build(); (d.querySelector('.mbSize [aria-pressed="true"]') || d.querySelector(".mbSave")).focus({ preventScroll: true }); };
   const pick = (focus) => {
-    mealBuild = null; naming = sure = false;
+    dropSnap(); mealBuild = null; naming = sure = false;
     const own = mine ? profileMeals(currentAthlete()).map(unpackMeal).filter(Boolean) : [];
-    d.innerHTML = `<div class="mbScroll">${head(pt("mbWhat"))}<div class="mbTabs" role="group">${[[false, "mbMeals"], [true, "mbMine"]].map(([v, k]) => `<button type="button" data-mine="${v ? 1 : ""}" aria-pressed="${v === mine}">${esc(pt(k))}</button>`).join("")}</div>
+    d.innerHTML = `<div class="mbScroll">${head(pt("mbWhat"))}<div class="mbSnap"><button type="button" data-snap="plateCam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3.5L9 4.5h6L16.5 7H20a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.8"/></svg>${esc(pt("mbSnap"))}</button><button type="button" data-snap="plateFile">${esc(pt("mbGallery"))}</button></div><div class="mbTabs" role="group">${[[false, "mbMeals"], [true, "mbMine"]].map(([v, k]) => `<button type="button" data-mine="${v ? 1 : ""}" aria-pressed="${v === mine}">${esc(pt(k))}</button>`).join("")}</div>
       <div class="mbPick">${mine ? `<button type="button" class="mbNew" data-meal="mine">${drawMeal(newBuild("mine"))}<span>${esc(mealName("mine", lang))}</span></button>${own.map((b) => { const k = kcalOf(b); return `<button type="button" data-own-meal="${esc(b.mid)}">${drawMeal(b)}<span>${esc(b.name)}<small>${k.complete ? "\u2248" : "\u2265"} ${k.kcal ?? 0} kcal</small></span></button>`; }).join("")}`
         : MENU.map((id) => `<button type="button" data-meal="${id}">${drawMeal(newBuild(id))}<span>${esc(mealName(id, lang))}</span></button>`).join("")}</div>
       <button type="button" class="mbOther">${esc(pt("mbOther"))}</button></div>`;
+    wire("[data-snap]", (b) => $(b.dataset.snap).click());
     wire("[data-mine]", (b) => { mine = !!b.dataset.mine; pick('.mbTabs [aria-pressed="true"]'); });
     wire("[data-meal]", (b) => start(newBuild(b.dataset.meal)));
     wire("[data-own-meal]", (b) => start(own.find((x) => x.mid === b.dataset.ownMeal)));
@@ -8183,7 +8246,7 @@ async function openMealBuild() {
       <button type="button" class="mbOut" aria-label="${esc(pt("mbLess", { name }))}">\u00d7</button></div>`;
     const rows = on.map((k) => row(k, foodName(k, lang), gramsOf(b, k), FOODS[k][1], drawFood(k), pt("mbPortion"))).concat(b.own.map((o, i) => row("own:" + i, o.name, o.grams, o.kcal100, '<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="12" fill="#a7b0bd" stroke="#1d232c" stroke-width="1.6"/></svg>', pt("mbEdit"), nf.at === i)));
     d.innerHTML = `<div class="mbScroll">${head(title(b), true)}
-      <div class="mbPic">${drawMeal(b)}</div>
+      ${snap ? seenHTML(b) : `<div class="mbPic">${drawMeal(b)}</div>`}
       <div class="mbSize" role="group" aria-label="${esc(pt("mbSize"))}">${Object.keys(SIZES).map((z) => `<button type="button" data-size="${z}" aria-pressed="${z === b.size}">${esc(pt("mbSize_" + z))}<small>${kcalOf(sized(b, z)).kcal ?? 0} kcal</small></button>`).join("")}</div>
       ${rows.length ? `<h3>${esc(pt(plateUI ? "mbOn" : "mbIn"))}</h3><div class="mbRows">${rows.join("")}</div>` : ""}
       ${plateUI ? `<h3>${esc(pt("mbPut"))}</h3><div class="mbCats" role="group" aria-label="${esc(pt("mbPut"))}">${Object.keys(GROUPS).map((c) => `<button type="button" data-cat="${c}" aria-pressed="${c === cat}">${esc(pt("mbG_" + c))}</button>`).join("")}<button type="button" class="mbJump">+ ${esc(pt("mbElseH"))}</button></div><div class="mbGrid">${GROUPS[cat].filter((k) => !b.n[k]).map(tile).join("")}</div>` : `<h3>${esc(pt("mbMore"))}</h3><div class="mbGrid">${MEALS[b.id].i.map(([k]) => k).filter((k) => !b.n[k]).map(tile).join("")}</div>`}
@@ -8192,11 +8255,11 @@ async function openMealBuild() {
         <div class="mbPer w2" role="group" aria-label="${esc(pt("mbKcal"))}">${[["", "mbPerAll"], ["1", "mbPer100"]].map(([v, k]) => `<button type="button" data-per="${v}">${esc(pt(k))}</button>`).join("")}</div>
         <p id="mbErr" class="w2" role="alert"></p><div class="mbGo w2">${nf.at == null ? "" : `<button type="button" class="mbOff">${esc(tr("cancel"))}</button>`}<button type="submit">${esc(nf.at == null ? pt("mbAddIt") : tr("save"))}</button></div></form></div>
       <div class="mbFoot"><div class="mbSum" role="status">${sumHTML(sum, items)}</div><button type="button" class="mbSave"${items.length ? "" : " disabled"}>${esc(key === todayKey ? tr("addMealToday") : tr("addMealToDay", { date: shortDate(key) }))}</button>
-        <div class="mbMore"><button type="button" class="mbShot">${esc(mealShot ? tr("photoReady") : tr("addPhoto"))}</button>${key === todayKey ? "" : `<button type="button" class="mbNow">${esc(tr("logNow"))}</button>`}${canKeep && items.length && !naming ? `<button type="button" class="mbKeep">${esc(pt(b.mid ? "mbKeepAgain" : "mbKeep"))}</button>` : ""}${b.mid && !naming ? `<button type="button" class="mbDrop">${esc(pt(sure ? "mbDropSure" : "mbDrop"))}</button>` : ""}</div>
+        <div class="mbMore"><button type="button" class="mbShot"${snap ? " hidden" : ""}>${esc(mealShot ? tr("photoReady") : tr("addPhoto"))}</button>${key === todayKey ? "" : `<button type="button" class="mbNow">${esc(tr("logNow"))}</button>`}${canKeep && items.length && !naming ? `<button type="button" class="mbKeep">${esc(pt(b.mid ? "mbKeepAgain" : "mbKeep"))}</button>` : ""}${b.mid && !naming ? `<button type="button" class="mbDrop">${esc(pt(sure ? "mbDropSure" : "mbDrop"))}</button>` : ""}</div>
         ${naming ? `<form class="mbName"><input id="mbNameIn" maxlength="60" autocomplete="off" placeholder="${esc(pt("mbNamePh"))}" aria-label="${esc(pt("mbNamePh"))}"><button type="submit">${esc(tr("save"))}</button><button type="button" class="mbNo" aria-label="${esc(tr("cancel"))}">\u00d7</button></form>` : ""}</div>`;
     const sc = d.querySelector(".mbScroll"); sc.scrollTop = top;
     if (naming) $("mbNameIn").value = kept ?? b.name ?? (plateUI ? "" : mealName(b.id, lang));
-    wireOwn(b);
+    wireOwn(b); wireSeen(b);
     wire(".mbBack", () => pick(".mbX")); wire(".mbX", () => d.close());
     wire("[data-cat]", (x) => { cat = x.dataset.cat; build(`[data-cat="${cat}"]`); });
     wire(".mbKeep", () => { naming = true; sure = false; build("#mbNameIn"); $("mbNameIn").select(); }); wire(".mbNo", () => { naming = false; build(".mbKeep"); });
@@ -8215,7 +8278,7 @@ async function openMealBuild() {
         if (!typing) box.value = now();
         const t = kcalOf(b); sure = false;
         el.querySelector(".mbK").textContent = kcalTxt(now(), o ? o.kcal100 : FOODS[key][1]);
-        d.querySelector(".mbPic").innerHTML = drawMeal(b); for (const z of d.querySelectorAll("[data-size] small")) z.textContent = `${kcalOf(sized(b, z.parentNode.dataset.size)).kcal ?? 0} kcal`;
+        if (!snap) d.querySelector(".mbPic").innerHTML = drawMeal(b); for (const z of d.querySelectorAll("[data-size] small")) z.textContent = `${kcalOf(sized(b, z.parentNode.dataset.size)).kcal ?? 0} kcal`;
         d.querySelector(".mbSum").innerHTML = sumHTML(t, buildItems(b, lang));
       };
       box.oninput = () => { const g = Math.round(+box.value); if (g >= 1 && g <= 5000) put(g, true); };
@@ -8226,7 +8289,7 @@ async function openMealBuild() {
     }
         wire(".mbJump", () => { d.querySelector(".mbOwn").scrollIntoView({ block: "center" }); $("mbFood").focus({ preventScroll: true }); });
 
-    const save = async (at) => { const text = b.name || plateUI ? b.name || pt("mbPlate") : `${mealName(b.id, lang)}, ${pt("mbSize_" + b.size).toLowerCase()}`, shot = mealShot; d.close();
+    const save = async (at) => { const text = b.name || plateUI ? b.name || (snap && items.length ? items.slice(0, 3).map((x) => x.name).join(", ") : pt("mbPlate")) : `${mealName(b.id, lang)}, ${pt("mbSize_" + b.size).toLowerCase()}`, shot = mealShot; d.close();
       const meal = addMeal({ profile: currentAthlete(), items, text, kcal: sum.kcal, at, photo: !!shot });
       if (meal && shot) { try { await putPhoto(photoId(meal.at, currentAthlete()), await shrink(shot)); } catch (err) { say(tr("sayPhotoFailed", { err: err.message }), true); } }
       done(); };
@@ -8234,7 +8297,7 @@ async function openMealBuild() {
     if (focus) d.querySelector(focus)?.focus({ preventScroll: true });
   };
   d._build = () => { if (mealBuild) build(".mbShot"); };
-  d.onclose = () => { mealBuild = null; mealShot = null; };
+  d.onclose = () => { dropSnap(); mealBuild = null; mealShot = null; };
   mealShot = null; pick(); if (!d.open) d.showModal();
 }
 $("mealDlg").addEventListener("click", (e) => { if (e.target === $("mealDlg")) $("mealDlg").close(); });

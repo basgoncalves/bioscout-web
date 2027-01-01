@@ -35,6 +35,7 @@ ok(portion("burger", "beef", "l") === 155 && portion("burger", "mustard", "s") =
   ok(kcal(p) === Math.round(215 * 2.2), "the energy follows", kcal(p)); ok(gramsOf(sized(p, "l"), "steak") === 301 && gramsOf(p, "steak") === 215, "a size change scales them, on a copy");
   ok(gramsOf(unpackMeal(JSON.parse(JSON.stringify(packMeal(p, "x")))), "steak") === 215, "and they are kept with the meal");
   setGrams(p, "steak", 900); ok(p.n.steak === 4 && gramsOf(p, "steak") === 900, "more than four portions"); setGrams(p, "steak", 0); ok(!buildItems(p, "en").length, "none");
+  p.own = [{ name: "Pizza", grams: 350, kcal100: 265, dish: "pizza" }, { name: "Bolo", grams: 60, kcal100: 300 }]; ok(sized(p, "l").own.map((o) => o.grams).join() === "490,60" && unpackMeal(packMeal(p, "x")).own[0].dish === "pizza", "a dish from a photo has sizes, a typed food does not");
   ok(stepOf(8) === 1 && stepOf(20) === 5 && stepOf(160) === 10, "steps suit the amount");
 }
 if (bad) { console.error(bad + " FAILED"); process.exit(1); } console.log("mealbuild: ok");
