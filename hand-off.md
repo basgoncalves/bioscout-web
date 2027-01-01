@@ -558,3 +558,6 @@
 
 ## Build 428 (2027-01-01) - always a recommendation
 - Nutrition circle: eaten, and "/ target kcal" under it. Without a weight, height or age the EU reference intakes stand in (dashboard.js GENERAL_DAY), and a line says so, names what is missing and opens the profile. A logged weight now counts when the profile has none.
+
+## Build 429 (2027-01-01) - days out of 7, 30 and 365, and a day view
+- The training rings count trained days out of the days there are (TRAIN_FULL is 7, was 5), in Overview and Training. Training has Day next to Week, Month and Year: the ring shows that day's sets (or minutes of a route), the body figure uses half the week's scale.

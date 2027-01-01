@@ -2758,7 +2758,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 
   /* Training at a glance: body figure, days, top exercises (build 427). */
   body.pf { --b0:#c3c8ce; --b1:#35a853; --b2:#f2c12e; --b3:#dd3b32; } :root[data-theme="dark"] body.pf { --b0:#4a4f57; --b1:#3fbf63; --b2:#ffd23f; --b3:#ff5148; } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.pf { --b0:#4a4f57; --b1:#3fbf63; --b2:#ffd23f; --b3:#ff5148; } }
-  .tTop { max-width:520px; margin:14px auto 22px; } .tWin { display:grid; grid-template-columns:repeat(3, 1fr); max-width:300px; margin:0 auto 14px; padding:3px; border-radius:99px; background:var(--hc); } body.pf .tWin button { min-width:0; min-height:40px; margin:0; padding:0 4px; border:0; border-radius:99px; background:none; color:var(--muted); font-size:14px; font-weight:600; box-shadow:none; } body.pf .tWin button[aria-pressed="true"] { background:var(--ink); color:var(--bg); }
+  .tTop { max-width:520px; margin:14px auto 22px; } .tWin { display:grid; grid-template-columns:repeat(4, 1fr); max-width:340px; margin:0 auto 14px; padding:3px; border-radius:99px; background:var(--hc); } body.pf .tWin button { min-width:0; min-height:40px; margin:0; padding:0 4px; border:0; border-radius:99px; background:none; color:var(--muted); font-size:14px; font-weight:600; box-shadow:none; } body.pf .tWin button[aria-pressed="true"] { background:var(--ink); color:var(--bg); }
   .tCols { display:grid; grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr); gap:10px; align-items:center; } .tCols .hRing { width:132px; height:132px; margin:0; } .tCols .hNum b { font-size:29px; } .tCols .hNum span { font-size:12.5px; }
   body.pf button.tBody { width:auto; min-width:0; margin:0; padding:0; border:0; border-radius:12px !important; background:none; color:var(--ink); box-shadow:none; display:flex; flex-direction:column; align-items:center; gap:4px; font-weight:400; } body.pf button.tBody:focus-visible { outline:2px solid var(--accent); outline-offset:4px; } .tFig { display:flex; justify-content:center; width:100%; } .tFig svg { flex:1 1 0; min-width:0; max-width:62px; height:auto; } .tFig g { stroke:var(--bg); stroke-width:1.1; fill:color-mix(in srgb, var(--b0) 45%, var(--bg)); } .tFig g.bm-hair { fill:color-mix(in srgb, var(--b0) 70%, var(--bg)); }
   .tScale { width:100%; max-width:120px; } .tScale > i { display:block; height:7px; border-radius:9px; } .tScale > span { position:relative; display:block; height:16px; margin-top:2px; } .tScale em { position:absolute; transform:translateX(-50%); font-style:normal; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; } .tScale em:first-child { transform:none; } .tBody small { font-size:12.5px; color:var(--muted); text-align:center; }
@@ -4150,8 +4150,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 428;
-window.BUILD_AT = "2027-01-01 20:35";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 429;
+window.BUILD_AT = "2027-01-01 20:40";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
