@@ -70,7 +70,7 @@ export function unpackMeal(s) {
   for (const k of Object.keys(b.n)) b.n[k] = Math.max(0, Math.min(MAX_EACH, Math.round(+s.n?.[k]) || 0));
   b.size = SIZES[s.size] ? s.size : "m"; for (const [k, g] of Object.entries(s.g || {})) if (b.n[k] > 0 && +g >= 1 && +g <= 5000) b.g[k] = Math.round(+g);
   b.mid = s.mid; b.name = s.name;
-  b.own = (Array.isArray(s.own) ? s.own : []).filter((o) => o && o.name && +o.grams > 0).map((o) => ({ name: String(o.name).slice(0, 80), grams: Math.round(+o.grams), kcal100: Number.isFinite(o.kcal100) ? o.kcal100 : null, ...(Array.isArray(o.m100) ? { m100: o.m100.slice(0, 3) } : {}), ...(o.dish ? { dish: String(o.dish) } : {}) }));
+  b.own = (Array.isArray(s.own) ? s.own : []).filter((o) => o && o.name && +o.grams > 0).map((o) => ({ name: String(o.name).slice(0, 80), grams: Math.round(+o.grams), kcal100: Number.isFinite(o.kcal100) ? o.kcal100 : null, ...(Array.isArray(o.m100) ? { m100: o.m100.slice(0, 7) } : {}), ...(o.dish ? { dish: String(o.dish) } : {}) }));
   return b;
 }
 export const mealName = (id, lang) => say(MEALS[id].n, lang);
@@ -104,7 +104,22 @@ export const stepOf = (g) => (g < 10 ? 1 : g < 50 ? 5 : 10);
 /** The meal's items as the food log keeps them. */
 export function buildItems(b, lang) {
   return MEALS[b.id].i.filter(([k]) => b.n[k] > 0).map(([k]) => { const g = gramsOf(b, k); return { name: foodName(k, lang), grams: g, qty: g, unit: "g", kcal100: FOODS[k][1] }; })
-    .concat(b.own.map((o) => ({ name: o.name, grams: o.grams, qty: o.grams, unit: "g", kcal100: o.kcal100, ...(o.m100 ? { m100: o.m100 } : {}) })));
+    .concat(b.own.map((o) => (o.raw && !(o.grams > 0) ? o.raw : { name: o.name, grams: o.grams, qty: o.grams, unit: "g", kcal100: o.kcal100, ...(o.m100 ? { m100: o.m100 } : {}) })));
+}
+
+/** A logged meal, back as something to change. `form` ("burger:l") is kept with meals since build 426; an older one opens
+ *  as a plate, which has every food. Foods the app does not know, and the person's own, are `own`. */
+export function mealToBuild(m) {
+  const [id, size] = String(m.form || "").split(":"), b = newBuild(MEALS[id] ? id : "mine");
+  for (const k of Object.keys(b.n)) b.n[k] = 0;
+  b.size = SIZES[size] ? size : "m";
+  for (const it of m.items || []) {
+    const q = String(it.name || "").trim().toLowerCase(), g = +it.grams > 0 ? Math.round(+it.grams) : 0;
+    const k = g && !it.m100 && MEALS[b.id].i.map(([x]) => x).find((x) => !(b.n[x] > 0) && FOODS[x][0].some((w) => w.toLowerCase() === q) && FOODS[x][1] === it.kcal100);
+    if (k) setGrams(b, k, g);
+    else b.own.push({ name: it.name, grams: g, kcal100: it.kcal100 ?? null, ...(it.m100 ? { m100: it.m100 } : {}), ...(g ? {} : { raw: it }) });
+  }
+  return b;
 }
 
 /* ---- the drawing ---- */

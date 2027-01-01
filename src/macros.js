@@ -1,4 +1,4 @@
-/* Protein, carbohydrate and fat of what was eaten. The food log keeps a name, grams and kcal per 100 g; the grams of
+/* Protein, carbohydrate, fat, fibre, sugars, saturated fat and salt of what was eaten. The food log keeps a name, grams and kcal per 100 g; the grams of
  * each come from here, by name, in whatever language it was logged. [protein, carbs, fat] in g per 100 g: generic and
  * rounded, like the calories in mealbuild.js, foodlook.js and foods.js. A food that is not here is never guessed: its
  * calories are returned as `unknown`, for the page to say so. */
@@ -34,19 +34,60 @@ const TABLE = {
   "Chicken breast": [31, 0, 3.6], "Beef mince": [26, 0, 17], "Pork": [27, 0, 14], "Salmon": [20, 0, 13.5], "Tuna, canned": [26, 0, 1], "Tofu": [8, 2, 4.5], "Lentils, cooked": [9, 19, 0.4], "Chickpeas, cooked": [8.9, 26, 2.6], "Beans, cooked": [8.8, 22, 0.6], "Almonds": [21, 20, 50],
   "Peanut butter": [24, 21, 49], "Olive oil": [0, 0, 100], "Butter": [0.9, 0.1, 81], "Sugar": [0, 100, 0], "Honey": [0.3, 76, 0], "Chocolate, dark": [6, 54, 33], "Pancakes": [6.4, 28, 9.7], "Protein powder": [78, 8, 4],
 };
-/** Every food with numbers: { id, kcal, m: [protein, carbs, fat], names }. */
+/* The same foods: [fibre, sugars, saturated fat, salt] in g per 100 g. Sugars are all sugars, those in fruit and milk too. */
+const INGREDIENTS2 = {
+  bun: [2.3, 6, 1.1, 1.2], bread: [2.7, 5, 0.7, 1.2], wholemeal: [7, 4.3, 0.7, 1.1], tortilla: [3.5, 2.5, 2.5, 1.5], beef: [0, 0, 6.8, 0.9], crispy: [1, 0.5, 2.2, 1.2], chicken: [0, 0, 1, 0.2], veggie: [4.5, 1.5, 1.2, 1.1],
+  steak: [0, 0, 4.9, 0.15], pork: [0, 0, 5, 0.15], salmon: [0, 0, 2.7, 0.15], tofu: [1.2, 0.6, 1, 0.03], tuna: [0, 0, 0.3, 0.8], kebab: [0.7, 1, 5.3, 1.6], ham: [0, 1, 1.5, 2.3], bacon: [0, 0, 13.5, 4.5],
+  egg: [0, 0.4, 3.1, 0.36], meatballs: [0.8, 1.5, 5.5, 1.3], prawns: [0, 0, 0.2, 0.8], cheese: [0, 0.5, 19, 1.7], mozzarella: [0, 1, 13, 1.2], feta: [0, 4, 14, 2.5], parmesan: [0, 0.8, 17, 3.5], lettuce: [1.3, 0.8, 0, 0.07],
+  rocket: [1.6, 2, 0.1, 0.07], spinach: [2.2, 0.4, 0.1, 0.2], tomato: [1.2, 2.6, 0, 0.01], onion: [1.7, 4.2, 0, 0.01], pickles: [1, 1.1, 0, 2], cucumber: [0.5, 1.7, 0, 0.01], mushrooms: [1, 1.5, 0.1, 0.01],
+  peppers: [2, 4.2, 0.1, 0.01], olives: [3.3, 0.5, 2, 3.9], corn: [2.7, 4.5, 0.2, 0.5], carrot: [2.8, 4.7, 0, 0.17], broccoli: [2.6, 1.7, 0.1, 0.08], veg: [3.5, 3, 0.1, 0.1], avocado: [6.7, 0.7, 2.1, 0.02],
+  pineapple: [1.4, 10, 0, 0], jalapeno: [2.8, 4.1, 0.1, 0.01], ketchup: [0.3, 22, 0, 2.3], mayo: [0, 1.2, 6, 1.3], mustard: [4, 2, 0.2, 2.8], yogsauce: [0.2, 4.5, 1.5, 0.9], bbq: [0.9, 33, 0.1, 2.5],
+  butter: [0, 0.1, 51, 0.02], hummus: [6, 1, 2.3, 1], salsa: [1.4, 3.5, 0, 1.5], sour: [0, 3.5, 11.5, 0.1], dressing: [0.3, 6, 4.5, 2], oil: [0, 0, 14, 0], soy: [0.8, 0.5, 0, 14], gravy: [0.3, 0.5, 1.1, 1],
+  fries: [3.8, 0.3, 2.3, 0.5], croutons: [4.5, 4, 1.8, 1.8], nuts: [7.5, 4.5, 7, 0.01], seeds: [9, 2, 5.5, 0.02], dough: [2.7, 3, 0.6, 1.3], tomsauce: [1.6, 5, 0.2, 1], salami: [0, 1, 14, 4.2], leaves: [1.6, 0.9, 0, 0.06],
+  pasta: [1.8, 0.6, 0.2, 0.01], bolognese: [1.2, 4, 2.4, 0.8], cream: [0.3, 3, 10, 0.9], pesto: [2, 2.5, 6.5, 2.2], rice: [0.4, 0.1, 0.1, 0], quinoa: [2.8, 0.9, 0.2, 0.02], beans: [7, 0.5, 0.1, 0.02],
+  edamame: [5, 2.2, 0.6, 0.02], chickpeas: [7.6, 4.8, 0.3, 0.02], lentils: [7.9, 1.8, 0.1, 0.01], potatoes: [1.8, 0.9, 0, 0.01], bready: [4, 4, 0.7, 1.2], oats: [10, 1, 1.2, 0.01], greek: [0, 3.6, 3.2, 0.1],
+  milk: [0, 4.8, 1.2, 0.1], granola: [6.5, 22, 4, 0.2], banana: [2.6, 12, 0.1, 0], berries: [3, 7.5, 0, 0], apple: [2.4, 10, 0, 0], honey: [0.2, 76, 0, 0.01], pb: [6, 7, 9.5, 1], choc: [9, 37, 19, 0.03],
+  protein: [1.5, 5, 2, 0.8], juice: [0.2, 8.4, 0, 0], mango: [1.6, 13.7, 0.1, 0], broth: [0, 0.3, 0.1, 0.8], noodles: [1.2, 0.5, 0.4, 0.4], creamy: [0, 3.7, 12, 0.1],
+};
+const WHOLE2 = {
+  pizza: [2.3, 3.5, 4.6, 1.4], hamburger: [1.5, 4.5, 4.2, 1], hotdog: [1.2, 4, 5.8, 1.9], sausage: [0.5, 1, 9.3, 2], sandwich: [1.8, 3, 4, 1.3], burrito: [3, 1.5, 3, 1], tacos: [2.5, 2, 4, 1], nachos: [3.5, 2, 6, 1.3],
+  quesadilla: [1.8, 2, 7.5, 1.4], falafel: [7, 2, 2.3, 1], lasagna: [1.2, 3, 3, 0.8], mac: [1, 2.5, 4, 0.8], carbonara: [1.2, 0.8, 3.3, 0.9], gnocchi: [1.8, 0.6, 0.3, 1], ravioli: [1.6, 1.5, 2.5, 0.9],
+  risotto: [0.6, 0.6, 2.2, 0.8], paella: [1.1, 1, 1, 0.8], friedrice: [1, 0.9, 0.9, 1], curry: [1.6, 2.5, 2.8, 0.8], ramen: [0.6, 0.6, 0.9, 0.9], pho: [0.4, 0.5, 0.4, 0.8], padthai: [1.2, 5, 0.9, 1.1],
+  sushi: [0.9, 4, 0.5, 0.9], sashimi: [0, 0, 1.2, 0.15], poke: [1.5, 2, 0.7, 0.9], dumplings: [1.5, 1.5, 2.3, 1.1], springrolls: [2, 2, 2, 1.1], bibimbap: [1.3, 1.8, 1, 0.8], soup: [1.5, 2.5, 0.2, 0.7],
+  creamsoup: [0.9, 2.5, 2.7, 0.8], miso: [0.6, 1, 0.2, 1.6], chili: [2.8, 2, 1.9, 0.8], stew: [1.3, 1.5, 1.9, 0.7], fishfillet: [0, 0, 0.5, 0.25], friedfish: [1.9, 0.5, 1.6, 0.7], calamari: [0.5, 0.3, 1.3, 0.8],
+  mussels: [0, 0, 0.6, 0.9], cod: [1.1, 0.7, 1.1, 1.2], schnitzel: [0.7, 0.6, 2.6, 1], roast: [0, 0, 3.8, 0.4], ribs: [0, 1.5, 7.7, 0.9], wings: [0.1, 0.4, 4.9, 1], roastchicken: [0, 0, 3.4, 0.5], mash: [1.4, 1.3, 2.3, 0.6],
+  bakedpot: [2.2, 1.2, 0, 0.02], wedges: [2.3, 1, 0.7, 0.5], onionrings: [2.2, 4.5, 2.4, 1.2], caesar: [1.1, 1.5, 2.6, 1], greeksalad: [1.2, 3.2, 3.3, 1], caprese: [0.5, 2, 6, 0.6], potsalad: [1.3, 2, 1.1, 0.9],
+  coleslaw: [1.7, 7, 1.1, 0.6], omelette: [0, 0.5, 3.7, 0.8], benedict: [0.6, 1, 6.5, 1.3], scrambled: [0, 1.2, 4, 0.8], pancakes: [1, 6, 2.5, 1], waffles: [1.3, 5, 3, 1.2], frenchtoast: [1.1, 8, 3.3, 0.9],
+  crepes: [1, 6, 4.2, 0.8], croissant: [2.5, 8, 12, 1.1], garlicbread: [2.3, 2.5, 7.5, 1.4], pretzel: [2.4, 2.5, 0.8, 2.7], cake: [1, 33, 6, 0.6], cheesecake: [0.5, 20, 12, 0.6], pie: [1.4, 16, 3.8, 0.5],
+  brownie: [2.3, 37, 7.5, 0.6], cookies: [2, 30, 10, 0.8], doughnut: [1.5, 20, 10, 0.9], muffin: [1.3, 27, 4, 0.9], icecream: [0.5, 21, 6.5, 0.2], custard: [0, 21, 8.5, 0.15], mousse: [1.5, 23, 11.5, 0.15],
+  churros: [1.7, 15, 4.5, 0.8], pudding: [0, 18, 9.3, 0.1], nata: [0.8, 18, 7, 0.4], whipped: [0, 8, 18.5, 0.06], strawberries: [2, 4.9, 0, 0], grapes: [0.9, 15.5, 0, 0], orange: [2.4, 9.4, 0, 0], melon: [0.9, 7.5, 0, 0.04],
+  fruitsalad: [1.7, 11, 0, 0], beer: [0, 0.3, 0, 0.01], wine: [0, 0.6, 0, 0.01], cola: [0, 10.6, 0, 0.01], latte: [0, 4.5, 1, 0.1], beets: [2.3, 7.5, 0.4, 0.5], asparagus: [2.1, 1.9, 0, 0.01], greenbeans: [3.2, 2.5, 0, 0.01],
+  peas: [5.5, 5, 0.1, 0.01], cauli: [2.3, 2, 0.1, 0.05], sweetpot: [3.3, 7, 0.3, 0.1], eggplant: [2.5, 4, 0.6, 0.4], cheeseboard: [0, 0.5, 19, 1.9], chips: [4.4, 0.6, 3.2, 1.3], popcorn: [12, 0.9, 1.6, 1.5],
+};
+const TABLE2 = {
+  Oats: [10, 1, 1.2, 0.01], "Rice, cooked": [0.4, 0.1, 0.1, 0], "Pasta, cooked": [1.8, 0.6, 0.2, 0.01], "Bread, white": [2.7, 5, 0.7, 1.2], "Bread, wholemeal": [7, 4.3, 0.7, 1.1], "Potato, boiled": [1.8, 0.9, 0, 0.01],
+  "Sweet potato": [3, 4.2, 0, 0.1], Banana: [2.6, 12, 0.1, 0], Apple: [2.4, 10, 0, 0], Orange: [2.4, 9.4, 0, 0], Berries: [3, 7.5, 0, 0], "Milk, semi-skimmed": [0, 4.8, 1.2, 0.1], "Milk, whole": [0, 4.8, 1.9, 0.1],
+  "Yoghurt, plain": [0, 4.7, 2.1, 0.12], "Yoghurt, Greek": [0, 3.6, 3.2, 0.1], "Cheese, cheddar": [0, 0.5, 19, 1.7], Egg: [0, 0.4, 3.1, 0.36], "Chicken breast": [0, 0, 1, 0.2], "Beef mince": [0, 0, 6.8, 0.2],
+  Pork: [0, 0, 5, 0.15], Salmon: [0, 0, 2.7, 0.15], "Tuna, canned": [0, 0, 0.3, 0.8], Tofu: [0.5, 0.6, 0.7, 0.02], "Lentils, cooked": [7.9, 1.8, 0.1, 0.01], "Chickpeas, cooked": [7.6, 4.8, 0.3, 0.02],
+  "Beans, cooked": [7, 0.5, 0.1, 0.02], Almonds: [12, 4.4, 3.8, 0], "Peanut butter": [6, 7, 9.5, 1], "Olive oil": [0, 0, 14, 0], Butter: [0, 0.1, 51, 0.02], Sugar: [0, 100, 0, 0], Honey: [0.2, 76, 0, 0.01],
+  "Chocolate, dark": [9, 37, 19, 0.03], Pancakes: [1, 6, 2.5, 1], "Protein powder": [1.5, 5, 2, 0.8],
+};
+/** Every food with numbers: { id, kcal, m: [protein, carbs, fat, fibre, sugars, saturated fat, salt], names }. */
+const both = (x, y) => (x && y ? [...x, ...y] : null);
 export const MACRO_LIST = [
-  ...Object.entries(FOODS).map(([k, f]) => ({ id: k, kcal: f[1], m: INGREDIENTS[k], names: f[0] })),
-  ...Object.entries(DISHES).map(([k, f]) => ({ id: "dish " + k, kcal: f[1], m: WHOLE[k], names: f[0] })),
-  ...Object.entries(DEFAULT_FOODS).map(([k, v]) => ({ id: "table " + k, kcal: v, m: TABLE[k], names: [k] })),
+  ...Object.entries(FOODS).map(([k, f]) => ({ id: k, kcal: f[1], m: both(INGREDIENTS[k], INGREDIENTS2[k]), names: f[0] })),
+  ...Object.entries(DISHES).map(([k, f]) => ({ id: "dish " + k, kcal: f[1], m: both(WHOLE[k], WHOLE2[k]), names: f[0] })),
+  ...Object.entries(DEFAULT_FOODS).map(([k, v]) => ({ id: "table " + k, kcal: v, m: both(TABLE[k], TABLE2[k]), names: [k] })),
 ];
 const BY_NAME = new Map();
 for (const f of MACRO_LIST) if (f.m) for (const n of f.names) { const k = n.toLowerCase(); if (!BY_NAME.has(k)) BY_NAME.set(k, []); BY_NAME.get(k).push(f); }
 
 const num = (v) => (v != null && v !== "" && Number.isFinite(+v) && +v >= 0 && +v <= 100 ? +v : null);
-/** Protein, carbs, fat per 100 g as typed by a person: three numbers, null where nothing was typed; null when none was. */
+/** What is counted, in the order the numbers are kept. Entries from build 424 have the first three only. */
+export const NUTRIENTS = ["protein", "carbs", "fat", "fibre", "sugar", "sat", "salt"];
+/** Numbers per 100 g as typed by a person, null where nothing was typed; null when none was. */
 export function cleanMacros(m) {
-  const t = Array.isArray(m) ? [0, 1, 2].map((i) => num(m[i])) : [];
+  const t = Array.isArray(m) ? NUTRIENTS.map((_, i) => num(m[i])) : [];
   return t.some((v) => v !== null) ? t.map((v) => (v === null ? null : +v.toFixed(2))) : null;
 }
 /** What is known of a food by name, per 100 g: the person's own numbers (`own`: name -> [p, c, f]) before the table. A
@@ -59,23 +100,26 @@ export function macrosFor(name, kcal100, own = {}) {
   const near = fits.reduce((a, b) => (Math.abs(b.kcal - d) < Math.abs(a.kcal - d) ? b : a)), s = near.kcal ? d / near.kcal : 1;
   return s < 0.5 || s > 2 ? null : near.m.map((v) => v * s);
 }
-/** One logged item: { p, c, f } in grams, or null when nothing is known. Numbers logged with the item (`m100`) come
- *  first. `whole` is false when one of the three is missing. */
-export function itemMacros(it, own) {
+/** One logged item: grams of each nutrient (null where not known), or null when nothing is known. Numbers logged with
+ *  the item (`m100`) come first. */
+export function itemNutrients(it, own) {
   if (!(+it?.grams > 0)) return null;
   const m = cleanMacros(it.m100) || (itemKcal(it) === null && !Object.keys(own || {}).length ? null : macrosFor(it.name, it.kcal100, own));
-  if (!m) return null;
-  const [p, c, f] = m.map((v) => ((v ?? 0) * it.grams) / 100);
-  return { p, c, f, whole: m.every((v) => v !== null) };
+  return m && m.map((v) => (v === null ? null : (v * it.grams) / 100));
 }
-/** A day's meals: grams of each, and the kcal (`unknown`) of everything whose protein, carbs and fat are not all known. */
+/** A day's meals: `g`, grams of each nutrient; `part`, whether some food is missing from it; and the kcal (`unknown`) of
+ *  everything whose protein, carbs and fat are not all known. */
 export function dayMacros(meals, own = {}) {
-  const out = { p: 0, c: 0, f: 0, unknown: 0 };
+  const g = NUTRIENTS.map(() => 0), part = NUTRIENTS.map(() => false); let unknown = 0;
   for (const m of meals || []) {
     let seen = 0;
-    for (const it of m.items || []) { const x = itemMacros(it, own); if (x) { out.p += x.p; out.c += x.c; out.f += x.f; if (x.whole) seen += itemKcal(it) || 0; } }
-    if (Number.isFinite(m.kcal)) out.unknown += Math.max(0, m.kcal - seen);
+    for (const it of m.items || []) {
+      const x = itemNutrients(it, own);
+      NUTRIENTS.forEach((_, i) => { if (x?.[i] == null) part[i] = true; else g[i] += x[i]; });
+      if (x && x.slice(0, 3).every((v) => v !== null)) seen += itemKcal(it) || 0;
+    }
+    if (!(m.items || []).length) part.fill(true);
+    if (Number.isFinite(m.kcal)) unknown += Math.max(0, m.kcal - seen);
   }
-  if (out.unknown < 5) out.unknown = 0;              // rounding
-  return out;
+  return { g, part, unknown: unknown < 5 ? 0 : unknown };      // under 5 is rounding
 }

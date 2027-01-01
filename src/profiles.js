@@ -316,13 +316,8 @@ export function listMeals() {
   return Array.isArray(m) ? m : [];
 }
 
-/** Add a meal. `at` defaults to now; pass one to log against another day. */
-export function addMeal({ profile = null, text = "", kcal = null, at = null,
-                          photo = false, items = [] }) {
-  // Items are the record; text and kcal are what a meal logged before items
-  // existed had, and what the list shows. Keeping all three means old entries
-  // still read correctly and new ones can be edited back into their parts.
-  const parts = (items || [])
+/** A meal's foods as they are kept. */
+const mealParts = (items) => (items || [])
     .map((i) => ({
       name: String(i.name || "").slice(0, 80),
       grams: Number.isFinite(+i.grams) && +i.grams > 0 ? Math.round(+i.grams) : null,
@@ -333,9 +328,17 @@ export function addMeal({ profile = null, text = "", kcal = null, at = null,
       unit: UNITS.includes(i.unit) ? i.unit : "g",
       qty: Number.isFinite(+i.qty) && +i.qty > 0 ? +i.qty : null,
       // Protein, carbs and fat per 100 g, when the person typed them (macros.js); absent otherwise.
-      ...(Array.isArray(i.m100) ? { m100: [0, 1, 2].map((k) => (i.m100[k] != null && +i.m100[k] >= 0 && +i.m100[k] <= 100 ? +i.m100[k] : null)) } : {}),
+      ...(Array.isArray(i.m100) ? { m100: [0, 1, 2, 3, 4, 5, 6].map((k) => (i.m100[k] != null && +i.m100[k] >= 0 && +i.m100[k] <= 100 ? +i.m100[k] : null)) } : {}),
     }))
     .filter((i) => i.name);
+
+/** Add a meal. `at` defaults to now; pass one to log against another day. */
+export function addMeal({ profile = null, text = "", kcal = null, at = null,
+                          photo = false, items = [], form = null }) {
+  // Items are the record; text and kcal are what a meal logged before items
+  // existed had, and what the list shows. Keeping all three means old entries
+  // still read correctly and new ones can be edited back into their parts.
+  const parts = mealParts(items);
   const entry = {
     at: at || new Date().toISOString(),
     profile,
@@ -348,6 +351,7 @@ export function addMeal({ profile = null, text = "", kcal = null, at = null,
     photo: !!photo,
     u: stamp(),
   };
+  if (form) entry.form = String(form).slice(0, 20);      // which meal and size it was built from (mealbuild.js mealToBuild)
   if (!entry.text.trim() && !parts.length) return null;
   const all = listMeals();
   // Two meals in the same millisecond is a double tap, not two meals.
@@ -357,6 +361,16 @@ export function addMeal({ profile = null, text = "", kcal = null, at = null,
   unbury("meals", entry);
   write(MKEY, all.slice(-MEALS_MAX));
   return entry;
+}
+
+/** Change a logged meal. Its time stays, since that is what it is known by. */
+export function updateMeal(at, profile, { text, kcal, items, photo = false, form = null }) {
+  const all = listMeals(), i = all.findIndex((m) => m.at === at && m.profile === profile), parts = mealParts(items);
+  if (i < 0 || !parts.length) return null;
+  const { form: _, ...old } = all[i];
+  all[i] = { ...old, items: parts, text: String(text || "").slice(0, 200), kcal: Number.isFinite(+kcal) && +kcal > 0 ? Math.round(+kcal) : null, photo: !!(old.photo || photo), ...(form ? { form: String(form).slice(0, 20) } : {}), u: stamp() };
+  write(MKEY, all);
+  return all[i];
 }
 
 export function deleteMeal(at, profile = null) {
