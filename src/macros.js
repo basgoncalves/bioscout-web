@@ -43,23 +43,37 @@ export const MACRO_LIST = [
 const BY_NAME = new Map();
 for (const f of MACRO_LIST) if (f.m) for (const n of f.names) { const k = n.toLowerCase(); if (!BY_NAME.has(k)) BY_NAME.set(k, []); BY_NAME.get(k).push(f); }
 
-/** One logged item: { p, c, f } in grams, or null when the food is not known. A name with the person's own calories
- *  keeps the food's proportions; further than half or double, it is some other food, and not known. */
-export function itemMacros(it) {
-  const kcal = itemKcal(it); if (kcal === null) return null;
-  const d = +it.kcal100, fits = BY_NAME.get(String(it.name || "").trim().toLowerCase());
-  if (!fits) return null;
-  const near = fits.reduce((a, b) => (Math.abs(b.kcal - d) < Math.abs(a.kcal - d) ? b : a)), s = near.kcal ? d / near.kcal : 1;
-  if (s < 0.5 || s > 2) return null;
-  const [p, c, f] = near.m.map((v) => (v * s * it.grams) / 100);
-  return { p, c, f };
+const num = (v) => (v != null && v !== "" && Number.isFinite(+v) && +v >= 0 && +v <= 100 ? +v : null);
+/** Protein, carbs, fat per 100 g as typed by a person: three numbers, null where nothing was typed; null when none was. */
+export function cleanMacros(m) {
+  const t = Array.isArray(m) ? [0, 1, 2].map((i) => num(m[i])) : [];
+  return t.some((v) => v !== null) ? t.map((v) => (v === null ? null : +v.toFixed(2))) : null;
 }
-/** A day's meals: grams of each, and the kcal (`unknown`) of everything whose protein, carbs and fat are not known. */
-export function dayMacros(meals) {
+/** What is known of a food by name, per 100 g: the person's own numbers (`own`: name -> [p, c, f]) before the table. A
+ *  name with the person's own calories keeps the table's proportions; further than half or double, it is some other food. */
+export function macrosFor(name, kcal100, own = {}) {
+  const q = String(name || "").trim().toLowerCase(), mine = Object.keys(own).find((k) => k.toLowerCase() === q);
+  if (mine) return cleanMacros(own[mine]);
+  const fits = BY_NAME.get(q), d = kcal100 == null || kcal100 === "" ? null : +kcal100; if (!fits) return null;
+  if (d === null) return fits[0].m;
+  const near = fits.reduce((a, b) => (Math.abs(b.kcal - d) < Math.abs(a.kcal - d) ? b : a)), s = near.kcal ? d / near.kcal : 1;
+  return s < 0.5 || s > 2 ? null : near.m.map((v) => v * s);
+}
+/** One logged item: { p, c, f } in grams, or null when nothing is known. Numbers logged with the item (`m100`) come
+ *  first. `whole` is false when one of the three is missing. */
+export function itemMacros(it, own) {
+  if (!(+it?.grams > 0)) return null;
+  const m = cleanMacros(it.m100) || (itemKcal(it) === null && !Object.keys(own || {}).length ? null : macrosFor(it.name, it.kcal100, own));
+  if (!m) return null;
+  const [p, c, f] = m.map((v) => ((v ?? 0) * it.grams) / 100);
+  return { p, c, f, whole: m.every((v) => v !== null) };
+}
+/** A day's meals: grams of each, and the kcal (`unknown`) of everything whose protein, carbs and fat are not all known. */
+export function dayMacros(meals, own = {}) {
   const out = { p: 0, c: 0, f: 0, unknown: 0 };
   for (const m of meals || []) {
     let seen = 0;
-    for (const it of m.items || []) { const x = itemMacros(it); if (x) { out.p += x.p; out.c += x.c; out.f += x.f; seen += itemKcal(it); } }
+    for (const it of m.items || []) { const x = itemMacros(it, own); if (x) { out.p += x.p; out.c += x.c; out.f += x.f; if (x.whole) seen += itemKcal(it) || 0; } }
     if (Number.isFinite(m.kcal)) out.unknown += Math.max(0, m.kcal - seen);
   }
   if (out.unknown < 5) out.unknown = 0;              // rounding

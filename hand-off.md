@@ -538,3 +538,7 @@
 ## Build 423 (2027-01-01) - protein, carbs and fat on the overview wheel
 - dashboard.js wheelHTML: health in the middle; around it protein, carbs, fat (a third each, full at the day's target from macroTargets); outside training and the goal. Under it the grams, eaten / target, which open the Nutrition tab; the same line replaces the bare targets there. The casual profile, which has no meals, keeps the old rings (ringsHTML).
 - src/macros.js: [protein, carbs, fat] per 100 g for every food in mealbuild.js, foodlook.js and foods.js, found by the logged name in any language, so meals logged earlier count too. A new food there needs a line here (tests/test_macros.mjs fails otherwise). Own foods and calories typed alone are not guessed: their kcal are shown as missing.
+
+## Build 424 (2027-01-01) - own ingredients with protein, carbs and fat
+- #mealDlg "Something else" no longer opens the old typed form (that stays in the lab): it opens the own-ingredient form on its own (`solo`), with a button to the food list. Saving the meal also takes what is still in the form.
+- The form has protein, carbs and fat in grams, optional, for the amount or per 100 g like the calories. Calories left empty are worked out once all three are typed. Kept on the item as `m100` [p, c, f] and on the profile as `foodMacros` (profiles.js), which also fills in the same food in meals logged earlier. A food with only some of the three counts for those, and its calories stay listed as missing.

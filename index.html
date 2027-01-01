@@ -2742,6 +2742,10 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .hMac span { display:flex; align-items:center; gap:6px; font-size:13.5px; color:var(--muted); white-space:nowrap; } .hMac i { width:9px; height:9px; border-radius:50%; flex:none; } .hMac .mp i { background:var(--mP); } .hMac .mc i { background:var(--mC); } .hMac .mf i { background:var(--mF); }
   .hMac b { font-size:20px; font-weight:750; font-variant-numeric:tabular-nums; white-space:nowrap; } .hMac small { font-size:13.5px; font-weight:500; color:var(--muted); }
   body.pf .hMac button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:10px; } .hMacNote { max-width:400px; margin:-10px auto 18px; text-align:center; font-size:13.5px; color:var(--muted); } .hc .hMacNote { margin:0 0 8px; }
+
+  /* Protein, carbs and fat of an own ingredient (build 424). */
+  .mbMacs { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:4px 8px; margin:0; padding:0; border:0; } .mbMacs legend { padding:0; margin:0 0 4px; font-size:14px; color:var(--muted); } .mbMacs label { display:flex; flex-direction:column; justify-content:flex-end; overflow-wrap:anywhere; hyphens:auto; }
+  #mealDlg :is(.mbPic, .mbSize)[hidden] { display:none; } #mealDlg .mbList { margin-top:14px; }
 </style>
 </head>
 <body>
@@ -4125,8 +4129,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 423;
-window.BUILD_AT = "2027-01-01 19:25";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 424;
+window.BUILD_AT = "2027-01-01 19:45";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -4504,7 +4508,7 @@ import { listProfiles, saveProfile, deleteProfile, getProfile, lastUsedProfile,
          listVitals, setVitals, clearVitals, bpPair, listWater, listCoffee, setDrink,
          listReaction, addReaction, deleteReaction, listPlans, savePlan, deletePlan,
          listCardio, mergeCardio, deleteCardio, latestCardioAt,
-         profileFoods, saveProfileFood, profileMeals, saveProfileMeal, deleteProfileMeal,
+         profileFoods, saveProfileFood, profileMacros, saveProfileMacros, profileMeals, saveProfileMeal, deleteProfileMeal,
          archiveSession, listArchive, exportAll, importAll,
          saveCurves, getCurves, curveIndices, setRepOutcome, setRepRemoved, deleteSet, setSetEffort,
          setSessionEffort, listLedger, eraseAthlete }
@@ -8165,6 +8169,7 @@ let mealBuild = null;
 async function openMealBuild() {
   const { MEALS, MENU, GROUPS, SIZES, FOODS, MAX_EACH, newBuild, packMeal, unpackMeal, buildItems, portion, gramsOf, setGrams, sized, stepOf, drawMeal, drawFood, foodName, mealName } = await import("./src/mealbuild.js");
   const { DISHES, lookName } = await import("./src/foodlook.js");
+  const { macrosFor, cleanMacros } = await import("./src/macros.js");
   const d = $("mealDlg"), key = dashView.selected, todayKey = dayKey(new Date()), lang = getLang(), X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   const head = (t, back) => `<div class="gHead">${back ? `<button type="button" class="mbBack" aria-label="${esc(pt("mbBack"))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>` : ""}<h2 id="mbTitle">${esc(t)}</h2><button type="button" class="mbX" aria-label="${esc(tr("close"))}">${X}</button></div>`;
   const wire = (sel, fn) => { for (const b of d.querySelectorAll(sel)) b.onclick = () => fn(b); };
@@ -8210,8 +8215,8 @@ async function openMealBuild() {
   };
   $("plateCam").onchange = $("plateFile").onchange = (e) => { const f = e.target.files[0]; e.target.value = ""; takeSnap(f); };
   const canKeep = !!getProfile(currentAthlete()), title = (b) => b.name || mealName(b.id, lang);
-  let mine = false, cat = "protein", naming = false, sure = false;
-  const start = (b, keepSnap) => { if (!keepSnap) dropSnap(); mealBuild = b; naming = sure = false; cat = "protein"; nf = blank(); d.innerHTML = ""; build(); (d.querySelector('.mbSize [aria-pressed="true"]') || d.querySelector(".mbSave")).focus({ preventScroll: true }); };
+  let mine = false, cat = "protein", naming = false, sure = false, solo = false;   // solo: "Something else", the own-ingredient form on its own
+  const start = (b, keepSnap, alone = false) => { if (!keepSnap) dropSnap(); mealBuild = b; solo = alone; naming = sure = false; cat = "protein"; nf = blank(); d.innerHTML = ""; build(); (d.querySelector('.mbSize [aria-pressed="true"]') || d.querySelector(".mbSave")).focus({ preventScroll: true }); };
   const pick = (focus) => {
     dropSnap(); mealBuild = null; naming = sure = false;
     const own = mine ? profileMeals(currentAthlete()).map(unpackMeal).filter(Boolean) : [];
@@ -8223,31 +8228,40 @@ async function openMealBuild() {
     wire("[data-mine]", (b) => { mine = !!b.dataset.mine; pick('.mbTabs [aria-pressed="true"]'); });
     wire("[data-meal]", (b) => start(newBuild(b.dataset.meal)));
     wire("[data-own-meal]", (b) => start(own.find((x) => x.mid === b.dataset.ownMeal)));
-    wire(".mbX", () => d.close()); wire(".mbOther", () => { d.close(); openAdd("meal"); });
+    wire(".mbX", () => d.close()); wire(".mbOther", () => { start(newBuild("mine"), false, true); $("mbFood").focus({ preventScroll: true }); });
     if (focus) d.querySelector(focus)?.focus({ preventScroll: true });
   };
   const kcalOf = (b) => mealKcal(buildItems(b, lang));
   /* An ingredient of one's own: name, grams, calories (of that amount, or per 100 g). Calories the app knows fill in
-   * and follow the grams until a number is typed. `at` is the one being changed. */
-  const blank = () => ({ at: null, name: "", g: "", k: "", per: "", dens: null, typed: false });
+   * and follow the grams until a number is typed; so do protein, carbs and fat (`m`, `mt` typed, `m100` known). `at` is the one being changed. */
+  const blank = () => ({ at: null, name: "", g: "", k: "", per: "", dens: null, typed: false, m: ["", "", ""], mt: false, m100: null });
   let nf = blank();
   const known = (name) => { const q = name.trim().toLowerCase(), hit = q && Object.values(FOODS).find((f) => f[0].some((w) => w.toLowerCase() === q)); return densityFor(name, profileFoods(currentAthlete())) ?? (hit ? hit[1] : null); };
   const wireOwn = (b) => {
-    const F = $("mbFood"), G = $("mbGrams"), K = $("mbKcal"), val = (x) => { const v = parseFloat(String(x).replace(",", ".")); return Number.isFinite(v) ? v : null; }, tidy = (v) => String(+v.toFixed(v < 10 ? 1 : 0));
-    const paint = () => { const g = val(nf.g); if (!nf.typed) nf.k = nf.dens == null ? "" : nf.per ? tidy(nf.dens) : g > 0 ? tidy(nf.dens * g / 100) : ""; if (K.value !== nf.k) K.value = nf.k; for (const x of d.querySelectorAll("[data-per]")) x.setAttribute("aria-pressed", String(x.dataset.per === nf.per)); };
+    const F = $("mbFood"), G = $("mbGrams"), K = $("mbKcal"), M = ["mbMp", "mbMc", "mbMf"].map($), val = (x) => { const v = parseFloat(String(x).replace(",", ".")); return Number.isFinite(v) ? v : null; }, tidy = (v) => String(+v.toFixed(v < 10 ? 1 : 0));
+    const paint = () => { const g = val(nf.g); if (!nf.typed) nf.k = nf.dens == null ? "" : nf.per ? tidy(nf.dens) : g > 0 ? tidy(nf.dens * g / 100) : ""; if (K.value !== nf.k) K.value = nf.k; for (const x of d.querySelectorAll("[data-per]")) x.setAttribute("aria-pressed", String(x.dataset.per === nf.per));
+      const f = nf.per ? 1 : g > 0 ? g / 100 : null; if (!nf.mt) nf.m = [0, 1, 2].map((i) => (nf.m100?.[i] == null || f == null ? "" : String(+(nf.m100[i] * f).toFixed(1)))); M.forEach((x, i) => { if (x.value !== nf.m[i]) x.value = nf.m[i]; }); };
+    // Calories left empty follow from protein, carbs and fat once all three are typed: 4, 4 and 9 kcal a gram.
+    const fromMacros = () => { const v = nf.m.map(val); return !nf.typed && nf.dens == null && nf.mt && v.every((x) => x != null && x >= 0) ? 4 * v[0] + 4 * v[1] + 9 * v[2] : null; };
     F.value = nf.name; G.value = nf.g; paint();
     const calm = () => { $("mbErr").textContent = ""; };
-    F.oninput = () => { calm(); nf.name = F.value; if (!nf.typed && (nf.at == null || known(nf.name) != null)) nf.dens = known(nf.name); paint(); };
+    F.oninput = () => { calm(); nf.name = F.value; if (!nf.typed && (nf.at == null || known(nf.name) != null)) { nf.dens = known(nf.name); }
+      if (!nf.mt && (nf.at == null || macrosFor(nf.name, null, profileMacros(currentAthlete())))) nf.m100 = macrosFor(nf.name, nf.dens, profileMacros(currentAthlete())); paint(); };
+    M.forEach((x, i) => { x.oninput = () => { calm(); nf.mt = true; nf.m[i] = x.value; const k = fromMacros(); K.placeholder = k == null ? "" : tidy(k); }; });
     G.oninput = () => { calm(); nf.g = G.value; paint(); }; K.oninput = () => { calm(); nf.k = K.value; nf.typed = K.value !== ""; };
-    wire("[data-per]", (x) => { if (x.dataset.per === nf.per) return; const g = val(nf.g), k = val(nf.k); nf.per = x.dataset.per; if (nf.typed && k != null && g > 0) nf.k = tidy(nf.per ? k * 100 / g : k * g / 100); K.value = nf.k; paint(); });
+    wire("[data-per]", (x) => { if (x.dataset.per === nf.per) return; const g = val(nf.g), k = val(nf.k); nf.per = x.dataset.per; if (nf.typed && k != null && g > 0) nf.k = tidy(nf.per ? k * 100 / g : k * g / 100); if (nf.mt && g > 0) nf.m = nf.m.map((x) => { const v = val(x); return v == null ? "" : String(+(nf.per ? v * 100 / g : v * g / 100).toFixed(1)); }); K.value = nf.k; paint(); const c = fromMacros(); K.placeholder = c == null ? "" : tidy(c); });
     if (d.querySelector(".mbOff")) wire(".mbOff", () => { nf = blank(); build(".mbSave"); });
     d.querySelector(".mbOwn").onsubmit = (e) => {
       e.preventDefault(); const name = nf.name.trim(), g = Math.round(val(nf.g) || 0), k = val(nf.k), no = (el, key) => { $("mbErr").textContent = pt(key); el.focus(); };
       if (!name) return no(F, "mbErrName"); if (g < 1 || g > 5000) return no(G, "mbErrG");
-      const dens = !nf.typed ? nf.dens : k == null ? null : nf.per ? k : k * 100 / g;
+      const est = fromMacros(), dens = est != null ? (nf.per ? est : est * 100 / g) : !nf.typed ? nf.dens : k == null ? null : nf.per ? k : k * 100 / g;
       if (dens != null && (dens < 0 || dens > 900)) return no(K, "mbErrK");      // nothing edible holds more than pure fat
-      const one = { name, grams: g, kcal100: dens == null ? null : +dens.toFixed(2) };
-      if (nf.typed && dens != null) saveProfileFood(currentAthlete(), name, dens);   // known by name next time
+      const raw = nf.mt ? nf.m.map((x) => { const v = val(x); return v == null ? null : nf.per ? v : v * 100 / g; }) : nf.m100;
+      if (nf.mt && (raw.some((v) => v != null && (v < 0 || v > 100.5)) || raw.reduce((a, v) => a + (v || 0), 0) > 101)) return no(M[0], "mbErrM");
+      const m100 = cleanMacros(raw?.map((v) => (v == null ? null : Math.min(100, v))));
+      const one = { name, grams: g, kcal100: dens == null ? null : +dens.toFixed(2), ...(m100 ? { m100 } : {}) };
+      if (nf.mt && m100) saveProfileMacros(currentAthlete(), name, m100);
+      if ((nf.typed || est != null) && dens != null) saveProfileFood(currentAthlete(), name, dens);   // known by name next time
       if (nf.at == null) b.own.push(one); else b.own[nf.at] = one;
       nf = blank(); build(".mbOwn [type=submit]");
     };
@@ -8262,16 +8276,17 @@ async function openMealBuild() {
       <div class="mbStep"><button type="button" data-by="-1" aria-label="${esc(pt("mbLessG", { name }))}">\u2212</button><label><input type="number" inputmode="numeric" min="1" max="5000" value="${g}" aria-label="${esc(`${name}, ${pt("mbGrams")}`)}"><span>g</span></label><button type="button" data-by="1" aria-label="${esc(pt("mbMoreG", { name }))}">+</button></div>
       <button type="button" class="mbOut" aria-label="${esc(pt("mbLess", { name }))}">\u00d7</button></div>`;
     const rows = on.map((k) => row(k, foodName(k, lang), gramsOf(b, k), FOODS[k][1], drawFood(k), pt("mbPortion"))).concat(b.own.map((o, i) => row("own:" + i, o.name, o.grams, o.kcal100, '<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="12" fill="#a7b0bd" stroke="#1d232c" stroke-width="1.6"/></svg>', pt("mbEdit"), nf.at === i)));
-    d.innerHTML = `<div class="mbScroll">${head(title(b), true)}
-      ${snap ? seenHTML(b) : `<div class="mbPic">${drawMeal(b)}</div>`}
-      <div class="mbSize" role="group" aria-label="${esc(pt("mbSize"))}">${Object.keys(SIZES).map((z) => `<button type="button" data-size="${z}" aria-pressed="${z === b.size}">${esc(pt("mbSize_" + z))}<small>${kcalOf(sized(b, z)).kcal ?? 0} kcal</small></button>`).join("")}</div>
+    d.innerHTML = `<div class="mbScroll">${head(solo && !b.name ? pt("mbElseH") : title(b), true)}
+      ${snap ? seenHTML(b) : `<div class="mbPic"${solo ? " hidden" : ""}>${drawMeal(b)}</div>`}
+      <div class="mbSize"${solo ? " hidden" : ""} role="group" aria-label="${esc(pt("mbSize"))}">${Object.keys(SIZES).map((z) => `<button type="button" data-size="${z}" aria-pressed="${z === b.size}">${esc(pt("mbSize_" + z))}<small>${kcalOf(sized(b, z)).kcal ?? 0} kcal</small></button>`).join("")}</div>
       ${rows.length ? `<h3>${esc(pt(plateUI ? "mbOn" : "mbIn"))}</h3><div class="mbRows">${rows.join("")}</div>` : ""}
-      ${plateUI ? `<h3>${esc(pt("mbPut"))}</h3><div class="mbCats" role="group" aria-label="${esc(pt("mbPut"))}">${Object.keys(GROUPS).map((c) => `<button type="button" data-cat="${c}" aria-pressed="${c === cat}">${esc(pt("mbG_" + c))}</button>`).join("")}<button type="button" class="mbJump">+ ${esc(pt("mbElseH"))}</button></div><div class="mbGrid">${GROUPS[cat].filter((k) => !b.n[k]).map(tile).join("")}</div>` : `<h3>${esc(pt("mbMore"))}</h3><div class="mbGrid">${MEALS[b.id].i.map(([k]) => k).filter((k) => !b.n[k]).map(tile).join("")}</div>`}
-      <h3>${esc(pt(nf.at == null ? "mbElseH" : "mbChangeH"))}</h3><form class="mbOwn" novalidate><label class="w2">${esc(pt("mbNameL"))}<input id="mbFood" list="mbFoods" autocomplete="off" maxlength="80"></label><datalist id="mbFoods">${foodNames(profileFoods(currentAthlete())).map((n) => `<option value="${esc(n)}">`).join("")}</datalist>
+      ${solo ? "" : plateUI ? `<h3>${esc(pt("mbPut"))}</h3><div class="mbCats" role="group" aria-label="${esc(pt("mbPut"))}">${Object.keys(GROUPS).map((c) => `<button type="button" data-cat="${c}" aria-pressed="${c === cat}">${esc(pt("mbG_" + c))}</button>`).join("")}<button type="button" class="mbJump">+ ${esc(pt("mbElseH"))}</button></div><div class="mbGrid">${GROUPS[cat].filter((k) => !b.n[k]).map(tile).join("")}</div>` : `<h3>${esc(pt("mbMore"))}</h3><div class="mbGrid">${MEALS[b.id].i.map(([k]) => k).filter((k) => !b.n[k]).map(tile).join("")}</div>`}
+      ${solo && nf.at == null && !rows.length ? "" : `<h3>${esc(pt(nf.at == null ? "mbElseH" : "mbChangeH"))}</h3>`}<form class="mbOwn" novalidate><label class="w2">${esc(pt("mbNameL"))}<input id="mbFood" list="mbFoods" autocomplete="off" maxlength="80"></label><datalist id="mbFoods">${foodNames(profileFoods(currentAthlete())).map((n) => `<option value="${esc(n)}">`).join("")}</datalist>
         <label>${esc(pt("mbGrams"))}<input id="mbGrams" type="number" inputmode="decimal" min="1" max="5000" step="any"></label><label>${esc(pt("mbKcal"))}<input id="mbKcal" type="number" inputmode="decimal" min="0" step="any"></label>
+        <fieldset class="mbMacs w2"><legend>${esc(pt("mbMacH"))}</legend>${[["mbMp", "macroProtein"], ["mbMc", "macroCarb"], ["mbMf", "macroFat"]].map(([id, k]) => `<label>${esc(tr(k))}<input id="${id}" type="number" inputmode="decimal" min="0" step="any"></label>`).join("")}</fieldset>
         <div class="mbPer w2" role="group" aria-label="${esc(pt("mbKcal"))}">${[["", "mbPerAll"], ["1", "mbPer100"]].map(([v, k]) => `<button type="button" data-per="${v}">${esc(pt(k))}</button>`).join("")}</div>
-        <p id="mbErr" class="w2" role="alert"></p><div class="mbGo w2">${nf.at == null ? "" : `<button type="button" class="mbOff">${esc(tr("cancel"))}</button>`}<button type="submit">${esc(nf.at == null ? pt("mbAddIt") : tr("save"))}</button></div></form></div>
-      <div class="mbFoot"><div class="mbSum" role="status">${sumHTML(sum, items)}</div><button type="button" class="mbSave"${items.length ? "" : " disabled"}>${esc(key === todayKey ? tr("addMealToday") : tr("addMealToDay", { date: shortDate(key) }))}</button>
+        <p id="mbErr" class="w2" role="alert"></p><div class="mbGo w2">${nf.at == null ? "" : `<button type="button" class="mbOff">${esc(tr("cancel"))}</button>`}<button type="submit">${esc(nf.at == null ? pt("mbAddIt") : tr("save"))}</button></div></form>${solo ? `<button type="button" class="mbOther mbList">${esc(pt("mbOrPick"))}</button>` : ""}</div>
+      <div class="mbFoot"><div class="mbSum" role="status">${sumHTML(sum, items)}</div><button type="button" class="mbSave"${items.length || solo ? "" : " disabled"}>${esc(key === todayKey ? tr("addMealToday") : tr("addMealToDay", { date: shortDate(key) }))}</button>
         <div class="mbMore"><button type="button" class="mbShot"${snap ? " hidden" : ""}>${esc(mealShot ? tr("photoReady") : tr("addPhoto"))}</button>${key === todayKey ? "" : `<button type="button" class="mbNow">${esc(tr("logNow"))}</button>`}${canKeep && items.length && !naming ? `<button type="button" class="mbKeep">${esc(pt(b.mid ? "mbKeepAgain" : "mbKeep"))}</button>` : ""}${b.mid && !naming ? `<button type="button" class="mbDrop">${esc(pt(sure ? "mbDropSure" : "mbDrop"))}</button>` : ""}</div>
         ${naming ? `<form class="mbName"><input id="mbNameIn" maxlength="60" autocomplete="off" placeholder="${esc(pt("mbNamePh"))}" aria-label="${esc(pt("mbNamePh"))}"><button type="submit">${esc(tr("save"))}</button><button type="button" class="mbNo" aria-label="${esc(tr("cancel"))}">\u00d7</button></form>` : ""}</div>`;
     const sc = d.querySelector(".mbScroll"); sc.scrollTop = top;
@@ -8301,16 +8316,18 @@ async function openMealBuild() {
       box.oninput = () => { const g = Math.round(+box.value); if (g >= 1 && g <= 5000) put(g, true); };
       box.onchange = () => { box.value = now(); }; box.onfocus = () => box.select(); box.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); box.blur(); } };
       for (const x of el.querySelectorAll("[data-by]")) x.onclick = () => { const g = now(), up = x.dataset.by === "1", st = stepOf(up ? g : g - 1); put(Math.max(1, up ? (Math.floor(g / st) + 1) * st : (Math.ceil(g / st) - 1) * st)); };
-      el.querySelector(".mbWho").onclick = () => { if (!o) { put(now() + portion(b.id, key, b.size)); return; } nf = { at: oi, name: o.name, g: String(o.grams), k: "", per: "", dens: o.kcal100, typed: false }; build("#mbGrams"); d.querySelector(".mbOwn").scrollIntoView({ block: "nearest" }); };
+      el.querySelector(".mbWho").onclick = () => { if (!o) { put(now() + portion(b.id, key, b.size)); return; } nf = { at: oi, name: o.name, g: String(o.grams), k: "", per: "", dens: o.kcal100, typed: false, m: ["", "", ""], mt: false, m100: o.m100 || macrosFor(o.name, o.kcal100, profileMacros(currentAthlete())) }; build("#mbGrams"); d.querySelector(".mbOwn").scrollIntoView({ block: "nearest" }); };
       el.querySelector(".mbOut").onclick = () => { if (o) { b.own.splice(oi, 1); if (nf.at === oi) nf = blank(); else if (nf.at > oi) nf.at--; } else setGrams(b, key, 0); build(".mbSave"); };
     }
         wire(".mbJump", () => { d.querySelector(".mbOwn").scrollIntoView({ block: "center" }); $("mbFood").focus({ preventScroll: true }); });
 
-    const save = async (at) => { const text = b.name || plateUI ? b.name || (snap && items.length ? items.slice(0, 3).map((x) => x.name).join(", ") : pt("mbPlate")) : `${mealName(b.id, lang)}, ${pt("mbSize_" + b.size).toLowerCase()}`, shot = mealShot; d.close();
+    const save = async (at) => { const text = b.name || plateUI ? b.name || ((snap || solo) && items.length ? items.slice(0, 3).map((x) => x.name).join(", ") : pt("mbPlate")) : `${mealName(b.id, lang)}, ${pt("mbSize_" + b.size).toLowerCase()}`, shot = mealShot; d.close();
       const meal = addMeal({ profile: currentAthlete(), items, text, kcal: sum.kcal, at, photo: !!shot });
       if (meal && shot) { try { await putPhoto(photoId(meal.at, currentAthlete()), await shrink(shot)); } catch (err) { say(tr("sayPhotoFailed", { err: err.message }), true); } }
       done(); };
-    wire(".mbSave", () => save(atOnDay(key))); wire(".mbNow", () => save(null)); wire(".mbShot", () => $("mealShotFile").click());
+    // What is still in the form goes in too; if something is missing there, the form says so and nothing is saved.
+    const flush = (cls, at) => { if (nf.name.trim() || !items.length) { d.querySelector(".mbOwn").requestSubmit(); if ($("mbErr").textContent) { $("mbErr").scrollIntoView({ block: "center" }); return; } d.querySelector(cls).click(); return; } save(at); };
+    wire(".mbSave", () => flush(".mbSave", atOnDay(key))); wire(".mbNow", () => flush(".mbNow", null)); wire(".mbList", () => { solo = false; build(".mbCats button"); d.querySelector(".mbScroll").scrollTop = 0; }); wire(".mbShot", () => $("mealShotFile").click());
     if (focus) d.querySelector(focus)?.focus({ preventScroll: true });
   };
   d._build = () => { if (mealBuild) build(".mbShot"); };
@@ -9575,7 +9592,7 @@ function renderDash(fromSync = false) {
                  ageY: prof?.ageY ?? null, achievements: myAchievements(),
                  reaction: myReaction(), plans: myPlans(),
                  energy: energyForDay(dashView.selected), openLines: openLines(),
-                 metrics: myMetrics(), metricLog: myMetricLog(), level: levelOf(prof) };
+                 metrics: myMetrics(), metricLog: myMetricLog(), foodMacros: prof?.foodMacros, level: levelOf(prof) };
   const dr = draftOf(currentAthlete()); if (dr) view.draft = { km: kmText(dr.t.metres), time: clock(trackSeconds(dr.t)) };
   const kgNow = goalMass(energyCtx()), plan = energyPrefs.plan || {};
   let goalSaved = false; try { goalSaved = localStorage.getItem("bioscout.goalset.v1") === "1"; } catch { /* no store */ }

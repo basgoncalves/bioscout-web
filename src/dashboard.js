@@ -1618,8 +1618,8 @@ function ringsHTML({ health, train, goal }) {
     <p class="note">${esc(say("iHealth"))}</p><p class="note">${esc(say("iTrain", { n: TRAIN_FULL }))}</p><p class="note">${esc(say("iGoal"))}</p></div>`;
 }
 /** Protein, carbs and fat eaten on a day against the day's targets: what the wheel and the Nutrition tab show. */
-function macroParts(meal, target) {
-  const x = dayMacros(meal?.meals);
+function macroParts(meal, target, own) {
+  const x = dayMacros(meal?.meals, own);
   return { unknown: Math.round(x.unknown), parts: [["p", "macroProtein", x.p, target?.protein_g], ["c", "macroCarb", x.c, target?.carb_g], ["f", "macroFat", x.f, target?.fat_g]]
     .map(([id, key, g, aim]) => ({ id, label: tr(key), g: Math.round(g), aim: aim > 0 ? aim : null })) };
 }
@@ -1712,7 +1712,7 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
   if (tab === "overview") {
     const cycleBox = cycleHTML(cycleDays, sel, todayKey), last = casual ? day?.cardio?.at(-1) || (sel === todayKey && !day ? [...(cardio || [])].pop() : null) : null;
     const gText = g?.set ? (kgSel != null && g.to != null && Math.abs(kgSel - g.to) >= 0.05 ? `${(+kgSel).toFixed(1)} \u2192 ${(+g.to).toFixed(1)} kg` : tr("goal_" + g.kind)) : "";
-    body = `${(casual ? ringsHTML : wheelHTML)({ macros: casual ? null : macroParts(meal, e?.macros), health: rate(health).score, train: { v: nTrain / TRAIN_FULL, text: `${nTrain}/${TRAIN_FULL}` },
+    body = `${(casual ? ringsHTML : wheelHTML)({ macros: casual ? null : macroParts(meal, e?.macros, view.foodMacros), health: rate(health).score, train: { v: nTrain / TRAIN_FULL, text: `${nTrain}/${TRAIN_FULL}` },
         goal: { v: gp?.v, sub: gp?.left ? say("toGoal") : say("goal"), text: gp ? (gp.left ? `${gp.left.toFixed(1)} kg` : "\u2713") : g?.set ? "\u2013" : say("setIt") } })}
       ${draft}${startHTML(view.start)}
       ${sel > todayKey ? "" : `<div class="quickActs"><button type="button" class="qaMain" id="newTrainingBtn">${esc(tr("newTrainingSession"))}</button></div>`}
@@ -1748,7 +1748,7 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
         : bigRing(eaten != null && target ? eaten / target : null, eaten != null ? kcal(eaten) : "\u2013", target ? say("ofKcal", { n: kcal(target) }) : "kcal", "var(--hN)", tr("meals"))}
       <div class="hGrid">${casual ? "" : hCard("meals", tr("meals"), mealsHTML(meal, sel, todayKey))}
       <section class="hc hLines">${drinkHTML("water", waterDays.get(sel))}${on("coffee") ? drinkHTML("coffee", coffeeDays.get(sel)) : ""}</section>
-      ${m && !casual ? hCard("macros", say("macroH"), `${macroLegendHTML(macroParts(meal, m)).replaceAll('<button type="button"', "<div").replaceAll("</button>", "</div>").replaceAll(' data-tab="nutrition"', ' role="group"')}<p class="note">${esc(tr("energyNote"))}</p>`) : ""}
+      ${m && !casual ? hCard("macros", say("macroH"), `${macroLegendHTML(macroParts(meal, m, view.foodMacros)).replaceAll('<button type="button"', "<div").replaceAll("</button>", "</div>").replaceAll(' data-tab="nutrition"', ' role="group"')}<p class="note">${esc(tr("energyNote"))}</p>`) : ""}
       ${on("energy") ? `<section class="hc hLines">${line("energy", tr("energyTitle"), e?.dayTotal != null ? String(e.dayTotal) : "", energyHTML(e, sel), open)}</section>` : ""}</div>`;
   } else {
     const mean = meanSleep(sleepDays, 14, localeDay(upTo)), mq = meanQuality(sleepDays, 14, localeDay(upTo)), min = night?.minutes ?? null;

@@ -332,6 +332,8 @@ export function addMeal({ profile = null, text = "", kcal = null, at = null,
       // stays the figure the arithmetic runs on, this is only the label.
       unit: UNITS.includes(i.unit) ? i.unit : "g",
       qty: Number.isFinite(+i.qty) && +i.qty > 0 ? +i.qty : null,
+      // Protein, carbs and fat per 100 g, when the person typed them (macros.js); absent otherwise.
+      ...(Array.isArray(i.m100) ? { m100: [0, 1, 2].map((k) => (i.m100[k] != null && +i.m100[k] >= 0 && +i.m100[k] <= 100 ? +i.m100[k] : null)) } : {}),
     }))
     .filter((i) => i.name);
   const entry = {
@@ -418,6 +420,19 @@ export function saveProfileFood(name, food, kcal100) {
   const v = Number(kcal100);
   if (!String(food).trim() || !Number.isFinite(v) || v < 0 || v > 1000) return false;
   p.foods = { ...(p.foods || {}), [String(food).trim().slice(0, 80)]: Math.round(v) };
+  return saveProfile(p);
+}
+
+/** Protein, carbs and fat of the athlete's own foods: name -> [p, c, f] in g per 100 g, null where not typed. */
+export function profileMacros(name) {
+  return getProfile(name)?.foodMacros || {};
+}
+export function saveProfileMacros(name, food, m100) {
+  const p = getProfile(name), key = String(food).trim().slice(0, 80);
+  if (!p || !key || !Array.isArray(m100)) return false;
+  const all = { ...(p.foodMacros || {}) };
+  for (const k of Object.keys(all)) if (k.toLowerCase() === key.toLowerCase()) delete all[k];
+  p.foodMacros = { ...all, [key]: m100 };
   return saveProfile(p);
 }
 
