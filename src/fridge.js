@@ -5,7 +5,7 @@
  * An item: { id, name, shop, g (grams, or ml for a liquid: counted alike), pack, ml?, key?, kcal100?, m100? }.
  *   key   a food of mealbuild.js. `cook` in GROCERY says how many grams on the plate one gram from the shop gives
  *         (dry rice takes up water, meat loses it), because the plate weighs food as it is eaten.
- *   else  a product as sold, with its own numbers per 100 g.
+ *   else  a product as sold, with its own numbers per 100 g; `pic` is the food it looks like, for the picture and the portion.
  *
  * GROCERY is a list of usual foods with a usual pack, NOT the range of a shop. Real products come from Open Food Facts
  * (productsURL / readProducts), only when the person searches: people enter that database by hand, so it has gaps and errors.
@@ -37,7 +37,7 @@ const amount = (v, d = 100) => { const n = Math.round(+v); return n >= 1 ? Math.
 export function cleanItem(x) {
   const name = String(x?.name || "").replace(/\s+/g, " ").trim().slice(0, 80); if (!name) return null;
   const pack = amount(x.pack ?? x.g), k = x.kcal100 == null ? null : +x.kcal100;
-  return { id: x.id || newId(), name, shop: SHOPS.some(([s]) => s === x.shop) ? x.shop : "other", g: amount(x.g, pack), pack, ...(x.ml ? { ml: 1 } : {}), ...(ALL.has(x.key) ? { key: x.key } : {}),
+  return { id: x.id || newId(), name, shop: SHOPS.some(([s]) => s === x.shop) ? x.shop : "other", g: amount(x.g, pack), pack, ...(x.ml ? { ml: 1 } : {}), ...(ALL.has(x.key) ? { key: x.key } : ALL.has(x.pic) ? { pic: x.pic } : {}),
     ...(k != null && k >= 0 && k <= 900 ? { kcal100: k } : {}), ...(Array.isArray(x.m100) ? { m100: x.m100.slice(0, 7) } : {}) };
 }
 const same = (a, b) => a.shop === b.shop && (a.key || b.key ? a.key === b.key : a.name.toLowerCase() === b.name.toLowerCase());
@@ -59,13 +59,33 @@ export function take(fridge, uses) {
   const out = [], by = new Map(); for (const u of uses) by.set(u.id, (by.get(u.id) || 0) + Math.max(0, +u.g || 0));
   return { fridge: (fridge || []).flatMap((x) => { if (!by.has(x.id)) return [x]; const left = Math.round(x.g - by.get(x.id) / (x.key ? cookOf(x.key) : 1)); if (left >= 1) return [{ ...x, g: left }]; out.push(x.name); return []; }), out };
 }
+/** The best first: with calories and protein, carbs and fat, then the rest; the same product once. */
+export function sortProducts(list) {
+  const seen = new Set(), full = (x) => (x.kcal100 != null) + !!x.m100;
+  return list.filter((x) => { const k = x.name.toLowerCase() + (x.pack || ""); return !seen.has(k) && seen.add(k); }).sort((a, b) => full(b) - full(a)).slice(0, 60);
+}
 /** What there is of it, as it would weigh on the plate. */
 export const onPlate = (x) => Math.round(x.g * (x.key ? cookOf(x.key) : 1));
 export const amountText = (g, ml, lang) => (g >= 1000 ? `${(g / 1000).toLocaleString(lang, { maximumFractionDigits: 2 })} ${ml ? "L" : "kg"}` : `${g} ${ml ? "ml" : "g"}`);
 
 /* ---- Open Food Facts (ODbL): products that people have recorded for a shop ---- */
 const FIELDS = "code,product_name,product_name_de,brands,quantity,nutriments";
-/** Two ways to ask: the site's own search, and its newer service when that one does not answer. */
+/* Each food as Open Food Facts files it, and the German word for it: the shops are Austrian and so are the names. */
+const FILED = {
+  tomato: ["tomatoes", "Tomaten"], cucumber: ["cucumbers", "Gurke"], lettuce: ["lettuces", "Salat"], leaves: ["salads", "Blattsalat"], spinach: ["spinachs", "Spinat"], rocket: ["arugula", "Rucola"], carrot: ["carrots", "Karotten"], peppers: ["bell-peppers", "Paprika"], onion: ["onions", "Zwiebel"], mushrooms: ["mushrooms", "Champignons"], broccoli: ["broccoli", "Brokkoli"], veg: ["frozen-vegetables", "Tiefkühlgemüse"], corn: ["sweet-corn", "Mais"], avocado: ["avocados", "Avocado"], olives: ["olives", "Oliven"], pickles: ["pickles", "Essiggurken"],
+  banana: ["bananas", "Bananen"], apple: ["apples", "Äpfel"], berries: ["berries", "Beeren"], mango: ["mangoes", "Mango"], pineapple: ["pineapples", "Ananas"],
+  chicken: ["chicken-breasts", "Hühnerbrust"], steak: ["beef", "Rindfleisch"], pork: ["pork", "Schweinefleisch"], salmon: ["salmons", "Lachs"], tuna: ["tunas", "Thunfisch"], prawns: ["shrimps", "Garnelen"], egg: ["chicken-eggs", "Eier"], tofu: ["tofu", "Tofu"], ham: ["hams", "Schinken"], bacon: ["bacon", "Speck"], salami: ["salami", "Salami"], beans: ["common-beans", "Bohnen"], chickpeas: ["chickpeas", "Kichererbsen"], lentils: ["lentils", "Linsen"], protein: ["protein-powders", "Proteinpulver"],
+  milk: ["milks", "Milch"], greek: ["greek-style-yogurts", "Joghurt griechisch"], cheese: ["cheeses", "Käse"], mozzarella: ["mozzarella", "Mozzarella"], feta: ["feta", "Feta"], parmesan: ["parmigiano-reggiano", "Parmesan"], sour: ["sour-creams", "Sauerrahm"], creamy: ["creams", "Schlagobers"], butter: ["butters", "Butter"],
+  rice: ["rices", "Reis"], pasta: ["pastas", "Nudeln"], potatoes: ["potatoes", "Kartoffeln"], oats: ["rolled-oats", "Haferflocken"], bready: ["breads", "Brot"], wholemeal: ["wholemeal-breads", "Vollkornbrot"], tortilla: ["wheat-tortillas", "Wraps"], bun: ["hamburger-buns", "Burger Buns"], quinoa: ["quinoa", "Quinoa"], noodles: ["noodles", "Asia Nudeln"], granola: ["granolas", "Knuspermüsli"], fries: ["frozen-fries", "Pommes"], dough: ["pizza-dough", "Pizzateig"],
+  oil: ["olive-oils", "Olivenöl"], tomsauce: ["tomato-sauces", "Tomatensauce"], pesto: ["pestos", "Pesto"], ketchup: ["ketchup", "Ketchup"], mayo: ["mayonnaises", "Mayonnaise"], mustard: ["mustards", "Senf"], hummus: ["hummus", "Hummus"], soy: ["soy-sauces", "Sojasauce"], nuts: ["nuts", "Nüsse"], seeds: ["seeds", "Kerne"], honey: ["honeys", "Honig"], pb: ["peanut-butters", "Erdnussbutter"], choc: ["dark-chocolates", "Zartbitterschokolade"], juice: ["orange-juices", "Orangensaft"],
+};
+/* A shop's own brands: many of their products are recorded without the shop. */
+const OWN_BRANDS = { billa: "clever|ja-naturlich|billa|billa-bio", hofer: "milfina|zuruck-zum-ursprung|hofer" };
+export const filedAs = (key) => FILED[key] || null;
+/** What to ask for a usual food: everything filed under it for the shop, and by the shop's own brands. Both are asked. */
+export const shelfURLs = (key, shop) => [{ stores_tags: shop }, { brands_tags: OWN_BRANDS[shop], countries_tags: "en:austria" }].filter((x) => Object.values(x)[0])
+  .map((x) => `https://world.openfoodfacts.org/api/v2/search?${new URLSearchParams({ categories_tags: `en:${FILED[key][0]}`, ...x, page_size: "50", sort_by: "unique_scans_n", fields: FIELDS, app_name: "BioScout" })}`);
+/** By word, two ways: the site's own search, and its newer service when that one does not answer. */
 export const productsURL = (q, shop) => [
   `https://world.openfoodfacts.org/cgi/search.pl?${new URLSearchParams({ action: "process", json: "1", page_size: "30", search_terms: q, tagtype_0: "stores", tag_contains_0: "contains", tag_0: shop, fields: FIELDS, app_name: "BioScout" })}`,
   `https://search.openfoodfacts.org/search?${new URLSearchParams({ q: `${q.replace(/[":\\()[\]{}*?~^!+\-/&|<>]/g, " ")} stores_tags:"${shop}"`, langs: "de,en", page_size: "30", fields: FIELDS })}`];
@@ -83,6 +103,6 @@ export function readProducts(json, shop) {
     const m = ["proteins", "carbohydrates", "fat", "fiber", "sugars", "saturated-fat", "salt"].map((k) => num(n[`${k}_100g`], 100)), kj = num(n.energy_100g, 3800), k = num(n["energy-kcal_100g"], 900) ?? (kj == null ? null : Math.round(kj / 4.184));
     // Calories far from what protein, carbs and fat add up to are a typing mistake in the database: better none than wrong.
     const sum = m.slice(0, 3).every((v) => v != null) ? 4 * m[0] + 4 * m[1] + 9 * m[2] : null, odd = k != null && sum != null && Math.abs(k - sum) > Math.max(25, 0.35 * Math.max(k, sum));
-    return [{ name: full, shop, pack: size?.g || null, ...(size?.ml ? { ml: 1 } : {}), kcal100: odd ? null : k, m100: odd || m.slice(0, 3).some((v) => v == null) ? null : m }];
+    return [{ name: full, brand, shop, pack: size?.g || null, ...(size?.ml ? { ml: 1 } : {}), kcal100: odd ? null : k, m100: odd || m.slice(0, 3).some((v) => v == null) ? null : m }];
   });
 }

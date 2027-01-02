@@ -609,3 +609,8 @@
 
 ## Build 442 (2027-01-02) - the fridge is an icon
 - No section any more: a small fridge right of the circles in Nutrition (fridgeIconHTML) opens the window, which has the shopping list and "Make a meal from it".
+
+## Build 443 (2027-01-02) - brands per shop
+- A tap on a food lists the shop's own products of it with their nutrition facts (fridge.js shelfURLs: Open Food Facts category + shop, and the shop's own brands; then the German word). "With usual values" stays as the last choice. Answers stay on the device for 30 days (bioscout.products.v1).
+- A product has `pic` (the food it looks like) instead of `key`: weighed as sold, so its name in a meal says dry or raw weight.
+- Shop is a drop-down; shopBadge = initial on a colour of this app. Not the shops' logos: those are theirs.
