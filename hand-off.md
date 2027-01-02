@@ -571,3 +571,6 @@
 
 ## Build 432 (2027-01-02) - plan a session on the body figure
 - The plan form (profile interface) has the figure on top: tapped parts (planParts) list the exercises that train them (plans.js suggestFor), with the sets, reps and load of the last time (lastDose, else 3 x 10). A tap puts one in the plan or takes it out; parts the plan trains are tinted.
+
+## Build 433 (2027-01-02) - order of the overview wheel
+- Training, nutrition (water for casual profiles), sleep: as the tabs and the rows under it.

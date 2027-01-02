@@ -1757,11 +1757,11 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
     const gText = g?.set ? (kgSel != null && g.to != null && Math.abs(kgSel - g.to) >= 0.05 ? `${(+kgSel).toFixed(1)} \u2192 ${(+g.to).toFixed(1)} kg` : tr("goal_" + g.kind)) : "";
     const score = rate(health).score, slept = night?.minutes ?? null, drunk = waterDays.get(sel)?.n || 0;
     body = `${wheelHTML({ v: score, text: score == null ? "\u2013" : String(Math.round(score * 100)), sub: say("health"), colour: scoreColour(score), go: score == null ? "body" : "summary" }, [
-      { id: "s", label: tr("sleep"), v: slept == null ? null : slept / SLEEP_FULL, text: slept == null ? "\u2013" : `${Math.floor(slept / 60)}:${String(slept % 60).padStart(2, "0")}`, unit: slept == null ? "" : ` / ${SLEEP_FULL / 60} h`, tab: "sleep" },
       { id: "t", label: say("tab_training"), v: nTrain / TRAIN_FULL, text: String(nTrain), unit: ` / ${TRAIN_FULL} ${say("whDays")}`, tab: "training" },
       casual ? { id: "w", label: tr("water"), v: drunk / DRINKS.water.max, text: fmtVolume(drunk, "water"), unit: "", tab: "nutrition" }
-        : { id: "n", label: say("tab_nutrition"), v: eaten != null && target ? eaten / target : null, text: eaten == null ? "\u2013" : kcal(eaten), unit: target ? ` / ${kcal(target)}` : eaten == null ? "" : " kcal", tab: "nutrition" }],
-      [say("iHealth"), say("whSleep", { n: SLEEP_FULL / 60 }), say("iTrain", { n: TRAIN_FULL }), casual ? "" : say("whFood")].filter(Boolean))}
+        : { id: "n", label: say("tab_nutrition"), v: eaten != null && target ? eaten / target : null, text: eaten == null ? "\u2013" : kcal(eaten), unit: target ? ` / ${kcal(target)}` : eaten == null ? "" : " kcal", tab: "nutrition" },
+      { id: "s", label: tr("sleep"), v: slept == null ? null : slept / SLEEP_FULL, text: slept == null ? "\u2013" : `${Math.floor(slept / 60)}:${String(slept % 60).padStart(2, "0")}`, unit: slept == null ? "" : ` / ${SLEEP_FULL / 60} h`, tab: "sleep" }],
+      [say("iHealth"), say("iTrain", { n: TRAIN_FULL }), casual ? "" : say("whFood"), say("whSleep", { n: SLEEP_FULL / 60 })].filter(Boolean))}
       ${draft}${startHTML(view.start)}
       ${sel > todayKey ? "" : `<div class="quickActs"><button type="button" class="qaMain" id="newTrainingBtn">${esc(tr("newTrainingSession"))}</button></div>`}
       <div class="hGrid"><section class="hc hRows">
