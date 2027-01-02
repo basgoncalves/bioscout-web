@@ -2858,12 +2858,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   body.pf #fridgeDlg :is(.frOwn, .frAsk, .frUsualOne, .frAgain) { width:100%; min-height:48px; margin:10px 0 0; padding:8px 14px; border:0; border-radius:99px; background:var(--card); color:var(--ink); font-size:15.5px; font-weight:600; box-shadow:none; overflow-wrap:anywhere; } .frWeb p { margin:10px 2px 0; font-size:15px; color:var(--muted); } .frWeb .frSrc { font-size:13.5px; line-height:1.45; }
   .frFoot { flex:none; padding:10px 16px 14px; border-top:1px solid var(--line); background:var(--bg); } .frFoot p { margin:0; font-size:14px; color:var(--muted); } .frFoot p:empty { display:none; } .frFoot:not(:has(button)):has(p:empty) { display:none; } body.pf #fridgeDlg .frFoot button { width:100%; min-height:52px; margin:6px 0 0; border:0; border-radius:99px; background:var(--ink); color:var(--bg); font-size:17px; font-weight:700; } body.pf #fridgeDlg .frFoot button:disabled { opacity:.45; }
   @media (max-width:380px) { .frList li, .frList.buy li { gap:6px; } .frList.buy li { grid-template-columns:26px 28px minmax(0, 1fr) auto 32px; } .frList:not(.buy):not(.web) li { grid-template-columns:32px minmax(0, 1fr) auto 32px; } body.pf #fridgeDlg .frX { width:32px; } body.pf #fridgeDlg .frG input { width:76px; } }
-  /* Daily goals right of the circles, and in the goals window (build 439). */
-  .hDuo { display:grid; grid-template-columns:minmax(0, 1.12fr) minmax(0, 1fr); align-items:center; gap:14px; max-width:560px; margin:12px auto; }
-  .hDuo .hWheel { width:100%; max-width:250px; margin:0 auto; } .hDuo .hWheel .hInfo { left:-8px; right:auto; top:-10px; }
-  .hDuo .hWheel .rH b { font-size:38px; }
-  .hgHead { display:flex; align-items:center; justify-content:space-between; gap:4px; } body.pf .hgHead h3 { margin:0; font-size:15px; font-weight:700; }
-  body.pf .hgHead button { width:44px; height:44px; min-height:0; margin:0 -10px 0 0; padding:0; display:grid; place-items:center; flex:none; border:0; background:none; color:var(--muted); } .hgHead svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  /* Daily goals on the overview (a line that opens since build 450) and in the goals window. */
   :is(.hGoals, .gDaily) ul { list-style:none; margin:0; padding:0; } .hGoals p { margin:0; font-size:14px; color:var(--muted); }
   body.pf :is(.hGoals, .gDaily) li label { display:flex; align-items:center; gap:10px; min-height:40px; margin:0; font-size:15px; font-weight:500; line-height:1.25; color:var(--ink); cursor:pointer; } .hGoals li span { min-width:0; overflow-wrap:anywhere; }
   body.pf :is(.hGoals, .gDaily) input[type="checkbox"] { appearance:none; -webkit-appearance:none; flex:none; width:22px; height:22px; min-height:0; margin:0; padding:0; border:2px solid var(--muted); border-radius:7px !important; background:none; display:grid; place-items:center; cursor:pointer; }
@@ -4284,8 +4279,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 449;
-window.BUILD_AT = "2027-01-02 12:45";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 450;
+window.BUILD_AT = "2027-01-02 13:00";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -9968,6 +9963,7 @@ function renderDash(fromSync = false) {
   card.querySelectorAll("input[data-daily]").forEach((b) => { b.onchange = () => {
     const me = getProfile(currentAthlete()); if (!me) { b.checked = !b.checked; return; }
     saveProfile({ ...me, dailyDone: setTick(me.dailyDone, dashView.selected, b.dataset.daily, b.checked, !!b.dataset.log) }); scheduleSync();
+    const all = [...card.querySelectorAll("input[data-daily]")]; card.querySelector('[data-sec="daily"] .pfVal').textContent = `${all.filter((x) => x.checked).length} / ${all.length}`;
   }; });
   card.querySelectorAll("button[data-go]").forEach((b) => {
     b.onclick = () => ({ goal: () => openGoal(), bodycomp: () => openBodyComp(), daily: () => openGoal(true), body: () => $("settingsBtn").click(), summary: () => $("athSummaryBtn").click() })[b.dataset.go]();

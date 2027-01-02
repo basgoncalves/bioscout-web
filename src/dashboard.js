@@ -1633,7 +1633,7 @@ function macroParts(meal, target, own) {
 /** A number in the middle with its own ring, and around it three parts, a third of the circle each, that fill up; under it
  *  what the parts say. parts: { id (colour class), label, text, unit, v (0 to 1, null for not known), tab }; a part with a
  *  tab is a button; `at` is its third of the circle (0 top right, 1 bottom, 2 top left), else their order. `mid`: { v, text, sub, colour, go }. */
-function wheelHTML(mid, parts, notes, aside = "", corner = "") {
+function wheelHTML(mid, parts, notes, corner = "") {
   const CX = 120, CY = 120, R = 80, C = 2 * Math.PI * R, at = (deg, r) => { const t = deg * Math.PI / 180; return `${(CX + r * Math.sin(t)).toFixed(1)} ${(CY - r * Math.cos(t)).toFixed(1)}`; };   // degrees from the top, clockwise
   const arc = (i, v, cls) => {
     const r = 109, from = 120 * i + 6, seg = (x) => `M${at(from, r)}A${r} ${r} 0 0 1 ${at(from + 108 * x, r)}`;
@@ -1641,18 +1641,19 @@ function wheelHTML(mid, parts, notes, aside = "", corner = "") {
   };
   const num = `<b>${esc(mid.text)}</b><span>${esc(mid.sub)}</span>`, x = mid.v == null ? 0 : Math.max(0, Math.min(1, mid.v));
   const cell = (p) => `<span><i></i>${esc(p.label)}</span><b>${esc(p.text)}<small>${esc(p.unit)}</small></b>`;
-  return `${aside ? `<div class="hDuo">` : ""}<div class="hWheel" style="--rc:${mid.colour}"><div class="hInfo"><span data-ihead></span></div>
+  return `<div class="hWheel" style="--rc:${mid.colour}"><div class="hInfo"><span data-ihead></span></div>
     <svg viewBox="0 0 240 240" aria-hidden="true">${parts.map((p, i) => arc(p.at ?? i, p.v, "m" + p.id)).join("")}
       <circle class="tr" cx="${CX}" cy="${CY}" r="${R}"/>${x > 0 ? `<circle class="va" cx="${CX}" cy="${CY}" r="${R}" stroke-dasharray="${(C * x).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${CX} ${CY})"/>` : ""}</svg>
     ${mid.go ? `<button type="button" class="rH" data-go="${mid.go}">${num}</button>` : `<div class="rH">${num}</div>`}
-    ${notes.map((n) => `<p class="note">${esc(n)}</p>`).join("")}${corner}</div>${aside ? `${aside}</div>` : ""}
+    ${notes.map((n) => `<p class="note">${esc(n)}</p>`).join("")}${corner}</div>
     <div class="hMac">${parts.map((p) => (p.tab ? `<button type="button" class="m${p.id}" data-tab="${p.tab}">${cell(p)}</button>` : `<div class="m${p.id}">${cell(p)}</div>`)).join("")}</div>`;
 }
-/** The day's goals as a tick list, right of the circles (dailygoals.js). The pencil opens the goals. */
-function dailyHTML(list, ticks, day, aims, future) {
+/** The day's goals as a line that opens: how many are done, and inside the tick list (dailygoals.js). */
+function dailyHTML(list, ticks, day, aims, future, open) {
   const n = (v, d = 0) => v.toLocaleString([], { maximumFractionDigits: d }), text = { train: () => say("dgTrain"), kcal: () => `${n(aims.kcal)} kcal`, protein: () => `${tr("macroProtein")} ${n(aims.protein)} g`, water: () => `${tr("water")} ${n(aims.litres, 1)} L`, sleep: () => `${tr("sleep")} ${SLEEP_MIN / 60} h` };
-  return `<section class="hGoals"><div class="hgHead"><h3>${esc(say("dgH"))}</h3><button type="button" data-go="daily" aria-label="${esc(say("dgEdit"))}">${svgIc('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>')}</button></div>
-    ${list.length ? `<ul>${dailyState(list, ticks, day, aims).map((g) => `<li><label><input type="checkbox" data-daily="${esc(g.id)}"${g.log ? ' data-log="1"' : ""}${g.miss ? ` data-miss="1" aria-description="${esc(say("dgMiss"))}"` : ""}${g.done ? " checked" : ""}${future ? " disabled" : ""}><span>${esc(g.text || text[g.id]())}</span></label></li>`).join("")}</ul>` : `<p>${esc(say("dgNone"))}</p>`}</section>`;
+  const state = dailyState(list, ticks, day, aims);
+  return line("daily", say("dgH"), list.length ? `${state.filter((g) => g.done).length} / ${list.length}` : "", `<div class="hGoals">${list.length ? `<ul>${state.map((g) => `<li><label><input type="checkbox" data-daily="${esc(g.id)}"${g.log ? ' data-log="1"' : ""}${g.miss ? ` data-miss="1" aria-description="${esc(say("dgMiss"))}"` : ""}${g.done ? " checked" : ""}${future ? " disabled" : ""}><span>${esc(g.text || text[g.id]())}</span></label></li>`).join("")}</ul>` : `<p>${esc(say("dgNone"))}</p>`}
+    <button type="button" class="pfText" data-go="daily">${esc(say("dgEdit"))}</button></div>`, open);
 }
 /** An average adult's day, shown until there is a weight, a height and an age to work out one's own: the EU reference
  *  intakes (Regulation 1169/2011, Annex XIII). */
@@ -1804,9 +1805,7 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
       casual ? { id: "w", at: 1, label: tr("water"), v: drunk / DRINKS.water.max, text: fmtVolume(drunk, "water"), unit: "", tab: "nutrition" }
         : { id: "n", at: 1, label: say("tab_nutrition"), v: eaten != null && target ? eaten / target : null, text: eaten == null ? "\u2013" : kcal(eaten), unit: target ? ` / ${kcal(target)}` : eaten == null ? "" : " kcal", tab: "nutrition" },
       { id: "s", at: 0, label: tr("sleep"), v: slept == null ? null : slept / SLEEP_FULL, text: slept == null ? "\u2013" : `${Math.floor(slept / 60)}:${String(slept % 60).padStart(2, "0")}`, unit: slept == null ? "" : ` / ${SLEEP_FULL / 60} h`, tab: "sleep" }],
-      [say("iHealth"), say("iTrain", { n: TRAIN_FULL }), casual ? "" : say("whFood"), say("whSleep", { n: SLEEP_FULL / 60 })].filter(Boolean), dailyHTML(view.daily || [], view.dailyTicks, {
-        trained: !!(day?.sets.length || day?.cardio?.length), kcal: eaten || 0, protein: macroParts(meal, needed, view.foodMacros).g[0] || 0, litres: drunk * DRINKS.water.cupL, sleepMin: slept },
-        { kcal: target, protein: needed.protein_g, litres: nutrientNeeds(needed, view.sex).water.aim }, sel > todayKey))}
+      [say("iHealth"), say("iTrain", { n: TRAIN_FULL }), casual ? "" : say("whFood"), say("whSleep", { n: SLEEP_FULL / 60 })].filter(Boolean))}
       ${draft}${startHTML(view.start)}
       ${sel > todayKey && !view.canEdit ? "" : `<div class="quickActs${view.canEdit && sel <= todayKey ? " two" : ""}">${sel > todayKey ? "" : `<button type="button" class="qaMain" id="newTrainingBtn">${esc(tr("newTrainingSession"))}</button>`}${view.canEdit ? `<button type="button" class="qaMain planAll" id="planAllBtn">${esc(say("pgBtn"))}</button>` : ""}${
         nextPlan ? `<button type="button" class="qaMain planGo" id="planGoBtn" data-plan="${esc(nextPlan.id)}">${esc(say(nextPlan.done ? "planOn" : "planGo"))}</button>` : ""}</div>`}
@@ -1823,6 +1822,9 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
         <div class="pfLine pfAdd"><button type="button" class="pfText" id="metricAdd">${esc(say("mAdd"))}</button></div></section>
       <section class="hc hLines">
         ${line("weight", tr("weightTitle"), near && near.offset === 0 ? `${near.kg.toFixed(1)} kg` : "", weightDayHTML(wts, sel, todayKey), open)}
+        ${dailyHTML(view.daily || [], view.dailyTicks, {
+        trained: !!(day?.sets.length || day?.cardio?.length), kcal: eaten || 0, protein: macroParts(meal, needed, view.foodMacros).g[0] || 0, litres: drunk * DRINKS.water.cupL, sleepMin: slept },
+        { kcal: target, protein: needed.protein_g, litres: nutrientNeeds(needed, view.sex).water.aim }, sel > todayKey, open)}
         ${!on("mood") ? "" : line("mood", say("mood"), "", diaryHTML(mood, sel, todayKey, moodTrend(diaryDays, 30, today)), open, moodFacesHTML(mood?.quick ?? null))}
         ${!on("vitals") ? "" : line("vitals", tr("vitals"), vit ? vitalsInfo(vit) : "", vitalsHTML(vitalsDays, sel, todayKey, meanSteps(vitalsDays, 14, today)), open)}
         ${cycleBox && !casual ? line("cycle", tr("cycle"), "", cycleBox, open, "<span></span>") : ""}
@@ -1842,7 +1844,7 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
   } else if (tab === "nutrition") {
     const w = waterDays.get(sel)?.n || 0, m = needed, mac = macroParts(meal, m, view.foodMacros);
     body = `${wheelHTML({ v: eaten != null && target ? eaten / target : null, text: eaten != null ? kcal(eaten) : "\u2013", sub: `/ ${kcal(target)} kcal`, colour: "var(--hN)" },
-          mac.parts.map((x) => ({ id: x.id, label: x.label, v: x.aim ? x.g / x.aim : null, text: String(x.g), unit: `${x.aim ? ` / ${x.aim}` : ""} g` })), [say("iMac"), own ? tr("energyNote") : ""].filter(Boolean), "", view.canEdit ? fridgeIconHTML(esc(say("frH"))) : "")
+          mac.parts.map((x) => ({ id: x.id, label: x.label, v: x.aim ? x.g / x.aim : null, text: String(x.g), unit: `${x.aim ? ` / ${x.aim}` : ""} g` })), [say("iMac"), own ? tr("energyNote") : ""].filter(Boolean), view.canEdit ? fridgeIconHTML(esc(say("frH"))) : "")
           + (own ? "" : `<button type="button" class="hGeneral" data-go="body">${esc(say("genDay"))}${e?.missing?.length ? ` <u>${esc(say("genAdd", { what: e.missing.map((x) => say("gen_" + x)).join(", ") }))}</u>` : ""}</button>`)
           + (mac.unknown ? `<p class="hMacNote">${esc(say("mcMiss", { n: kcal(mac.unknown) }))}</p>` : "")}
       <div class="hGrid">${hCard("meals", tr("meals"), menuHTML(view.menu, sel, todayKey, view.lang) + mealsHTML(meal, sel, todayKey, view.canEdit))}${hCard("nutri", say("nuH"), nutrientsHTML(eaten, mac, nutrientNeeds(m, view.sex), w * DRINKS.water.cupL, sel === todayKey, view.nut, !own))}

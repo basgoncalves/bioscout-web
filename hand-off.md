@@ -635,3 +635,6 @@
 ## Build 449 (2027-01-02) - body composition
 - Overview row between sleep and goal opens #bodyDlg: weight (the weights log) and body fat of the day (`bodyFat` on the profile: { day: % }), fat and lean mass from both, or the camera. The latest body fat also becomes the goal's "now".
 - Progress graph: body fat under the weight, and as a choice of its own (not in SUMMARY_CHARTS, which the lab shares).
+
+## Build 450 (2027-01-02) - daily goals as a line that opens
+- The tick list left the circles (full size again, in the middle) and is a pfLine ("daily") between Weight and Mood, with how many are done.
