@@ -590,3 +590,6 @@
 ## Build 437 (2027-01-02) - each profile its own goal
 - Goal, plan and everyday activity are kept on the profile (`goals`), read through energyPrefs (getters) and written with saveEnergyPrefs({ ... }). bioscout.energy.v1 keeps only `mode` in use; the old shared goal goes once (`moved`) to the profile it was made for (moveSharedGoal), or to nobody when that is unclear. The old values stay in the key.
 - The menu says Switch profile.
+
+## Build 438 (2027-01-02) - the demo athlete is called Perry
+- demoathlete.js DEMO_NAME.
