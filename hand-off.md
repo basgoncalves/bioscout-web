@@ -647,3 +647,6 @@
 
 ## Build 453 (2027-01-02) - fix: taps on the body curves
 - 452 went out with an undeclared variable in wireCurve, so a tap did nothing. Fixed; a tap near a measured day picks that day.
+
+## Build 454 (2027-01-02) - a thin frame around each Progress graph
+- CSS only, plus wireCurve reads the tap through the drawing's own matrix, as the frame has padding.
