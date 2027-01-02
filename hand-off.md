@@ -650,3 +650,5 @@
 
 ## Build 454 (2027-01-02) - a thin frame around each Progress graph
 - CSS only, plus wireCurve reads the tap through the drawing's own matrix, as the frame has padding.
+
+## Build 455 (2027-01-02) - room inside the frame of the Movements list

@@ -2782,7 +2782,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   body.pf button.tBody { width:auto; min-width:0; margin:0; padding:0; border:0; border-radius:12px !important; background:none; color:var(--ink); box-shadow:none; display:flex; flex-direction:column; align-items:center; gap:4px; font-weight:400; } body.pf button.tBody:focus-visible { outline:2px solid var(--accent); outline-offset:4px; } .tFig { display:flex; justify-content:center; width:100%; } .tFig svg { flex:1 1 0; min-width:0; max-width:62px; height:auto; } .tFig g { stroke:var(--bg); stroke-width:1.1; fill:color-mix(in srgb, var(--b0) 45%, var(--bg)); } .tFig g.bm-hair { fill:color-mix(in srgb, var(--b0) 70%, var(--bg)); }
   .tScale { width:100%; max-width:120px; } .tScale > i { display:block; height:7px; border-radius:9px; } .tScale > span { position:relative; display:block; height:16px; margin-top:2px; } .tScale em { position:absolute; transform:translateX(-50%); font-style:normal; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; } .tScale em:first-child { transform:none; } .tBody small { font-size:12.5px; color:var(--muted); text-align:center; }
   /* a thin frame around each graph (build 454) */
-  body.pf #sumBox :is(svg.wchart, svg.sumChart, .sumRows) { box-sizing:border-box; margin:8px 0 6px; padding:10px 4px 6px; border:1px solid color-mix(in srgb, var(--ink) 14%, transparent); border-radius:14px; } body.pf #sumBox .sumRows { padding:12px; }
+  body.pf #sumBox :is(svg.wchart, svg.sumChart, .sumRows) { box-sizing:border-box; margin:8px 0 6px; padding:10px 4px 6px; border:1px solid color-mix(in srgb, var(--ink) 14%, transparent); border-radius:14px; } body.pf #sumBox div.sumRows { padding:12px; }
   /* curves that can be read (build 452) */
   .wcBox { border-radius:12px; } .wcBox:focus-visible { outline:2px solid var(--accent); outline-offset:4px; } .wcBox svg { touch-action:pan-y; cursor:pointer; -webkit-tap-highlight-color:transparent; } .wcRead { margin:4px 0 0; min-height:26px; font-size:14px; color:var(--muted); } .wcRead b { margin-right:4px; font-size:20px; font-weight:700; color:var(--ink); font-variant-numeric:tabular-nums; }
   /* progress by icons (build 451) */
@@ -4288,8 +4288,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 454;
-window.BUILD_AT = "2027-01-02 14:05";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 455;
+window.BUILD_AT = "2027-01-02 14:10";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
