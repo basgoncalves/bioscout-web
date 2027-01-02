@@ -574,3 +574,8 @@
 
 ## Build 433 (2027-01-02) - order of the overview wheel
 - Training, nutrition (water for casual profiles), sleep: as the tabs and the rows under it.
+
+## Build 434 (2027-01-02) - training volume per muscle, as muscle work
+- src/musclework.js: joint moments shared over the muscles (static optimisation), each force times its length change; concentric, eccentric, total in J per region. A filmed set with leg moments uses its stored mean curves (`wave`); everything else, plans included, is worked out from posture (MOVES), body and load. Read its header for the limits. A new exercise needs a row in MOVES, or it is listed as not counted.
+- Shown from the plan form ("Check training volume", #volDlg) and at the end of a session under the spider plot (#endVol): index.html volumeHTML / paintVolume. Colour is the share of the busiest muscle, not a judgement: there is no known best amount of muscle work.
+- Fixed: with a filmed set in an open session the page stopped while starting ("Cannot access kgOf before initialization") and stayed empty. kgOf is a function declaration now.

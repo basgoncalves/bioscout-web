@@ -2802,6 +2802,15 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .planSugs { border-top:1px solid var(--line); margin-bottom:8px; } body.pf #addDlg .planSugs button.planSug { width:100%; min-height:60px; margin:0; padding:8px 2px; border:0; border-bottom:1px solid var(--line); border-radius:0 !important; background:none; color:var(--ink); box-shadow:none; display:grid; grid-template-columns:minmax(0, 1fr) auto 34px; gap:10px; align-items:center; text-align:left; font-weight:400; }
   .planSug span, .planSug em { display:flex; flex-direction:column; gap:1px; min-width:0; } .planSug b { font-size:16px; font-weight:650; } .planSug small { font-size:13px; color:var(--muted); font-weight:400; } .planSug em { font-style:normal; text-align:right; font-size:14.5px; font-variant-numeric:tabular-nums; white-space:nowrap; } .planSug i { width:34px; height:34px; border-radius:50%; display:grid; place-items:center; background:var(--hc, var(--card)); font-style:normal; font-size:20px; line-height:1; } .planSug[aria-pressed="true"] i { background:var(--accent); color:var(--bg); font-size:16px; }
   body.pf #addDlg .planSug:focus-visible, body.pf #addDlg .planParts button:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+
+  /* Training volume per muscle (build 434). */
+  body.pf #sessionEndCard svg, body.pfm #sessionEndCard svg { overflow:visible; }
+  #volDlg h2 { outline:none; margin:0 0 12px; } body.pf #addDlg #planVol { display:block; margin:8px 0 0; }
+  .volSeg { display:grid; grid-template-columns:repeat(3, auto); gap:0; margin:6px auto 14px; padding:3px; border-radius:99px; background:var(--hc, var(--card)); max-width:380px; } body :is(#volDlg, #endVol) .volSeg button { width:auto; min-width:0; min-height:44px; margin:0; padding:0 4px; border:0; border-radius:99px; background:none; color:var(--muted); font-size:14px; font-weight:600; box-shadow:none; } body :is(#volDlg, #endVol) .volSeg button[aria-pressed="true"] { background:var(--ink); color:var(--bg); } :is(#volDlg, #endVol) .volSeg button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  #volDlg, #endVol { --b0:#c3c8ce; --b1:#35a853; } :root[data-theme="dark"] :is(#volDlg, #endVol) { --b0:#4a4f57; --b1:#3fbf63; } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(#volDlg, #endVol) { --b0:#4a4f57; --b1:#3fbf63; } }
+  .volFig { display:flex; justify-content:center; gap:26px; } .volFig svg { width:96px; height:auto; } .volFig g { stroke:var(--bg); stroke-width:1.1; fill:color-mix(in srgb, var(--b0) 45%, var(--bg)); } .volFig g.bm-hair { fill:color-mix(in srgb, var(--b0) 70%, var(--bg)); }
+  .volScale { display:grid; grid-template-columns:1fr 1fr; max-width:220px; margin:10px auto 16px; font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; } .volScale i { grid-column:1 / -1; height:7px; border-radius:9px; margin-bottom:3px; background:linear-gradient(90deg, var(--b0), var(--b1)); } .volScale span:last-child { text-align:right; }
+  .volList > div { display:grid; grid-template-columns:minmax(0, 112px) 1fr 66px; gap:10px; align-items:center; min-height:34px; font-size:15px; } .volList > div > span { overflow-wrap:anywhere; } .volList i { height:8px; border-radius:9px; overflow:hidden; background:var(--line); } .volList u { display:block; height:100%; border-radius:9px; } .volList b { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; } .volNote { margin:12px 0; font-size:14px; line-height:1.45; color:var(--muted); }
 </style>
 </head>
 <body>
@@ -3064,6 +3073,11 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       <p class="note" data-pt="rWhere"></p>
       <div id="rgbPreview"></div>
     </form></dialog>
+    <dialog id="volDlg" aria-labelledby="volTitle">
+      <h2 id="volTitle" tabindex="-1" autofocus></h2>
+      <div id="volBody"></div>
+      <button type="button" class="ghost" id="volClose" data-i18n="close">Close</button>
+    </dialog>
     <dialog id="addDlg">
       <div id="addDlgBody"></div>
       <button class="ghost" id="addDlgClose" data-i18n="close">Close</button>
@@ -4186,8 +4200,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 433;
-window.BUILD_AT = "2027-01-02 08:30";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 434;
+window.BUILD_AT = "2027-01-02 09:15";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -4617,7 +4631,8 @@ import { buildLabTrial, nextTrialName, saveTrialToSession } from "./src/labtrial
 import { saveFiles } from "./src/savefiles.js";
 import { ballFor } from "./src/ballmodel.js";
 import { S as labSession } from "./src/simsession.js";
-import { bodyMapHTML, regionsFor, REGION_EXERCISES, REC_REGION_ACTIVITIES, recRegionsFor } from "./src/bodymap.js";
+import { muscleVolume } from "./src/musclework.js";
+import { bodyHeatHTML, bodyMapHTML, regionsFor, REGION_EXERCISES, REC_REGION_ACTIVITIES, recRegionsFor } from "./src/bodymap.js";
 import { RTP_REGIONS, rtpPanelHTML, recentTest, INJURY } from "./src/rtp.js";
 import { DEFAULT_SYMPTOMS, collectCycle, phaseModel, cycleStarts,
          dayOfCycle } from "./src/cycle.js";
@@ -7006,6 +7021,25 @@ function openAdd(step, planId = null) {
  * A plan is movements x sets x reps (+ optional load) for a day, and a note
  * (plans.js). Edited in the Add dialog; `planDraft` holds the form between
  * redraws (a changed sport, a row added or removed). */
+/* ---- training volume per muscle: work, force times length change (src/musclework.js) ---- */
+let volPart = "total";                       // total, con or ecc
+const volumeOf = (sets) => { const c = energyCtx(), kg = c.massKg || goalMass(c) || null; return { ...muscleVolume(sets, { massKg: kg, heightM: c.heightM }), general: !kg || !c.heightM }; };
+/** The figure, each muscle the greener the more work it does, and the list under it. */
+function volumeHTML(v) {
+  const max = Math.max(...v.rows.map((r) => r[volPart])), kj = (j) => (j / 1000).toLocaleString([], { maximumFractionDigits: j < 9950 ? 1 : 0, minimumFractionDigits: j < 9950 ? 1 : 0 });
+  const of = new Map(v.rows.map((r) => [r.region, r[volPart]])), colour = (j) => (j > max * 0.005 ? `color-mix(in srgb, var(--b1) ${Math.round(12 + 88 * j / max)}%, var(--b0))` : "var(--b0)"), name = (r) => (r === "adductors" ? pt("vAdd") : tr("bm_" + r));
+  const rest = [...v.holds.length ? [pt("vHolds", { what: v.holds.map((a) => tr(a)).join(", ") })] : [], ...v.left.length ? [pt("vLeft", { what: v.left.map((a) => tr(a)).join(", ") })] : []];
+  if (!(max > 0)) return `<p class="volNote">${esc([pt("vNone"), ...rest].join(" "))}</p>`;
+  return `<div class="volSeg" role="group" aria-label="${esc(pt("vTitle"))}">${["total", "con", "ecc"].map((k) => `<button type="button" data-vol="${k}" aria-pressed="${k === volPart}">${esc(pt("v_" + k))}</button>`).join("")}</div>
+    <div class="volFig" role="img" aria-label="${esc(v.rows.slice(0, 3).map((r) => `${name(r.region)} ${kj(r[volPart])} kJ`).join(", "))}">${bodyHeatHTML((r) => (of.has(r) ? colour(of.get(r)) : null), getProfile(currentAthlete())?.sex === "F")}</div>
+    <div class="volScale"><i></i><span>0</span><span>${kj(max)} kJ</span></div>
+    <div class="volList">${v.rows.slice().sort((a, b) => b[volPart] - a[volPart]).map((r) => { const j = r[volPart]; return `<div><span>${esc(name(r.region))}</span><i><u style="width:${(100 * j / max).toFixed(1)}%;background:${colour(j)}"></u></i><b>${j > max * 0.005 ? `${kj(j)} kJ` : "\u2013"}</b></div>`; }).join("")}</div>
+    <p class="volNote">${esc([pt("vHow"), v.measured ? pt("vFilm", { n: v.measured, of: v.sets }) : "", v.general ? pt("vGen") : "", ...rest].filter(Boolean).join(" "))}</p>`;
+}
+function paintVolume(box, v) {
+  box.innerHTML = volumeHTML(v);
+  box.querySelectorAll("[data-vol]").forEach((b) => { b.onclick = () => { volPart = b.dataset.vol; paintVolume(box, v); box.querySelector(`[data-vol="${volPart}"]`).focus({ preventScroll: true }); }; });
+}
 let planDraft = null, planParts = [];      // planParts: the body parts tapped on the figure
 /** The figure, and the movements that train the parts tapped on it. Parts the plan already trains are tinted. */
 function planBodyHTML(d, acts) {
@@ -7056,6 +7090,7 @@ function openPlanForm(key, planId) {
     ${d.items.length < PLAN_ITEMS_MAX ? `<button type="button" class="ghost" id="planAddItem" style="margin-top:6px">${tr("planAddMovement")}</button>` : ""}
     <label for="planNote" style="margin-top:10px">${tr("note")}</label>
     <textarea id="planNote" rows="2" maxlength="300" placeholder="${esc(tr("planNotePlaceholder"))}"></textarea>
+    ${LAB || DEMO ? "" : `<button type="button" class="pfText" id="planVol">${esc(pt("vCheck"))}</button>`}
     <button type="button" id="planSave" style="margin-top:10px">${tr("planSave")}</button>
     ${d.id ? `<button type="button" class="ghost" id="planDelete" style="margin-top:8px">${tr("planDelete")}</button>` : ""}`;
   $("planNote").value = d.note || "";
@@ -7112,6 +7147,7 @@ function openPlanForm(key, planId) {
       openPlanForm(key, planId);
     };
   });
+  if ($("planVol")) $("planVol").onclick = () => { read(); paintVolume($("volBody"), volumeOf(d.items.filter((it) => it.activity))); $("volTitle").textContent = pt("vTitle"); $("volClose").onclick = () => $("volDlg").close(); $("volDlg").showModal(); $("volDlg").scrollTop = 0; };
   $("planSave").onclick = () => {
     read();
     const rec = savePlan({ ...d, id: d.id || undefined, profile: currentAthlete() });
@@ -10271,6 +10307,7 @@ function renderSessionEnd(d) {
        ? " " + tr("sessionEffortLine", { idx: totals.effort_index, pct: totals.work_pct }) : ""}</p>
     ${spider ? `<h2 style="font-size:15px;margin:16px 0 2px">${tr("muscleLoadTitle")}</h2>
       ${spider}<p class="note">${tr("muscleLoadNote")}</p>` : ""}
+    ${LAB || DEMO ? "" : `<h2 style="font-size:15px;margin:16px 0 2px">${esc(pt("vTitle"))}</h2><div id="endVol"></div>`}
     ${top ? `<h2 style="font-size:15px;margin:16px 0 2px">${tr("topViewTitle")}</h2>
       ${top}<p class="note">${tr("topViewNote")}</p>` : ""}
     ${effort?.ok ? `<h2 style="font-size:15px;margin:16px 0 2px">${tr("effortTitle")}</h2>
@@ -10283,6 +10320,7 @@ function renderSessionEnd(d) {
         <th>${tr("peakGCol")}</th><th>${tr("fadeCol")}</th></tr></thead>
         <tbody>${motionRows}</tbody></table>` : ""}
     <button class="ghost" id="endDoneBtn" style="margin-top:14px">${tr("close")}</button>`;
+  if ($("endVol")) paintVolume($("endVol"), volumeOf(sess.sets));
   $("endDoneBtn").onclick = () => goHome();
 }
 
@@ -13432,7 +13470,7 @@ async function analyseDayVideos(list) {
 }
 /* Sets done without filming: movement, how many, reps, load. Their numbers come from the videos of the same movement
  * in this session (src/estset.js). */
-const kgOf = (el) => Math.min(500, Math.max(0, parseFloat(String(el.value).replace(",", ".")) || 0));
+function kgOf(el) { return Math.min(500, Math.max(0, parseFloat(String(el.value).replace(",", ".")) || 0)); }      // a declaration: the page calls it while it is still starting, with a filmed set in an open session (build 434)
 /* How to do a movement: a drawn person that moves, its frames, what it is and tips. Loaded when first asked for. */
 const helpIdOf = (o) => (o ? (o.dataset.plane === "fe" ? "neck_fe" : o.value) : "");
 async function openMoveHelp(id) {
