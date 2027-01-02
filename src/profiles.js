@@ -180,6 +180,7 @@ export function getProfile(name) {
   return listProfiles().profiles.find((x) => x.name === name) || null;
 }
 
+export function setLastUsed(name) { const s = listProfiles(); s.lastUsed = name; return write(PKEY, s); }
 export function lastUsedProfile() {
   const s = listProfiles();
   return s.lastUsed ? s.profiles.find((x) => x.name === s.lastUsed) || null : null;

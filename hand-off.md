@@ -586,3 +586,7 @@
 ## Build 436 (2027-01-02) - volume as work in Training, and a scale with overload
 - Top 3 by volume (trainsummary.js topExercises) goes by muscle work in kJ (musclework.js setWork), not kg moved. repOf keeps worked-out reps, so a year of sets stays fast.
 - The volume figure and list now run from low to overload. There is no known limit in joules, so each muscle's work is read in normal sets (`eq`, normalSets, SESSION_SETS 6/10/16 = half of the week's scale): prime movers (regionsFor) one per set, helpers by their work against an everyday exercise, 5 to 12 reps one set, more reps up to two. Replaces the share of the busiest muscle.
+
+## Build 437 (2027-01-02) - each profile its own goal
+- Goal, plan and everyday activity are kept on the profile (`goals`), read through energyPrefs (getters) and written with saveEnergyPrefs({ ... }). bioscout.energy.v1 keeps only `mode` in use; the old shared goal goes once (`moved`) to the profile it was made for (moveSharedGoal), or to nobody when that is unclear. The old values stay in the key.
+- The menu says Switch profile.

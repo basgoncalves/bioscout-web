@@ -2908,7 +2908,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
         <button type="button" id="friendsBtn" data-i18n="friends" hidden>Friends</button>
         <button type="button" id="shareBtn" data-i18n="shareMonth">Share</button>
         <button type="button" id="chatBtn" data-i18n="chat_open">Help &amp; chat</button>
-        <button type="button" id="switchUserBtn" data-i18n="switchAthlete">Switch athlete</button>
+        <button type="button" id="switchUserBtn">Switch profile</button>
         <button type="button" id="delProfileBtn"></button>
       </div>
       <p class="sub" data-i18n="dashboardCap"></p>
@@ -4204,8 +4204,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 436;
-window.BUILD_AT = "2027-01-02 09:10";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 437;
+window.BUILD_AT = "2027-01-02 09:25";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -4575,7 +4575,7 @@ import { classify, MIN_CONFIDENCE } from "./src/detect.js";
 import { clipGrf, grfForRep, grfSources } from "./src/grf.js";
 import { jointLoadSVG, hasJointLoad } from "./src/jointload.js";
 import { IN_DEMO, DEMO_NAME, openDemo, leaveDemo } from "./src/demo.js";      // before the rest: it fills the demo's storage
-import { listProfiles, saveProfile, deleteProfile, getProfile, lastUsedProfile,
+import { listProfiles, setLastUsed, saveProfile, deleteProfile, getProfile, lastUsedProfile,
          newSession, getSession, clearSession, addSet, addManualSet, summariseSession,
          listMeals, addMeal, updateMeal, deleteMeal,
          listDiary, addDiary, deleteDiary, profileTags, saveProfileTags,
@@ -7379,19 +7379,37 @@ function openRpeScale(current, onPick) {
 const ENERGY_KEY = "bioscout.energy.v1";
 const ENERGY_DEFAULTS = { mode: EFFORT_DEFAULT, goal: "maintain", activity: ACTIVITY_DEFAULT,
                           plan: cleanGoal(null) };
-let energyPrefs = (() => {
-  try {
-    const v = JSON.parse(localStorage.getItem(ENERGY_KEY) || "{}") || {};
-    return {
-      mode: EFFORT_MODES.includes(v.mode) ? v.mode : ENERGY_DEFAULTS.mode,
-      goal: GOALS.includes(v.goal) ? v.goal : ENERGY_DEFAULTS.goal,
-      activity: ACTIVITY_FACTORS[v.activity] ? v.activity : ENERGY_DEFAULTS.activity,
-      plan: cleanGoal({ ...(v.plan || {}), goal: v.goal }),
-    };
-  } catch { return { ...ENERGY_DEFAULTS }; }
-})();
-function saveEnergyPrefs() {
-  try { localStorage.setItem(ENERGY_KEY, JSON.stringify(energyPrefs)); } catch { /* per visit */ }
+/* The goal (with its plan) and the everyday activity belong to a profile and are kept on it (build 437); how the effort is
+ * asked for belongs to the device. Until then one goal was shared by every profile here: moveSharedGoal hands it on. */
+const readPrefs = () => { try { return JSON.parse(localStorage.getItem(ENERGY_KEY) || "{}") || {}; } catch { return {}; } };
+const goalRecord = (v) => ({ goal: GOALS.includes(v.goal) ? v.goal : ENERGY_DEFAULTS.goal, activity: ACTIVITY_FACTORS[v.activity] ? v.activity : ENERGY_DEFAULTS.activity, plan: cleanGoal({ ...(v.plan || {}), goal: v.goal }), set: !!v.set });
+let sharedGoal = null;                      // without a profile, for this visit
+function goalsOfAthlete() {
+  moveSharedGoal();
+  const p = getProfile(currentAthlete());
+  return p ? goalRecord(p.goals || {}) : sharedGoal || goalRecord({});
+}
+const energyPrefs = {
+  get mode() { const v = readPrefs().mode; return EFFORT_MODES.includes(v) ? v : ENERGY_DEFAULTS.mode; },
+  get goal() { return goalsOfAthlete().goal; }, get activity() { return goalsOfAthlete().activity; },
+  get plan() { return goalsOfAthlete().plan; }, get set() { return goalsOfAthlete().set; },
+};
+function saveEnergyPrefs({ mode, ...goal }) {
+  if (mode) try { localStorage.setItem(ENERGY_KEY, JSON.stringify({ ...readPrefs(), mode })); } catch { /* per visit */ }
+  if (!Object.keys(goal).length) return;
+  const next = goalRecord({ ...goalsOfAthlete(), ...goal }), p = getProfile(currentAthlete());
+  if (p) saveProfile({ ...p, goals: next }); else sharedGoal = next;
+}
+/** The one goal of before goes to the profile it was made for: the only one there is, or the only one that weighs about
+ *  what the goal started from. If that is not clear nobody gets it: a goal of someone else is worse than none. */
+function moveSharedGoal() {
+  const v = readPrefs(); if (v.moved || !(v.goal || v.plan || v.activity)) return;
+  const store = listProfiles(), all = store.profiles; if (!all.length) return;
+  let was = false; try { was = localStorage.getItem("bioscout.goalset.v1") === "1"; } catch { /* no store */ }
+  const from = Number(v.plan?.fromKg) || null, kgOf1 = (p) => listWeights().filter((w) => w.profile === p.name).sort((a, b) => (a.at < b.at ? 1 : -1))[0]?.kg || Number(p.massKg) || null;
+  const near = from ? all.filter((p) => { const kg = kgOf1(p); return kg && Math.abs(kg - from) <= 4; }) : [], to = all.length === 1 ? all[0] : near.length === 1 ? near[0] : null;
+  try { localStorage.setItem(ENERGY_KEY, JSON.stringify({ ...v, moved: 1 })); } catch { return; }
+  if (to && !to.goals) { const last = store.lastUsed; saveProfile({ ...to, goals: goalRecord({ ...v, set: was }) }); if (last && last !== to.name) setLastUsed(last); }
 }
 
 /* The profile's own labels, mapped onto the two the published equations were
@@ -7545,9 +7563,7 @@ $("goalSave").onclick = () => {
   const now = goalNowKg(); if (now && $("goalNowKg").value !== $("goalNowKg").dataset.was) addWeight({ profile: currentAthlete(), kg: now, at: new Date().toISOString() });
   const plan = goalFromDialog(), old = energyPrefs.plan || {}, same = old.goal === plan.goal && old.targetKg === plan.targetKg && goalStart(old, old.goal);
   const fromKg = same || goalMass(energyCtx()); if (fromKg) plan.fromKg = +(+fromKg).toFixed(1);
-  energyPrefs = { ...energyPrefs, goal: plan.goal, plan };
-  saveEnergyPrefs();
-  try { localStorage.setItem("bioscout.goalset.v1", "1"); } catch { /* per visit */ }
+  saveEnergyPrefs({ goal: plan.goal, plan, set: true });
   $("goalDlg").close();
   renderDash();
 };
@@ -7933,12 +7949,10 @@ function openEnergySetup() {
   dlg.showModal();
 }
 $("energySave").onclick = () => {
-  energyPrefs = {
-    ...energyPrefs,
+  saveEnergyPrefs({
     mode: EFFORT_MODES.includes($("energyMode").value) ? $("energyMode").value : EFFORT_DEFAULT,
     activity: ACTIVITY_FACTORS[$("energyActivity").value] ? $("energyActivity").value : ACTIVITY_DEFAULT,
-  };
-  saveEnergyPrefs();
+  });
   $("energyDlg").close();
   paintEffort();
   renderDash();
@@ -9764,8 +9778,7 @@ function renderDash(fromSync = false) {
                  metrics: myMetrics(), metricLog: myMetricLog(), foodMacros: prof?.foodMacros, canEdit: !LAB && !DEMO, level: levelOf(prof) };
   const dr = draftOf(currentAthlete()); if (dr) view.draft = { km: kmText(dr.t.metres), time: clock(trackSeconds(dr.t)) };
   const kgNow = goalMass(energyCtx()), plan = energyPrefs.plan || {};
-  let goalSaved = false; try { goalSaved = localStorage.getItem("bioscout.goalset.v1") === "1"; } catch { /* no store */ }
-  view.goal = { set: goalSaved || !!(plan.targetKg || plan.by || plan.targetBfPct) || energyPrefs.goal !== "maintain",
+  view.goal = { set: energyPrefs.set || !!(plan.targetKg || plan.by || plan.targetBfPct) || energyPrefs.goal !== "maintain",
                 kind: energyPrefs.goal, from: kgNow ? +kgNow : null, to: plan.targetKg ?? null, by: plan.by ?? null, start: goalStart(plan, energyPrefs.goal) };
   view.start = [{ id: "stBody", done: !!(prof?.heightM && prof?.dob) }, { id: "stWeight", done: !!(myWeights().length || prof?.massKg) },
                 { id: "stGoal", done: view.goal.set }, { id: "stTrain", done: dashboardData().some((s) => (s.sets || []).length) || !!myCardio().length }];
@@ -9778,7 +9791,7 @@ function renderDash(fromSync = false) {
   $("whoSince").textContent = [prof?.ageY ? pt("years", { n: prof.ageY }) : "", prof?.heightM ? `${(+prof.heightM).toFixed(2)} m` : "",
                                kgNow ? `${(+kgNow).toFixed(1)} kg` : ""].filter(Boolean).join(", ");
 
-  $("menuTitle").textContent = pt("profileH"); $("athSummaryBtn").textContent = pt("summary"); $("delProfileBtn").textContent = pt("delAth");
+  $("menuTitle").textContent = pt("profileH"); $("athSummaryBtn").textContent = pt("summary"); $("switchUserBtn").textContent = pt("swProf"); $("delProfileBtn").textContent = pt("delAth");
   $("levelBtn").firstElementChild.textContent = pt("lvType"); $("levelBtn").lastElementChild.textContent = view.level ? pt("lv_" + view.level) : "";
   $("menuBtn").innerHTML = $("whoAvatar").innerHTML; $("menuBtn").onclick = openMenu;
   $("dayPrev").onclick = () => stepDay(-1); $("dayNext").onclick = () => stepDay(1); $("dayPick").onclick = () => openCalendar();
