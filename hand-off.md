@@ -593,3 +593,7 @@
 
 ## Build 438 (2027-01-02) - the demo athlete is called Perry
 - demoathlete.js DEMO_NAME.
+
+## Build 439 (2027-01-02) - daily goals beside the overview circles
+- Overview wheel: training top left, sleep top right, nutrition (water) at the bottom, as the legend under it (`at` of a part).
+- src/dailygoals.js: the tick list right of it. On the profile: `daily` (the list) and `dailyDone` (ticks by hand, per day). Five known goals tick themselves from the log; a tick by hand wins. Edited in the goals window (#goalDaily).

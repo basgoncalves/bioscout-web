@@ -38,6 +38,7 @@ import { collectReaction, reactionTrend } from "./reaction.js";
 import { plansOn, planProgress, plannedDays } from "./plans.js";
 import { SUMMARY_CHARTS, SUMMARY_WINDOWS, windowDays, timeOfDay, intensity, weekdayVolume, muscleBalance,
          movementMix, restGaps, weeksIn, weeklySets, topExercises } from "./trainsummary.js";
+import { dailyState, SLEEP_MIN } from "./dailygoals.js";
 import { collectCardio, fmtDuration, fmtDistance, pace } from "./cardio.js";
 import { rate, scoreColour } from "./health.js";
 import { shows, weekNumbers } from "./levels.js";
@@ -1612,8 +1613,8 @@ function macroParts(meal, target, own) {
 }
 /** A number in the middle with its own ring, and around it three parts, a third of the circle each, that fill up; under it
  *  what the parts say. parts: { id (colour class), label, text, unit, v (0 to 1, null for not known), tab }; a part with a
- *  tab is a button. `mid`: { v, text, sub, colour, go }. */
-function wheelHTML(mid, parts, notes) {
+ *  tab is a button; `at` is its third of the circle (0 top right, 1 bottom, 2 top left), else their order. `mid`: { v, text, sub, colour, go }. */
+function wheelHTML(mid, parts, notes, aside = "") {
   const CX = 120, CY = 120, R = 80, C = 2 * Math.PI * R, at = (deg, r) => { const t = deg * Math.PI / 180; return `${(CX + r * Math.sin(t)).toFixed(1)} ${(CY - r * Math.cos(t)).toFixed(1)}`; };   // degrees from the top, clockwise
   const arc = (i, v, cls) => {
     const r = 109, from = 120 * i + 6, seg = (x) => `M${at(from, r)}A${r} ${r} 0 0 1 ${at(from + 108 * x, r)}`;
@@ -1621,12 +1622,18 @@ function wheelHTML(mid, parts, notes) {
   };
   const num = `<b>${esc(mid.text)}</b><span>${esc(mid.sub)}</span>`, x = mid.v == null ? 0 : Math.max(0, Math.min(1, mid.v));
   const cell = (p) => `<span><i></i>${esc(p.label)}</span><b>${esc(p.text)}<small>${esc(p.unit)}</small></b>`;
-  return `<div class="hWheel" style="--rc:${mid.colour}"><div class="hInfo"><span data-ihead></span></div>
-    <svg viewBox="0 0 240 240" aria-hidden="true">${parts.map((p, i) => arc(i, p.v, "m" + p.id)).join("")}
+  return `${aside ? `<div class="hDuo">` : ""}<div class="hWheel" style="--rc:${mid.colour}"><div class="hInfo"><span data-ihead></span></div>
+    <svg viewBox="0 0 240 240" aria-hidden="true">${parts.map((p, i) => arc(p.at ?? i, p.v, "m" + p.id)).join("")}
       <circle class="tr" cx="${CX}" cy="${CY}" r="${R}"/>${x > 0 ? `<circle class="va" cx="${CX}" cy="${CY}" r="${R}" stroke-dasharray="${(C * x).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${CX} ${CY})"/>` : ""}</svg>
     ${mid.go ? `<button type="button" class="rH" data-go="${mid.go}">${num}</button>` : `<div class="rH">${num}</div>`}
-    ${notes.map((n) => `<p class="note">${esc(n)}</p>`).join("")}</div>
+    ${notes.map((n) => `<p class="note">${esc(n)}</p>`).join("")}</div>${aside ? `${aside}</div>` : ""}
     <div class="hMac">${parts.map((p) => (p.tab ? `<button type="button" class="m${p.id}" data-tab="${p.tab}">${cell(p)}</button>` : `<div class="m${p.id}">${cell(p)}</div>`)).join("")}</div>`;
+}
+/** The day's goals as a tick list, right of the circles (dailygoals.js). The pencil opens the goals. */
+function dailyHTML(list, ticks, day, aims, future) {
+  const n = (v, d = 0) => v.toLocaleString([], { maximumFractionDigits: d }), text = { train: () => say("dgTrain"), kcal: () => `${n(aims.kcal)} kcal`, protein: () => `${tr("macroProtein")} ${n(aims.protein)} g`, water: () => `${tr("water")} ${n(aims.litres, 1)} L`, sleep: () => `${tr("sleep")} ${SLEEP_MIN / 60} h` };
+  return `<section class="hGoals"><div class="hgHead"><h3>${esc(say("dgH"))}</h3><button type="button" data-go="daily" aria-label="${esc(say("dgEdit"))}">${svgIc('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>')}</button></div>
+    ${list.length ? `<ul>${dailyState(list, ticks, day, aims).map((g) => `<li><label><input type="checkbox" data-daily="${esc(g.id)}"${g.done ? " checked" : ""}${future ? " disabled" : ""}><span>${esc(g.text || text[g.id]())}</span></label></li>`).join("")}</ul>` : `<p>${esc(say("dgNone"))}</p>`}</section>`;
 }
 /** An average adult's day, shown until there is a weight, a height and an age to work out one's own: the EU reference
  *  intakes (Regulation 1169/2011, Annex XIII). */
@@ -1759,11 +1766,13 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
     const gText = g?.set ? (kgSel != null && g.to != null && Math.abs(kgSel - g.to) >= 0.05 ? `${(+kgSel).toFixed(1)} \u2192 ${(+g.to).toFixed(1)} kg` : tr("goal_" + g.kind)) : "";
     const score = rate(health).score, slept = night?.minutes ?? null, drunk = waterDays.get(sel)?.n || 0;
     body = `${wheelHTML({ v: score, text: score == null ? "\u2013" : String(Math.round(score * 100)), sub: say("health"), colour: scoreColour(score), go: score == null ? "body" : "summary" }, [
-      { id: "t", label: say("tab_training"), v: nTrain / TRAIN_FULL, text: String(nTrain), unit: ` / ${TRAIN_FULL} ${say("whDays")}`, tab: "training" },
-      casual ? { id: "w", label: tr("water"), v: drunk / DRINKS.water.max, text: fmtVolume(drunk, "water"), unit: "", tab: "nutrition" }
-        : { id: "n", label: say("tab_nutrition"), v: eaten != null && target ? eaten / target : null, text: eaten == null ? "\u2013" : kcal(eaten), unit: target ? ` / ${kcal(target)}` : eaten == null ? "" : " kcal", tab: "nutrition" },
-      { id: "s", label: tr("sleep"), v: slept == null ? null : slept / SLEEP_FULL, text: slept == null ? "\u2013" : `${Math.floor(slept / 60)}:${String(slept % 60).padStart(2, "0")}`, unit: slept == null ? "" : ` / ${SLEEP_FULL / 60} h`, tab: "sleep" }],
-      [say("iHealth"), say("iTrain", { n: TRAIN_FULL }), casual ? "" : say("whFood"), say("whSleep", { n: SLEEP_FULL / 60 })].filter(Boolean))}
+      { id: "t", at: 2, label: say("tab_training"), v: nTrain / TRAIN_FULL, text: String(nTrain), unit: ` / ${TRAIN_FULL} ${say("whDays")}`, tab: "training" },
+      casual ? { id: "w", at: 1, label: tr("water"), v: drunk / DRINKS.water.max, text: fmtVolume(drunk, "water"), unit: "", tab: "nutrition" }
+        : { id: "n", at: 1, label: say("tab_nutrition"), v: eaten != null && target ? eaten / target : null, text: eaten == null ? "\u2013" : kcal(eaten), unit: target ? ` / ${kcal(target)}` : eaten == null ? "" : " kcal", tab: "nutrition" },
+      { id: "s", at: 0, label: tr("sleep"), v: slept == null ? null : slept / SLEEP_FULL, text: slept == null ? "\u2013" : `${Math.floor(slept / 60)}:${String(slept % 60).padStart(2, "0")}`, unit: slept == null ? "" : ` / ${SLEEP_FULL / 60} h`, tab: "sleep" }],
+      [say("iHealth"), say("iTrain", { n: TRAIN_FULL }), casual ? "" : say("whFood"), say("whSleep", { n: SLEEP_FULL / 60 })].filter(Boolean), dailyHTML(view.daily || [], view.dailyTicks, {
+        trained: !!(day?.sets.length || day?.cardio?.length), kcal: eaten || 0, protein: macroParts(meal, needed, view.foodMacros).g[0] || 0, litres: drunk * DRINKS.water.cupL, sleepMin: slept },
+        { kcal: target, protein: needed.protein_g, litres: nutrientNeeds(needed, view.sex).water.aim }, sel > todayKey))}
       ${draft}${startHTML(view.start)}
       ${sel > todayKey ? "" : `<div class="quickActs${nextPlan ? " two" : ""}"><button type="button" class="qaMain" id="newTrainingBtn">${esc(tr("newTrainingSession"))}</button>${
         nextPlan ? `<button type="button" class="qaMain planGo" id="planGoBtn" data-plan="${esc(nextPlan.id)}">${esc(say(nextPlan.done ? "planOn" : "planGo"))}</button>` : ""}</div>`}

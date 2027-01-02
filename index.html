@@ -2803,6 +2803,20 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .planSug span, .planSug em { display:flex; flex-direction:column; gap:1px; min-width:0; } .planSug b { font-size:16px; font-weight:650; } .planSug small { font-size:13px; color:var(--muted); font-weight:400; } .planSug em { font-style:normal; text-align:right; font-size:14.5px; font-variant-numeric:tabular-nums; white-space:nowrap; } .planSug i { width:34px; height:34px; border-radius:50%; display:grid; place-items:center; background:var(--hc, var(--card)); font-style:normal; font-size:20px; line-height:1; } .planSug[aria-pressed="true"] i { background:var(--accent); color:var(--bg); font-size:16px; }
   body.pf #addDlg .planSug:focus-visible, body.pf #addDlg .planParts button:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
 
+  /* Daily goals right of the circles, and in the goals window (build 439). */
+  .hDuo { display:grid; grid-template-columns:minmax(0, 1.12fr) minmax(0, 1fr); align-items:center; gap:14px; max-width:560px; margin:12px auto; }
+  .hDuo .hWheel { width:100%; max-width:250px; margin:0 auto; } .hDuo .hWheel .hInfo { left:-8px; right:auto; top:-10px; }
+  .hDuo .hWheel .rH b { font-size:38px; }
+  .hgHead { display:flex; align-items:center; justify-content:space-between; gap:4px; } body.pf .hgHead h3 { margin:0; font-size:15px; font-weight:700; }
+  body.pf .hgHead button { width:44px; height:44px; min-height:0; margin:0 -10px 0 0; padding:0; display:grid; place-items:center; flex:none; border:0; background:none; color:var(--muted); } .hgHead svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  :is(.hGoals, .gDaily) ul { list-style:none; margin:0; padding:0; } .hGoals p { margin:0; font-size:14px; color:var(--muted); }
+  body.pf :is(.hGoals, .gDaily) li label { display:flex; align-items:center; gap:10px; min-height:40px; margin:0; font-size:15px; font-weight:500; line-height:1.25; color:var(--ink); cursor:pointer; } .hGoals li span { min-width:0; overflow-wrap:anywhere; }
+  body.pf :is(.hGoals, .gDaily) input[type="checkbox"] { appearance:none; -webkit-appearance:none; flex:none; width:22px; height:22px; min-height:0; margin:0; padding:0; border:2px solid var(--muted); border-radius:7px !important; background:none; display:grid; place-items:center; cursor:pointer; }
+  body.pf :is(.hGoals, .gDaily) input[type="checkbox"]:checked { background:var(--hN); border-color:var(--hN); } :is(.hGoals, .gDaily) input[type="checkbox"]:checked::after { content:""; width:5px; height:10px; margin-top:-2px; border:solid var(--bg); border-width:0 2.5px 2.5px 0; transform:rotate(45deg); }
+  body.pf :is(.hGoals, .gDaily) input[type="checkbox"]:focus-visible { outline:2px solid var(--accent); outline-offset:2px; } .hGoals input:checked + span { color:var(--muted); } .hGoals input:disabled { opacity:.45; }
+  .gDaily { border-top:1px solid var(--line); margin:4px 0 16px; padding-top:14px; scroll-margin-top:8px; } body.pf .gDaily h3 { margin:0 0 2px; font-size:18px; } .gDaily .sub { margin:0 0 6px; }
+  .gDaily li.own { display:flex; gap:6px; margin:6px 0; } body.pf .gDaily li.own input { flex:1; min-width:0; min-height:46px; margin:0; padding:0 12px; border:0; border-radius:12px; background:var(--soft); color:var(--ink); font-size:16px; }
+  body.pf .gDaily li.own button { width:44px; min-height:44px; margin:0; padding:0; border:0; background:none; color:var(--muted); font-size:22px; } body.pf #dailyAdd { width:auto; min-height:44px; margin:0; padding:0; border:0; background:none; color:var(--hG); font-size:15px; font-weight:600; } body.pf #dailyAdd[hidden] { display:none; }
   /* Start today's plan, right of New training session (build 435). */
   body.pf .hTab .quickActs.two { flex-direction:row; gap:10px; }
   body.pf .quickActs.two button.qaMain { flex:1 1 0; width:auto; min-width:0; padding:10px 14px; font-size:16px; line-height:1.2; }
@@ -3204,6 +3218,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
         <label class="gRow gDate"><span data-i18n="goalBy">By</span><input id="goalBy" type="date"></label>
       </div>
       <div id="goalPreview"></div>
+      <section id="goalDaily" class="gDaily"></section>
       <button type="button" id="goalSave" data-i18n="save">Save</button>
     </dialog>
     <!-- A meal put together by tapping: meal, size, ingredients (src/mealbuild.js). -->
@@ -4204,8 +4219,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 438;
-window.BUILD_AT = "2027-01-02 09:30";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 439;
+window.BUILD_AT = "2027-01-02 09:45";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -4635,6 +4650,7 @@ import { buildLabTrial, nextTrialName, saveTrialToSession } from "./src/labtrial
 import { saveFiles } from "./src/savefiles.js";
 import { ballFor } from "./src/ballmodel.js";
 import { S as labSession } from "./src/simsession.js";
+import { KNOWN, DAILY_MAX, TEXT_MAX, cleanDaily, dailyOf, setTick, needsTarget } from "./src/dailygoals.js";
 import { muscleVolume, SESSION_SETS, sessionLevel } from "./src/musclework.js";
 import { bodyHeatHTML, bodyMapHTML, regionsFor, REGION_EXERCISES, REC_REGION_ACTIVITIES, recRegionsFor } from "./src/bodymap.js";
 import { RTP_REGIONS, rtpPanelHTML, recentTest, INJURY } from "./src/rtp.js";
@@ -7537,7 +7553,20 @@ function paintGoalPreview() {
   const warn = !p ? "" : p.by && p.weeks === 0 ? tr("goalPast") : p.capped ? tr("goalCapped") : "";
   $("goalPreview").innerHTML = !p ? "" : `<dl><div><dd>${sg(p.rateKgWk, 2)}</dd><dt>${esc(pt("gPerWk"))}</dt></div><div><dd>${sg(p.shiftKcal, 0)}</dd><dt>${esc(pt("gPerDay"))}</dt></div></dl>${warn ? `<p>${esc(warn)}</p>` : ""}`;
 }
-function openGoal() {
+/** The daily goals in the goals window: the five the log can tick, the person's own, and a line for a new one. */
+let dailyOnly = false;                      // opened from the tick list: a goal nobody chose is not saved as chosen
+function paintDaily(list) {
+  const box = $("goalDaily"), has = new Set(list.map((g) => g.id)), casual = levelOf(getProfile(currentAthlete())) === "casual", own = (g) => `<li class="own" data-id="${esc(g.id)}"><input type="text" maxlength="${TEXT_MAX}" value="${esc(g.text)}" aria-label="${esc(pt("dgOwn"))}"><button type="button" aria-label="${esc(pt("dgDrop"))}">\u00d7</button></li>`;
+  box.innerHTML = `<h3>${esc(pt("dgH"))}</h3><p class="sub">${esc(pt("dgHint"))}</p><ul>${KNOWN.filter((id) => !casual || !needsTarget(id) || has.has(id)).map((id) => `<li><label><input type="checkbox" value="${id}"${has.has(id) ? " checked" : ""}><span>${esc(pt("dg_" + id))}</span></label></li>`).join("")}${list.filter((g) => g.text).map(own).join("")}</ul>
+    <button type="button" id="dailyAdd">${esc(pt("dgAdd"))}</button>`;
+  const ul = box.querySelector("ul"), full = () => { $("dailyAdd").hidden = ul.querySelectorAll("li.own").length + KNOWN.length >= DAILY_MAX; };
+  ul.onclick = (e) => { const b = e.target.closest("li.own button"); if (b) { b.parentNode.remove(); full(); } };
+  $("dailyAdd").onclick = () => { ul.insertAdjacentHTML("beforeend", own({ id: "o" + Date.now().toString(36) + ul.children.length, text: "" })); full(); ul.lastElementChild.querySelector("input").focus(); };
+  full();
+}
+const readDaily = () => cleanDaily([...$("goalDaily").querySelectorAll("li")].map((li) => (li.classList.contains("own") ? { id: li.dataset.id, text: li.querySelector("input").value } : li.querySelector("input").checked ? { id: li.querySelector("input").value } : null)));
+function openGoal(daily = false) {
+  const me = getProfile(currentAthlete()); dailyOnly = daily; paintDaily(dailyOf(me, levelOf(me)));
   const g = energyPrefs.plan, m = goalMass(energyCtx());
   $("energyGoal").value = energyPrefs.goal;
   $("goalKg").value = g.targetKg ?? "";
@@ -7549,7 +7578,7 @@ function openGoal() {
   for (const [id, x, y] of [["goalNowKg", "gWeight", "gNow"], ["goalKg", "gWeight", "gTarget"], ["goalBf", "gFat", "gNow"], ["goalBfTarget", "gFat", "gTarget"]]) $(id).setAttribute("aria-label", `${pt(x)}, ${pt(y)}`);
   $("goalClose").setAttribute("aria-label", tr("close"));
   paintGoalPreview();
-  $("goalDlg").showModal(); $("goalDlg").scrollTop = 0;
+  $("goalDlg").showModal(); $("goalDlg").scrollTop = 0; if (daily) $("goalDaily").scrollIntoView({ block: "start" });
 }
 $("goalKind").onclick = (e) => { const b = e.target.closest("[data-goal]"); if (b) { $("energyGoal").value = b.dataset.goal; paintGoalPreview(); } };
 $("goalDlg").addEventListener("click", (e) => { if (e.target === $("goalDlg")) $("goalDlg").close(); });
@@ -7563,7 +7592,9 @@ $("goalSave").onclick = () => {
   const now = goalNowKg(); if (now && $("goalNowKg").value !== $("goalNowKg").dataset.was) addWeight({ profile: currentAthlete(), kg: now, at: new Date().toISOString() });
   const plan = goalFromDialog(), old = energyPrefs.plan || {}, same = old.goal === plan.goal && old.targetKg === plan.targetKg && goalStart(old, old.goal);
   const fromKg = same || goalMass(energyCtx()); if (fromKg) plan.fromKg = +(+fromKg).toFixed(1);
-  saveEnergyPrefs({ goal: plan.goal, plan, set: true });
+  const touched = old.goal !== plan.goal || ["targetKg", "bfPct", "targetBfPct", "by"].some((k) => (old[k] ?? null) !== (plan[k] ?? null));
+  if (!dailyOnly || touched) saveEnergyPrefs({ goal: plan.goal, plan, set: true });
+  const me = getProfile(currentAthlete()); if (me) saveProfile({ ...me, daily: readDaily() });
   $("goalDlg").close();
   renderDash();
 };
@@ -9775,7 +9806,7 @@ function renderDash(fromSync = false) {
                  ageY: prof?.ageY ?? null, achievements: myAchievements(),
                  reaction: myReaction(), plans: myPlans(),
                  energy: energyForDay(dashView.selected), openLines: openLines(),
-                 metrics: myMetrics(), metricLog: myMetricLog(), foodMacros: prof?.foodMacros, canEdit: !LAB && !DEMO, level: levelOf(prof) };
+                 metrics: myMetrics(), metricLog: myMetricLog(), foodMacros: prof?.foodMacros, canEdit: !LAB && !DEMO, level: levelOf(prof), daily: dailyOf(prof, levelOf(prof)), dailyTicks: prof?.dailyDone?.[dashView.selected] };
   const dr = draftOf(currentAthlete()); if (dr) view.draft = { km: kmText(dr.t.metres), time: clock(trackSeconds(dr.t)) };
   const kgNow = goalMass(energyCtx()), plan = energyPrefs.plan || {};
   view.goal = { set: energyPrefs.set || !!(plan.targetKg || plan.by || plan.targetBfPct) || energyPrefs.goal !== "maintain",
@@ -9796,8 +9827,12 @@ function renderDash(fromSync = false) {
   $("menuBtn").innerHTML = $("whoAvatar").innerHTML; $("menuBtn").onclick = openMenu;
   $("dayPrev").onclick = () => stepDay(-1); $("dayNext").onclick = () => stepDay(1); $("dayPick").onclick = () => openCalendar();
   card.querySelectorAll("button[data-tab]").forEach((b) => { b.onclick = () => openTab(b.dataset.tab); });
+  card.querySelectorAll("input[data-daily]").forEach((b) => { b.onchange = () => {
+    const me = getProfile(currentAthlete()); if (!me) { b.checked = !b.checked; return; }
+    saveProfile({ ...me, dailyDone: setTick(me.dailyDone, dashView.selected, b.dataset.daily, b.checked) }); scheduleSync();
+  }; });
   card.querySelectorAll("button[data-go]").forEach((b) => {
-    b.onclick = () => ({ goal: () => openGoal(), body: () => $("settingsBtn").click(), summary: () => $("athSummaryBtn").click() })[b.dataset.go]();
+    b.onclick = () => ({ goal: () => openGoal(), daily: () => openGoal(true), body: () => $("settingsBtn").click(), summary: () => $("athSummaryBtn").click() })[b.dataset.go]();
   });
   card.querySelectorAll("details.pfLine").forEach((d) => {
     d.addEventListener("toggle", () => {
