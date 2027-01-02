@@ -597,3 +597,8 @@
 ## Build 439 (2027-01-02) - daily goals beside the overview circles
 - Overview wheel: training top left, sleep top right, nutrition (water) at the bottom, as the legend under it (`at` of a part).
 - src/dailygoals.js: the tick list right of it. On the profile: `daily` (the list) and `dailyDone` (ticks by hand, per day). Five known goals tick themselves from the log; a tick by hand wins. Edited in the goals window (#goalDaily).
+
+## Build 440 (2027-01-02) - fridge and shopping list
+- Nutrition page: My fridge. src/fridge.js (logic), src/fridgeui.js (card and window). On the profile: `fridge`, `shopping`, `shopAt`. Shops: Billa, Hofer, other; a new one is a line in SHOPS (id = the Open Food Facts stores tag).
+- GROCERY = usual foods with a usual pack, not a shop's range. Real products: Open Food Facts, asked only when the person presses the button (word and shop are sent). Numbers that do not add up are left out.
+- Meals: "In my fridge" in the meal window; saving takes what was used out of the fridge (`fr`, `fid`), cooked weight turned back to bought weight (`cook`).

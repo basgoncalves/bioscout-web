@@ -9,6 +9,8 @@
  * Where it is kept: see the first script in index.html. In the demo every "bioscout." record is read from and written
  * to this tab's sessionStorage under "bsdemo:", so the real profiles on the device are never touched.
  */
+import { grocery, put } from "./fridge.js";
+import { foodName } from "./mealbuild.js";
 import { newBuild, buildItems, mealName } from "./mealbuild.js";
 import { mealKcal } from "./foods.js";
 import { healthResult } from "./healthq.js";
@@ -40,6 +42,9 @@ export function demoData(now = new Date(), lang = "en") {
     water: [], coffee: [], metrics: [], metriclog: [], reaction: [], plans: [], cardio: [], assessments: [], ledger: [], deleted: [] };
   const kgAt = (k) => round(61 + 2.2 * (1 - k / DAYS) + Math.sin(k / 3) * 0.25, 1);
   out.profiles = { lastUsed: profile, profiles: [{ name: profile, level: "elite", sex: "F", dob: born, ageY: 30 - (keyOf(now).slice(5) < "04-12" ? 1 : 0), heightM: 1.68, massKg: kgAt(0), u }] };
+  { let fridge = [], shopping = []; const buy = (k, shop) => ({ ...grocery(k, lang, (x) => foodName(x, lang)), shop });      // some food at home, some still to buy
+    for (const [k, shop] of [["oats", "hofer"], ["banana", "hofer"], ["chicken", "billa"], ["rice", "hofer"], ["egg", "billa"], ["greek", "billa"], ["milk", "hofer"], ["broccoli", "billa"]]) fridge = put(fridge, buy(k, shop)); for (const [k, shop] of [["salmon", "billa"], ["tomato", "billa"], ["potatoes", "hofer"]]) shopping = put(shopping, buy(k, shop));
+    Object.assign(out.profiles.profiles[0], { fridge: fridge.map((x, i) => ({ ...x, id: "fdemo" + i })), shopping: shopping.map((x, i) => ({ ...x, id: "sdemo" + i })), shopAt: "billa" }); }
 
   /* ---- training ---- */
   const measured = (activity, n, done, side) => Array.from({ length: n }, (_, i) => {
