@@ -644,3 +644,6 @@
 
 ## Build 452 (2027-01-02) - smooth, readable body curves
 - Weight and body fat are drawn as a monotone cubic through the measurements (weight.js smoothWeights), dashed after the last one. A tap, drag or arrow key reads a day (wireCurve): measured, between two measurements (marked as about), or the last value still standing.
+
+## Build 453 (2027-01-02) - fix: taps on the body curves
+- 452 went out with an undeclared variable in wireCurve, so a tap did nothing. Fixed; a tap near a measured day picks that day.
