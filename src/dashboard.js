@@ -36,11 +36,12 @@ import { collectVitals, meanSteps } from "./vitals.js";
 import { collectWater, collectCoffee, fmtVolume, DRINKS } from "./water.js";
 import { collectReaction, reactionTrend } from "./reaction.js";
 import { plansOn, planProgress, plannedDays } from "./plans.js";
-import { SUMMARY_CHARTS, SUMMARY_WINDOWS, windowDays, timeOfDay, intensity, weekdayVolume, muscleBalance,
+import { SUMMARY_WINDOWS, windowDays, timeOfDay, intensity, weekdayVolume, muscleBalance,
          movementMix, restGaps, weeksIn, weeklySets, topExercises } from "./trainsummary.js";
 import { MOVES, drawMove, frameCount } from "./movedraw.js";
 import { mealName } from "./mealbuild.js";
 import { menuText, menuKcal } from "./programui.js";
+import { setWork } from "./musclework.js";
 import { dailyState, SLEEP_MIN } from "./dailygoals.js";
 import { fridgeIconHTML } from "./fridgeui.js";
 import { collectCardio, fmtDuration, fmtDistance, pace } from "./cardio.js";
@@ -401,17 +402,19 @@ const axisText = (x, y, t, anchor = "middle") =>
   `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="10" fill="var(--muted)">${esc(t)}</text>`;
 
 /** Vertical bars with a label under each; `labels` may skip some (""). */
-function barsSVG(values, labels, { highlight = -1 } = {}) {
-  const n = values.length, max = Math.max(1, ...values);
+/** `ref`: a dashed line at a target, { v, label }; `colour` of the bars. */
+function barsSVG(values, labels, { highlight = -1, ref = null, colour = "var(--accent)" } = {}) {
+  const n = values.length, max = Math.max(1, ...values, ref ? ref.v * 1.12 : 0);
   const w = (SVG_W - PADL - PADR) / n, ch = SVG_H - PADT - PADB;
   let out = `<line x1="${PADL}" x2="${SVG_W - PADR}" y1="${SVG_H - PADB}" y2="${SVG_H - PADB}" stroke="var(--line)"/>`;
   values.forEach((v, i) => {
     const h = v ? Math.max(2, (ch * v) / max) : 0;
     const x = PADL + i * w + w * 0.14;
     out += `<rect x="${x.toFixed(1)}" y="${(SVG_H - PADB - h).toFixed(1)}" width="${(w * 0.72).toFixed(1)}"
-      height="${h.toFixed(1)}" rx="2" fill="var(--accent)" opacity="${i === highlight ? 1 : 0.75}"><title>${v}</title></rect>`;
+      height="${h.toFixed(1)}" rx="2" fill="${colour}" opacity="${i === highlight ? 1 : 0.75}"><title>${v}</title></rect>`;
     if (labels[i]) out += axisText(PADL + i * w + w / 2, SVG_H - 8, labels[i]);
   });
+  if (ref) { const y = (SVG_H - PADB - (ch * ref.v) / max).toFixed(1), d = `M${PADL} ${y}H${SVG_W - PADR}`; out += `<path d="${d}" stroke="var(--bg)" stroke-width="4" opacity=".5"/><path d="${d}" stroke="var(--ink)" stroke-width="1.8" stroke-dasharray="5 4"><title>${esc(ref.label)}</title></path>`; }
   return svgWrap(out);
 }
 
@@ -494,74 +497,53 @@ function balanceHTML(list) {
  * so a past month can be looked back on by picking a day in it. */
 /** Body fat by day as the list of measurements the weight functions read. */
 const fatList = (by) => Object.entries(by || {}).map(([day, v]) => ({ day, at: day, kg: +v })).filter((x) => x.kg > 0).sort((a, b) => a.day.localeCompare(b.day));
+/* Progress: five subjects behind icons, each with everything there is to see about it. Earlier builds kept one chart by name. */
+const PROGRESS = [["body", "body", "b"], ["train", "train", "t"], ["muscle", "spider", "g"], ["food", "food", "n"], ["sleep", "sleep", "s"]];
+const WAS = { weight: "body", bodyfat: "body", time: "train", intensity: "train", weekday: "train", rest: "train", movements: "muscle", balance: "muscle" };
 function summaryHTML(days, wts, view) {
-  const mine = (view.metrics || []).find((m) => "m:" + m.id === view.summaryChart);
-  const charts = view.bodyFat ? ["weight", "bodyfat", ...SUMMARY_CHARTS.slice(1)] : SUMMARY_CHARTS, fats = fatList(view.bodyFat), fatSVG = () => weightChartSVG(weightWindow(fats, view.selected, n), { unit: "%", none: say("bcNone"), label: say("bcFat"), colour: "var(--hB)" });
-  const chart = mine ? view.summaryChart : charts.includes(view.summaryChart) ? view.summaryChart : "weight";
-  const win = SUMMARY_WINDOWS[view.summaryWin] ? view.summaryWin : "month";
-  const n = SUMMARY_WINDOWS[win];
-  const today = localeDay(view.selected);
-  const list = windowDays(days, n, today);
-  const empty = (key) => `<p class="sub" style="margin:8px 0 0">${esc(tr(key))}</p>`;
+  const chart = PROGRESS.some(([k]) => k === view.summaryChart) ? view.summaryChart : WAS[view.summaryChart] || (String(view.summaryChart || "").startsWith("m:") ? "food" : "body");
+  const win = SUMMARY_WINDOWS[view.summaryWin] ? view.summaryWin : "month", n = SUMMARY_WINDOWS[win], today = localeDay(view.selected), list = windowDays(days, n, today);
+  const empty = (key) => `<p class="sub" style="margin:8px 0 0">${esc(tr(key))}</p>`, none = `<p class="sub" style="margin:8px 0 0">${esc(say("none"))}</p>`, cap = (t) => `<h3 class="sumCap">${esc(t)}</h3>`, num = (v, k = 0) => v.toLocaleString([], { maximumFractionDigits: k });
+  const labels = (L) => { const last = L.length - 1; return L.map(({ d }, i) => (n === 7 ? d.toLocaleDateString([], { weekday: "short" }) : n > 31 ? (i % 2 ? "" : d.toLocaleDateString([], { month: "short" })) : i % 7 === (last - 3) % 7 ? d.toLocaleDateString([], { day: "numeric", month: "short" }) : "")); };
+  const tiles = (L) => `<dl class="sumTiles">${L.map(([t, v, u]) => `<div><dt>${esc(t)}</dt><dd>${esc(v)}${u ? `<small> ${esc(u)}</small>` : ""}</dd></div>`).join("")}</dl>`;
   let body = "";
-  if (mine) {
-    const x = metricSeries(view.mDays?.get(mine.id), n, today), last = x.list.length - 1;
-    const lab = (d, i) => (n === 7 ? d.toLocaleDateString([], { weekday: "short" }) : n > 31 ? (i % 2 ? "" : d.toLocaleDateString([], { month: "short" }))
-      : i % 7 === (last - 3) % 7 ? d.toLocaleDateString([], { day: "numeric", month: "short" }) : "");
-    body = !x.logged ? `<p class="sub" style="margin:8px 0 0">${esc(say("none"))}</p>` : barsSVG(x.list.map((e) => e.v), x.list.map((e, i) => lab(e.d, i)))
-      + `<p class="sub" style="margin:4px 0 0">${esc(say(x.logged === 1 ? "mMean1" : "mMean", { v: fmtMetric(mine, x.mean), n: x.logged }))}</p>`;
-  } else if (chart === "weight") {
-    body = weightChartSVG(weightWindow(wts, view.selected, n));
-    if (fats.length) body = `<p class="sumCap">${esc(tr("weightTitle"))}, kg</p>${body}<p class="sumCap">${esc(say("bcFat"))}, %</p>${fatSVG()}`;
-  } else if (chart === "bodyfat") {
-    body = fatSVG();
-  } else if (chart === "time") {
-    const t = timeOfDay(list);
-    body = !t.n ? empty("sumNone") : timeSVG(t)
-      + `<p class="sub" style="margin:4px 0 0">${esc(tr("sumTimePeak", { time: hhmm(t.peak), n: t.n }))}</p>`;
-  } else if (chart === "intensity") {
-    const x = intensity(list);
-    const labels = x.bins.map((_, i) => (i % 5 === 0 ? `${((i * x.binW)).toFixed(1).replace(/\.0$/, "")}×` : ""));
-    body = !x.n ? empty("sumNoLoad") : barsSVG(x.bins, labels)
-      + `<p class="sub" style="margin:4px 0 0">${esc(tr("sumIntensity", { mean: x.mean.toFixed(2), n: x.n }))}${
-        x.skipped ? " " + esc(tr("sumSkipped", { n: x.skipped })) : ""}</p>
-      <p class="note" style="margin:2px 0 0">${esc(tr("sumIntensityHow"))}</p>`;
-  } else if (chart === "weekday") {
-    const w = weekdayVolume(list);
-    const useMin = !w.reps.some(Boolean) && w.minutes.some(Boolean);
-    const vals = useMin ? w.minutes : w.reps;
-    const names = Array.from({ length: 7 }, (_, i) =>
-      new Date(2024, 0, 1 + i).toLocaleDateString([], { weekday: "short" }));
-    const top = vals.indexOf(Math.max(...vals));
-    body = !vals.some(Boolean) ? empty("sumNone") : barsSVG(vals, names, { highlight: top })
-      + `<p class="sub" style="margin:4px 0 0">${esc(tr(useMin ? "sumWeekdayMin" : "sumWeekday",
-          { day: new Date(2024, 0, 1 + top).toLocaleDateString([], { weekday: "long" }), n: vals[top] }))}</p>`;
-  } else if (chart === "movements") {
-    const m = movementMix(list);
-    const max = Math.max(1, ...m.map((r) => r.reps));
-    body = !m.length ? empty("sumNone") : `<div class="sumRows">${m.slice(0, 8).map((r) =>
-      `<div class="sumRow"><span class="sumName">${esc(tr(r.activity))}</span>
+  if (chart === "body") {
+    const fats = fatList(view.bodyFat);
+    body = `${cap(`${tr("weightTitle")}, kg`)}${weightChartSVG(weightWindow(wts, view.selected, n))}`
+      + (view.bodyFat ? `${cap(`${say("bcFat")}, %`)}${weightChartSVG(weightWindow(fats, view.selected, n), { unit: "%", none: say("bcNone"), label: say("bcFat"), colour: "var(--hB)" })}` : "");
+  } else if (chart === "train") {
+    const t = timeOfDay(list), x = intensity(list), r = restGaps(days, n, today), kj = Array(7).fill(0), w = weekdayVolume(list), bodyIs = { massKg: view.massKg, heightM: view.heightM };
+    for (const day of list) for (const s of day.sets || []) kj[(localeDay(day.key).getDay() + 6) % 7] += (setWork(s, bodyIs) || 0) / 1000;
+    const work = kj.some(Boolean), vals = work ? kj.map((v) => Math.round(v * 10) / 10) : w.minutes, top = vals.indexOf(Math.max(...vals)), dayOf = (i, weekday) => new Date(2024, 0, 1 + i).toLocaleDateString([], { weekday });
+    body = `${cap(tr("sumChart_time"))}${!t.n ? empty("sumNone") : `${timeSVG(t)}<p class="sub">${esc(tr("sumTimePeak", { time: hhmm(t.peak), n: t.n }))}</p>`}
+      ${cap(tr("sumChart_intensity"))}${!x.n ? empty("sumNoLoad") : `${barsSVG(x.bins, x.bins.map((_, i) => (i % 5 === 0 ? `${(i * x.binW).toFixed(1).replace(/\.0$/, "")}\u00d7` : "")))}<p class="sub">${esc(tr("sumIntensity", { mean: x.mean.toFixed(2), n: x.n }))}${x.skipped ? " " + esc(tr("sumSkipped", { n: x.skipped })) : ""}</p><p class="note">${esc(tr("sumIntensityHow"))}</p>`}
+      ${cap(tr("sumChart_weekday"))}${!vals.some(Boolean) ? empty("sumNone") : `${barsSVG(vals, Array.from({ length: 7 }, (_, i) => dayOf(i, "short")), { highlight: top })}<p class="sub">${esc(work ? say("sumWork", { day: dayOf(top, "long"), n: num(vals[top], vals[top] < 10 ? 1 : 0) }) : tr("sumWeekdayMin", { day: dayOf(top, "long"), n: vals[top] }))}</p>`}
+      ${cap(tr("sumChart_rest"))}${!r.n ? empty("sumNoRest") : `${barsSVG(r.bins, ["1", "2", "3", "4", "5", "6", "7+"])}<p class="sub">${esc(tr("sumRest", { mean: r.mean.toFixed(1), n: r.n }))}</p><p class="note">${esc(tr("sumRestHow"))}</p>`}`;
+  } else if (chart === "muscle") {
+    const m = movementMix(list), max = Math.max(1, ...m.map((r) => r.reps));
+    body = `${cap(tr("sumChart_balance"))}${balanceHTML(list) || empty("sumNone")}
+      ${cap(tr("sumChart_movements"))}${!m.length ? empty("sumNone") : `<div class="sumRows">${m.slice(0, 8).map((r) => `<div class="sumRow"><span class="sumName">${esc(tr(r.activity))}</span>
         <span class="sumBar"><i style="width:${Math.max(3, Math.round((100 * r.reps) / max))}%"></i></span>
-        <span class="sumVal">${esc(tr(r.reps === 1 ? "nRep" : "nRepsCount", { n: r.reps }))}</span></div>`).join("")}</div>`;
-  } else if (chart === "balance") {
-    body = balanceHTML(list) || empty("sumNone");
-  } else if (chart === "rest") {
-    const r = restGaps(days, n, today);
-    body = !r.n ? empty("sumNoRest") : barsSVG(r.bins, ["1", "2", "3", "4", "5", "6", "7+"])
-      + `<p class="sub" style="margin:4px 0 0">${esc(tr("sumRest", { mean: r.mean.toFixed(1), n: r.n }))}</p>
-      <p class="note" style="margin:2px 0 0">${esc(tr("sumRestHow"))}</p>`;
+        <span class="sumVal">${esc(/\.$/.test(say("rReps")) ? `${num(r.reps)} ${say("rReps")}` : tr(r.reps === 1 ? "nRep" : "nRepsCount", { n: r.reps }))}</span></div>`).join("")}</div>`}`;
+  } else if (chart === "food") {
+    const f = view.food || {}, eaten = new Map([...(f.days || [])].filter(([, x]) => x.counted && x.kcal > 0).map(([k, x]) => [k, x.kcal])), s = metricSeries(eaten, n, today), g = [0, 0, 0], miss = [false, false, false], water = metricSeries(new Map([...(f.water || [])].map(([k, x]) => [k, x.n * DRINKS.water.cupL])), n, today), from = today.getTime() - n * 864e5; let days1 = 0;
+    for (const [k, x] of f.days || []) { const at = localeDay(k).getTime(); if (at <= from || at > today.getTime() || !eaten.has(k)) continue; days1++; const mp = macroParts(x, f.needed, view.foodMacros); for (let i = 0; i < 3; i++) { g[i] += mp.g[i] || 0; miss[i] ||= !!mp.part[i]; } }
+    const gOf = (i) => (!g[i] && miss[i] ? "\u2013" : `${miss[i] ? "\u2265 " : ""}${num(g[i] / days1)}`);      // some food without known values: at least this much
+    const of = (v) => (v > 0 ? `/ ${num(v)} g` : "g");
+    body = `${cap(say("sumKcal"))}${!s.logged ? none : `${barsSVG(s.list.map((e) => Math.round(e.v)), labels(s.list), { colour: "var(--hN)", ref: f.target ? { v: f.target, label: `${num(f.target)} kcal` } : null })}
+      <p class="sub">${esc(say("sumDays", { n: s.logged }))}</p>
+      ${tiles([[say("nuKcal"), num(s.mean), f.target ? `/ ${num(f.target)}` : "kcal"], [tr("macroProtein"), gOf(0), of(f.needed?.protein_g)], [tr("macroCarb"), gOf(1), of(f.needed?.carb_g)], [tr("macroFat"), gOf(2), of(f.needed?.fat_g)], ...(water.logged ? [[tr("water"), num(water.mean, 1), "L"]] : [])])}<p class="note">${esc(say("sumFoodHow"))}</p>`}`;
+    for (const m of view.metrics || []) { const x = metricSeries(view.mDays?.get(m.id), n, today); body += `${cap(m.name)}${!x.logged ? none : `${barsSVG(x.list.map((e) => e.v), labels(x.list))}<p class="sub">${esc(say(x.logged === 1 ? "mMean1" : "mMean", { v: fmtMetric(m, x.mean), n: x.logged }))}</p>`}`; }
+  } else {
+    const nights = [...(view.nights || [])], mins = new Map(nights.filter(([, x]) => x.minutes > 0).map(([k, x]) => [k, x.minutes / 60])), s = metricSeries(mins, n, today), q = meanQuality(view.nights || new Map(), n, today), from = today.getTime() - n * 864e5, inWin = [...mins].filter(([k]) => { const at = localeDay(k).getTime(); return at > from && at <= today.getTime(); });
+    body = `${cap(say("sumHours"))}${!s.logged ? none : `${barsSVG(s.list.map((e) => Math.round(e.v * 10) / 10), labels(s.list), { colour: "var(--hS)", ref: { v: SLEEP_MIN / 60, label: `${SLEEP_MIN / 60} h` } })}
+      <p class="sub">${esc(say("sumNights", { n: s.logged }))}</p>`}${s.logged || q ? tiles([...(s.logged ? [[say("sumMean"), fmtSleep(Math.round(s.mean * 60))], [say("sumEnough"), `${inWin.filter(([, v]) => v >= SLEEP_MIN / 60).length} / ${inWin.length}`]] : []), ...(q ? [[say("slq"), qWord(q.mean), `${q.mean.toFixed(1)}/5`]] : [])]) : ""}`;
   }
-  const opts = charts.map((c) =>
-    `<option value="${c}"${c === chart ? " selected" : ""}>${esc(c === "bodyfat" ? say("bcFat") : tr("sumChart_" + c))}</option>`).join("") + (view.metrics || []).map((m) =>
-    `<option value="m:${esc(m.id)}"${mine === m ? " selected" : ""}>${esc(m.name)}</option>`).join("");
-  const wins = Object.keys(SUMMARY_WINDOWS).map((k) =>
-    `<button type="button" class="ghost sumWin${k === win ? " on" : ""}" data-win="${k}" aria-pressed="${k === win}">${esc(tr("sumWin_" + k))}</button>`).join("");
-  return `<div class="daybox" id="sumBox">
-    <div style="font-weight:600">${esc(tr("sumTitle"))}</div>
-    <select id="sumChart" aria-label="${esc(tr("sumTitle"))}" style="width:100%;margin:6px 0 6px">${opts}</select>
+  const wins = Object.keys(SUMMARY_WINDOWS).map((k) => `<button type="button" class="ghost sumWin${k === win ? " on" : ""}" data-win="${k}" aria-pressed="${k === win}">${esc(tr("sumWin_" + k))}</button>`).join("");
+  return `<div class="daybox" id="sumBox"><div style="font-weight:600">${esc(tr("sumTitle"))}</div>
+    <div class="sumIcons" role="group" aria-label="${esc(tr("sumTitle"))}">${PROGRESS.map(([k, ic, c]) => `<button type="button" class="${c}" data-chart="${k}" aria-pressed="${k === chart}"><i>${svgIc(HI[ic])}</i><span>${esc(say("sumIc_" + k))}</span></button>`).join("")}</div>
     <div class="seg" role="group" style="margin:0 0 4px">${wins}</div>
-    ${body}
-  </div>`;
+    ${body}</div>`;
 }
 
 /**
@@ -1560,6 +1542,7 @@ const HI = {
   train: '<path d="M4 9v6M7 6.5v11M17 6.5v11M20 9v6M7 12h10"/>', food: '<path d="M7 3v7a2.5 2.5 0 0 0 5 0V3M9.5 3v18M17 21V3c-2 1.5-3 4-3 7.5h3"/>',
   sleep: '<path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z"/>', goal: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/>',
   scale: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 10a5.5 5.5 0 0 1 8 0l-2 2h-4z"/>',
+  spider: '<path d="M12 3l8.5 6.200-3.200 10H6.700L3.500 9.200z"/><path d="M12 7.500l4 3-2 5.500H9.500l-2-4.500z"/>',
   body: '<circle cx="12" cy="5" r="2.3"/><path d="M6.5 9.500h11M9 9.500l.6 6-1 5M15 9.500l-.6 6 1 5M9.600 15.500h4.800"/>',
   water: '<path d="M12 3.5c3.5 4.200 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2-5.800 5.5-10z"/>',
 };
@@ -1829,7 +1812,7 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
         ${!on("vitals") ? "" : line("vitals", tr("vitals"), vit ? vitalsInfo(vit) : "", vitalsHTML(vitalsDays, sel, todayKey, meanSteps(vitalsDays, 14, today)), open)}
         ${cycleBox && !casual ? line("cycle", tr("cycle"), "", cycleBox, open, "<span></span>") : ""}
       </section>
-      ${casual ? "" : hCard("progress", say("progress"), summaryHTML(days, wts, { ...view, mDays }))}</div>`;
+      ${casual ? "" : hCard("progress", say("progress"), summaryHTML(days, wts, { ...view, mDays, massKg: kgSel, nights: sleepDays, food: { days: mealDays, needed, target, water: waterDays } }))}</div>`;
   } else if (tab === "training") {
     const items = casual ? day?.cardio || [] : [];
     body = `${casual ? bigRing(nTrain / TRAIN_FULL, `${nTrain}/${TRAIN_FULL}`, say("daysWk"), "var(--hT)", `${say("tab_training")}: ${nTrain}/${TRAIN_FULL}`) : trainTopHTML(days, upTo, view)}

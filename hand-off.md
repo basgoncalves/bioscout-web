@@ -638,3 +638,6 @@
 
 ## Build 450 (2027-01-02) - daily goals as a line that opens
 - The tick list left the circles (full size again, in the middle) and is a pfLine ("daily") between Weight and Mood, with how many are done.
+
+## Build 451 (2027-01-02) - progress by icons
+- The drop-down of the progress graph is five icons (PROGRESS in dashboard.js): body (weight, body fat), training (time of day, intensity, volume per weekday in kJ, days between sessions), muscles (balance, movements), nutrition (calories, macros, water, and what the person counts themselves), sleep. Old saved choices are mapped (WAS).
