@@ -1,4 +1,4 @@
-/* The fridge on the Nutrition page (fridgeCardHTML) and its window: what is in it, the shopping list, adding to either.
+/* The fridge on the Nutrition page (fridgeIconHTML) and its window: what is in it, the shopping list, adding to either.
  * The logic is fridge.js. `c` in openFridge is what the page lends: { dlg, lang, word, esc, close, get, save, done, meal }. */
 import { SHOPS, GROCERY, shopName, grocery, put, drop, setAmount, unpackBag, amountText, productsURL, readProducts } from "./fridge.js";
 import { drawFood, foodName } from "./mealbuild.js";
@@ -6,12 +6,8 @@ import { drawFood, foodName } from "./mealbuild.js";
 const PACK = '<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M11 15L16 7H28L33 15V37H11z" fill="#9fb6c9" stroke="#1d232c" stroke-width="1.6" stroke-linejoin="round"/><path d="M11 15H33M15 22H29V30H15z" fill="#ffffffb0" stroke="#1d232c" stroke-width="1.4" stroke-linejoin="round"/></svg>';
 export const foodPic = (x) => (x.key ? drawFood(x.key) : PACK);
 
-export function fridgeCardHTML(fridge, shopping, word, esc) {
-  const shelves = [0, 1, 2].map((i) => fridge.slice(i * 3, i * 3 + 3)), left = shopping.length, n = fridge.length;
-  return `<div class="frCard"><button type="button" class="frBox" data-fridge="in" aria-label="${esc(`${word("frH")}: ${word(n === 1 ? "frN1" : "frN", { n })}`)}"><span class="frIn">${shelves.map((s) => `<span>${s.map(foodPic).join("")}</span>`).join("")}</span><i></i></button>
-    <div class="frSide"><p>${esc(n ? word(n === 1 ? "frN1" : "frN", { n }) : word("frEmpty"))}</p>
-      <button type="button" data-fridge="in">${esc(word("frOpen"))}</button><button type="button" data-fridge="buy">${esc(word("frBuy"))}${left ? ` <b>${left}</b>` : ""}</button>${n ? `<button type="button" class="frCook" data-fridge="meal">${esc(word("frCook"))}</button>` : ""}</div></div>`;
-}
+/** The small fridge right of the circles; a tap opens the window. */
+export const fridgeIconHTML = (label) => `<button type="button" class="frIcon" data-fridge="in" aria-label="${label}"><svg viewBox="0 0 40 56" aria-hidden="true"><rect x="3" y="2" width="34" height="49" rx="7" fill="#c3ced8"/><path d="M3 20H37" stroke="#7f8b97" stroke-width="2.4"/><path d="M10 9.5V15M10 26V36" stroke="#55616d" stroke-width="3.2" stroke-linecap="round"/><path d="M9 52.5H14M26 52.5H31" stroke="#7f8b97" stroke-width="3.4" stroke-linecap="round"/></svg></button>`;
 
 const FOUND = new Map();                   // searches of this visit, so that the same one is not asked twice
 async function findProducts(q, shop) {

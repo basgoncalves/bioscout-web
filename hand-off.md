@@ -606,3 +606,6 @@
 ## Build 441 (2027-01-02) - plans for non-athletes, a badge for the kind of profile
 - Casual profiles have Plan a session too (quickActsHTML).
 - levels.js levelBadge: star, dumbbell, heart; on the avatar (paintWhoAvatar), in the list of profiles and in the choice of kind. A profile without a level has none.
+
+## Build 442 (2027-01-02) - the fridge is an icon
+- No section any more: a small fridge right of the circles in Nutrition (fridgeIconHTML) opens the window, which has the shopping list and "Make a meal from it".

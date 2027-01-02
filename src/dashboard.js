@@ -39,7 +39,7 @@ import { plansOn, planProgress, plannedDays } from "./plans.js";
 import { SUMMARY_CHARTS, SUMMARY_WINDOWS, windowDays, timeOfDay, intensity, weekdayVolume, muscleBalance,
          movementMix, restGaps, weeksIn, weeklySets, topExercises } from "./trainsummary.js";
 import { dailyState, SLEEP_MIN } from "./dailygoals.js";
-import { fridgeCardHTML } from "./fridgeui.js";
+import { fridgeIconHTML } from "./fridgeui.js";
 import { collectCardio, fmtDuration, fmtDistance, pace } from "./cardio.js";
 import { rate, scoreColour } from "./health.js";
 import { shows, weekNumbers } from "./levels.js";
@@ -1615,7 +1615,7 @@ function macroParts(meal, target, own) {
 /** A number in the middle with its own ring, and around it three parts, a third of the circle each, that fill up; under it
  *  what the parts say. parts: { id (colour class), label, text, unit, v (0 to 1, null for not known), tab }; a part with a
  *  tab is a button; `at` is its third of the circle (0 top right, 1 bottom, 2 top left), else their order. `mid`: { v, text, sub, colour, go }. */
-function wheelHTML(mid, parts, notes, aside = "") {
+function wheelHTML(mid, parts, notes, aside = "", corner = "") {
   const CX = 120, CY = 120, R = 80, C = 2 * Math.PI * R, at = (deg, r) => { const t = deg * Math.PI / 180; return `${(CX + r * Math.sin(t)).toFixed(1)} ${(CY - r * Math.cos(t)).toFixed(1)}`; };   // degrees from the top, clockwise
   const arc = (i, v, cls) => {
     const r = 109, from = 120 * i + 6, seg = (x) => `M${at(from, r)}A${r} ${r} 0 0 1 ${at(from + 108 * x, r)}`;
@@ -1627,7 +1627,7 @@ function wheelHTML(mid, parts, notes, aside = "") {
     <svg viewBox="0 0 240 240" aria-hidden="true">${parts.map((p, i) => arc(p.at ?? i, p.v, "m" + p.id)).join("")}
       <circle class="tr" cx="${CX}" cy="${CY}" r="${R}"/>${x > 0 ? `<circle class="va" cx="${CX}" cy="${CY}" r="${R}" stroke-dasharray="${(C * x).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${CX} ${CY})"/>` : ""}</svg>
     ${mid.go ? `<button type="button" class="rH" data-go="${mid.go}">${num}</button>` : `<div class="rH">${num}</div>`}
-    ${notes.map((n) => `<p class="note">${esc(n)}</p>`).join("")}</div>${aside ? `${aside}</div>` : ""}
+    ${notes.map((n) => `<p class="note">${esc(n)}</p>`).join("")}${corner}</div>${aside ? `${aside}</div>` : ""}
     <div class="hMac">${parts.map((p) => (p.tab ? `<button type="button" class="m${p.id}" data-tab="${p.tab}">${cell(p)}</button>` : `<div class="m${p.id}">${cell(p)}</div>`)).join("")}</div>`;
 }
 /** The day's goals as a tick list, right of the circles (dailygoals.js). The pencil opens the goals. */
@@ -1808,10 +1808,10 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
     const w = waterDays.get(sel)?.n || 0, m = needed, mac = macroParts(meal, m, view.foodMacros);
     body = `${casual ? bigRing(w / DRINKS.water.max, fmtVolume(w, "water"), tr("water"), "var(--hW)", tr("water"))
         : wheelHTML({ v: eaten != null && target ? eaten / target : null, text: eaten != null ? kcal(eaten) : "\u2013", sub: `/ ${kcal(target)} kcal`, colour: "var(--hN)" },
-          mac.parts.map((x) => ({ id: x.id, label: x.label, v: x.aim ? x.g / x.aim : null, text: String(x.g), unit: `${x.aim ? ` / ${x.aim}` : ""} g` })), [say("iMac"), own ? tr("energyNote") : ""].filter(Boolean))
+          mac.parts.map((x) => ({ id: x.id, label: x.label, v: x.aim ? x.g / x.aim : null, text: String(x.g), unit: `${x.aim ? ` / ${x.aim}` : ""} g` })), [say("iMac"), own ? tr("energyNote") : ""].filter(Boolean), "", view.canEdit ? fridgeIconHTML(esc(say("frH"))) : "")
           + (own ? "" : `<button type="button" class="hGeneral" data-go="body">${esc(say("genDay"))}${e?.missing?.length ? ` <u>${esc(say("genAdd", { what: e.missing.map((x) => say("gen_" + x)).join(", ") }))}</u>` : ""}</button>`)
           + (mac.unknown ? `<p class="hMacNote">${esc(say("mcMiss", { n: kcal(mac.unknown) }))}</p>` : "")}
-      <div class="hGrid">${casual || !view.canEdit ? "" : hCard("fridge", say("frH"), fridgeCardHTML(view.fridge || [], view.shopping || [], say, esc))}${casual ? "" : hCard("meals", tr("meals"), mealsHTML(meal, sel, todayKey, view.canEdit))}${casual ? "" : hCard("nutri", say("nuH"), nutrientsHTML(eaten, mac, nutrientNeeds(m, view.sex), w * DRINKS.water.cupL, sel === todayKey, view.nut, !own))}
+      <div class="hGrid">${casual ? "" : hCard("meals", tr("meals"), mealsHTML(meal, sel, todayKey, view.canEdit))}${casual ? "" : hCard("nutri", say("nuH"), nutrientsHTML(eaten, mac, nutrientNeeds(m, view.sex), w * DRINKS.water.cupL, sel === todayKey, view.nut, !own))}
       <section class="hc hLines">${drinkHTML("water", waterDays.get(sel))}${on("coffee") ? drinkHTML("coffee", coffeeDays.get(sel)) : ""}</section>
       ${on("energy") ? `<section class="hc hLines">${line("energy", tr("energyTitle"), e?.dayTotal != null ? String(e.dayTotal) : "", energyHTML({ ...e, macros: null }, sel), open)}</section>` : ""}</div>`;
   } else {
