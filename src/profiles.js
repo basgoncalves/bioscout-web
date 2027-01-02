@@ -470,6 +470,14 @@ export function deleteProfileMeal(name, mid) {
   return saveProfile(p);
 }
 
+/** Body fat in %, by day, on the profile: { "YYYY-MM-DD": 18.2 }. Null takes a day away. */
+export function saveBodyFat(name, day, pct) {
+  const p = getProfile(name), v = Math.round(+pct * 10) / 10; if (!p || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
+  const all = { ...(p.bodyFat || {}) }; if (pct == null) delete all[day]; else if (v >= 2 && v <= 70) all[day] = v; else return false;
+  for (const k of Object.keys(all).sort().slice(0, -1500)) delete all[k];
+  return saveProfile({ ...p, bodyFat: all });
+}
+
 /** The athlete's own tag list, kept on the profile so it travels with them. */
 export function profileTags(name) {
   return getProfile(name)?.tags || null;

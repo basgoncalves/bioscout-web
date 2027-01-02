@@ -631,3 +631,7 @@
 
 ## Build 448 (2027-01-02) - delete a whole session
 - A bin in the session's row on the day and a red button at the end of its page (data-rmsess, askDropSession, profiles.js deleteSession). Asks first; the empty record stays for the other devices, as with deleteSet.
+
+## Build 449 (2027-01-02) - body composition
+- Overview row between sleep and goal opens #bodyDlg: weight (the weights log) and body fat of the day (`bodyFat` on the profile: { day: % }), fat and lean mass from both, or the camera. The latest body fat also becomes the goal's "now".
+- Progress graph: body fat under the weight, and as a choice of its own (not in SUMMARY_CHARTS, which the lab shares).

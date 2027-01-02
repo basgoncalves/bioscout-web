@@ -492,9 +492,12 @@ function balanceHTML(list) {
 
 /* The window ends on the selected day -- today unless another day is picked --
  * so a past month can be looked back on by picking a day in it. */
+/** Body fat by day as the list of measurements the weight functions read. */
+const fatList = (by) => Object.entries(by || {}).map(([day, v]) => ({ day, at: day, kg: +v })).filter((x) => x.kg > 0).sort((a, b) => a.day.localeCompare(b.day));
 function summaryHTML(days, wts, view) {
   const mine = (view.metrics || []).find((m) => "m:" + m.id === view.summaryChart);
-  const chart = mine ? view.summaryChart : SUMMARY_CHARTS.includes(view.summaryChart) ? view.summaryChart : "weight";
+  const charts = view.bodyFat ? ["weight", "bodyfat", ...SUMMARY_CHARTS.slice(1)] : SUMMARY_CHARTS, fats = fatList(view.bodyFat), fatSVG = () => weightChartSVG(weightWindow(fats, view.selected, n), { unit: "%", none: say("bcNone"), label: say("bcFat"), colour: "var(--hB)" });
+  const chart = mine ? view.summaryChart : charts.includes(view.summaryChart) ? view.summaryChart : "weight";
   const win = SUMMARY_WINDOWS[view.summaryWin] ? view.summaryWin : "month";
   const n = SUMMARY_WINDOWS[win];
   const today = localeDay(view.selected);
@@ -509,6 +512,9 @@ function summaryHTML(days, wts, view) {
       + `<p class="sub" style="margin:4px 0 0">${esc(say(x.logged === 1 ? "mMean1" : "mMean", { v: fmtMetric(mine, x.mean), n: x.logged }))}</p>`;
   } else if (chart === "weight") {
     body = weightChartSVG(weightWindow(wts, view.selected, n));
+    if (fats.length) body = `<p class="sumCap">${esc(tr("weightTitle"))}, kg</p>${body}<p class="sumCap">${esc(say("bcFat"))}, %</p>${fatSVG()}`;
+  } else if (chart === "bodyfat") {
+    body = fatSVG();
   } else if (chart === "time") {
     const t = timeOfDay(list);
     body = !t.n ? empty("sumNone") : timeSVG(t)
@@ -545,8 +551,8 @@ function summaryHTML(days, wts, view) {
       + `<p class="sub" style="margin:4px 0 0">${esc(tr("sumRest", { mean: r.mean.toFixed(1), n: r.n }))}</p>
       <p class="note" style="margin:2px 0 0">${esc(tr("sumRestHow"))}</p>`;
   }
-  const opts = SUMMARY_CHARTS.map((c) =>
-    `<option value="${c}"${c === chart ? " selected" : ""}>${esc(tr("sumChart_" + c))}</option>`).join("") + (view.metrics || []).map((m) =>
+  const opts = charts.map((c) =>
+    `<option value="${c}"${c === chart ? " selected" : ""}>${esc(c === "bodyfat" ? say("bcFat") : tr("sumChart_" + c))}</option>`).join("") + (view.metrics || []).map((m) =>
     `<option value="m:${esc(m.id)}"${mine === m ? " selected" : ""}>${esc(m.name)}</option>`).join("");
   const wins = Object.keys(SUMMARY_WINDOWS).map((k) =>
     `<button type="button" class="ghost sumWin${k === win ? " on" : ""}" data-win="${k}" aria-pressed="${k === win}">${esc(tr("sumWin_" + k))}</button>`).join("");
@@ -1447,11 +1453,13 @@ export function weightSourceText(near) {
  * one -- see weight.js) with a dot on every actual weigh-in. Colours are
  * the page's own variables, so it follows the light and dark themes.
  */
-export function weightChartSVG(win) {
+/** `as`: another measure drawn the same way, { unit, none, label, colour }. */
+export function weightChartSVG(win, as = {}) {
+  const unit = as.unit || "kg", ink = as.colour || "var(--accent)";
   const W = 320, H = 130, L = 34, R = 8, T = 10, B = 22;
   const vals = [...win.points.map((p) => p.kg), ...(win.carried != null ? [win.carried] : [])];
   if (!vals.length) {
-    return `<p class="sub" style="margin:8px 0 0">${esc(tr("noWeightInRange"))}</p>`;
+    return `<p class="sub" style="margin:8px 0 0">${esc(as.none || tr("noWeightInRange"))}</p>`;
   }
   let lo = Math.min(...vals), hi = Math.max(...vals);
   if (hi - lo < 1) { const m = (hi + lo) / 2; lo = m - 0.5; hi = m + 0.5; }
@@ -1473,20 +1481,20 @@ export function weightChartSVG(win) {
   if (cur != null) d += `H${xEnd}`;
   const dots = win.points.map((p) =>
     `<circle cx="${x(p.day).toFixed(1)}" cy="${y(p.kg).toFixed(1)}" r="${win.days > 60 ? 2 : 3}"
-       fill="var(--accent)"><title>${esc(shortDay(p.day))} · ${p.kg.toFixed(1)} kg</title></circle>`).join("");
+       fill="${ink}"><title>${esc(shortDay(p.day))} · ${p.kg.toFixed(1)} ${unit}</title></circle>`).join("");
   const fmt = (v) => v.toFixed(1);
   const lbl = (day) => esc(win.days > 60
     ? localeDay(day).toLocaleDateString([], { month: "short", year: "numeric" })
     : shortDay(day));
   return `<svg class="wchart" viewBox="0 0 ${W} ${H}" role="img"
-      aria-label="${esc(tr("weightTimeline"))}" style="width:100%;height:auto;display:block;margin-top:8px">
+      aria-label="${esc(as.label || tr("weightTimeline"))}" style="width:100%;height:auto;display:block;margin-top:8px">
     <line x1="${L}" y1="${T}" x2="${xEnd}" y2="${T}" stroke="var(--line)"/>
     <line x1="${L}" y1="${H - B}" x2="${xEnd}" y2="${H - B}" stroke="var(--line)"/>
     <text x="${L - 4}" y="${T + 4}" text-anchor="end" font-size="10" fill="var(--muted)">${fmt(hi)}</text>
     <text x="${L - 4}" y="${H - B + 3}" text-anchor="end" font-size="10" fill="var(--muted)">${fmt(lo)}</text>
     <text x="${L}" y="${H - 6}" font-size="10" fill="var(--muted)">${lbl(win.start)}</text>
     <text x="${xEnd}" y="${H - 6}" text-anchor="end" font-size="10" fill="var(--muted)">${lbl(win.end)}</text>
-    <path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>
+    <path d="${d}" fill="none" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/>
     ${dots}
   </svg>`;
 }
@@ -1552,6 +1560,7 @@ const HI = {
   train: '<path d="M4 9v6M7 6.5v11M17 6.5v11M20 9v6M7 12h10"/>', food: '<path d="M7 3v7a2.5 2.5 0 0 0 5 0V3M9.5 3v18M17 21V3c-2 1.5-3 4-3 7.5h3"/>',
   sleep: '<path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z"/>', goal: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/>',
   scale: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 10a5.5 5.5 0 0 1 8 0l-2 2h-4z"/>',
+  body: '<circle cx="12" cy="5" r="2.3"/><path d="M6.5 9.500h11M9 9.500l.6 6-1 5M15 9.500l-.6 6 1 5M9.600 15.500h4.800"/>',
   water: '<path d="M12 3.5c3.5 4.200 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2-5.800 5.5-10z"/>',
 };
 /** The day in the bar: Today, Yesterday, or its date. */
@@ -1788,6 +1797,7 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
   if (tab === "overview") {
     const cycleBox = cycleHTML(cycleDays, sel, todayKey), last = casual ? day?.cardio?.at(-1) || (sel === todayKey && !day ? [...(cardio || [])].pop() : null) : null;
     const gText = g?.set ? (kgSel != null && g.to != null && Math.abs(kgSel - g.to) >= 0.05 ? `${(+kgSel).toFixed(1)} \u2192 ${(+g.to).toFixed(1)} kg` : tr("goal_" + g.kind)) : "";
+    const fatSel = weightOn(fatList(view.bodyFat), sel);
     const score = rate(health).score, slept = night?.minutes ?? null, drunk = waterDays.get(sel)?.n || 0;
     body = `${wheelHTML({ v: score, text: score == null ? "\u2013" : String(Math.round(score * 100)), sub: say("health"), colour: scoreColour(score), go: score == null ? "body" : "summary" }, [
       { id: "t", at: 2, label: say("tab_training"), v: nTrain / TRAIN_FULL, text: String(nTrain), unit: ` / ${TRAIN_FULL} ${say("whDays")}`, tab: "training" },
@@ -1804,6 +1814,7 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
         ${hRow('data-tab="training"', "train", "t", tr("modeTraining"), trained)}
         ${hRow('data-tab="nutrition"', "food", "n", say("tab_nutrition"), eaten != null ? (target ? `${kcal(eaten)} / ${kcal(target)} kcal` : `${kcal(eaten)} kcal`) : waterDays.get(sel)?.n ? fmtVolume(waterDays.get(sel).n, "water") : "")}
         ${hRow('data-tab="sleep"', "sleep", "s", tr("sleep"), [night?.minutes != null ? fmtSleep(night.minutes) : "", night?.q ? qWord(night.q) : ""].filter(Boolean).join(" \u00b7 "))}
+        ${view.canEdit ? hRow('data-go="bodycomp"', "body", "b", say("bcH"), [kgSel != null ? `${(+kgSel).toFixed(1)} kg` : "", fatSel ? `${fatSel.kg.toFixed(1)} %` : ""].filter(Boolean).join(" \u00b7 ")) : ""}
         ${hRow('data-go="goal"', "goal", "g", g?.set ? tr("goal_" + g.kind) : say("goal"), gText !== tr("goal_" + g?.kind) ? gText : gp && !gp.left ? "\u2713" : g?.to != null ? `\u2192 ${(+g.to).toFixed(1)} kg` : "")}
       </section>
       ${last ? `<section class="hc">${activityHTML(last, day ? "" : say("tLast"))}</section>` : ""}

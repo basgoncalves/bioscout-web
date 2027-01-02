@@ -2781,6 +2781,13 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .tCols { display:grid; grid-template-columns:minmax(0, 165px) 160px; gap:28px; align-items:center; justify-content:center; } .tCols .hRing { width:160px; height:160px; margin:0; } .tCols .hNum b { font-size:34px; } .tCols .hNum span { font-size:13.5px; } .tCols .tFig svg { max-width:80px; } .tCols .tScale { max-width:150px; } @media (max-width:380px) { .tCols { gap:16px; } }
   body.pf button.tBody { width:auto; min-width:0; margin:0; padding:0; border:0; border-radius:12px !important; background:none; color:var(--ink); box-shadow:none; display:flex; flex-direction:column; align-items:center; gap:4px; font-weight:400; } body.pf button.tBody:focus-visible { outline:2px solid var(--accent); outline-offset:4px; } .tFig { display:flex; justify-content:center; width:100%; } .tFig svg { flex:1 1 0; min-width:0; max-width:62px; height:auto; } .tFig g { stroke:var(--bg); stroke-width:1.1; fill:color-mix(in srgb, var(--b0) 45%, var(--bg)); } .tFig g.bm-hair { fill:color-mix(in srgb, var(--b0) 70%, var(--bg)); }
   .tScale { width:100%; max-width:120px; } .tScale > i { display:block; height:7px; border-radius:9px; } .tScale > span { position:relative; display:block; height:16px; margin-top:2px; } .tScale em { position:absolute; transform:translateX(-50%); font-style:normal; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; } .tScale em:first-child { transform:none; } .tBody small { font-size:12.5px; color:var(--muted); text-align:center; }
+  /* body composition (build 449) */
+  body.pf { --hB:#b8437c; } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.pf { --hB:#f58fbd; } } :root[data-theme="dark"] body.pf { --hB:#f58fbd; }
+  .hRow i.b { color:var(--hB); background:color-mix(in srgb, var(--hB) 18%, transparent); } .sumCap { margin:12px 0 0; font-size:14px; font-weight:600; }
+  body.pf #bodyDlg { width:min(420px, calc(100vw - 24px)); max-height:calc(100dvh - 24px); overflow-y:auto; box-sizing:border-box; border:1px solid var(--line); border-radius:24px; padding:16px 18px 18px; background:var(--bg); color:var(--ink); } #bodyDlg h2 { margin:0 !important; font-size:24px; } body.pf #bodyDlg .shX { width:44px; height:44px; min-height:0; margin:0 -8px 0 0; padding:0; display:grid; place-items:center; background:none; border:0; color:var(--ink); } #bodyDlg .shX svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; }
+  .bcDay { margin:-8px 0 14px; font-size:15px; color:var(--muted); } .bcIn { display:grid; grid-template-columns:1fr 1fr; gap:10px; } body.pf .bcIn label { position:relative; display:block; margin:0; font-size:15px; color:var(--ink); } .bcIn span { display:block; margin-bottom:6px; } body.pf .bcIn input { width:100%; min-height:56px; box-sizing:border-box; margin:0; padding:0 38px 0 14px; border:0; border-radius:16px; background:var(--card); color:var(--ink); font-size:22px; font-weight:700; appearance:textfield; -moz-appearance:textfield; } .bcIn input::-webkit-inner-spin-button { display:none; } .bcIn input::placeholder { color:var(--muted); opacity:.7; font-weight:500; } .bcIn u { position:absolute; right:14px; bottom:18px; text-decoration:none; color:var(--muted); font-size:15px; }
+  body.pf #bcCam { display:flex; align-items:center; gap:9px; width:auto; min-height:48px; margin:6px 0 0; padding:0; border:0; background:none; color:var(--hG); font-size:15px; font-weight:600; text-align:left; box-shadow:none; } #bcCam svg { width:21px; height:21px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linejoin:round; }
+  #bcOut { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0 0; text-align:center; } #bcOut:empty, #bcErr:empty { display:none; } #bcOut dd { margin:0; font-size:22px; font-weight:750; font-variant-numeric:tabular-nums; } #bcOut dt { font-size:14px; color:var(--muted); } #bcErr { margin:10px 0 0; color:var(--warn); font-size:15px; } .bcNote { margin:12px 0 16px; font-size:14px; line-height:1.45; color:var(--muted); } body.pf #bcSave { width:100%; min-height:54px; margin:0; border:0; border-radius:99px; background:var(--ink); color:var(--bg); font-size:17px; font-weight:700; }
   /* deleting a session (build 448) */
   .daybox td.rmCell { width:44px; padding:0 !important; text-align:right; vertical-align:middle; } body.pf .daybox button.rmSess { display:inline-grid; place-items:center; width:44px; height:48px; min-height:0; margin:0 -8px 0 0; padding:0; border:0; background:none; color:var(--muted); box-shadow:none; } .rmSess svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; } body.pf .daybox button.rmSess:is(:hover, :focus-visible) { color:#e5605a; }
   button.rmSessBig { display:block; width:100%; min-height:54px; margin:28px 0 8px; border:0; border-radius:99px !important; background:#d13f3a !important; color:#fff !important; font-size:17px; font-weight:700; }
@@ -3270,6 +3277,14 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
     </dialog>
     <!-- A meal put together by tapping: meal, size, ingredients (src/mealbuild.js). -->
     <dialog id="mealDlg" aria-labelledby="mbTitle"></dialog>
+    <dialog id="bodyDlg" aria-labelledby="bcTitle">
+      <div class="gHead"><h2 id="bcTitle"></h2><button type="button" class="shX" id="bcClose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <p class="bcDay" id="bcDay"></p>
+      <div class="bcIn"><label><span id="bcKgL"></span><input id="bcKg" type="number" inputmode="decimal" step="0.1" min="20" max="400"><u>kg</u></label><label><span id="bcPctL"></span><input id="bcPct" type="number" inputmode="decimal" step="0.1" min="2" max="70"><u>%</u></label></div>
+      <button type="button" id="bcCam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span></span></button>
+      <dl id="bcOut"></dl><p id="bcErr" role="alert"></p><p class="bcNote" id="bcNote"></p>
+      <button type="button" id="bcSave"></button>
+    </dialog>
     <dialog id="programDlg" aria-labelledby="pgTitle"></dialog>
     <dialog id="fridgeDlg" aria-labelledby="frTitle"></dialog>
     <!-- How to do a movement: a drawn person, the frames, what it is, tips (src/movedraw.js, src/movetext.js). -->
@@ -4269,8 +4284,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 448;
-window.BUILD_AT = "2027-01-02 12:30";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 449;
+window.BUILD_AT = "2027-01-02 12:45";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -4640,7 +4655,7 @@ import { classify, MIN_CONFIDENCE } from "./src/detect.js";
 import { clipGrf, grfForRep, grfSources } from "./src/grf.js";
 import { jointLoadSVG, hasJointLoad } from "./src/jointload.js";
 import { IN_DEMO, DEMO_NAME, openDemo, leaveDemo } from "./src/demo.js";      // before the rest: it fills the demo's storage
-import { listProfiles, setLastUsed, replaceProgram, saveProfile, deleteProfile, getProfile, lastUsedProfile,
+import { listProfiles, setLastUsed, replaceProgram, saveBodyFat, saveProfile, deleteProfile, getProfile, lastUsedProfile,
          newSession, getSession, clearSession, addSet, addManualSet, summariseSession,
          listMeals, addMeal, updateMeal, deleteMeal,
          listDiary, addDiary, deleteDiary, profileTags, saveProfileTags,
@@ -4677,7 +4692,7 @@ import { renderDashboard, homeCalendarHTML, homeLogs, homeTracks, mealFormHTML, 
          collectDays, percentile, achievementsHTML, loadColour } from "./src/dashboard.js";
 import { probe as probeHelper, fetchClip } from "./src/fetcher.js";
 import { DEFAULT_TAGS, liveTags, toggleTag, stepTag, quickMoodAt } from "./src/diary.js";
-import { collectWeights, weightNear, latestWeight } from "./src/weight.js";
+import { collectWeights, weightNear, weightOn, latestWeight } from "./src/weight.js";
 import { playClip, poseSVG } from "./src/bfclip.js";
 import { measureFrame, combineFrames, circumferences, bodyFatEstimate,
          calibrationFrom, viewOf, implausibleSites } from "./src/bodyfat.js";
@@ -7645,6 +7660,7 @@ $("goalSave").onclick = () => {
   // a weight typed as "now" is today's weight
   const now = goalNowKg(); if (now && $("goalNowKg").value !== $("goalNowKg").dataset.was) addWeight({ profile: currentAthlete(), kg: now, at: new Date().toISOString() });
   const plan = goalFromDialog(), old = energyPrefs.plan || {}, same = old.goal === plan.goal && old.targetKg === plan.targetKg && goalStart(old, old.goal);
+  if (plan.bfPct != null && plan.bfPct !== (old.bfPct ?? null)) saveBodyFat(currentAthlete(), dayKey(new Date()), plan.bfPct);      // typed or measured here: it is today's
   const fromKg = same || goalMass(energyCtx()); if (fromKg) plan.fromKg = +(+fromKg).toFixed(1);
   const touched = old.goal !== plan.goal || ["targetKg", "bfPct", "targetBfPct", "by"].some((k) => (old[k] ?? null) !== (plan[k] ?? null));
   if (!dailyOnly || touched) saveEnergyPrefs({ goal: plan.goal, plan, set: true });
@@ -7846,7 +7862,36 @@ function bfCompute() {
   if (e && !odd.length) bfPatch({ last: { at: new Date().toISOString(), bf: +e.bf.toFixed(1), low: +e.low.toFixed(1),
                            high: +e.high.toFixed(1), circ: { neck: circ.neck, waist: circ.waist, hip: circ.hip } } });
 }
-async function openBodyFat() {
+/* Body composition: weight and body fat of the day in view, fat and lean mass from the two. */
+function bodyFatOf(prof) {          // what was measured before there was a history counts too, if it was taken over into the goal
+  const last = bfMine().last, was = last?.at && last.bf === energyPrefs.plan?.bfPct ? { [dayKey(last.at)]: last.bf } : {};
+  return { ...was, ...(prof?.bodyFat || {}) };
+}
+function openBodyComp() {
+  const who = currentAthlete(), me = getProfile(who), today = dayKey(new Date()), day = dashView.selected > today ? today : dashView.selected; if (!me) { say(tr("noProfile"), true); return; }
+  const fats = bodyFatOf(me), near = weightOn(collectWeights(myWeights()), day), kgIs = near && near.day === day ? near.kg : null, pctIs = fats[day] ?? null, lastPct = Object.keys(fats).filter((k) => k <= day).sort().map((k) => fats[k]).pop() ?? null;
+  const K = $("bcKg"), P = $("bcPct"), num = (x) => { const v = parseFloat(String(x.value).replace(",", ".")); return Number.isFinite(v) ? v : null; }, kgNow = near ? near.kg : goalMass(energyCtx());
+  for (const [id, k] of [["bcTitle", "bcH"], ["bcPctL", "bcFat"], ["bcNote", "bcHow"]]) $(id).textContent = pt(k);
+  $("bcKgL").textContent = pt("gWeight"); $("bcSave").textContent = tr("save"); $("bcClose").setAttribute("aria-label", tr("close")); $("bcCam").querySelector("span").textContent = tr("bfMeasure"); $("bcErr").textContent = "";
+  $("bcDay").textContent = localeDayLong(day); K.value = kgNow ? (+kgNow).toFixed(1) : ""; P.value = pctIs ?? ""; P.placeholder = pctIs == null && lastPct != null ? lastPct.toFixed(1) : ""; const kgWas = K.value;
+  const paint = () => { const kg = num(K), p = num(P) ?? null, ok = kg > 0 && p > 0 && p < 75; $("bcErr").textContent = ""; $("bcOut").innerHTML = ok ? [["bcFatKg", kg * p / 100], ["bcLeanKg", kg * (1 - p / 100)]].map(([k, v]) => `<div><dd>${v.toFixed(1)} kg</dd><dt>${esc(pt(k))}</dt></div>`).join("") : ""; };
+  K.oninput = P.oninput = paint; paint();
+  $("bcClose").onclick = () => $("bodyDlg").close(); $("bodyDlg").onclick = (e) => { if (e.target === $("bodyDlg")) $("bodyDlg").close(); };
+  $("bcCam").onclick = () => openBodyFat("bcPct");
+  $("bcSave").onclick = () => {
+    const kg = num(K), p = num(P), no = (el, key) => { $("bcErr").textContent = pt(key); el.focus(); };
+    if (K.value !== "" && !(kg >= 20 && kg <= 400)) return no(K, "bcErrKg"); if (P.value !== "" && !(p >= 2 && p <= 70)) return no(P, "bcErrPct"); if (kg == null && p == null && pctIs == null) return no(K, "bcErrNone");
+    if (kg != null && (K.value !== kgWas || kgIs == null && p == null)) addWeight({ profile: who, kg, at: atOnDay(day) });
+    if ((p ?? null) !== pctIs) saveBodyFat(who, day, p);
+    // The goal counts from the latest body fat there is.
+    const now = bodyFatOf(getProfile(who)), latest = Object.keys(now).sort().map((k) => now[k]).pop(); if (latest != null && energyPrefs.plan && latest !== energyPrefs.plan.bfPct) saveEnergyPrefs({ plan: { ...energyPrefs.plan, bfPct: latest } });
+    $("bodyDlg").close(); renderDash();
+  };
+  $("bodyDlg").showModal(); $("bcTitle").focus?.();
+}
+let bfInto = "goalBf";              // the field the camera's answer goes to
+async function openBodyFat(into = "goalBf") {
+  bfInto = into;
   const prof = getProfile(currentAthlete()) || {};
   $("bfHeight").value = prof.heightM || $("height")?.value || "";
   $("bfSex").value = prof.sex === "F" ? "female" : "male";
@@ -7883,8 +7928,8 @@ $("bfTapeSave").onclick = () => {
 $("bfTapeClear").onclick = () => { bfPatch({ calib: {} }); $("bfTapeClear").disabled = true; bfCompute(); };
 $("bfUse").onclick = () => {
   if (!bf.result) return;
-  $("goalBf").value = bf.result.bf.toFixed(1);
-  $("goalBf").dispatchEvent(new Event("input"));
+  $(bfInto).value = bf.result.bf.toFixed(1);
+  $(bfInto).dispatchEvent(new Event("input"));
   $("bfDlg").close();
 };
 $("bfClose").onclick = () => $("bfDlg").close();
@@ -9899,7 +9944,7 @@ function renderDash(fromSync = false) {
                  ageY: prof?.ageY ?? null, achievements: myAchievements(),
                  reaction: myReaction(), plans: myPlans(),
                  energy: energyForDay(dashView.selected), openLines: openLines(),
-                 metrics: myMetrics(), metricLog: myMetricLog(), foodMacros: prof?.foodMacros, canEdit: !LAB && !DEMO, level: levelOf(prof), daily: dailyOf(prof, levelOf(prof)), dailyTicks: prof?.dailyDone?.[dashView.selected], lang: getLang(), menu: !LAB && !DEMO ? prof?.mealPlan?.[dashView.selected] : null };
+                 metrics: myMetrics(), metricLog: myMetricLog(), foodMacros: prof?.foodMacros, canEdit: !LAB && !DEMO, level: levelOf(prof), daily: dailyOf(prof, levelOf(prof)), dailyTicks: prof?.dailyDone?.[dashView.selected], bodyFat: !LAB && !DEMO ? bodyFatOf(prof) : null, lang: getLang(), menu: !LAB && !DEMO ? prof?.mealPlan?.[dashView.selected] : null };
   const dr = draftOf(currentAthlete()); if (dr) view.draft = { km: kmText(dr.t.metres), time: clock(trackSeconds(dr.t)) };
   const kgNow = goalMass(energyCtx()), plan = energyPrefs.plan || {};
   view.goal = { set: energyPrefs.set || !!(plan.targetKg || plan.by || plan.targetBfPct) || energyPrefs.goal !== "maintain",
@@ -9925,7 +9970,7 @@ function renderDash(fromSync = false) {
     saveProfile({ ...me, dailyDone: setTick(me.dailyDone, dashView.selected, b.dataset.daily, b.checked, !!b.dataset.log) }); scheduleSync();
   }; });
   card.querySelectorAll("button[data-go]").forEach((b) => {
-    b.onclick = () => ({ goal: () => openGoal(), daily: () => openGoal(true), body: () => $("settingsBtn").click(), summary: () => $("athSummaryBtn").click() })[b.dataset.go]();
+    b.onclick = () => ({ goal: () => openGoal(), bodycomp: () => openBodyComp(), daily: () => openGoal(true), body: () => $("settingsBtn").click(), summary: () => $("athSummaryBtn").click() })[b.dataset.go]();
   });
   card.querySelectorAll("details.pfLine").forEach((d) => {
     d.addEventListener("toggle", () => {

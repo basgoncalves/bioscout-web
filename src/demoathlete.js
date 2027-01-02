@@ -44,7 +44,7 @@ export function demoData(now = new Date(), lang = "en") {
   out.profiles = { lastUsed: profile, profiles: [{ name: profile, level: "elite", sex: "F", dob: born, ageY: 30 - (keyOf(now).slice(5) < "04-12" ? 1 : 0), heightM: 1.68, massKg: kgAt(0), u }] };
   { let fridge = [], shopping = []; const buy = (k, shop) => ({ ...grocery(k, lang, (x) => foodName(x, lang)), shop });      // some food at home, some still to buy
     for (const [k, shop] of [["oats", "hofer"], ["banana", "hofer"], ["chicken", "billa"], ["rice", "hofer"], ["egg", "billa"], ["greek", "billa"], ["milk", "hofer"], ["broccoli", "billa"]]) fridge = put(fridge, buy(k, shop)); for (const [k, shop] of [["salmon", "billa"], ["tomato", "billa"], ["potatoes", "hofer"]]) shopping = put(shopping, buy(k, shop));
-    Object.assign(out.profiles.profiles[0], { fridge: fridge.map((x, i) => ({ ...x, id: "fdemo" + i })), shopping: shopping.map((x, i) => ({ ...x, id: "sdemo" + i })), shopAt: "billa" }); }
+    Object.assign(out.profiles.profiles[0], { fridge: fridge.map((x, i) => ({ ...x, id: "fdemo" + i })), shopping: shopping.map((x, i) => ({ ...x, id: "sdemo" + i })), shopAt: "billa", bodyFat: Object.fromEntries([168, 140, 112, 84, 56, 28, 3].map((ago, i) => { const t = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ago); return [keyOf(t), [25.1, 24.6, 24.4, 23.8, 23.5, 23.1, 22.8][i]]; })) }); }
 
   /* ---- training ---- */
   const measured = (activity, n, done, side) => Array.from({ length: n }, (_, i) => {
