@@ -87,3 +87,28 @@ export function nextPlanned(progress) {
   for (const p of progress || []) for (const it of p.items) if (!it.complete) return it;
   return null;
 }
+
+/** How to plan a movement: the sets, reps and load of the last session that had it, or a plain start. Sets recorded for an
+ *  assessment are not training and do not count. */
+const HOLDS = ["plank", "sideplank", "wallsit"];
+export function lastDose(sessions, activity) {
+  let best = null;
+  for (const s of sessions || []) {
+    const mine = (s.sets || []).filter((x) => x.activity === activity && !x.assess && x.reps > 0);
+    if (mine.length && (!best || String(s.started) > String(best.at))) best = { at: s.started, mine };
+  }
+  if (!best) return { sets: 3, reps: HOLDS.includes(activity) ? 1 : 10, kg: 0, known: false };
+  const reps = best.mine.map((x) => x.reps).sort((a, b) => a - b), kg = Math.max(0, ...best.mine.map((x) => +x.addedKg || 0));
+  return { sets: Math.min(20, best.mine.length), reps: reps[Math.floor(reps.length / 2)], kg, known: true };
+}
+/** Movements for the chosen parts, `table` being part -> its movements, main ones first. What trains more of the chosen
+ *  parts comes first, then what is a main movement for one of them. */
+export function suggestFor(parts, table, allowed = null) {
+  const by = new Map();
+  for (const p of parts || []) (table[p] || []).forEach((a, i) => {
+    if (allowed && !allowed.includes(a)) return;
+    const x = by.get(a) || { activity: a, parts: [], rank: 0 };
+    x.parts.push(p); x.rank += i; by.set(a, x);
+  });
+  return [...by.values()].sort((a, b) => b.parts.length - a.parts.length || a.rank / a.parts.length - b.rank / b.parts.length);
+}

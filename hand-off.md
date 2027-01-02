@@ -568,3 +568,6 @@
 ## Build 431 (2027-01-01) - the demo athlete
 - Select Profile has "Try the demo athlete": half a year of made-up training, meals, sleep, cycle, weights, assessments and plans (src/demoathlete.js, pure and seeded, counted back from today).
 - The demo lives in the tab, not on the device: the first script in index.html sends every "bioscout." key (except theme, zoom, layout, lang, terms, pinBuild) to sessionStorage "bsdemo:", and the meal photos to their own database. So it cannot push real sessions out of the 50 kept, is never synced (the cloud is off in it) and is gone with the tab. src/demo.js fills it, starts it again on a new day, opens and leaves it.
+
+## Build 432 (2027-01-02) - plan a session on the body figure
+- The plan form (profile interface) has the figure on top: tapped parts (planParts) list the exercises that train them (plans.js suggestFor), with the sets, reps and load of the last time (lastDose, else 3 x 10). A tap puts one in the plan or takes it out; parts the plan trains are tinted.
