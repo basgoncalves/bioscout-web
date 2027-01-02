@@ -30,7 +30,7 @@ import { collectCycle, cycleStarts, cycleLengths, lengthStats, predictNext,
          dayOfCycle, phaseModel, cycleDayKey, LUTEAL_DAYS, FLOWS } from "./cycle.js";
 import { itemKcal, mealKcal, describe, UNITS } from "./foods.js";
 import { dayMacros } from "./macros.js";
-import { bodyHeatHTML } from "./bodymap.js";
+import { bodyHeatHTML, regionsFor } from "./bodymap.js";
 import { collectSleep, meanSleep, meanQuality, duration as sleepMins, fmt as fmtSleep } from "./sleep.js";
 import { collectVitals, meanSteps } from "./vitals.js";
 import { collectWater, collectCoffee, fmtVolume, DRINKS } from "./water.js";
@@ -38,6 +38,7 @@ import { collectReaction, reactionTrend } from "./reaction.js";
 import { plansOn, planProgress, plannedDays } from "./plans.js";
 import { SUMMARY_CHARTS, SUMMARY_WINDOWS, windowDays, timeOfDay, intensity, weekdayVolume, muscleBalance,
          movementMix, restGaps, weeksIn, weeklySets, topExercises } from "./trainsummary.js";
+import { MOVES, drawMove, frameCount } from "./movedraw.js";
 import { dailyState, SLEEP_MIN } from "./dailygoals.js";
 import { fridgeIconHTML } from "./fridgeui.js";
 import { collectCardio, fmtDuration, fmtDistance, pace } from "./cardio.js";
@@ -1695,13 +1696,12 @@ export function loadColour(n) {
   const i = LOAD.findIndex(([at]) => at > n); if (i < 0) return LOAD.at(-1)[1]; if (i === 0) return LOAD[0][1];
   const [a, ca] = LOAD[i - 1], [b, cb] = LOAD[i]; return ca === cb ? ca : `color-mix(in srgb, ${cb} ${Math.round(100 * (n - a) / (b - a))}%, ${ca})`;
 }
-/** Training at a glance: the muscle groups used, the days trained, and the three exercises with the most volume, over the
+/** Training at a glance: the muscle groups used, the days trained, over the
  *  day, or the last week, month or year. One day is read on half the week's scale: 12 to 20 sets a week is 6 to 10 a
  *  session when a group is trained twice. A tap on the figure lists the groups. */
-function trainTopHTML(days, upTo, view, massKg) {
-  const kj = (j) => `${(j / 1000).toLocaleString([], { maximumFractionDigits: j < 9950 ? 1 : 0 })} kJ`;
+function trainTopHTML(days, upTo, view) {
   const win = trainWin(view), n = TRAIN_WINDOWS[win], one = win === "day", share = one ? 0.5 : 1, unit = say(one ? "ldUnitDay" : "ldUnit"), today = localeDay(upTo), list = windowDays(days, n, today);
-  const groups = weeklySets(list, weeksIn(days, n, today)), of = new Map(groups.map((x) => [x.region, x.sets])), top = topExercises(list, 3, { massKg, heightM: view.heightM });
+  const groups = weeklySets(list, weeksIn(days, n, today)), of = new Map(groups.map((x) => [x.region, x.sets]));
   const trained = list.filter((d) => d.sets.length || (d.cardio || []).length).length, sets = list.reduce((a, d) => a + d.sets.length, 0), mins = Math.round(list.reduce((a, d) => a + (d.cardioSeconds || 0), 0) / 60), num = (v) => v.toLocaleString([], { maximumFractionDigits: v < 10 ? 1 : 0 });
   const colour = (v) => loadColour(v / share), word = (w, v = w / share) => say(v < 0.05 ? "ldNone" : v < 12 ? "ldLow" : v <= 20 ? "ldGood" : v < 32 ? "ldMuch" : "ldOver"), grad = LOAD.map(([at, c]) => `${c} ${(100 * at / LOAD_TOP).toFixed(1)}%`).join(", ");
   const used = groups.filter((x) => x.sets >= 0.05), open = !!view.loadOpen;
@@ -1709,9 +1709,24 @@ function trainTopHTML(days, upTo, view, massKg) {
     <div class="tCols"><button type="button" class="tBody" id="loadBtn" aria-expanded="${open}" aria-controls="loadList" aria-label="${esc(`${say("ldH")}: ${used.length ? used.slice(0, 3).map((x) => `${tr("bm_" + x.region)} ${num(x.sets)}`).join(", ") : say("ldNone")}`)}"><span class="tFig">${bodyHeatHTML((r) => (of.has(r) ? colour(of.get(r)) : null), view.sex === "F")}</span>
       <span class="tScale"><i style="background:linear-gradient(90deg, ${grad})"></i><span>${[0, 12, 20, 32].map((v) => `<em style="left:${(100 * v / LOAD_TOP).toFixed(1)}%">${v * share}</em>`).join("")}</span></span><small>${esc(unit)}</small></button>
       ${one ? bigRing(trained, String(sets || mins), sets || !mins ? nSets(sets).replace(/^[\d.,\s]+/, "") : "min", "var(--hT)", `${say("tab_training")}: ${sets || !mins ? nSets(sets) : `${mins} min`}`)
-        : bigRing(trained / n, `${trained}/${n}`, say("daysN", { n }), "var(--hT)", `${say("tab_training")}: ${trained}/${n}`)}
-      <div class="tBest"><h3>${esc(say("topH"))}</h3>${top.length ? `<ol>${top.map((x) => `<li><span>${esc(tr(x.activity))}</span><b>${x.work ? kj(x.work) : nReps(x.reps)}</b>${x.work ? `<small>${esc(/\.$/.test(say("rReps")) ? `${num(x.reps)} ${say("rReps")}` : nReps(x.reps))}</small>` : ""}</li>`).join("")}</ol>` : `<p>${esc(say("none"))}</p>`}</div></div>
+        : bigRing(trained / n, `${trained}/${n}`, say("daysN", { n }), "var(--hT)", `${say("tab_training")}: ${trained}/${n}`)}</div>
     <div class="tLoads hc" id="loadList"${open ? "" : " hidden"}><div class="hInfoRow"><b>${esc(say("ldH"))}</b><span>${esc(unit)}</span></div>${groups.map((x) => `<div class="tLoad"><span>${esc(tr("bm_" + x.region))}</span><i><u style="width:${Math.min(100, 100 * x.sets / share / LOAD_TOP).toFixed(1)}%;background:${colour(x.sets)}"></u></i><b>${num(x.sets)}</b><em>${esc(word(x.sets))}</em></div>`).join("")}<p>${esc(say("iLoad"))}</p></div></div>`;
+}
+/** The exercises of the period by volume (muscle work), each with its picture and a bar. A tap opens where the muscles it
+ *  trains stand: sets a week of the whole group on the scale from low to overload, and how many of them are this exercise. */
+function exercisesHTML(days, upTo, view, massKg) {
+  const win = trainWin(view), n = TRAIN_WINDOWS[win], one = win === "day", share = one ? 0.5 : 1, today = localeDay(upTo), list = windowDays(days, n, today), weeks = weeksIn(days, n, today);
+  const top = topExercises(list, 12, { massKg, heightM: view.heightM }), max = Math.max(1, ...top.map((x) => x.work)), groups = new Map(weeklySets(list, weeks).map((x) => [x.region, x.sets]));
+  if (!top.length) return `<p class="sub">${esc(say("none"))}</p>`;
+  const num = (v, d = v < 10 ? 1 : 0) => v.toLocaleString([], { maximumFractionDigits: d }), kj = (j) => `${num(j / 1000, j < 9950 ? 1 : 0)} kJ`, pc = (v) => (100 * Math.min(v, LOAD_TOP + 4) / (LOAD_TOP + 4)).toFixed(1);
+  const Z = [["ldLow", 0, 12, "--b0"], ["ldGood", 12, 20, "--b1"], ["ldMuch", 20, 32, "--b2"], ["ldOver", 32, LOAD_TOP + 4, "--b3"]];
+  const scale = (r, mine) => { const all = groups.get(r) || 0, v = all / share, z = Z.find(([, , hi]) => v < hi || (hi === 20 && v <= 20)) || Z[3], name = tr("bm_" + r), w = say(z[0]), unit = say(one ? "ldUnitDay" : "ldUnit");
+    return `<div class="exScale"><p><b>${esc(name)}</b> <span>${esc(`${num(all, 1)} ${unit}, ${w}`)}</span></p><div class="nuScale" role="img" aria-label="${esc(`${name}: ${num(all, 1)} ${unit}, ${w}`)}"><div class="nuCuts">${[12, 20, 32].map((c) => `<span style="left:${pc(c)}%">${num(c * share)}</span>`).join("")}</div>
+      <div class="nuBar">${Z.map(([, a, b, c]) => `<i style="width:${(pc(b) - pc(a)).toFixed(2)}%;background:var(${c})"></i>`).join("")}<u style="left:${pc(v)}%;border-color:var(${z[3]})"></u></div>
+      <div class="nuNames">${Z.map(([k, a, b]) => `<span style="left:${((+pc(a) + +pc(b)) / 2).toFixed(1)}%">${esc(say(k))}</span>`).join("")}</div></div><p class="exMine">${esc(all - mine < 0.05 ? say("exAll") : say("exPart", { n: num(mine) }))}</p></div>`; };
+  return `<div class="exList">${top.map((x) => { const on = view.exOpen === x.activity, id = esc(x.activity), name = tr(x.activity);
+    return `<button type="button" class="exRow" data-ex="${id}" aria-expanded="${on}" aria-controls="ex-${id}"><span class="exPic">${MOVES[x.activity] ? drawMove(x.activity, Math.floor(frameCount(x.activity) / 2)) : svgIc(HI.train)}</span><span class="exName">${esc(name)}<small>${esc(`${nSets(x.sets)} \u00b7 ${/\.$/.test(say("rReps")) ? `${num(x.reps, 0)} ${say("rReps")}` : nReps(x.reps)}`)}</small></span><b>${x.work ? kj(x.work) : "\u2013"}</b><i><u style="width:${(100 * x.work / max).toFixed(1)}%"></u></i></button>
+      <div class="nuOpen exOpen" id="ex-${id}"${on ? "" : " hidden"}>${regionsFor(x.activity).map((r) => scale(r, x.sets / weeks)).join("")}</div>`; }).join("")}</div><p class="note">${esc(say("iEx"))}</p>`;
 }
 const hCard = (id, title, body, cls = "") => `<section class="hc ${cls}" data-sec="${id}">${title ? `<h3>${esc(title)}</h3>` : ""}<div class="pfBody">${body}</div></section>`;
 const hRow = (attr, icon, cls, label, value) => `<button type="button" class="hRow" ${attr}><i class="${cls}">${svgIc(HI[icon])}</i><span class="pfName">${esc(label)}</span><span class="pfVal${value ? "" : " none"}">${esc(value || "\u2013")}</span></button>`;
@@ -1796,11 +1811,12 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
       ${casual ? "" : hCard("progress", say("progress"), summaryHTML(days, wts, { ...view, mDays }))}</div>`;
   } else if (tab === "training") {
     const items = casual ? day?.cardio || [] : [];
-    body = `${casual ? bigRing(nTrain / TRAIN_FULL, `${nTrain}/${TRAIN_FULL}`, say("daysWk"), "var(--hT)", `${say("tab_training")}: ${nTrain}/${TRAIN_FULL}`) : trainTopHTML(days, upTo, view, kgSel)}
+    body = `${casual ? bigRing(nTrain / TRAIN_FULL, `${nTrain}/${TRAIN_FULL}`, say("daysWk"), "var(--hT)", `${say("tab_training")}: ${nTrain}/${TRAIN_FULL}`) : trainTopHTML(days, upTo, view)}
       ${draft}${quickActsHTML(sel, todayKey, level)}
       <div class="hGrid">${items.length ? `<section class="hc">${[...items].reverse().map((c) => activityHTML(c, "")).join("")}</section>` : ""}
       ${items.length && !day.sets.length && !plans.length ? "" : hCard("train", dayName(sel, todayKey), dayHTML(casual && day ? { ...day, cardio: [] } : day, sel, reactionLines, { todayKey, plans }))}
       ${casual ? "" : hCard("balance", `${tr("sumChart_balance")}: ${trainWinName(view)}`, balanceHTML(windowDays(days, TRAIN_WINDOWS[trainWin(view)], localeDay(upTo))) || `<p class="sub">${esc(say("none"))}</p>`)}
+      ${casual ? "" : hCard("exvol", `${say("exH")}: ${trainWinName(view)}`, exercisesHTML(days, upTo, view, kgSel))}
       <section class="hc hWeek">${week}</section>
       ${casual ? "" : hCard("volume", tr("weeklyVolume"), volumeHTML(days, today) || `<p class="sub">${esc(say("none"))}</p>`)}
       ${view.achievements && on("ach") ? `<section class="hc hLines">${line("ach", tr("achievements"), `${badgeCount(view.achievements)} / ${Math.max(1, view.achievements.length) * MILESTONES.length}`, achievementsHTML(view.achievements), open)}</section>` : ""}</div>`;

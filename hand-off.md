@@ -620,3 +620,6 @@
 
 ## Build 445 (2027-01-02) - the whole Nutrition page for non-athletes
 - Casual profiles get the rings, meals, nutrients and the fridge too, and may put calories and protein in their daily goals. Their overview keeps water in the wheel.
+
+## Build 446 (2027-01-02) - exercises by volume as a section
+- The top 3 left the top of Training; under the muscle group balance, exercisesHTML lists up to 12 exercises of the period with their drawing (movedraw.js), a bar (kJ) and, on a tap, the sets-a-week scale of each muscle they train.
