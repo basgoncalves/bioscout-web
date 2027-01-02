@@ -2803,6 +2803,10 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .planSug span, .planSug em { display:flex; flex-direction:column; gap:1px; min-width:0; } .planSug b { font-size:16px; font-weight:650; } .planSug small { font-size:13px; color:var(--muted); font-weight:400; } .planSug em { font-style:normal; text-align:right; font-size:14.5px; font-variant-numeric:tabular-nums; white-space:nowrap; } .planSug i { width:34px; height:34px; border-radius:50%; display:grid; place-items:center; background:var(--hc, var(--card)); font-style:normal; font-size:20px; line-height:1; } .planSug[aria-pressed="true"] i { background:var(--accent); color:var(--bg); font-size:16px; }
   body.pf #addDlg .planSug:focus-visible, body.pf #addDlg .planParts button:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
 
+  /* A badge for the kind of profile (build 441). */
+  .lvB { display:inline-grid; place-items:center; flex:none; width:22px; height:22px; border-radius:50%; } .lvB svg { width:14px; height:14px; fill:#15171b; display:block; } .lvB.lv-elite { background:#ffc53d; } .lvB.lv-amateur { background:#ff8f5a; } .lvB.lv-casual { background:#5fd08c; }
+  :is(#menuBtn, #whoAvatar) { position:relative; } :is(#menuBtn, #whoAvatar) .lvB { position:absolute; right:-5px; bottom:-4px; width:24px; height:24px; box-shadow:0 0 0 2.5px var(--bg); } body.pf #menuBtn .lvB { right:-3px; bottom:-1px; width:20px !important; height:20px !important; } #menuBtn .lvB svg { width:13px; height:13px; }
+  .lvWho { display:flex; align-items:center; gap:7px; margin-top:5px; } .lvWho small { font-size:14px; font-weight:400; color:var(--muted); } .lvPick b .lvB { margin-right:8px; vertical-align:-5px; }
   /* The fridge and the shopping list (build 440). */
   .frCard { display:grid; grid-template-columns:minmax(120px, 42%) minmax(0, 1fr); gap:16px; align-items:center; }
   body.pf .frCard .frBox { position:relative; width:100%; max-width:170px; aspect-ratio:0.78; margin:0 auto; padding:8px 20px 8px 8px; border:0; border-radius:20px !important; background:#aeb9c4; display:block; box-shadow:inset 0 0 0 2px #7f8b97; } .frBox > i { position:absolute; right:7px; top:28%; width:5px; height:44%; border-radius:5px; background:#5f6b77; }
@@ -4239,8 +4243,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 440;
-window.BUILD_AT = "2027-01-02 10:15";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 441;
+window.BUILD_AT = "2027-01-02 10:30";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -4705,7 +4709,7 @@ import { neckLoadHTML as neckTrainingHTML, setNeckLoadTr } from "./src/neck_load
 import { ASSESS_TESTS, assessReport, assessReportHTML, getAssess, startAssess,
          putAssessTest, clearAssess, nextTest, targetFor, countReps,
          setTarget, finishAssess, listAssessments, importAssessments, putHealth, restartAssess, updateFiled } from "./src/assess.js";
-import { LEVELS, levelOf } from "./src/levels.js";
+import { LEVELS, levelOf, levelBadge } from "./src/levels.js";
 import { watchNotes, wireInfo } from "./src/infotips.js";
 import { makeSetPlayer } from "./src/setplayer.js";
 import { makeDayVideos } from "./src/dayvids.js";
@@ -6193,6 +6197,7 @@ function paintWhoAvatar() {
   box.hidden = !mine && !init;
   box.innerHTML = mine ? avatarHTML(mine, st.athlete, "mid") : "";
   if (!mine && init) { const s = document.createElement("span"); s.className = "pfInit"; s.textContent = init.toUpperCase(); box.appendChild(s); }
+  if (!LAB && !DEMO && !box.hidden) box.insertAdjacentHTML("beforeend", levelBadge(levelOf(getProfile(currentAthlete()))));
 }
 /** A photo as a centred square JPEG, `edge` px a side. */
 async function squareJpeg(file, edge = 256) {
@@ -8963,7 +8968,7 @@ function renderLogin() {
   const profiles = listProfiles().profiles.filter((p) => p.name !== LAB_NAME);
   const list = $("profileList");
   list.innerHTML = profiles.length
-    ? profiles.map((p) => `<button class="ghost athlete" data-name="${esc(p.name)}">${esc(p.name)}</button>`).join("")
+    ? profiles.map((p) => `<button class="ghost athlete" data-name="${esc(p.name)}">${esc(p.name)}${!LAB && !DEMO && levelOf(p) ? `<span class="lvWho">${levelBadge(levelOf(p))}<small>${esc(pt("lv_" + levelOf(p)))}</small></span>` : ""}</button>`).join("")
     : `<p class="sub" style="margin:0">${esc(tr("noAthletesYet"))}</p>`;
   if (!LAB && !IN_DEMO) {
     list.insertAdjacentHTML("beforeend", `<button type="button" class="ghost demoOpen"><b>${esc(pt("demoTry"))}</b><small>${esc(pt("demoTryD"))}</small></button>`);
@@ -8977,7 +8982,7 @@ function renderLogin() {
 /** The three kinds of profile, as a choice. */
 function levelHTML(group, on) {
   return `<legend>${esc(pt("lvAsk"))}</legend>${LEVELS.map((l) => `<label><input type="radio" name="${group}" value="${l}"${l === on ? " checked" : ""}>
-    <span><b>${esc(pt("lv_" + l))}</b><small>${esc(pt("lvd_" + l))}</small></span></label>`).join("")}`;
+    <span><b>${levelBadge(l)}${esc(pt("lv_" + l))}</b><small>${esc(pt("lvd_" + l))}</small></span></label>`).join("")}`;
 }
 function paintLevels() {
   $("newLevel").innerHTML = levelHTML("newLv", $("newLevel").querySelector("input:checked")?.value || "amateur");
@@ -9863,7 +9868,7 @@ function renderDash(fromSync = false) {
 
   $("menuTitle").textContent = pt("profileH"); $("athSummaryBtn").textContent = pt("summary"); $("switchUserBtn").textContent = pt("swProf"); $("delProfileBtn").textContent = pt("delAth");
   $("levelBtn").firstElementChild.textContent = pt("lvType"); $("levelBtn").lastElementChild.textContent = view.level ? pt("lv_" + view.level) : "";
-  $("menuBtn").innerHTML = $("whoAvatar").innerHTML; $("menuBtn").onclick = openMenu;
+  $("menuBtn").innerHTML = $("whoAvatar").innerHTML; $("menuBtn").onclick = openMenu; $("menuBtn").setAttribute("aria-label", [pt("profileH"), currentAthlete(), view.level && pt("lv_" + view.level)].filter(Boolean).join(", "));
   $("dayPrev").onclick = () => stepDay(-1); $("dayNext").onclick = () => stepDay(1); $("dayPick").onclick = () => openCalendar();
   card.querySelectorAll("button[data-tab]").forEach((b) => { b.onclick = () => openTab(b.dataset.tab); });
   card.querySelectorAll("input[data-daily]").forEach((b) => { b.onchange = () => {

@@ -8,6 +8,9 @@ const ALL = ["health", "goal", "trends", "train", "weight", "meals", "water", "c
 const LINES = { elite: ALL, amateur: ["health", "goal", "trends", "train", "weight", "water", "own", "mood", "sleep", "cycle", "ach", "plan", "assess"], casual: ["train", "water", "coffee", "own"] };
 const NUMS = { elite: ["km", "time", "pace", "sessions", "sets", "reps", "sleep", "hr", "steps"], amateur: ["km", "time", "pace", "sessions", "reps", "sleep"], casual: ["km", "time", "pace", "acts"] };
 export const levelOf = (p) => (LEVELS.includes(p?.level) ? p.level : null);
+/** The badge of a kind of profile: a star, a dumbbell or a heart, each in its own colour (.lvB in index.html). */
+const BADGE = { elite: '<path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.6L12 17.5l-5.9 3.2 1.2-6.6L2.5 9.5l6.6-.9z"/>', amateur: '<path d="M2 9.5h2V7h4v3.6h8V7h4v2.5h2v5h-2V17h-4v-3.6H8V17H4v-2.5H2z"/>', casual: '<path d="M12 21C5 15.8 2.5 12.4 2.5 8.7A5 5 0 0 1 12 6.4a5 5 0 0 1 9.5 2.3c0 3.7-2.5 7.1-9.5 12.3z"/>' };
+export const levelBadge = (level) => (BADGE[level] ? `<span class="lvB lv-${level}" aria-hidden="true"><svg viewBox="0 0 24 24">${BADGE[level]}</svg></span>` : "");
 export const shows = (level, line) => (LINES[level] || ALL).includes(line);
 
 /** The last seven days up to `today`, as [id, value or null]. Pace is for walks and runs only. */

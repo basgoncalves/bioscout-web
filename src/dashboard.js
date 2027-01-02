@@ -1519,7 +1519,7 @@ function quickActsHTML(key, todayKey, level) {
   const tile = (id, d, label) => `<button type="button" class="qaTile" ${id}>${ic(d)}<span>${esc(label)}</span></button>`;
   if (level === "casual") {
     return `<div class="quickActs"><button type="button" class="qaMain" id="newTrainingBtn">${esc(tr("newTrainingSession"))}</button>
-      <div class="qaRow">${tile('id="trackBtn"', ROUTE, say("tRoute"))}${tile('id="trainImport"', '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', say("tImport"))}</div></div>`;
+      <div class="qaRow">${tile('id="trackBtn"', ROUTE, say("tRoute"))}${key === todayKey ? tile('id="planAddBtn"', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>', tr("planAdd")) : ""}${tile('id="trainImport"', '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', say("tImport"))}</div></div>`;
   }
   return `<div class="quickActs">
     <button type="button" class="qaMain" id="newTrainingBtn">${esc(tr("newTrainingSession"))}</button>

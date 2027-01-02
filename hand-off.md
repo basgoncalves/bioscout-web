@@ -602,3 +602,7 @@
 - Nutrition page: My fridge. src/fridge.js (logic), src/fridgeui.js (card and window). On the profile: `fridge`, `shopping`, `shopAt`. Shops: Billa, Hofer, other; a new one is a line in SHOPS (id = the Open Food Facts stores tag).
 - GROCERY = usual foods with a usual pack, not a shop's range. Real products: Open Food Facts, asked only when the person presses the button (word and shop are sent). Numbers that do not add up are left out.
 - Meals: "In my fridge" in the meal window; saving takes what was used out of the fridge (`fr`, `fid`), cooked weight turned back to bought weight (`cook`).
+
+## Build 441 (2027-01-02) - plans for non-athletes, a badge for the kind of profile
+- Casual profiles have Plan a session too (quickActsHTML).
+- levels.js levelBadge: star, dumbbell, heart; on the avatar (paintWhoAvatar), in the list of profiles and in the choice of kind. A profile without a level has none.
