@@ -1634,7 +1634,7 @@ function wheelHTML(mid, parts, notes, aside = "", corner = "") {
 function dailyHTML(list, ticks, day, aims, future) {
   const n = (v, d = 0) => v.toLocaleString([], { maximumFractionDigits: d }), text = { train: () => say("dgTrain"), kcal: () => `${n(aims.kcal)} kcal`, protein: () => `${tr("macroProtein")} ${n(aims.protein)} g`, water: () => `${tr("water")} ${n(aims.litres, 1)} L`, sleep: () => `${tr("sleep")} ${SLEEP_MIN / 60} h` };
   return `<section class="hGoals"><div class="hgHead"><h3>${esc(say("dgH"))}</h3><button type="button" data-go="daily" aria-label="${esc(say("dgEdit"))}">${svgIc('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>')}</button></div>
-    ${list.length ? `<ul>${dailyState(list, ticks, day, aims).map((g) => `<li><label><input type="checkbox" data-daily="${esc(g.id)}"${g.done ? " checked" : ""}${future ? " disabled" : ""}><span>${esc(g.text || text[g.id]())}</span></label></li>`).join("")}</ul>` : `<p>${esc(say("dgNone"))}</p>`}</section>`;
+    ${list.length ? `<ul>${dailyState(list, ticks, day, aims).map((g) => `<li><label><input type="checkbox" data-daily="${esc(g.id)}"${g.log ? ' data-log="1"' : ""}${g.miss ? ` data-miss="1" aria-description="${esc(say("dgMiss"))}"` : ""}${g.done ? " checked" : ""}${future ? " disabled" : ""}><span>${esc(g.text || text[g.id]())}</span></label></li>`).join("")}</ul>` : `<p>${esc(say("dgNone"))}</p>`}</section>`;
 }
 /** An average adult's day, shown until there is a weight, a height and an age to work out one's own: the EU reference
  *  intakes (Regulation 1169/2011, Annex XIII). */

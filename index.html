@@ -2838,7 +2838,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   body.pf :is(.hGoals, .gDaily) li label { display:flex; align-items:center; gap:10px; min-height:40px; margin:0; font-size:15px; font-weight:500; line-height:1.25; color:var(--ink); cursor:pointer; } .hGoals li span { min-width:0; overflow-wrap:anywhere; }
   body.pf :is(.hGoals, .gDaily) input[type="checkbox"] { appearance:none; -webkit-appearance:none; flex:none; width:22px; height:22px; min-height:0; margin:0; padding:0; border:2px solid var(--muted); border-radius:7px !important; background:none; display:grid; place-items:center; cursor:pointer; }
   body.pf :is(.hGoals, .gDaily) input[type="checkbox"]:checked { background:var(--hN); border-color:var(--hN); } :is(.hGoals, .gDaily) input[type="checkbox"]:checked::after { content:""; width:5px; height:10px; margin-top:-2px; border:solid var(--bg); border-width:0 2.5px 2.5px 0; transform:rotate(45deg); }
-  body.pf :is(.hGoals, .gDaily) input[type="checkbox"]:focus-visible { outline:2px solid var(--accent); outline-offset:2px; } .hGoals input:checked + span { color:var(--muted); } .hGoals input:disabled { opacity:.45; }
+  body.pf :is(.hGoals, .gDaily) input[type="checkbox"]:focus-visible { outline:2px solid var(--accent); outline-offset:2px; } .hGoals input:checked + span { color:var(--muted); } .hGoals input:disabled { opacity:.45; } body.pf .hGoals input[data-miss]:not(:checked) { background:#e5484d; border-color:#e5484d; } .hGoals input[data-miss]:not(:checked)::after { content:""; width:13px; height:13px; background:linear-gradient(45deg, transparent 42%, #fff 42% 58%, transparent 58%), linear-gradient(-45deg, transparent 42%, #fff 42% 58%, transparent 58%); }
   .gDaily { border-top:1px solid var(--line); margin:4px 0 16px; padding-top:14px; scroll-margin-top:8px; } body.pf .gDaily h3 { margin:0 0 2px; font-size:18px; } .gDaily .sub { margin:0 0 6px; }
   .gDaily li.own { display:flex; gap:6px; margin:6px 0; } body.pf .gDaily li.own input { flex:1; min-width:0; min-height:46px; margin:0; padding:0 12px; border:0; border-radius:12px; background:var(--soft); color:var(--ink); font-size:16px; }
   body.pf .gDaily li.own button { width:44px; min-height:44px; margin:0; padding:0; border:0; background:none; color:var(--muted); font-size:22px; } body.pf #dailyAdd { width:auto; min-height:44px; margin:0; padding:0; border:0; background:none; color:var(--hG); font-size:15px; font-weight:600; } body.pf #dailyAdd[hidden] { display:none; }
@@ -4245,8 +4245,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 443;
-window.BUILD_AT = "2027-01-02 11:00";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 444;
+window.BUILD_AT = "2027-01-02 11:10";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -9875,7 +9875,7 @@ function renderDash(fromSync = false) {
   card.querySelectorAll("button[data-tab]").forEach((b) => { b.onclick = () => openTab(b.dataset.tab); });
   card.querySelectorAll("input[data-daily]").forEach((b) => { b.onchange = () => {
     const me = getProfile(currentAthlete()); if (!me) { b.checked = !b.checked; return; }
-    saveProfile({ ...me, dailyDone: setTick(me.dailyDone, dashView.selected, b.dataset.daily, b.checked) }); scheduleSync();
+    saveProfile({ ...me, dailyDone: setTick(me.dailyDone, dashView.selected, b.dataset.daily, b.checked, !!b.dataset.log) }); scheduleSync();
   }; });
   card.querySelectorAll("button[data-go]").forEach((b) => {
     b.onclick = () => ({ goal: () => openGoal(), daily: () => openGoal(true), body: () => $("settingsBtn").click(), summary: () => $("athSummaryBtn").click() })[b.dataset.go]();

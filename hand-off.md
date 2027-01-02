@@ -614,3 +614,6 @@
 - A tap on a food lists the shop's own products of it with their nutrition facts (fridge.js shelfURLs: Open Food Facts category + shop, and the shop's own brands; then the German word). "With usual values" stays as the last choice. Answers stay on the device for 30 days (bioscout.products.v1).
 - A product has `pic` (the food it looks like) instead of `key`: weighed as sold, so its name in a meal says dry or raw weight.
 - Shop is a drop-down; shopBadge = initial on a colour of this app. Not the shops' logos: those are theirs.
+
+## Build 444 (2027-01-02) - daily goals follow the log again
+- Ticking and unticking by hand before anything was logged left a 0 that beat the log for good. Now only what differs from the log is kept (1, -1); an old 0 is ignored. A logged night under 7 hours shows a red X.

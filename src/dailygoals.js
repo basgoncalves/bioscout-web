@@ -2,7 +2,8 @@
  * dailygoals.js -- the tick list beside the overview circles. Pure: what is on the list, and what is done on a day.
  *
  * Kept on the profile (profiles.js): `daily` = [{ id, text? }], the list (missing = DEFAULTS), and `dailyDone` =
- * { day: { id: 1 | 0 } }, only what the person ticked by hand against what the day's log says.
+ * { day: { id: 1 | -1 } }, only what the person set by hand against what the log says: ticked, or unticked. (A 0 is from build
+ * 439 to 443, where unticking before anything was logged stayed as "not done" for good; it is not read any more.)
  * The five in KNOWN tick themselves from the log; the person's own goals ("o...") only by hand.
  */
 export const KNOWN = ["train", "kcal", "protein", "water", "sleep"];
@@ -34,11 +35,13 @@ export function metByLog(id, day, aims) {
     default: return false;
   }
 }
-/** [{ id, text, done }] for a day; a tick by hand wins over the log. */
-export const dailyState = (list, ticks, day, aims) => list.map((g) => ({ ...g, done: ticks?.[g.id] != null ? !!ticks[g.id] : metByLog(g.id, day, aims) }));
-/** `done` after one goal is set by hand on a day; the last DAYS_KEPT days stay. */
-export function setTick(all, dayKey, id, on) {
-  const next = { ...(all || {}), [dayKey]: { ...(all?.[dayKey] || {}), [id]: on ? 1 : 0 } }, days = Object.keys(next).sort();
+/** The log settles that it was not reached: a night that is over and was too short. The rest of a day can still be made good. */
+export const missedByLog = (id, day) => id === "sleep" && day.sleepMin > 0 && day.sleepMin < SLEEP_MIN;
+/** [{ id, text, done, log, miss }] for a day; what was set by hand wins over the log. */
+export const dailyState = (list, ticks, day, aims) => list.map((g) => { const log = metByLog(g.id, day, aims); return { ...g, log, miss: missedByLog(g.id, day), done: ticks?.[g.id] ? ticks[g.id] > 0 : log }; });
+/** `done` after one goal is set by hand on a day. What the log says anyway (`log`) is not kept, so a later entry still counts; the last DAYS_KEPT days stay. */
+export function setTick(all, dayKey, id, on, log = false) {
+  const { [id]: _, ...rest } = all?.[dayKey] || {}, next = { ...(all || {}), [dayKey]: on === !!log ? rest : { ...rest, [id]: on ? 1 : -1 } }, days = Object.keys(next).sort();
   for (const d of days.slice(0, Math.max(0, days.length - DAYS_KEPT))) delete next[d];
   return next;
 }
