@@ -4245,8 +4245,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 444;
-window.BUILD_AT = "2027-01-02 11:10";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 445;
+window.BUILD_AT = "2027-01-02 11:20";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -4678,7 +4678,7 @@ import { ballFor } from "./src/ballmodel.js";
 import { S as labSession } from "./src/simsession.js";
 import { take, onPlate, amountText, cookOf } from "./src/fridge.js";
 import { foodPicAt } from "./src/fridgeui.js";
-import { KNOWN, DAILY_MAX, TEXT_MAX, cleanDaily, dailyOf, setTick, needsTarget } from "./src/dailygoals.js";
+import { KNOWN, DAILY_MAX, TEXT_MAX, cleanDaily, dailyOf, setTick } from "./src/dailygoals.js";
 import { muscleVolume, SESSION_SETS, sessionLevel } from "./src/musclework.js";
 import { bodyHeatHTML, bodyMapHTML, regionsFor, REGION_EXERCISES, REC_REGION_ACTIVITIES, recRegionsFor } from "./src/bodymap.js";
 import { RTP_REGIONS, rtpPanelHTML, recentTest, INJURY } from "./src/rtp.js";
@@ -7585,8 +7585,8 @@ function paintGoalPreview() {
 /** The daily goals in the goals window: the five the log can tick, the person's own, and a line for a new one. */
 let dailyOnly = false;                      // opened from the tick list: a goal nobody chose is not saved as chosen
 function paintDaily(list) {
-  const box = $("goalDaily"), has = new Set(list.map((g) => g.id)), casual = levelOf(getProfile(currentAthlete())) === "casual", own = (g) => `<li class="own" data-id="${esc(g.id)}"><input type="text" maxlength="${TEXT_MAX}" value="${esc(g.text)}" aria-label="${esc(pt("dgOwn"))}"><button type="button" aria-label="${esc(pt("dgDrop"))}">\u00d7</button></li>`;
-  box.innerHTML = `<h3>${esc(pt("dgH"))}</h3><p class="sub">${esc(pt("dgHint"))}</p><ul>${KNOWN.filter((id) => !casual || !needsTarget(id) || has.has(id)).map((id) => `<li><label><input type="checkbox" value="${id}"${has.has(id) ? " checked" : ""}><span>${esc(pt("dg_" + id))}</span></label></li>`).join("")}${list.filter((g) => g.text).map(own).join("")}</ul>
+  const box = $("goalDaily"), has = new Set(list.map((g) => g.id)), own = (g) => `<li class="own" data-id="${esc(g.id)}"><input type="text" maxlength="${TEXT_MAX}" value="${esc(g.text)}" aria-label="${esc(pt("dgOwn"))}"><button type="button" aria-label="${esc(pt("dgDrop"))}">\u00d7</button></li>`;
+  box.innerHTML = `<h3>${esc(pt("dgH"))}</h3><p class="sub">${esc(pt("dgHint"))}</p><ul>${KNOWN.map((id) => `<li><label><input type="checkbox" value="${id}"${has.has(id) ? " checked" : ""}><span>${esc(pt("dg_" + id))}</span></label></li>`).join("")}${list.filter((g) => g.text).map(own).join("")}</ul>
     <button type="button" id="dailyAdd">${esc(pt("dgAdd"))}</button>`;
   const ul = box.querySelector("ul"), full = () => { $("dailyAdd").hidden = ul.querySelectorAll("li.own").length + KNOWN.length >= DAILY_MAX; };
   ul.onclick = (e) => { const b = e.target.closest("li.own button"); if (b) { b.parentNode.remove(); full(); } };

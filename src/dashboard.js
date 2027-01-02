@@ -1779,7 +1779,7 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
         nextPlan ? `<button type="button" class="qaMain planGo" id="planGoBtn" data-plan="${esc(nextPlan.id)}">${esc(say(nextPlan.done ? "planOn" : "planGo"))}</button>` : ""}</div>`}
       <div class="hGrid"><section class="hc hRows">
         ${hRow('data-tab="training"', "train", "t", tr("modeTraining"), trained)}
-        ${hRow('data-tab="nutrition"', "food", "n", say("tab_nutrition"), eaten != null && !casual ? (target ? `${kcal(eaten)} / ${kcal(target)} kcal` : `${kcal(eaten)} kcal`) : waterDays.get(sel)?.n ? fmtVolume(waterDays.get(sel).n, "water") : "")}
+        ${hRow('data-tab="nutrition"', "food", "n", say("tab_nutrition"), eaten != null ? (target ? `${kcal(eaten)} / ${kcal(target)} kcal` : `${kcal(eaten)} kcal`) : waterDays.get(sel)?.n ? fmtVolume(waterDays.get(sel).n, "water") : "")}
         ${hRow('data-tab="sleep"', "sleep", "s", tr("sleep"), [night?.minutes != null ? fmtSleep(night.minutes) : "", night?.q ? qWord(night.q) : ""].filter(Boolean).join(" \u00b7 "))}
         ${hRow('data-go="goal"', "goal", "g", g?.set ? tr("goal_" + g.kind) : say("goal"), gText !== tr("goal_" + g?.kind) ? gText : gp && !gp.left ? "\u2713" : g?.to != null ? `\u2192 ${(+g.to).toFixed(1)} kg` : "")}
       </section>
@@ -1806,12 +1806,11 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
       ${view.achievements && on("ach") ? `<section class="hc hLines">${line("ach", tr("achievements"), `${badgeCount(view.achievements)} / ${Math.max(1, view.achievements.length) * MILESTONES.length}`, achievementsHTML(view.achievements), open)}</section>` : ""}</div>`;
   } else if (tab === "nutrition") {
     const w = waterDays.get(sel)?.n || 0, m = needed, mac = macroParts(meal, m, view.foodMacros);
-    body = `${casual ? bigRing(w / DRINKS.water.max, fmtVolume(w, "water"), tr("water"), "var(--hW)", tr("water"))
-        : wheelHTML({ v: eaten != null && target ? eaten / target : null, text: eaten != null ? kcal(eaten) : "\u2013", sub: `/ ${kcal(target)} kcal`, colour: "var(--hN)" },
+    body = `${wheelHTML({ v: eaten != null && target ? eaten / target : null, text: eaten != null ? kcal(eaten) : "\u2013", sub: `/ ${kcal(target)} kcal`, colour: "var(--hN)" },
           mac.parts.map((x) => ({ id: x.id, label: x.label, v: x.aim ? x.g / x.aim : null, text: String(x.g), unit: `${x.aim ? ` / ${x.aim}` : ""} g` })), [say("iMac"), own ? tr("energyNote") : ""].filter(Boolean), "", view.canEdit ? fridgeIconHTML(esc(say("frH"))) : "")
           + (own ? "" : `<button type="button" class="hGeneral" data-go="body">${esc(say("genDay"))}${e?.missing?.length ? ` <u>${esc(say("genAdd", { what: e.missing.map((x) => say("gen_" + x)).join(", ") }))}</u>` : ""}</button>`)
           + (mac.unknown ? `<p class="hMacNote">${esc(say("mcMiss", { n: kcal(mac.unknown) }))}</p>` : "")}
-      <div class="hGrid">${casual ? "" : hCard("meals", tr("meals"), mealsHTML(meal, sel, todayKey, view.canEdit))}${casual ? "" : hCard("nutri", say("nuH"), nutrientsHTML(eaten, mac, nutrientNeeds(m, view.sex), w * DRINKS.water.cupL, sel === todayKey, view.nut, !own))}
+      <div class="hGrid">${hCard("meals", tr("meals"), mealsHTML(meal, sel, todayKey, view.canEdit))}${hCard("nutri", say("nuH"), nutrientsHTML(eaten, mac, nutrientNeeds(m, view.sex), w * DRINKS.water.cupL, sel === todayKey, view.nut, !own))}
       <section class="hc hLines">${drinkHTML("water", waterDays.get(sel))}${on("coffee") ? drinkHTML("coffee", coffeeDays.get(sel)) : ""}</section>
       ${on("energy") ? `<section class="hc hLines">${line("energy", tr("energyTitle"), e?.dayTotal != null ? String(e.dayTotal) : "", energyHTML({ ...e, macros: null }, sel), open)}</section>` : ""}</div>`;
   } else {

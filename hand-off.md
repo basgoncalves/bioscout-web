@@ -617,3 +617,6 @@
 
 ## Build 444 (2027-01-02) - daily goals follow the log again
 - Ticking and unticking by hand before anything was logged left a 0 that beat the log for good. Now only what differs from the log is kept (1, -1); an old 0 is ignored. A logged night under 7 hours shows a red X.
+
+## Build 445 (2027-01-02) - the whole Nutrition page for non-athletes
+- Casual profiles get the rings, meals, nutrients and the fridge too, and may put calories and protein in their daily goals. Their overview keeps water in the wheel.

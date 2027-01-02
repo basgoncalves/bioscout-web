@@ -11,7 +11,7 @@ export const DAILY_MAX = 10;
 export const TEXT_MAX = 40;
 export const SLEEP_MIN = 420;      // 7 hours: the least advised for adults (AASM 2015)
 const DEFAULTS = { casual: ["train", "water", "sleep"], other: ["train", "protein", "water", "sleep"] };
-const NEEDS_TARGET = ["kcal", "protein"], DAYS_KEPT = 400;
+const DAYS_KEPT = 400;
 
 /** The list as it may be kept: known goals once, own ones with a text. */
 export function cleanDaily(list) {
@@ -45,4 +45,3 @@ export function setTick(all, dayKey, id, on, log = false) {
   for (const d of days.slice(0, Math.max(0, days.length - DAYS_KEPT))) delete next[d];
   return next;
 }
-export const needsTarget = (id) => NEEDS_TARGET.includes(id);
