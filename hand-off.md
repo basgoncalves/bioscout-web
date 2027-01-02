@@ -652,3 +652,7 @@
 - CSS only, plus wireCurve reads the tap through the drawing's own matrix, as the frame has padding.
 
 ## Build 455 (2027-01-02) - room inside the frame of the Movements list
+
+## Build 456 (2027-01-02) - one reminder a day
+- Profile menu > Daily reminder (src/remind.js, sw.js periodicsync). No server: an installed Chrome/Edge app wakes the worker at most every 12 h and it shows a notification from 11:00 if nothing was logged. The moment is the browser's. A fixed time, and iPhone, go through the calendar (.ics, or a Google Calendar page on Android).
+- Real push (Web Push) would need a server that keeps each phone's push address; not done, as the app is to collect no data for now.

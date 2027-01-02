@@ -45,7 +45,7 @@
  * served for ever. The served index.html said 144 and the running app said
  * 136. Deriving the cache name from the build keeps the two in step and
  * guarantees the file differs on every release. */
-const BUILD = 455;
+const BUILD = 456;
 /* build 387: fully offline. sw_offline.js (tools/offline_list.py) lists the rest of the app's files: the small
  * ones are kept at install; Simulate's ~100 MB (Pyodide + numpy/scipy, the OpenSim models and bones) is kept the
  * first time Simulate is opened online (the page sends {cmd:"offlineSimulate"}), then everything runs offline. */
@@ -55,7 +55,8 @@ const SOON_HEAVY = (self.OFFLINE_HEAVY || []).filter((u) => !SIM_HEAVY.includes(
 const SHELL_CACHE = "bioscout-shell-b" + BUILD;
 const HEAVY_CACHE = "bioscout-heavy-v1";
 const PIN_CACHE = "bioscout-pin";        // which old build the person chose (one entry), and its files
-const KEEP = [SHELL_CACHE, HEAVY_CACHE, PIN_CACHE];
+const REMIND_CACHE = "bioscout-remind";  // the daily reminder: on or off, the last day with an entry, its words (src/remind.js)
+const KEEP = [SHELL_CACHE, HEAVY_CACHE, PIN_CACHE, REMIND_CACHE];
 /* Old builds come from the repository at that build's commit (raw files, CORS
  * open), served here under this origin -- so an old build still sees this
  * browser's saved data. builds.json lists build -> commit. */
@@ -69,7 +70,7 @@ async function pinned() {
 }
 
 const SHELL = ["./", "./index.html", "./builds.json", "./formats.html", "./privacy.html", "./limitations.html", "./metrics.html", "./glossary/", "./glossary/index.html", "./src/kinematics.js", "./src/dynamics.js", "./src/legid.js", "./src/handtrack.js",
-               "./src/forces.js", "./src/macros.js", "./src/dailygoals.js", "./src/fridge.js", "./src/program.js", "./src/programui.js", "./src/fridgeui.js", "./src/musclework.js", "./src/demo.js", "./src/demoathlete.js", "./src/overlay.js", "./src/zip.js", "./src/savefiles.js", "./src/detect.js", "./src/profiles.js", "./src/profiletext.js", "./src/metrics.js", "./src/ensemble.js", "./src/dashboard.js", "./src/fetcher.js", "./src/diary.js", "./src/media.js", "./src/weight.js", "./src/bodyfat.js", "./src/bfclip.js", "./src/movedraw.js", "./src/movetext.js", "./src/mealbuild.js", "./src/foodlook.js", "./src/food_worker.js", "./src/cycle.js", "./src/foods.js", "./src/energy.js", "./src/share.js", "./src/trainsummary.js", "./src/athsummary.js", "./src/plans.js", "./src/resttimer.js", "./src/protocol.js", "./src/sharepost.js", "./src/sleep.js", "./src/vitals.js", "./src/water.js", "./src/reaction.js", "./src/friends.js", "./src/cardio.js", "./src/neckload.js", "./src/neck_gload.js", "./src/assess.js", "./src/rgbimport.js", "./src/rgbpdf.js", "./src/healthq.js", "./src/levels.js", "./src/infotips.js", "./src/setplayer.js", "./src/dayvids.js", "./src/estset.js", "./src/track.js", "./src/trackui.js", "./src/framing.js", "./src/gesture.js", "./src/muscle_groups.js", "./src/armmuscles.js", "./src/tiptoe_ref.js", "./src/neck_load.js", "./src/loaddir.js", "./src/neckmuscles.js", "./data/neck_muscles.json", "./src/health.js", "./src/i18n.js", "./src/jointmetrics.js", "./src/grf.js", "./src/jointload.js", "./src/repquality.js", "./src/postrack.js", "./src/motionset.js", "./src/sessionreport.js", "./src/camshake.js", "./src/sports.js", "./src/multiplayer.js", "./src/playerzones.js", "./src/balltrack.js", "./src/screenrec.js", "./src/ballmodel.js", "./src/ytclip.js", "./src/osimlab.js", "./src/simtools.js", "./src/simsetup.js", "./src/simfigs.js", "./src/summarysrc.js", "./src/sessionsummary.js", "./src/simstack.js", "./src/simsession.js", "./src/labtrial.js", "./src/simquick.js", "./src/c3dexport.js", "./src/trcview.js", "./src/localengine.js", "./src/pyosim_worker.js", "./console.html", "./src/devconsole.js", "./src/console_worker.js", "./src/pose_worker.js", "./src/biofeedback.js", "./src/physics.js", "./src/runmsk.js", "./src/visualise.js", "./src/osim3d.js", "./src/phonemotion.js", "./src/pressure.js", "./src/stk500.js", "./src/bodyscale.js", "./src/analysis.js", "./src/anbioscout.js", "./src/anrecipe.js", "./src/procterm.js", "./src/yamlmigrate.js", "./src/plotex.js", "./src/appdefaults.js", "./src/f1sim.js", "./src/c3dview.js", "./data/f1_circuits.json", "./src/hmr.js", "./src/subjectcal.js", "./src/hmr_worker.js", "./src/anbasic.js", "./src/stats.js", "./src/reliability.js", "./src/spm.js", "./src/anfigs.js", "./src/anexport.js", "./src/presence.js", "./src/lmreview.js", "./src/jcfcontrib.js", "./src/momcontrib.js", "./data/opensim/tools.json", "./data/opensim/engine.json", "./src/process.js", "./src/c3dwrite.js", "./src/usimage.js", "./src/proc_io.js", "./src/docx.js", "./src/secinfo.js", "./src/proc_dsp.js", "./src/osimexport.js", "./src/rtp.js", "./src/bodymap.js", "./src/achievements.js", "./src/syncmeta.js", "./src/cloud.js", "./src/cloud_config.js", "./src/help.js", "./src/chat.js", "./data/norms.json", "./data/muscle_joints.json", "./data/moment_arms.json", "./manifest.webmanifest",
+               "./src/forces.js", "./src/macros.js", "./src/dailygoals.js", "./src/fridge.js", "./src/program.js", "./src/programui.js", "./src/fridgeui.js", "./src/remind.js", "./src/musclework.js", "./src/demo.js", "./src/demoathlete.js", "./src/overlay.js", "./src/zip.js", "./src/savefiles.js", "./src/detect.js", "./src/profiles.js", "./src/profiletext.js", "./src/metrics.js", "./src/ensemble.js", "./src/dashboard.js", "./src/fetcher.js", "./src/diary.js", "./src/media.js", "./src/weight.js", "./src/bodyfat.js", "./src/bfclip.js", "./src/movedraw.js", "./src/movetext.js", "./src/mealbuild.js", "./src/foodlook.js", "./src/food_worker.js", "./src/cycle.js", "./src/foods.js", "./src/energy.js", "./src/share.js", "./src/trainsummary.js", "./src/athsummary.js", "./src/plans.js", "./src/resttimer.js", "./src/protocol.js", "./src/sharepost.js", "./src/sleep.js", "./src/vitals.js", "./src/water.js", "./src/reaction.js", "./src/friends.js", "./src/cardio.js", "./src/neckload.js", "./src/neck_gload.js", "./src/assess.js", "./src/rgbimport.js", "./src/rgbpdf.js", "./src/healthq.js", "./src/levels.js", "./src/infotips.js", "./src/setplayer.js", "./src/dayvids.js", "./src/estset.js", "./src/track.js", "./src/trackui.js", "./src/framing.js", "./src/gesture.js", "./src/muscle_groups.js", "./src/armmuscles.js", "./src/tiptoe_ref.js", "./src/neck_load.js", "./src/loaddir.js", "./src/neckmuscles.js", "./data/neck_muscles.json", "./src/health.js", "./src/i18n.js", "./src/jointmetrics.js", "./src/grf.js", "./src/jointload.js", "./src/repquality.js", "./src/postrack.js", "./src/motionset.js", "./src/sessionreport.js", "./src/camshake.js", "./src/sports.js", "./src/multiplayer.js", "./src/playerzones.js", "./src/balltrack.js", "./src/screenrec.js", "./src/ballmodel.js", "./src/ytclip.js", "./src/osimlab.js", "./src/simtools.js", "./src/simsetup.js", "./src/simfigs.js", "./src/summarysrc.js", "./src/sessionsummary.js", "./src/simstack.js", "./src/simsession.js", "./src/labtrial.js", "./src/simquick.js", "./src/c3dexport.js", "./src/trcview.js", "./src/localengine.js", "./src/pyosim_worker.js", "./console.html", "./src/devconsole.js", "./src/console_worker.js", "./src/pose_worker.js", "./src/biofeedback.js", "./src/physics.js", "./src/runmsk.js", "./src/visualise.js", "./src/osim3d.js", "./src/phonemotion.js", "./src/pressure.js", "./src/stk500.js", "./src/bodyscale.js", "./src/analysis.js", "./src/anbioscout.js", "./src/anrecipe.js", "./src/procterm.js", "./src/yamlmigrate.js", "./src/plotex.js", "./src/appdefaults.js", "./src/f1sim.js", "./src/c3dview.js", "./data/f1_circuits.json", "./src/hmr.js", "./src/subjectcal.js", "./src/hmr_worker.js", "./src/anbasic.js", "./src/stats.js", "./src/reliability.js", "./src/spm.js", "./src/anfigs.js", "./src/anexport.js", "./src/presence.js", "./src/lmreview.js", "./src/jcfcontrib.js", "./src/momcontrib.js", "./data/opensim/tools.json", "./data/opensim/engine.json", "./src/process.js", "./src/c3dwrite.js", "./src/usimage.js", "./src/proc_io.js", "./src/docx.js", "./src/secinfo.js", "./src/proc_dsp.js", "./src/osimexport.js", "./src/rtp.js", "./src/bodymap.js", "./src/achievements.js", "./src/syncmeta.js", "./src/cloud.js", "./src/cloud_config.js", "./src/help.js", "./src/chat.js", "./data/norms.json", "./data/muscle_joints.json", "./data/moment_arms.json", "./manifest.webmanifest",
                "./assets/icons/logo.png", "./assets/icons/icon-192.png",
                "./assets/icons/icon-512.png", "./assets/icons/icon-maskable-512.png",
                "./assets/icons/apple-touch-icon.png", "./assets/icons/favicon.ico",
@@ -224,3 +225,25 @@ async function shell(req) {
     return f || Response.error();
   }
 }
+
+/* One reminder a day (src/remind.js). The browser wakes this worker at most every 12 hours, at a moment it picks. From 11:00 to
+ * midnight the reminder shows if nothing was logged that day; those 13 hours are longer than the gap, and a wake in the morning
+ * is let pass, as the day has only begun. No network is used. */
+const remindDue = (s, now) => {
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  return s && s.on && now.getHours() >= 11 && s.last !== today && s.shown !== today ? today : null;
+};
+self.addEventListener("periodicsync", (e) => {
+  if (e.tag !== "daily-reminder") return;
+  e.waitUntil((async () => {
+    const c = await caches.open(REMIND_CACHE), r = await c.match("./__remind"), s = r ? await r.json() : null, today = remindDue(s, new Date());
+    if (!today) return;
+    await self.registration.showNotification(s.title, { body: s.body, lang: s.lang, tag: "daily-reminder", icon: "./assets/icons/icon-192.png" });
+    await c.put("./__remind", new Response(JSON.stringify({ ...s, shown: today }), { headers: { "content-type": "application/json" } }));
+  })());
+});
+self.addEventListener("notificationclick", (e) => {
+  if (e.notification.tag !== "daily-reminder") return;
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((w) => { const mine = w.find((x) => x.url.startsWith(self.registration.scope)); return mine ? mine.focus() : self.clients.openWindow("./"); }));
+});

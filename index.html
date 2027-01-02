@@ -2781,6 +2781,10 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .tCols { display:grid; grid-template-columns:minmax(0, 165px) 160px; gap:28px; align-items:center; justify-content:center; } .tCols .hRing { width:160px; height:160px; margin:0; } .tCols .hNum b { font-size:34px; } .tCols .hNum span { font-size:13.5px; } .tCols .tFig svg { max-width:80px; } .tCols .tScale { max-width:150px; } @media (max-width:380px) { .tCols { gap:16px; } }
   body.pf button.tBody { width:auto; min-width:0; margin:0; padding:0; border:0; border-radius:12px !important; background:none; color:var(--ink); box-shadow:none; display:flex; flex-direction:column; align-items:center; gap:4px; font-weight:400; } body.pf button.tBody:focus-visible { outline:2px solid var(--accent); outline-offset:4px; } .tFig { display:flex; justify-content:center; width:100%; } .tFig svg { flex:1 1 0; min-width:0; max-width:62px; height:auto; } .tFig g { stroke:var(--bg); stroke-width:1.1; fill:color-mix(in srgb, var(--b0) 45%, var(--bg)); } .tFig g.bm-hair { fill:color-mix(in srgb, var(--b0) 70%, var(--bg)); }
   .tScale { width:100%; max-width:120px; } .tScale > i { display:block; height:7px; border-radius:9px; } .tScale > span { position:relative; display:block; height:16px; margin-top:2px; } .tScale em { position:absolute; transform:translateX(-50%); font-style:normal; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; } .tScale em:first-child { transform:none; } .tBody small { font-size:12.5px; color:var(--muted); text-align:center; }
+  /* one reminder a day (build 456) */
+  body.pf #remindDlg { width:min(420px, calc(100vw - 24px)); max-height:calc(100dvh - 24px); overflow-y:auto; box-sizing:border-box; border:1px solid var(--line); border-radius:24px; padding:16px 18px 18px; background:var(--bg); color:var(--ink); } #remindDlg h2 { margin:0 !important; font-size:24px; } #remindDlg p { margin:4px 0 0; font-size:15px; line-height:1.45; color:var(--muted); } #remindDlg p:empty { display:none; } #remindDlg #rmErr { margin-top:8px; color:var(--warn); }
+  .rmRow { display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:48px; font-size:17px; } .rmRow b { font-weight:650; min-width:0; } .rmCal { margin-top:18px; padding-top:12px; border-top:1px solid var(--line); } body.pf #rmTime { flex:none; width:auto; min-height:46px; margin:0; padding:0 12px; font-size:17px; border:1px solid var(--line); border-radius:12px; background:var(--hc); color:var(--ink); }
+  body.pf button.rmLink { width:auto; min-height:44px; margin:0; padding:0; border:0; background:none; color:var(--accent); font-size:15px; font-weight:600; box-shadow:none; } body.pf button.rmLink[hidden] { display:none; } body.pf #rmAdd { width:100%; min-height:52px; margin:14px 0 0; border:0; border-radius:99px !important; background:var(--ink); color:var(--bg); font-size:17px; font-weight:650; }
   /* a thin frame around each graph (build 454) */
   body.pf #sumBox :is(svg.wchart, svg.sumChart, .sumRows) { box-sizing:border-box; margin:8px 0 6px; padding:10px 4px 6px; border:1px solid color-mix(in srgb, var(--ink) 14%, transparent); border-radius:14px; } body.pf #sumBox div.sumRows { padding:12px; }
   /* curves that can be read (build 452) */
@@ -2793,7 +2797,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   /* body composition (build 449) */
   body.pf { --hB:#b8437c; } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.pf { --hB:#f58fbd; } } :root[data-theme="dark"] body.pf { --hB:#f58fbd; }
   .hRow i.b { color:var(--hB); background:color-mix(in srgb, var(--hB) 18%, transparent); }
-  body.pf #bodyDlg { width:min(420px, calc(100vw - 24px)); max-height:calc(100dvh - 24px); overflow-y:auto; box-sizing:border-box; border:1px solid var(--line); border-radius:24px; padding:16px 18px 18px; background:var(--bg); color:var(--ink); } #bodyDlg h2 { margin:0 !important; font-size:24px; } body.pf #bodyDlg .shX { width:44px; height:44px; min-height:0; margin:0 -8px 0 0; padding:0; display:grid; place-items:center; background:none; border:0; color:var(--ink); } #bodyDlg .shX svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; }
+  body.pf #bodyDlg { width:min(420px, calc(100vw - 24px)); max-height:calc(100dvh - 24px); overflow-y:auto; box-sizing:border-box; border:1px solid var(--line); border-radius:24px; padding:16px 18px 18px; background:var(--bg); color:var(--ink); } #bodyDlg h2 { margin:0 !important; font-size:24px; } body.pf :is(#bodyDlg, #remindDlg) .shX { width:44px; height:44px; min-height:0; margin:0 -8px 0 0; padding:0; display:grid; place-items:center; background:none; border:0; color:var(--ink); } :is(#bodyDlg, #remindDlg) .shX svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; }
   .bcDay { margin:-8px 0 14px; font-size:15px; color:var(--muted); } .bcIn { display:grid; grid-template-columns:1fr 1fr; gap:10px; } body.pf .bcIn label { position:relative; display:block; margin:0; font-size:15px; color:var(--ink); } .bcIn span { display:block; margin-bottom:6px; } body.pf .bcIn input { width:100%; min-height:56px; box-sizing:border-box; margin:0; padding:0 38px 0 14px; border:0; border-radius:16px; background:var(--card); color:var(--ink); font-size:22px; font-weight:700; appearance:textfield; -moz-appearance:textfield; } .bcIn input::-webkit-inner-spin-button { display:none; } .bcIn input::placeholder { color:var(--muted); opacity:.7; font-weight:500; } .bcIn u { position:absolute; right:14px; bottom:18px; text-decoration:none; color:var(--muted); font-size:15px; }
   body.pf #bcCam { display:flex; align-items:center; gap:9px; width:auto; min-height:48px; margin:6px 0 0; padding:0; border:0; background:none; color:var(--hG); font-size:15px; font-weight:600; text-align:left; box-shadow:none; } #bcCam svg { width:21px; height:21px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linejoin:round; }
   #bcOut { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0 0; text-align:center; } #bcOut:empty, #bcErr:empty { display:none; } #bcOut dd { margin:0; font-size:22px; font-weight:750; font-variant-numeric:tabular-nums; } #bcOut dt { font-size:14px; color:var(--muted); } #bcErr { margin:10px 0 0; color:var(--warn); font-size:15px; } .bcNote { margin:12px 0 16px; font-size:14px; line-height:1.45; color:var(--muted); } body.pf #bcSave { width:100%; min-height:54px; margin:0; border:0; border-radius:99px; background:var(--ink); color:var(--bg); font-size:17px; font-weight:700; }
@@ -2976,6 +2980,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       <div class="pmList">
         <button type="button" id="settingsBtn" data-i18n="editProfile">Edit profile</button>
         <button type="button" id="levelBtn"><span></span><small></small></button>
+        <button type="button" id="remindBtn"><span></span><small></small></button>
         <button type="button" id="athSummaryBtn"></button>
         <button type="button" id="feedBtn" data-i18n="feed" hidden>Feed</button>
         <button type="button" id="friendsBtn" data-i18n="friends" hidden>Friends</button>
@@ -3288,6 +3293,14 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
       <button type="button" id="bcCam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span></span></button>
       <dl id="bcOut"></dl><p id="bcErr" role="alert"></p><p class="bcNote" id="bcNote"></p>
       <button type="button" id="bcSave"></button>
+    </dialog>
+    <!-- One reminder a day (src/remind.js): from the phone itself, or a calendar entry at a fixed time. -->
+    <dialog id="remindDlg" aria-labelledby="rmTitle">
+      <div class="gHead"><h2 id="rmTitle"></h2><button type="button" class="shX" id="rmClose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="rmRow"><b id="rmAuto"></b><button type="button" class="swTog" id="rmOn" role="switch" aria-labelledby="rmAuto"></button></div>
+      <p id="rmHow"></p><p id="rmErr" role="alert"></p><button type="button" id="rmTry" class="rmLink"></button>
+      <div class="rmRow rmCal"><b id="rmFix"></b><input id="rmTime" type="time" value="20:00" aria-labelledby="rmFix"></div>
+      <p id="rmCalHow"></p><button type="button" id="rmAdd"></button>
     </dialog>
     <dialog id="programDlg" aria-labelledby="pgTitle"></dialog>
     <dialog id="fridgeDlg" aria-labelledby="frTitle"></dialog>
@@ -4288,8 +4301,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 455;
-window.BUILD_AT = "2027-01-02 14:10";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 456;
+window.BUILD_AT = "2027-01-02 14:35";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -4721,6 +4734,7 @@ import { ballFor } from "./src/ballmodel.js";
 import { S as labSession } from "./src/simsession.js";
 import { take, onPlate, amountText, cookOf } from "./src/fridge.js";
 import { foodPicAt } from "./src/fridgeui.js";
+import * as remind from "./src/remind.js";
 import { menuBuild } from "./src/programui.js";
 import { KNOWN, DAILY_MAX, TEXT_MAX, cleanDaily, dailyOf, setTick } from "./src/dailygoals.js";
 import { muscleVolume, SESSION_SETS, sessionLevel } from "./src/musclework.js";
@@ -9936,6 +9950,26 @@ function goalStart(plan, kind) {
   return kind === "gain" ? Math.min(...kgs) : kind === "lose" ? Math.max(...kgs) : kgs.at(-1);
 }
 
+/** What the reminder says, and the last day with an entry of this person. */
+function remindInfo() {
+  return { title: pt("rmNote"), body: pt("rmNoteSub"), lang: document.documentElement.lang || "en",
+           last: remind.lastLogged([myMeals(), myDiary(), myWeights(), mySleep(), myVitals(), myCardio(), myWater(), myCoffee(), myMetricLog(), dashboardData()]) };
+}
+async function openRemind() {
+  const dlg = $("remindDlg"), android = /Android/i.test(navigator.userAgent), paint = () => { const on = remind.isOn(); $("rmOn").setAttribute("aria-checked", on); $("rmOn").classList.toggle("on", on); $("rmTry").hidden = !on; $("remindBtn").lastElementChild.textContent = pt(on ? "rmIsOn" : "rmIsOff"); };
+  for (const [id, k] of [["rmTitle", "rmT"], ["rmAuto", "rmAuto"], ["rmHow", "rmHow"], ["rmTry", "rmTry"], ["rmFix", "rmFix"], ["rmCalHow", android ? "rmCalG" : "rmCalI"], ["rmAdd", "rmAdd"]]) $(id).textContent = pt(k);
+  const why = (s) => { $("rmErr").textContent = s === "ok" ? "" : pt({ install: "rmInstall", denied: "rmDenied" }[s] || "rmNone"); };
+  $("rmClose").setAttribute("aria-label", tr("close")); $("rmClose").onclick = () => dlg.close(); dlg.onclick = (e) => { if (e.target === dlg) dlg.close(); };
+  paint(); why("ok"); if (!dlg.open) dlg.showModal();
+  $("rmOn").onclick = async () => { $("rmOn").disabled = true; try { if (remind.isOn()) { await remind.turnOff(); why("ok"); } else why(await remind.turnOn(remindInfo())); } catch { why("none"); } $("rmOn").disabled = false; paint(); };
+  $("rmTry").onclick = () => remind.tryNow(remindInfo()).catch(() => why("denied"));
+  $("rmAdd").onclick = () => {
+    const e = { title: pt("rmNote"), body: pt("rmNoteSub"), time: $("rmTime").value || "20:00" };
+    if (android) { window.open(remind.googleUrl(e), "_blank", "noopener"); return; }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([remind.icsText(e)], { type: "text/calendar" })); a.download = "bioscout-reminder.ics"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  };
+  const s = await remind.support(); if (s !== "ok" && !remind.isOn()) why(s);
+}
 /** A curve of weight or body fat: a tap, a drag or the arrow keys read the value of a day. */
 function wireCurve(box) {
   const days = JSON.parse(box.dataset.days), svg = box.querySelector("svg"), [W, L, R] = [320, 34, 8], [y0, m0, d0] = box.dataset.start.split("-").map(Number), n = days.length;
@@ -9982,6 +10016,7 @@ function renderDash(fromSync = false) {
                                kgNow ? `${(+kgNow).toFixed(1)} kg` : ""].filter(Boolean).join(", ");
 
   $("menuTitle").textContent = pt("profileH"); $("athSummaryBtn").textContent = pt("summary"); $("switchUserBtn").textContent = pt("swProf"); $("delProfileBtn").textContent = pt("delAth");
+  $("remindBtn").hidden = LAB || DEMO; $("remindBtn").firstElementChild.textContent = pt("rmT"); $("remindBtn").lastElementChild.textContent = pt(remind.isOn() ? "rmIsOn" : "rmIsOff"); $("remindBtn").onclick = openRemind; if (!LAB && !DEMO && remind.isOn()) remind.keep(remindInfo());
   $("levelBtn").firstElementChild.textContent = pt("lvType"); $("levelBtn").lastElementChild.textContent = view.level ? pt("lv_" + view.level) : "";
   $("menuBtn").innerHTML = $("whoAvatar").innerHTML; $("menuBtn").onclick = openMenu; $("menuBtn").setAttribute("aria-label", [pt("profileH"), currentAthlete(), view.level && pt("lv_" + view.level)].filter(Boolean).join(", "));
   $("dayPrev").onclick = () => stepDay(-1); $("dayNext").onclick = () => stepDay(1); $("dayPick").onclick = () => openCalendar();
