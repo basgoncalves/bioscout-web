@@ -1739,6 +1739,7 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
   const day = days.get(sel), meal = mealDays.get(sel), mood = diaryDays.get(sel), night = sleepDays.get(sel),
         vit = vitalsDays.get(sel), near = weightNear(wts, sel);
   const plans = planProgress(plansOn(view.plans || [], sel), day?.sets || []);
+  const nextPlan = sel === todayKey ? plans.find((p) => p.items.length && !p.complete) : null;   // today's plan, until it is done
   const reactionLines = reactionLinesHTML(view.reaction || [], sel, today);
   const health = { heightM: view.heightM, weightKg: (weightOn(wts, sel) || nowW)?.kg ?? null, sex: view.sex, ageY: view.ageY };
   const trained = day ? [day.sets.length ? nSets(day.sets.length) : "", day.cardioSeconds ? fmtDuration(day.cardioSeconds) : ""]
@@ -1763,7 +1764,8 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
       { id: "s", label: tr("sleep"), v: slept == null ? null : slept / SLEEP_FULL, text: slept == null ? "\u2013" : `${Math.floor(slept / 60)}:${String(slept % 60).padStart(2, "0")}`, unit: slept == null ? "" : ` / ${SLEEP_FULL / 60} h`, tab: "sleep" }],
       [say("iHealth"), say("iTrain", { n: TRAIN_FULL }), casual ? "" : say("whFood"), say("whSleep", { n: SLEEP_FULL / 60 })].filter(Boolean))}
       ${draft}${startHTML(view.start)}
-      ${sel > todayKey ? "" : `<div class="quickActs"><button type="button" class="qaMain" id="newTrainingBtn">${esc(tr("newTrainingSession"))}</button></div>`}
+      ${sel > todayKey ? "" : `<div class="quickActs${nextPlan ? " two" : ""}"><button type="button" class="qaMain" id="newTrainingBtn">${esc(tr("newTrainingSession"))}</button>${
+        nextPlan ? `<button type="button" class="qaMain planGo" id="planGoBtn" data-plan="${esc(nextPlan.id)}">${esc(say(nextPlan.done ? "planOn" : "planGo"))}</button>` : ""}</div>`}
       <div class="hGrid"><section class="hc hRows">
         ${hRow('data-tab="training"', "train", "t", tr("modeTraining"), trained)}
         ${hRow('data-tab="nutrition"', "food", "n", say("tab_nutrition"), eaten != null && !casual ? (target ? `${kcal(eaten)} / ${kcal(target)} kcal` : `${kcal(eaten)} kcal`) : waterDays.get(sel)?.n ? fmtVolume(waterDays.get(sel).n, "water") : "")}
