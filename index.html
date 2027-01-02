@@ -2,6 +2,25 @@
 <html lang="en">
 <head>
 <script>
+/* The demo athlete (src/demo.js). While this tab is in the demo, everything the app keeps under "bioscout." goes to this
+   tab's sessionStorage instead, so the real profiles on the device are neither read nor changed. Look, language, the
+   accepted terms and the pinned build stay shared. */
+(function () {
+  try {
+    if (/[?&]lab\b/.test(location.search)) sessionStorage.removeItem("bioscout.demo.v1");
+    if (sessionStorage.getItem("bioscout.demo.v1") !== "1") return;
+    var L = localStorage, S = sessionStorage, P = Storage.prototype, get = P.getItem, set = P.setItem, del = P.removeItem;
+    var own = function (store, k) { return store === L && /^bioscout\./.test(k) && !/^bioscout\.(theme|zoom|layout|lang|terms|pinBuild)\b/.test(k); };
+    P.getItem = function (k) { return own(this, k) ? get.call(S, "bsdemo:" + k) : get.call(this, k); };
+    P.setItem = function (k, v) { return own(this, k) ? set.call(S, "bsdemo:" + k, v) : set.call(this, k, v); };
+    P.removeItem = function (k) { return own(this, k) ? del.call(S, "bsdemo:" + k) : del.call(this, k); };
+    var F = window.IDBFactory && IDBFactory.prototype, alt = function (n) { return n === "bioscout.media.v1" ? n + ".demo" : n; };
+    if (F) { var op = F.open, dd = F.deleteDatabase; F.open = function (n, v) { return v === undefined ? op.call(this, alt(n)) : op.call(this, alt(n), v); }; F.deleteDatabase = function (n) { return dd.call(this, alt(n)); }; }
+    window.BS_DEMO = true;
+  } catch (e) {}
+})();
+</script>
+<script>
 /* If start-up code throws, say so on the page (instead of a half-built screen),
    with the message to copy. Local testing only shows it; nothing is sent. */
 (function () {
@@ -2770,6 +2789,11 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 
   /* The muscle balance radar, large enough to read on a phone (build 430). */
   body.pf svg.sumChart.radar { height:auto; max-width:440px; margin:4px auto 0; } body.pf svg.radar text { font-size:12px; }
+
+  /* The demo athlete (build 431). */
+  #profileList .demoOpen { display:flex; flex-direction:column; align-items:flex-start; gap:2px; text-align:left; } #profileList .demoOpen small { font-size:14px; font-weight:400; color:var(--muted); }
+  #demoBar { display:flex; align-items:center; justify-content:space-between; gap:12px; max-width:720px; margin:0 auto 10px; padding:6px 8px 6px 16px; border-radius:16px; background:var(--hc, var(--card)); font-size:14px; line-height:1.35; } #demoBar[hidden] { display:none; } body.pf #demoBar button { width:auto; flex:none; min-height:44px; margin:0; padding:0 16px; border:0; border-radius:99px; background:var(--ink); color:var(--bg); font-size:14px; font-weight:650; box-shadow:none; }
+  #delProfileBtn[hidden] { display:none !important; }
 </style>
 </head>
 <body>
@@ -2871,6 +2895,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
     <!-- capture= asks for the camera directly; without a file is fine too. -->
     <input id="plateCam" type="file" accept="image/*" capture="environment" class="hidden"><input id="plateFile" type="file" accept="image/*" class="hidden">
     <input id="mealShotFile" type="file" accept="image/*" capture="environment" class="hidden">
+    <div id="demoBar" hidden><span></span><button type="button"></button></div>
     <div id="dashboardCard"></div>
     <dialog id="calDlg"></dialog>
     <dialog id="delDlg"><h2></h2><p></p><button type="button" id="delYes"></button><button type="button" id="delNo"></button></dialog>
@@ -4153,8 +4178,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 430;
-window.BUILD_AT = "2027-01-01 20:40";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 431;
+window.BUILD_AT = "2027-01-02 08:05";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -4523,6 +4548,7 @@ import { isUpperBody, defaultJoint, jointOrder, clipAngles, clipVelocities,
 import { classify, MIN_CONFIDENCE } from "./src/detect.js";
 import { clipGrf, grfForRep, grfSources } from "./src/grf.js";
 import { jointLoadSVG, hasJointLoad } from "./src/jointload.js";
+import { IN_DEMO, DEMO_NAME, openDemo, leaveDemo } from "./src/demo.js";      // before the rest: it fills the demo's storage
 import { listProfiles, saveProfile, deleteProfile, getProfile, lastUsedProfile,
          newSession, getSession, clearSession, addSet, addManualSet, summariseSession,
          listMeals, addMeal, updateMeal, deleteMeal,
@@ -5508,7 +5534,7 @@ $("delProfileBtn").onclick = () => {
  * while open, and on "Sync now". A sync that fails says why in the box and
  * changes nothing locally -- the device copy is always the one in use. */
 // No server in the lab demo: no account box, no feed, no sync.
-const cloud = makeCloud(LAB ? { url: "", key: "" } : CLOUD);
+const cloud = makeCloud(LAB || IN_DEMO ? { url: "", key: "" } : CLOUD);
 let syncing = false, syncTimer = null;
 
 function cloudErrText(e) {
@@ -8710,7 +8736,7 @@ for (const [sel, key] of [["#bfbQuickNRow", "bfb_setDisplay"], ["#viewBiofeedbac
 
 window.addEventListener("popstate", (e) => {
   const id = e.state?.view || "viewDash";
-  if (id === "viewLogin") { renderLogin(); showView("viewLogin", false); return; }
+  if (id === "viewLogin") { if (IN_DEMO) { leaveDemo(); return; } renderLogin(); showView("viewLogin", false); return; }
   showView(id, false);
   if (id === "viewDash") renderDash();
   if (id === "viewCycle") renderCycle();
@@ -8760,6 +8786,10 @@ function renderLogin() {
   list.innerHTML = profiles.length
     ? profiles.map((p) => `<button class="ghost athlete" data-name="${esc(p.name)}">${esc(p.name)}</button>`).join("")
     : `<p class="sub" style="margin:0">${esc(tr("noAthletesYet"))}</p>`;
+  if (!LAB && !IN_DEMO) {
+    list.insertAdjacentHTML("beforeend", `<button type="button" class="ghost demoOpen"><b>${esc(pt("demoTry"))}</b><small>${esc(pt("demoTryD"))}</small></button>`);
+    list.querySelector(".demoOpen").onclick = () => { if (!openDemo()) say(pt("demoNo"), true); };
+  }
   list.querySelectorAll("button.athlete").forEach((b) => {
     b.onclick = () => enterAs(b.dataset.name);
   });
@@ -8844,7 +8874,12 @@ $("createProfileBtn").onclick = () => {
   enterAs(name);
 };
 
-$("switchUserBtn").onclick = () => { renderLogin(); showView("viewLogin"); };
+if (IN_DEMO) {
+  const bar = $("demoBar"), paint = () => { bar.querySelector("span").textContent = pt("demoBar"); bar.querySelector("button").textContent = pt("demoLeave"); };
+  bar.hidden = false; paint(); bar.querySelector("button").onclick = leaveDemo; $("delProfileBtn").hidden = true;
+  $("lang").addEventListener("change", () => setTimeout(paint));
+}
+$("switchUserBtn").onclick = () => { if (IN_DEMO) { leaveDemo(); return; } renderLogin(); showView("viewLogin"); };
 
 /* Help & chat. help.js answers from this athlete's own log, read fresh on
  * every question so a set recorded a minute ago is already counted. */
@@ -11284,6 +11319,7 @@ renderLogin();
  * Wrapped in a function so a first-time visitor can be held at the terms
  * dialog below instead of landing on a view underneath it. */
 function boot() {
+  if (IN_DEMO && (!history.state?.view || history.state.view === "viewLogin")) { enterAs(DEMO_NAME); return; }
   const resumeView = history.state?.view;
   const resumeProfile = lastUsedProfile();
   if (resumeProfile && resumeView && resumeView !== "viewLogin" && resumeView !== "viewSession") {

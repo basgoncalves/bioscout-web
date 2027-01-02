@@ -564,3 +564,7 @@
 
 ## Build 430 (2027-01-01) - muscle balance in the Training tab
 - The radar from Overview's Progress (dashboard.js balanceHTML) is a card in Training too, over the period chosen at the top of that tab.
+
+## Build 431 (2027-01-01) - the demo athlete
+- Select Profile has "Try the demo athlete": half a year of made-up training, meals, sleep, cycle, weights, assessments and plans (src/demoathlete.js, pure and seeded, counted back from today).
+- The demo lives in the tab, not on the device: the first script in index.html sends every "bioscout." key (except theme, zoom, layout, lang, terms, pinBuild) to sessionStorage "bsdemo:", and the meal photos to their own database. So it cannot push real sessions out of the 50 kept, is never synced (the cloud is off in it) and is gone with the tab. src/demo.js fills it, starts it again on a new day, opens and leaves it.
