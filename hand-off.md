@@ -623,3 +623,8 @@
 
 ## Build 446 (2027-01-02) - exercises by volume as a section
 - The top 3 left the top of Training; under the muscle group balance, exercisesHTML lists up to 12 exercises of the period with their drawing (movedraw.js), a bar (kJ) and, on a tap, the sets-a-week scale of each muscle they train.
+
+## Build 447 (2027-01-02) - the planner
+- Overview: Plan (next to New training session) opens #programDlg: a day, a week or a month from a goal. src/program.js makes it (sets a week per muscle, menus fitted to calories and protein), src/programui.js is the window, openPlanner in index.html saves it.
+- Saved as ordinary plans with `auto: 1` (profiles.js replaceProgram: planning the same days again replaces these, never plans made by hand), `mealPlan` and `planner` on the profile. Planned meals show in Nutrition; Log opens the meal window with that meal.
+- No fat-loss plan below BMI 18.5 or under 18.

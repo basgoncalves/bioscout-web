@@ -39,6 +39,8 @@ import { plansOn, planProgress, plannedDays } from "./plans.js";
 import { SUMMARY_CHARTS, SUMMARY_WINDOWS, windowDays, timeOfDay, intensity, weekdayVolume, muscleBalance,
          movementMix, restGaps, weeksIn, weeklySets, topExercises } from "./trainsummary.js";
 import { MOVES, drawMove, frameCount } from "./movedraw.js";
+import { mealName } from "./mealbuild.js";
+import { menuText, menuKcal } from "./programui.js";
 import { dailyState, SLEEP_MIN } from "./dailygoals.js";
 import { fridgeIconHTML } from "./fridgeui.js";
 import { collectCardio, fmtDuration, fmtDistance, pace } from "./cardio.js";
@@ -846,6 +848,11 @@ function energyHTML(e, key) {
   </div>`;
 }
 
+/** Meals the planner suggested for this day; a tap opens one in the meal window to change and log. Logged ones are ticked. */
+function menuHTML(menu, key, todayKey, lang) {
+  if (!menu?.length) return "";
+  return `<div class="menuBox"><h4>${esc(say("pgMenu"))}</h4><ul class="pgMeals">${menu.map((m, i) => `<li${m.done ? ' class="done"' : ""}><span class="pgName">${esc(say("pgS_" + m.s))}: ${esc(mealName(m.m, lang))}<small>${esc(menuText(m, lang))}</small><small>${Math.round(menuKcal(m)).toLocaleString()} kcal</small></span>${m.done ? `<em>\u2713 ${esc(say("pgLogged"))}</em>` : key > todayKey ? "" : `<button type="button" data-menu="${i}">${esc(say("pgLog"))}</button>`}</li>`).join("")}</ul></div>`;
+}
 function mealsHTML(day, key, todayKey, canEdit) {
   const rows = (day?.meals || []).map((m) => {
     const t = new Date(m.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -1790,7 +1797,7 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
         trained: !!(day?.sets.length || day?.cardio?.length), kcal: eaten || 0, protein: macroParts(meal, needed, view.foodMacros).g[0] || 0, litres: drunk * DRINKS.water.cupL, sleepMin: slept },
         { kcal: target, protein: needed.protein_g, litres: nutrientNeeds(needed, view.sex).water.aim }, sel > todayKey))}
       ${draft}${startHTML(view.start)}
-      ${sel > todayKey ? "" : `<div class="quickActs${nextPlan ? " two" : ""}"><button type="button" class="qaMain" id="newTrainingBtn">${esc(tr("newTrainingSession"))}</button>${
+      ${sel > todayKey && !view.canEdit ? "" : `<div class="quickActs${view.canEdit && sel <= todayKey ? " two" : ""}">${sel > todayKey ? "" : `<button type="button" class="qaMain" id="newTrainingBtn">${esc(tr("newTrainingSession"))}</button>`}${view.canEdit ? `<button type="button" class="qaMain planAll" id="planAllBtn">${esc(say("pgBtn"))}</button>` : ""}${
         nextPlan ? `<button type="button" class="qaMain planGo" id="planGoBtn" data-plan="${esc(nextPlan.id)}">${esc(say(nextPlan.done ? "planOn" : "planGo"))}</button>` : ""}</div>`}
       <div class="hGrid"><section class="hc hRows">
         ${hRow('data-tab="training"', "train", "t", tr("modeTraining"), trained)}
@@ -1826,7 +1833,7 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
           mac.parts.map((x) => ({ id: x.id, label: x.label, v: x.aim ? x.g / x.aim : null, text: String(x.g), unit: `${x.aim ? ` / ${x.aim}` : ""} g` })), [say("iMac"), own ? tr("energyNote") : ""].filter(Boolean), "", view.canEdit ? fridgeIconHTML(esc(say("frH"))) : "")
           + (own ? "" : `<button type="button" class="hGeneral" data-go="body">${esc(say("genDay"))}${e?.missing?.length ? ` <u>${esc(say("genAdd", { what: e.missing.map((x) => say("gen_" + x)).join(", ") }))}</u>` : ""}</button>`)
           + (mac.unknown ? `<p class="hMacNote">${esc(say("mcMiss", { n: kcal(mac.unknown) }))}</p>` : "")}
-      <div class="hGrid">${hCard("meals", tr("meals"), mealsHTML(meal, sel, todayKey, view.canEdit))}${hCard("nutri", say("nuH"), nutrientsHTML(eaten, mac, nutrientNeeds(m, view.sex), w * DRINKS.water.cupL, sel === todayKey, view.nut, !own))}
+      <div class="hGrid">${hCard("meals", tr("meals"), menuHTML(view.menu, sel, todayKey, view.lang) + mealsHTML(meal, sel, todayKey, view.canEdit))}${hCard("nutri", say("nuH"), nutrientsHTML(eaten, mac, nutrientNeeds(m, view.sex), w * DRINKS.water.cupL, sel === todayKey, view.nut, !own))}
       <section class="hc hLines">${drinkHTML("water", waterDays.get(sel))}${on("coffee") ? drinkHTML("coffee", coffeeDays.get(sel)) : ""}</section>
       ${on("energy") ? `<section class="hc hLines">${line("energy", tr("energyTitle"), e?.dayTotal != null ? String(e.dayTotal) : "", energyHTML({ ...e, macros: null }, sel), open)}</section>` : ""}</div>`;
   } else {

@@ -45,6 +45,7 @@ export function normalizePlan(p, { activities = null } = {}) {
     sport: p.sport ? String(p.sport).slice(0, 20) : null,
     items,
     note,
+    ...(p.auto ? { auto: 1 } : {}),        // made by the planner (program.js): planning those days again replaces it
   };
 }
 

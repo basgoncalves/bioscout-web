@@ -167,6 +167,6 @@ export function bodyMapHTML(tr, { selected = null, trained = [], current = null,
 
 /** The body seen from the front and from behind, each muscle group in the colour `fill(region)` gives; for looking at. */
 export function bodyHeatHTML(fill, female = false) {
-  const one = (cx, back) => `<svg viewBox="${cx - 43} 1 86 252" aria-hidden="true">${figure(cx, back, female).map(([reg, shape]) => { const c = reg && reg !== "hair" ? fill(reg) : null; return `<g class="${reg === "hair" ? "bm-hair" : "bm-base"}"${c ? ` style="fill:${c}"` : ""}>${shape}</g>`; }).join("")}</svg>`;
+  const one = (cx, back) => `<svg viewBox="${cx - 43} 1 86 252" aria-hidden="true">${figure(cx, back, female).map(([reg, shape]) => { const c = reg && reg !== "hair" ? fill(reg) : null; return `<g class="${reg === "hair" ? "bm-hair" : "bm-base"}"${reg && reg !== "hair" ? ` data-region="${reg}"` : ""}${c ? ` style="fill:${c}"` : ""}>${shape}</g>`; }).join("")}</svg>`;
   return one(60, false) + one(200, true);
 }

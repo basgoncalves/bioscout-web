@@ -778,6 +778,15 @@ export function savePlan(plan) {
   return rec;
 }
 
+/** Plans of the planner from `from` to `to` are replaced by these, in one go; plans made by hand stay. */
+export function replaceProgram(profile, from, to, list) {
+  const old = listPlans().filter((x) => x.profile === profile && x.auto && x.day >= from && x.day <= to), ids = new Set(old.map((x) => x.id));
+  if (old.length) dropAndBury(PLKEY, "plans", listPlans(), (x) => x.profile === profile && ids.has(x.id));
+  const recs = list.map((x) => normalizePlan({ ...x, profile, auto: 1 })).filter(Boolean); for (const r of recs) r.u = stamp();
+  const all = [...listPlans(), ...recs].sort((a, b) => String(a.day).localeCompare(String(b.day)) || String(a.id).localeCompare(String(b.id)));
+  write(PLKEY, all.slice(-PLANS_MAX)); return recs.length;
+}
+
 export function deletePlan(id, profile = null) {
   return dropAndBury(PLKEY, "plans", listPlans(), (x) => x.id === id && x.profile === profile);
 }

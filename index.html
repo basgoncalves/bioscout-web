@@ -2781,6 +2781,23 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .tCols { display:grid; grid-template-columns:minmax(0, 165px) 160px; gap:28px; align-items:center; justify-content:center; } .tCols .hRing { width:160px; height:160px; margin:0; } .tCols .hNum b { font-size:34px; } .tCols .hNum span { font-size:13.5px; } .tCols .tFig svg { max-width:80px; } .tCols .tScale { max-width:150px; } @media (max-width:380px) { .tCols { gap:16px; } }
   body.pf button.tBody { width:auto; min-width:0; margin:0; padding:0; border:0; border-radius:12px !important; background:none; color:var(--ink); box-shadow:none; display:flex; flex-direction:column; align-items:center; gap:4px; font-weight:400; } body.pf button.tBody:focus-visible { outline:2px solid var(--accent); outline-offset:4px; } .tFig { display:flex; justify-content:center; width:100%; } .tFig svg { flex:1 1 0; min-width:0; max-width:62px; height:auto; } .tFig g { stroke:var(--bg); stroke-width:1.1; fill:color-mix(in srgb, var(--b0) 45%, var(--bg)); } .tFig g.bm-hair { fill:color-mix(in srgb, var(--b0) 70%, var(--bg)); }
   .tScale { width:100%; max-width:120px; } .tScale > i { display:block; height:7px; border-radius:9px; } .tScale > span { position:relative; display:block; height:16px; margin-top:2px; } .tScale em { position:absolute; transform:translateX(-50%); font-style:normal; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; } .tScale em:first-child { transform:none; } .tBody small { font-size:12.5px; color:var(--muted); text-align:center; }
+  /* the planner (build 447) */
+  body.pf .quickActs.two { flex-wrap:wrap; } body.pf .quickActs.two button.qaMain.planGo { flex:1 0 100%; } body.pf button.qaMain.planAll { background:var(--card); color:var(--ink); } body.pf .quickActs.two button.qaMain.planAll { flex:.62 1 0; }
+  body.pf #programDlg { width:min(560px, calc(100vw - 24px)); max-height:calc(100dvh - 24px); box-sizing:border-box; padding:0; border:1px solid var(--line); border-radius:24px; background:var(--bg); color:var(--ink); overflow:hidden; } #programDlg[open] { display:flex; flex-direction:column; } .pgScroll { overflow-y:auto; overscroll-behavior:contain; padding:14px 16px 20px; min-height:0; } .pgFoot { flex:none; padding:12px 16px 14px; border-top:1px solid var(--line); } body.pf #pgSave { width:100%; min-height:54px; margin:0; border:0; border-radius:99px; background:var(--ink); color:var(--bg); font-size:17px; font-weight:700; }
+  #programDlg .gHead h2 { margin:0 !important; font-size:24px; } body.pf #programDlg .pgClose { width:44px; height:44px; min-height:0; margin:0 -8px 0 0; padding:0; display:grid; place-items:center; border:0; background:none; color:var(--ink); } .pgClose svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; } #programDlg h3 { margin:24px 0 10px; font-size:18px; } .pgNote { margin:8px 2px; font-size:14px; line-height:1.45; color:var(--muted); }
+  .pgSeg { display:grid; grid-template-columns:repeat(var(--n), minmax(0, 1fr)); gap:4px; padding:4px; border-radius:24px; background:var(--card); } body.pf #programDlg .pgSeg button { min-width:0; width:auto; min-height:44px; margin:0; padding:4px 6px; border:0; border-radius:20px; background:none; color:var(--muted); font-size:15px; font-weight:600; line-height:1.15; box-shadow:none; } body.pf #programDlg :is(.pgSeg, .pgDays) button[aria-pressed="true"] { background:var(--ink); color:var(--bg); }
+  .pgGoals { display:grid; gap:8px; } body.pf #programDlg .pgGoals button { display:block; width:100%; min-height:60px; margin:0; padding:10px 14px; border:2px solid transparent; border-radius:16px; background:var(--card); color:var(--ink); text-align:left; box-shadow:none; } body.pf #programDlg .pgGoals button[aria-pressed="true"] { border-color:var(--ink); } .pgGoals b { font-size:16px; } .pgGoals small { display:block; margin-top:2px; font-size:14px; font-weight:400; line-height:1.35; color:var(--muted); } #programDlg button:disabled { opacity:.4; }
+  .pgDays { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:5px; } body.pf #programDlg .pgDays button { min-width:0; width:auto; min-height:46px; margin:0; padding:0; border:0; border-radius:14px; background:var(--card); color:var(--ink); font-size:14px; font-weight:600; box-shadow:none; }
+  #programDlg { --b0:#c3c8ce; --b1:#35a853; --b2:#f2c12e; --b3:#dd3b32; } :root[data-theme="dark"] #programDlg { --b0:#4a4f57; --b1:#3fbf63; --b2:#ffd23f; --b3:#ff5148; } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #programDlg { --b0:#4a4f57; --b1:#3fbf63; --b2:#ffd23f; --b3:#ff5148; } }
+  .pgVol > div { display:grid; grid-template-columns:minmax(0, 104px) 1fr 26px 44px 44px; gap:6px; align-items:center; min-height:46px; font-size:15px; } .pgVol > div > span { overflow-wrap:anywhere; } .pgVol i { height:8px; border-radius:9px; overflow:hidden; background:var(--line); } .pgVol u { display:block; height:100%; border-radius:9px; } .pgVol b { text-align:right; font-variant-numeric:tabular-nums; } body.pf #programDlg :is(.pgVol, .pgDose) button { width:40px; height:40px; min-height:0; margin:0; padding:0; border:0; border-radius:50% !important; background:var(--card); color:var(--ink); font-size:20px; font-weight:600; box-shadow:none; justify-self:end; }
+  body.pf #programDlg .pgCheck { display:flex; align-items:center; gap:10px; min-height:44px; margin:0 0 8px; font-size:16px; font-weight:600; color:var(--ink); } body.pf #programDlg .pgCheck input { appearance:none; -webkit-appearance:none; flex:none; width:24px; height:24px; min-height:0; margin:0; padding:0; border:2px solid var(--muted); border-radius:7px !important; background:none; display:grid; place-items:center; } body.pf #programDlg .pgCheck input:checked { background:var(--hN); border-color:var(--hN); } .pgCheck input:checked::after { content:""; width:5px; height:11px; margin-top:-2px; border:solid var(--bg); border-width:0 2.5px 2.5px 0; transform:rotate(45deg); } .pgKcal { margin:10px 2px 0; font-size:14.5px; line-height:1.45; } .pgKcal b { display:block; }
+  .pgDay { margin:8px 0; border-radius:16px; background:var(--card); } body.pf #programDlg .pgDay > button { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:60px; margin:0; padding:8px 14px; border:0; background:none; color:var(--ink); text-align:left; box-shadow:none; } .pgDay > button b { font-size:16px; } .pgDay > button small { display:block; font-size:14px; font-weight:400; color:var(--muted); } .pgDay > button svg { width:20px; height:20px; flex:none; fill:none; stroke:var(--muted); stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; } .pgDay.on > button svg { transform:rotate(180deg); } .pgIn { padding:0 14px 12px; }
+  :is(.pgItems, .pgMeals) { list-style:none; margin:0; padding:0; } .pgItems li { display:grid; grid-template-columns:46px minmax(0, 1fr) 36px; gap:4px 10px; align-items:center; padding:10px 0; border-top:1px solid var(--line); } .pgItems .exPic { width:46px; height:46px; grid-row:1 / 3; } .pgName { font-size:15.5px; font-weight:600; line-height:1.25; min-width:0; overflow-wrap:anywhere; } .pgName small { display:block; margin-top:2px; font-size:13.5px; font-weight:400; line-height:1.35; color:var(--muted); }
+  .pgDose { grid-column:2 / 4; display:flex; align-items:center; gap:8px; } body.pf #programDlg .pgDose button { background:var(--bg); } .pgDose b { min-width:20px; text-align:center; font-size:16px; } .pgDose em { font-style:normal; font-size:14.5px; color:var(--muted); } body.pf #programDlg .pgDose input { width:62px; min-height:40px; margin:0; padding:0 8px; border:0; border-radius:12px; background:var(--bg); color:var(--ink); font-size:16px; font-weight:600; text-align:center; } body.pf #programDlg .pgX { grid-column:3; grid-row:1; width:36px; height:40px; min-height:0; margin:0; padding:0; border:0; background:none; color:var(--muted); font-size:22px; box-shadow:none; }
+  body.pf #programDlg .pgLink { width:auto; min-height:44px; margin:0; padding:0; border:0; background:none; color:var(--hG); font-size:15px; font-weight:600; box-shadow:none; } body.pf #pgAdd { width:100%; min-height:46px; margin:6px 0; }
+  .pgMeals li { display:grid; grid-template-columns:46px minmax(0, 1fr) auto; gap:10px; align-items:center; padding:10px 0; border-top:1px solid var(--line); } .pgMeal svg { width:46px; height:46px; display:block; } body.pf #programDlg .pgSwap { width:44px; height:44px; min-height:0; margin:0; padding:0; display:grid; place-items:center; border:0; border-radius:50% !important; background:var(--bg); color:var(--ink); box-shadow:none; } .pgSwap svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .menuBox { margin:0 0 16px; } .menuBox h4 { margin:0 0 4px; font-size:15px; font-weight:600; color:var(--muted); } .menuBox .pgMeals li { grid-template-columns:minmax(0, 1fr) auto; } .menuBox .pgMeals em { font-style:normal; font-size:14px; color:var(--hN); } .menuBox .done .pgName { opacity:.6; } body.pf .hc .menuBox button { width:auto; min-height:44px; margin:0; padding:0 18px; border:0; border-radius:99px; background:var(--soft); color:var(--ink); font-size:15px; font-weight:600; box-shadow:none; }
+  @media (max-width:380px) { body.pf #programDlg .pgDays button { font-size:13px; } .pgVol > div { grid-template-columns:minmax(0, 92px) 1fr 22px 40px 40px; gap:4px; } }
   /* exercises by volume (build 446) */
   body.pf .hc button.exRow { display:grid; grid-template-columns:52px minmax(0, 1fr) auto; gap:2px 12px; align-items:center; width:100%; min-height:72px; margin:0; padding:8px 4px; border:0; border-radius:12px; background:none; color:var(--ink); text-align:left; font-weight:400; box-shadow:none; } body.pf .hc button.exRow[aria-expanded="true"] { background:var(--bg); border-radius:12px 12px 0 0 !important; } body.pf .hc button.exRow:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
   .exPic { grid-row:1 / 3; width:52px; height:52px; padding:3px; box-sizing:border-box; border-radius:14px; background:#e4e9ee; overflow:hidden; } .exPic svg { display:block; width:100%; height:100%; } .exName { font-size:16px; font-weight:600; line-height:1.2; overflow-wrap:anywhere; } .exName small { display:block; margin-top:1px; font-size:13.5px; font-weight:400; color:var(--muted); } .exRow > b { font-size:17px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; } .exRow > i { grid-column:2 / 4; height:8px; margin-top:4px; border-radius:9px; background:var(--line); overflow:hidden; } .exRow u { display:block; height:100%; min-width:3px; border-radius:9px; background:var(--hT); }
@@ -3251,6 +3268,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
     </dialog>
     <!-- A meal put together by tapping: meal, size, ingredients (src/mealbuild.js). -->
     <dialog id="mealDlg" aria-labelledby="mbTitle"></dialog>
+    <dialog id="programDlg" aria-labelledby="pgTitle"></dialog>
     <dialog id="fridgeDlg" aria-labelledby="frTitle"></dialog>
     <!-- How to do a movement: a drawn person, the frames, what it is, tips (src/movedraw.js, src/movetext.js). -->
     <dialog id="moveDlg" aria-labelledby="mvTitle">
@@ -4248,8 +4266,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 446;
-window.BUILD_AT = "2027-01-02 11:40";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 447;
+window.BUILD_AT = "2027-01-02 12:15";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -4619,7 +4637,7 @@ import { classify, MIN_CONFIDENCE } from "./src/detect.js";
 import { clipGrf, grfForRep, grfSources } from "./src/grf.js";
 import { jointLoadSVG, hasJointLoad } from "./src/jointload.js";
 import { IN_DEMO, DEMO_NAME, openDemo, leaveDemo } from "./src/demo.js";      // before the rest: it fills the demo's storage
-import { listProfiles, setLastUsed, saveProfile, deleteProfile, getProfile, lastUsedProfile,
+import { listProfiles, setLastUsed, replaceProgram, saveProfile, deleteProfile, getProfile, lastUsedProfile,
          newSession, getSession, clearSession, addSet, addManualSet, summariseSession,
          listMeals, addMeal, updateMeal, deleteMeal,
          listDiary, addDiary, deleteDiary, profileTags, saveProfileTags,
@@ -4681,6 +4699,7 @@ import { ballFor } from "./src/ballmodel.js";
 import { S as labSession } from "./src/simsession.js";
 import { take, onPlate, amountText, cookOf } from "./src/fridge.js";
 import { foodPicAt } from "./src/fridgeui.js";
+import { menuBuild } from "./src/programui.js";
 import { KNOWN, DAILY_MAX, TEXT_MAX, cleanDaily, dailyOf, setTick } from "./src/dailygoals.js";
 import { muscleVolume, SESSION_SETS, sessionLevel } from "./src/musclework.js";
 import { bodyHeatHTML, bodyMapHTML, regionsFor, REGION_EXERCISES, REC_REGION_ACTIVITIES, recRegionsFor } from "./src/bodymap.js";
@@ -8397,7 +8416,27 @@ async function openMyFridge(tab) {
   openFridge({ dlg: $("fridgeDlg"), lang: getLang(), word: pt, esc, macro: [tr("macroProtein"), tr("macroCarb"), tr("macroFat")], close: tr("close"), get: () => getProfile(currentAthlete()), save: (x) => { const me = getProfile(currentAthlete()); if (me && !saveProfile({ ...me, ...x })) say(pt("mbNoRoom"), true); },
     done: () => renderDash(), meal: () => openMealBuild(null, true) }, tab);
 }
-async function openMealBuild(editAt = null, fromFridge = false) {      // editAt: the logged meal to change; fromFridge: a plate, with what is in the fridge in front
+/* The planner (src/program.js, src/programui.js): a day, a week or a month from a goal, kept as ordinary plans and as the profile's
+ * `mealPlan` ({ day: [{ s, m, g, done }] }); `planner` keeps the settings for the next time. */
+async function openPlanner() {
+  const who = currentAthlete(), me = getProfile(who); if (!me) { say(tr("noProfile"), true); return; }
+  const { openProgram, addDays } = await import("./src/programui.js");
+  const today = dayKey(new Date()), start = dashView.selected > today ? dashView.selected : today, ctx = energyCtx(); ctx.massKg = ctx.massKg || goalMass(ctx) || null;
+  const bmi = ctx.massKg && ctx.heightM ? ctx.massKg / ctx.heightM ** 2 : null, mine = dashboardData();
+  openProgram({ dlg: $("programDlg"), lang: getLang(), word: pt, tr, esc, close: tr("close"), start, settings: me.planner || null, massKg: ctx.massKg, macro: [tr("macroProtein"), tr("macroCarb"), tr("macroFat")],
+    noLose: bmi != null && bmi < 18.5 || ctx.ageY != null && ctx.ageY < 18, dose: (a) => lastDose(mine, a), own: new Set(myPlans().filter((p) => !p.auto).map((p) => p.day)), colour: loadColour, figure: (f) => bodyHeatHTML(f, me.sex === "F"), regions: (a) => regionsFor(a).map((r) => tr("bm_" + r)).join(", "),
+    goalNow: { set: energyPrefs.set, goal: energyPrefs.goal }, goalText: (k) => tr("goal_" + k),
+    energy: (kind, trainingKcal) => { const day = dayEnergy({ ctx, trainingKcal, activity: energyPrefs.activity }), plan = ctx.massKg ? (energyPrefs.goal === kind ? currentGoalPlan(ctx) : goalPlan(cleanGoal({ goal: kind }), ctx.massKg, today)) : null;
+      return { ...macroTargets({ kcal: day ? day.total : 2000 + trainingKcal, massKg: ctx.massKg || 70, goal: kind, shiftKcal: plan ? plan.shiftKcal : null }), general: !day }; },
+    save: ({ settings, days, food }) => {
+      replaceProgram(who, days[0].key, days[days.length - 1].key, days.filter((x) => x.items.length || x.note).map((x) => ({ day: x.key, sport: x.items.length ? "strength" : null, items: x.items, note: x.note })));
+      const p = getProfile(who), old = addDays(today, -14), keep = Object.fromEntries(Object.entries(p.mealPlan || {}).filter(([k]) => k >= old)); for (const x of days) { const was = keep[x.key] || []; if (x.meals) keep[x.key] = x.meals.map((m) => was.find((y) => y.done && y.s === m.s) || m); else delete keep[x.key]; }
+      if (!saveProfile({ ...p, planner: settings, mealPlan: keep })) { say(pt("mbNoRoom"), true); return; }
+      if (food && (energyPrefs.goal !== food || !energyPrefs.set)) saveEnergyPrefs({ goal: food, plan: cleanGoal({ goal: food, bfPct: energyPrefs.plan?.bfPct }), set: true });
+      say(pt("pgSaved"));
+    }, done: () => renderDash() });
+}
+async function openMealBuild(editAt = null, fromFridge = false, menuAt = null) {      // menuAt: one of the day's planned meals; editAt: the logged meal to change; fromFridge: a plate, with what is in the fridge in front
   const { MEALS, MENU, GROUPS, SIZES, FOODS, MAX_EACH, newBuild, packMeal, unpackMeal, buildItems, portion, gramsOf, setGrams, sized, stepOf, drawMeal, drawFood, foodName, mealName, mealToBuild } = await import("./src/mealbuild.js");
   const { DISHES, lookName } = await import("./src/foodlook.js");
   const { macrosFor, cleanMacros } = await import("./src/macros.js");
@@ -8567,6 +8606,7 @@ async function openMealBuild(editAt = null, fromFridge = false) {      // editAt
       const meal = edit ? updateMeal(edit.at, currentAthlete(), one) : addMeal({ profile: currentAthlete(), at, ...one });
       const uses = [...Object.entries(b.fr || {}).filter(([k]) => b.n[k] > 0).map(([k, id]) => ({ id, g: gramsOf(b, k) })), ...b.own.filter((o) => o.fid).map((o) => ({ id: o.fid, g: o.grams }))], me = meal && uses.length ? getProfile(currentAthlete()) : null;
       if (me) { const r = take(me.fridge, uses); saveProfile({ ...me, fridge: r.fridge }); say(r.out.length ? pt("frGone", { what: r.out.join(", ") }) : pt("frTaken")); }
+      if (meal && menuAt != null) { const p = getProfile(currentAthlete()), L = p?.mealPlan?.[key]; if (L?.[menuAt]) saveProfile({ ...p, mealPlan: { ...p.mealPlan, [key]: L.map((x, i) => (i === menuAt ? { ...x, done: 1 } : x)) } }); }
       if (meal && shot) { try { await putPhoto(photoId(meal.at, currentAthlete()), await shrink(shot)); } catch (err) { say(tr("sayPhotoFailed", { err: err.message }), true); } }
       done(); };
     // What is still in the form goes in too; if something is missing there, the form says so and nothing is saved.
@@ -8584,7 +8624,8 @@ async function openMealBuild(editAt = null, fromFridge = false) {      // editAt
     start(b, false, !(edit.items || []).length || !edit.form && !Object.values(b.n).some((n) => n > 0));
     // Calories logged without a weight: they go in the form, and the weight is asked for.
     if (!(edit.items || []).length) { nf = { ...blank(), name: t, k: edit.kcal ? String(edit.kcal) : "", typed: !!edit.kcal }; build("#mbGrams"); $("mbErr").textContent = pt("mbMealOld"); }
-  } else if (fromFridge && stock().length) { start(newBuild("mine")); cat = "fridge"; build(".mbSave"); }
+  } else if (menuAt != null && getProfile(currentAthlete())?.mealPlan?.[key]?.[menuAt]) start(menuBuild(getProfile(currentAthlete()).mealPlan[key][menuAt], lang));
+  else if (fromFridge && stock().length) { start(newBuild("mine")); cat = "fridge"; build(".mbSave"); }
   else pick();
   if (!d.open) d.showModal();
 }
@@ -9855,7 +9896,7 @@ function renderDash(fromSync = false) {
                  ageY: prof?.ageY ?? null, achievements: myAchievements(),
                  reaction: myReaction(), plans: myPlans(),
                  energy: energyForDay(dashView.selected), openLines: openLines(),
-                 metrics: myMetrics(), metricLog: myMetricLog(), foodMacros: prof?.foodMacros, canEdit: !LAB && !DEMO, level: levelOf(prof), daily: dailyOf(prof, levelOf(prof)), dailyTicks: prof?.dailyDone?.[dashView.selected] };
+                 metrics: myMetrics(), metricLog: myMetricLog(), foodMacros: prof?.foodMacros, canEdit: !LAB && !DEMO, level: levelOf(prof), daily: dailyOf(prof, levelOf(prof)), dailyTicks: prof?.dailyDone?.[dashView.selected], lang: getLang(), menu: !LAB && !DEMO ? prof?.mealPlan?.[dashView.selected] : null };
   const dr = draftOf(currentAthlete()); if (dr) view.draft = { km: kmText(dr.t.metres), time: clock(trackSeconds(dr.t)) };
   const kgNow = goalMass(energyCtx()), plan = energyPrefs.plan || {};
   view.goal = { set: energyPrefs.set || !!(plan.targetKg || plan.by || plan.targetBfPct) || energyPrefs.goal !== "maintain",
@@ -9957,6 +9998,8 @@ function renderDash(fromSync = false) {
   if ($("addDiaryBtn")) $("addDiaryBtn").onclick = () => openAdd("diary");
   if ($("shareBtn")) $("shareBtn").onclick = shareMonth;
   if ($("newTrainingBtn")) $("newTrainingBtn").onclick = () => openAdd("sport");
+  if ($("planAllBtn")) $("planAllBtn").onclick = () => openPlanner();
+  card.querySelectorAll("button[data-menu]").forEach((b) => { b.onclick = () => openMealBuild(null, false, +b.dataset.menu); });
   if ($("planGoBtn")) $("planGoBtn").onclick = () => startFromPlan($("planGoBtn").dataset.plan, true);
   if ($("planAddBtn")) $("planAddBtn").onclick = () => { planDraft = null; openAdd("plan"); };
   card.querySelectorAll("button.planEdit").forEach((b) => {
