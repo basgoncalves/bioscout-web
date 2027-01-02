@@ -25,7 +25,7 @@ import { t as tr } from "./i18n.js";
 import { pt as say } from "./profiletext.js";
 import { collectMetrics, slots, fmtMetric, iconSVG, metricSeries } from "./metrics.js";
 import { MOODS, collectDiary, moodTrend, tagLevels, LEVEL_MAX } from "./diary.js";
-import { collectWeights, weightOn, weightSeries, weightNear, weightWindow } from "./weight.js";
+import { collectWeights, weightOn, weightSeries, weightNear, weightWindow, smoothWeights } from "./weight.js";
 import { collectCycle, cycleStarts, cycleLengths, lengthStats, predictNext,
          dayOfCycle, phaseModel, cycleDayKey, LUTEAL_DAYS, FLOWS } from "./cycle.js";
 import { itemKcal, mealKcal, describe, UNITS } from "./foods.js";
@@ -1439,36 +1439,31 @@ export function weightSourceText(near) {
 export function weightChartSVG(win, as = {}) {
   const unit = as.unit || "kg", ink = as.colour || "var(--accent)";
   const W = 320, H = 130, L = 34, R = 8, T = 10, B = 22;
-  const vals = [...win.points.map((p) => p.kg), ...(win.carried != null ? [win.carried] : [])];
+  const curve = smoothWeights(win), span = win.days - 1 || 1, N = Math.max(2, win.days - 1) * (win.days > 60 ? 1 : 8), xs = Array.from({ length: N + 1 }, (_, i) => (i * span) / N);
+  const vals = [...win.points.map((p) => p.kg), ...[0, span].map(curve.value).filter((v) => v != null)];
   if (!vals.length) {
     return `<p class="sub" style="margin:8px 0 0">${esc(as.none || tr("noWeightInRange"))}</p>`;
   }
   let lo = Math.min(...vals), hi = Math.max(...vals);
   if (hi - lo < 1) { const m = (hi + lo) / 2; lo = m - 0.5; hi = m + 0.5; }
   const pad = (hi - lo) * 0.12; lo -= pad; hi += pad;
-  const span = win.days - 1 || 1;
-  const x = (day) => L + (W - L - R) * (daysFrom(win.start, day) / span);
+  const xAt = (i) => L + (W - L - R) * (i / span), x = (day) => xAt(daysFrom(win.start, day));
   const y = (kg) => T + (H - T - B) * (1 - (kg - lo) / (hi - lo));
   const xEnd = W - R;
-  // Step path: from the left edge at the carried weight, then flat to each
-  // weigh-in and up or down to it, then flat to the right edge.
-  let d = "", cur = win.carried, cx = L;
-  if (cur != null) d = `M${L},${y(cur).toFixed(1)}`;
-  for (const p of win.points) {
-    const px = x(p.day);
-    if (cur == null) d += `M${px.toFixed(1)},${y(p.kg).toFixed(1)}`;
-    else d += `H${px.toFixed(1)}V${y(p.kg).toFixed(1)}`;
-    cur = p.kg; cx = px;
-  }
-  if (cur != null) d += `H${xEnd}`;
+  // The curve as far as the last measurement; after it the value only stands, which is drawn dashed.
+  const until = Math.max(0, Math.min(span, curve.last)), seg = [...xs.filter((v) => v < until && curve.value(v) != null), until].filter((v) => curve.value(v) != null);
+  const d = curve.last > 0 ? seg.map((v, i) => `${i ? "L" : "M"}${xAt(v).toFixed(1)},${y(curve.value(v)).toFixed(1)}`).join("") : "";
+  const stay = until < span ? `<path d="M${xAt(until).toFixed(1)},${y(curve.value(until)).toFixed(1)}H${xEnd}" fill="none" stroke="${ink}" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round" opacity=".7"/>` : "";
   const dots = win.points.map((p) =>
     `<circle cx="${x(p.day).toFixed(1)}" cy="${y(p.kg).toFixed(1)}" r="${win.days > 60 ? 2 : 3}"
        fill="${ink}"><title>${esc(shortDay(p.day))} · ${p.kg.toFixed(1)} ${unit}</title></circle>`).join("");
+  // What a tap tells (index.html wireCurve): for every day the value and whether it was measured, lies between, or still stands.
+  const days = Array.from({ length: win.days }, (_, i) => { const k = curve.kind(i); return k ? [+curve.value(i).toFixed(1), k[0], +y(curve.value(i)).toFixed(1)] : 0; }), lastI = days.findLastIndex((v) => v && v[1] === "s"), from = lastI >= 0 ? lastI : days.length - 1;
   const fmt = (v) => v.toFixed(1);
   const lbl = (day) => esc(win.days > 60
     ? localeDay(day).toLocaleDateString([], { month: "short", year: "numeric" })
     : shortDay(day));
-  return `<svg class="wchart" viewBox="0 0 ${W} ${H}" role="img"
+  return `<div class="wcBox" tabindex="0" role="slider" aria-label="${esc(as.label || tr("weightTimeline"))}" aria-valuemin="0" aria-valuemax="${win.days - 1}" aria-valuenow="${from}" data-start="${win.start}" data-unit="${unit}" data-days="${esc(JSON.stringify(days))}" data-at="${from}"><p class="wcRead" aria-live="polite"></p><svg class="wchart" viewBox="0 0 ${W} ${H}" role="img"
       aria-label="${esc(as.label || tr("weightTimeline"))}" style="width:100%;height:auto;display:block;margin-top:8px">
     <line x1="${L}" y1="${T}" x2="${xEnd}" y2="${T}" stroke="var(--line)"/>
     <line x1="${L}" y1="${H - B}" x2="${xEnd}" y2="${H - B}" stroke="var(--line)"/>
@@ -1476,9 +1471,10 @@ export function weightChartSVG(win, as = {}) {
     <text x="${L - 4}" y="${H - B + 3}" text-anchor="end" font-size="10" fill="var(--muted)">${fmt(lo)}</text>
     <text x="${L}" y="${H - 6}" font-size="10" fill="var(--muted)">${lbl(win.start)}</text>
     <text x="${xEnd}" y="${H - 6}" text-anchor="end" font-size="10" fill="var(--muted)">${lbl(win.end)}</text>
-    <path d="${d}" fill="none" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/>
-    ${dots}
-  </svg>`;
+    <path class="wcCur" d="" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/>
+    <path d="${d}" fill="none" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>${stay}
+    ${dots}<circle class="wcDot" r="5.5" cx="-20" cy="0" fill="var(--hc, var(--card))" stroke="${ink}" stroke-width="2.5"/>
+  </svg></div>`;
 }
 
 const daysFrom = (a, b) => {

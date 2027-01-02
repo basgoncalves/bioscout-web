@@ -641,3 +641,6 @@
 
 ## Build 451 (2027-01-02) - progress by icons
 - The drop-down of the progress graph is five icons (PROGRESS in dashboard.js): body (weight, body fat), training (time of day, intensity, volume per weekday in kJ, days between sessions), muscles (balance, movements), nutrition (calories, macros, water, and what the person counts themselves), sleep. Old saved choices are mapped (WAS).
+
+## Build 452 (2027-01-02) - smooth, readable body curves
+- Weight and body fat are drawn as a monotone cubic through the measurements (weight.js smoothWeights), dashed after the last one. A tap, drag or arrow key reads a day (wireCurve): measured, between two measurements (marked as about), or the last value still standing.

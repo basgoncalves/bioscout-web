@@ -4,7 +4,7 @@
  *
  *   node tests/test_weight_near.mjs
  */
-import { collectWeights, weightNear, weightWindow, addDays } from "../src/weight.js";
+import { collectWeights, weightNear, weightWindow, smoothWeights, addDays } from "../src/weight.js";
 
 let fails = 0;
 const ok = (cond, msg, extra = "") => {
@@ -42,6 +42,12 @@ ok(yr.carried === null && yr.points.length === 4, "a year with nothing before it
    `${yr.carried} / ${yr.points.length}`);
 const empty = weightWindow(W, "2026-06-10", 7);
 ok(empty.points.length === 0 && empty.carried === null, "a window before any weigh-in is empty");
+
+const cu = smoothWeights(wk), all = smoothWeights(yr), at = (i) => all.value(i), ends = yr.points.map((p) => p.kg);
+ok(cu.value(5) === 83.3 && cu.kind(5) === "seen" && cu.kind(2) === "between" && cu.kind(6) === "after" && cu.value(6) === 83.3, "the curve passes through the measurements and then stands");
+ok(cu.value(0) > 83.29 && cu.value(0) < 83.4, "between two measurements it lies between them", String(cu.value(0)));
+ok(Array.from({ length: 3650 }, (_, i) => at(i / 10)).filter((v) => v != null).every((v) => v >= Math.min(...ends) - 1e-9 && v <= Math.max(...ends) + 1e-9), "no high or low that was not measured");
+ok(all.value(0) === null && smoothWeights(empty).value(3) === null && smoothWeights({ ...empty, points: [{ day: empty.start, kg: 80 }] }).value(3) === 80, "nothing before the first; one measurement is enough");
 
 console.log(fails ? `\n${fails} FAILED` : "\nAll checks passed");
 process.exit(fails ? 1 : 0);

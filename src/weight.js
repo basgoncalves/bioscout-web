@@ -132,5 +132,23 @@ export function weightWindow(weights, endKey, days) {
   const points = [...byDay].map(([day, kg]) => ({ day, kg }))
     .sort((a, b) => a.day.localeCompare(b.day));
   const prev = weightOn(weights || [], addDays(start, -1));
-  return { start, end: endKey, days, carried: prev ? prev.kg : null, points };
+  return { start, end: endKey, days, carried: prev ? prev.kg : null, carriedDay: prev ? prev.day : null, points };
+}
+
+/**
+ * A smooth curve through the measurements of a weightWindow: value(x) at x days after its start, null before the first one.
+ * Monotone cubic (Fritsch and Carlson 1980): it passes through every measurement and never swings above or below the two it
+ * runs between, so the curve shows no high or low that was not measured. After the last one the value stays.
+ * `kind(i)` says what a whole day i is: "seen" (measured), "between", "after" (the last one still standing), or null.
+ */
+export function smoothWeights(win) {
+  const pts = [...(win.carriedDay ? [{ x: -daysBetween(win.carriedDay, win.start), v: win.carried }] : []), ...win.points.map((p) => ({ x: daysBetween(win.start, p.day), v: p.kg }))], n = pts.length;
+  const s = pts.slice(1).map((p, i) => (p.v - pts[i].v) / (p.x - pts[i].x)), m = pts.map((_, i) => (i === 0 ? s[0] ?? 0 : i === n - 1 ? s[n - 2] : s[i - 1] * s[i] <= 0 ? 0 : (s[i - 1] + s[i]) / 2));
+  s.forEach((d, i) => { if (!d) { m[i] = m[i + 1] = 0; return; } const a = m[i] / d, b = m[i + 1] / d, h = Math.hypot(a, b); if (h > 3) { m[i] = 3 * a / h * d; m[i + 1] = 3 * b / h * d; } });
+  const value = (x) => {
+    if (!n || x < pts[0].x) return null; if (x >= pts[n - 1].x) return pts[n - 1].v;
+    const i = pts.findIndex((p, k) => x < pts[k + 1].x), h = pts[i + 1].x - pts[i].x, t = (x - pts[i].x) / h, t2 = t * t, t3 = t2 * t;
+    return (2 * t3 - 3 * t2 + 1) * pts[i].v + (t3 - 2 * t2 + t) * h * m[i] + (3 * t2 - 2 * t3) * pts[i + 1].v + (t3 - t2) * h * m[i + 1];
+  };
+  return { value, last: n ? pts[n - 1].x : null, first: n ? pts[0].x : null, kind: (i) => (!n || i < pts[0].x ? null : pts.some((p) => p.x === i) ? "seen" : i > pts[n - 1].x ? "after" : "between") };
 }
