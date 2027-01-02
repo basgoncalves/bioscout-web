@@ -624,7 +624,8 @@ function planHTML(progress, key, todayKey) {
   return `${progress.length ? `<div style="font-weight:600;margin-top:12px">${esc(tr("planTitle"))}</div>${cards}` : ""}`;
 }
 
-function dayHTML(day, key, reactionLines = "", { plans = [], todayKey = key } = {}) {
+const TRASH = '<path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/>';
+function dayHTML(day, key, reactionLines = "", { plans = [], todayKey = key, canEdit = false } = {}) {
   const future = key > todayKey;
   const planBtn = `<button type="button" class="ghost" id="planAddBtn" style="margin:${future ? "10px" : "8px"} 0 0">${
     esc(tr("planAdd"))}</button>`;
@@ -665,7 +666,7 @@ function dayHTML(day, key, reactionLines = "", { plans = [], todayKey = key } = 
       <td>${esc(time(g.started))}${g.assess
         ? ` <span class="tagAssess">${esc(tr("assessTag"))}</span>` : ""}</td>
       <td>${g.sport ? `<b>${esc(tr("sport_" + g.sport))}</b><br>` : ""}${
-        [...g.acts].map((a) => esc(tr(a))).join(", ")}</td><td>${g.sets}</td><td>${g.reps}</td></tr>`).join("");
+        [...g.acts].map((a) => esc(tr(a))).join(", ")}</td><td>${g.sets}</td><td>${g.reps}</td>${canEdit ? `<td class="rmCell"><button type="button" class="rmSess" data-rmsess="${esc(g.started)}" aria-label="${esc(say("dsBtn"))}, ${esc(time(g.started))}">${svgIc(TRASH)}</button></td>` : ""}</tr>`).join("");
   const acts = [...day.activities].map((a) => esc(tr(a))).join(", ");
 
   const hasSets = day.sets.length > 0;
@@ -703,7 +704,7 @@ function dayHTML(day, key, reactionLines = "", { plans = [], todayKey = key } = 
     }))}${day.sessions.size > 1 ? " · " + esc(tr("nSessionsOnDay", { n: day.sessions.size })) : ""
     }${acts ? " · " + acts : ""}</p>
     <table><thead><tr><th>${esc(tr("time"))}</th><th>${esc(tr("movement"))}</th>
-      <th>${esc(tr("sets"))}</th><th>${esc(tr("reps"))}</th></tr></thead>
+      <th>${esc(tr("sets"))}</th><th>${esc(tr("reps"))}</th>${canEdit ? "<th></th>" : ""}</tr></thead>
       <tbody>${rows}</tbody></table>
     <p class="note" style="margin:8px 0 0">${esc(tr("tapSessionHint"))}</p>` : ""}${cardioBlock}${reactionLines}${btns}
   </div>`;
@@ -1821,7 +1822,7 @@ export function renderDashboard(sessions, meals, diary, weights, cycle, sleep, v
     body = `${casual ? bigRing(nTrain / TRAIN_FULL, `${nTrain}/${TRAIN_FULL}`, say("daysWk"), "var(--hT)", `${say("tab_training")}: ${nTrain}/${TRAIN_FULL}`) : trainTopHTML(days, upTo, view)}
       ${draft}${quickActsHTML(sel, todayKey, level)}
       <div class="hGrid">${items.length ? `<section class="hc">${[...items].reverse().map((c) => activityHTML(c, "")).join("")}</section>` : ""}
-      ${items.length && !day.sets.length && !plans.length ? "" : hCard("train", dayName(sel, todayKey), dayHTML(casual && day ? { ...day, cardio: [] } : day, sel, reactionLines, { todayKey, plans }))}
+      ${items.length && !day.sets.length && !plans.length ? "" : hCard("train", dayName(sel, todayKey), dayHTML(casual && day ? { ...day, cardio: [] } : day, sel, reactionLines, { todayKey, plans, canEdit: view.canEdit }))}
       ${casual ? "" : hCard("balance", `${tr("sumChart_balance")}: ${trainWinName(view)}`, balanceHTML(windowDays(days, TRAIN_WINDOWS[trainWin(view)], localeDay(upTo))) || `<p class="sub">${esc(say("none"))}</p>`)}
       ${casual ? "" : hCard("exvol", `${say("exH")}: ${trainWinName(view)}`, exercisesHTML(days, upTo, view, kgSel))}
       <section class="hc hWeek">${week}</section>

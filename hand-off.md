@@ -628,3 +628,6 @@
 - Overview: Plan (next to New training session) opens #programDlg: a day, a week or a month from a goal. src/program.js makes it (sets a week per muscle, menus fitted to calories and protein), src/programui.js is the window, openPlanner in index.html saves it.
 - Saved as ordinary plans with `auto: 1` (profiles.js replaceProgram: planning the same days again replaces these, never plans made by hand), `mealPlan` and `planner` on the profile. Planned meals show in Nutrition; Log opens the meal window with that meal.
 - No fat-loss plan below BMI 18.5 or under 18.
+
+## Build 448 (2027-01-02) - delete a whole session
+- A bin in the session's row on the day and a red button at the end of its page (data-rmsess, askDropSession, profiles.js deleteSession). Asks first; the empty record stays for the other devices, as with deleteSet.

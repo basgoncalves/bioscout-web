@@ -2575,7 +2575,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .simpleBox { margin:14px 0 22px; } .simpleBox h2 { font-size:19px; margin:0 0 6px; } .simpleBox svg.bodymap { display:block; width:100%; max-width:420px; margin:4px auto 6px; } .simpleBox svg.bodymap g { pointer-events:none; } .simpleBox .jmpeaks { display:none; } .simpleBox .fullBtn { margin:12px 0 0; }
   body.pfm:not(.pfSimple) .sbMap { display:none; }
   body.pfSimple #results.hasReps > *:not(h1):not(table):not(.simpleBox):not(#sessActions):not(.banner), body.pfSimple #sessActions > :is(.boxSec, #sessDlBtn, .sdNorm), body.pfSimple #trainingCard > details, body.pfSimple #trainingCard :is(th, td):nth-child(5) { display:none; }
-  body.pfSimple #sessionCard > *:not(h1):not(.sub):not(.simpleBox):not(.keepS), body.pfSimple #sessionCard .sessSumTable :is(th, td):is(:nth-child(5), :nth-child(6)), body.pfSimple #sessionEndCard > *:not(h1):not(.sub):not(.simpleBox):not(.keepS):not(#endDoneBtn), body.pfSimple .endNums > :nth-child(2), body.pfSimple .endNums ~ *:not(#endDoneBtn), body.pfSimple #sessionCard > .sub ~ .sub { display:none !important; }
+  body.pfSimple #sessionCard > *:not(h1):not(.sub):not(.simpleBox):not(.keepS):not(.rmSessBig), body.pfSimple #sessionCard .sessSumTable :is(th, td):is(:nth-child(5), :nth-child(6)), body.pfSimple #sessionEndCard > *:not(h1):not(.sub):not(.simpleBox):not(.keepS):not(#endDoneBtn), body.pfSimple .endNums > :nth-child(2), body.pfSimple .endNums ~ *:not(#endDoneBtn), body.pfSimple #sessionCard > .sub ~ .sub { display:none !important; }
   .lvPick { border:0; padding:0; margin:16px 0 14px; min-width:0; display:grid; gap:8px; } .lvPick legend { padding:0; margin:0 0 8px; font-size:15px; font-weight:600; } .lvPick p { margin:0; }
   .lvPick label { display:flex; align-items:center; gap:14px; margin:0; padding:12px 16px; border-radius:14px; background:var(--card); border:2px solid transparent; color:var(--ink); cursor:pointer; } .lvPick label:has(input:checked) { border-color:var(--ink); }
   body.pf .lvPick input[type=radio] { width:20px; height:20px; min-height:0; margin:0; flex:none; accent-color:var(--ink); } .lvPick b { display:block; font-size:16px; } .lvPick small { display:block; color:var(--muted); font-size:14px; line-height:1.35; margin-top:2px; }
@@ -2680,7 +2680,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   body.pfm #startBtn { --ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='6' width='12' height='12' rx='3'/%3E%3Cpath d='M15 11l6-3v8l-6-3'/%3E%3C/svg%3E"); } body.pfm #fileBtn { --ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='4' width='16' height='16' rx='3'/%3E%3Cpath d='M10 9l5 3-5 3z'/%3E%3C/svg%3E"); } body.pfm #dayVidBtn { --ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='5' width='16' height='15' rx='3'/%3E%3Cpath d='M8 3v4M16 3v4M4 10h16M10.5 13l3.5 2-3.5 2z'/%3E%3C/svg%3E"); } body.pfm #ytBtn { --ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7L12 6.3M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7L12 17.7'/%3E%3C/svg%3E"); } body.pfm #screenRecBtn { --ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='13' rx='2.5'/%3E%3Cpath d='M8 21h8M12 17v4'/%3E%3C/svg%3E"); }
   body.pfm:not(.pastDay) #viewRecord .recLinks { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); gap:8px; margin:8px 0 6px; } body.pfm .recLinks .recLink:not(.hidden) { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; width:auto; min-height:64px; margin:0; padding:8px 4px; border:0; border-radius:16px; background:var(--card); color:var(--ink); font-size:14px; font-weight:600; line-height:1.15; text-align:center; text-decoration:none; }
   @media (max-width: 380px) { body.pfm #pastBox .msRow input { padding:8px 10px; } body.pfm .recLinks .recLink:not(.hidden) { font-size:13px; hyphens:auto; } } @media (max-width: 340px) { body.pfm:not(.pastDay) #viewRecord .recLinks { grid-auto-flow:row; grid-template-columns:1fr 1fr; } body.pfm .recLinks .recLink:not(.hidden) { flex-direction:row; min-height:48px; } }
-  .pmList #delProfileBtn { color:#e5605a !important; } .pmList #delProfileBtn::after { display:none; } body.pf #delDlg { width:min(380px, calc(100vw - 32px)); box-sizing:border-box; background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:24px; padding:20px; } body.pf #delDlg h2 { font-size:22px; margin:0 0 8px; overflow-wrap:anywhere; } #delDlg p { margin:0 0 18px; font-size:16px; line-height:1.45; color:var(--muted); } body.pf #delDlg button { width:100%; min-height:50px; margin:0; border:0; border-radius:99px; font-size:16.5px; font-weight:650; background:var(--card); color:var(--ink); } body.pf #delDlg #delYes { background:#c9413b; color:#fff; margin-bottom:8px; }
+  .pmList #delProfileBtn { color:#e5605a !important; } .pmList #delProfileBtn::after { display:none; } body:is(.pf, .pfm) #delDlg { width:min(380px, calc(100vw - 32px)); box-sizing:border-box; background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:24px; padding:20px; } body:is(.pf, .pfm) #delDlg h2 { font-size:22px; margin:0 0 8px; overflow-wrap:anywhere; } #delDlg p { margin:0 0 18px; font-size:16px; line-height:1.45; color:var(--muted); } body:is(.pf, .pfm) #delDlg button { width:100%; min-height:50px; margin:0; border:0; border-radius:99px; font-size:16.5px; font-weight:650; background:var(--card); color:var(--ink); } body:is(.pf, .pfm) #delDlg #delYes { background:#c9413b; color:#fff; margin-bottom:8px; }
 
   /* the body fat window (build 415): how it goes, the camera full screen, the result */
   body.pf #bfDlg { width:min(440px, calc(100vw - 24px)); max-height:calc(100dvh - 24px); overflow-y:auto; box-sizing:border-box; border:1px solid var(--line); border-radius:24px; padding:16px 18px 18px; background:var(--bg); color:var(--ink); } body.pf #bfDlg h2 { margin:0 !important; font-size:24px; }
@@ -2781,6 +2781,9 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   .tCols { display:grid; grid-template-columns:minmax(0, 165px) 160px; gap:28px; align-items:center; justify-content:center; } .tCols .hRing { width:160px; height:160px; margin:0; } .tCols .hNum b { font-size:34px; } .tCols .hNum span { font-size:13.5px; } .tCols .tFig svg { max-width:80px; } .tCols .tScale { max-width:150px; } @media (max-width:380px) { .tCols { gap:16px; } }
   body.pf button.tBody { width:auto; min-width:0; margin:0; padding:0; border:0; border-radius:12px !important; background:none; color:var(--ink); box-shadow:none; display:flex; flex-direction:column; align-items:center; gap:4px; font-weight:400; } body.pf button.tBody:focus-visible { outline:2px solid var(--accent); outline-offset:4px; } .tFig { display:flex; justify-content:center; width:100%; } .tFig svg { flex:1 1 0; min-width:0; max-width:62px; height:auto; } .tFig g { stroke:var(--bg); stroke-width:1.1; fill:color-mix(in srgb, var(--b0) 45%, var(--bg)); } .tFig g.bm-hair { fill:color-mix(in srgb, var(--b0) 70%, var(--bg)); }
   .tScale { width:100%; max-width:120px; } .tScale > i { display:block; height:7px; border-radius:9px; } .tScale > span { position:relative; display:block; height:16px; margin-top:2px; } .tScale em { position:absolute; transform:translateX(-50%); font-style:normal; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; } .tScale em:first-child { transform:none; } .tBody small { font-size:12.5px; color:var(--muted); text-align:center; }
+  /* deleting a session (build 448) */
+  .daybox td.rmCell { width:44px; padding:0 !important; text-align:right; vertical-align:middle; } body.pf .daybox button.rmSess { display:inline-grid; place-items:center; width:44px; height:48px; min-height:0; margin:0 -8px 0 0; padding:0; border:0; background:none; color:var(--muted); box-shadow:none; } .rmSess svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; } body.pf .daybox button.rmSess:is(:hover, :focus-visible) { color:#e5605a; }
+  button.rmSessBig { display:block; width:100%; min-height:54px; margin:28px 0 8px; border:0; border-radius:99px !important; background:#d13f3a !important; color:#fff !important; font-size:17px; font-weight:700; }
   /* the planner (build 447) */
   body.pf .quickActs.two { flex-wrap:wrap; } body.pf .quickActs.two button.qaMain.planGo { flex:1 0 100%; } body.pf button.qaMain.planAll { background:var(--card); color:var(--ink); } body.pf .quickActs.two button.qaMain.planAll { flex:.62 1 0; }
   body.pf #programDlg { width:min(560px, calc(100vw - 24px)); max-height:calc(100dvh - 24px); box-sizing:border-box; padding:0; border:1px solid var(--line); border-radius:24px; background:var(--bg); color:var(--ink); overflow:hidden; } #programDlg[open] { display:flex; flex-direction:column; } .pgScroll { overflow-y:auto; overscroll-behavior:contain; padding:14px 16px 20px; min-height:0; } .pgFoot { flex:none; padding:12px 16px 14px; border-top:1px solid var(--line); } body.pf #pgSave { width:100%; min-height:54px; margin:0; border:0; border-radius:99px; background:var(--ink); color:var(--bg); font-size:17px; font-weight:700; }
@@ -2978,7 +2981,6 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
     <div id="demoBar" hidden><span></span><button type="button"></button></div>
     <div id="dashboardCard"></div>
     <dialog id="calDlg"></dialog>
-    <dialog id="delDlg"><h2></h2><p></p><button type="button" id="delYes"></button><button type="button" id="delNo"></button></dialog>
     <dialog id="settingsDlg">
       <h2 style="font-size:16px;margin:0 0 10px" data-i18n="profileSettings">Profile settings</h2>
       <fieldset id="setLevel" class="lvPick"></fieldset>
@@ -3356,6 +3358,7 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   <dialog id="trackDlg"></dialog>
   <dialog id="infoDlg"></dialog>
   <dialog id="restDlg"></dialog><dialog id="dayDlg"></dialog><dialog id="moreDlg"></dialog>
+  <dialog id="delDlg"><h2></h2><p></p><button type="button" id="delYes"></button><button type="button" id="delNo"></button></dialog>
   <section id="viewSession" class="hidden">
     <div class="card" id="sessionCard"></div>
   </section>
@@ -4266,8 +4269,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 447;
-window.BUILD_AT = "2027-01-02 12:15";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 448;
+window.BUILD_AT = "2027-01-02 12:30";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -4648,7 +4651,7 @@ import { listProfiles, setLastUsed, replaceProgram, saveProfile, deleteProfile, 
          listCardio, mergeCardio, deleteCardio, latestCardioAt,
          profileFoods, saveProfileFood, profileMacros, saveProfileMacros, profileMeals, saveProfileMeal, deleteProfileMeal,
          archiveSession, listArchive, exportAll, importAll,
-         saveCurves, getCurves, curveIndices, setRepOutcome, setRepRemoved, deleteSet, setSetEffort,
+         saveCurves, getCurves, curveIndices, setRepOutcome, setRepRemoved, deleteSet, deleteSession, setSetEffort,
          setSessionEffort, listLedger, eraseAthlete }
        from "./src/profiles.js";
 import { achievements, repEvents, newlyEarned, repUnit } from "./src/achievements.js";
@@ -10112,7 +10115,7 @@ function renderDash(fromSync = false) {
      * itself (see openSessionRow), where the athlete is already looking. */
   })();
   card.querySelectorAll("tr.sessionRow[data-session]").forEach((row) => {
-    row.onclick = () => openSessionRow(row.dataset.session);
+    row.onclick = (e) => { if (!e.target.closest("button")) openSessionRow(row.dataset.session); };
   });
 
 }
@@ -11297,7 +11300,8 @@ function renderSessionView() {
     ${energySectionHTML(sess, { compact: true })}
     ${sess.sets.length ? `<button type="button" class="ghost shareBtn" id="sessionShareBtn" style="margin-top:14px">${SHARE_ICON}<span>${esc(pt("shBtn"))}</span></button>` : ""}
     ${repEditorHTML(sess)}
-    ${sess.sets.some((x) => x.activity === "neck") ? neckLoadHTML() : ""}`;
+    ${sess.sets.some((x) => x.activity === "neck") ? neckLoadHTML() : ""}
+    ${LAB || DEMO || !sess.sets.length ? "" : `<button type="button" class="rmSessBig" data-rmsess="${esc(sess.started)}">${esc(pt("dsBtn"))}</button>`}`;
   const redraw = () => { sessionViewSess = findSession(sess.started) || sess; renderSessionView(); };
   if ($("sessionShareBtn")) $("sessionShareBtn").onclick = () => shareSession(sess);
   wireSessionEffort(card, sess, redraw);
@@ -17760,6 +17764,20 @@ document.addEventListener("click", (e) => {
   if (!e.target.closest?.(".fullBtn")) return;
   simpleFull = !simpleFull; paintSimple(); if (simpleFull && currentView === "viewRecord" && selectRep) selectRep(shownIdx);
 });
+/* Deleting a whole session: the bin in its row on the day, or the red button at the end of its page. Asks first. */
+function askDropSession(started, past) {
+  const sess = findSession(started), d = $("delDlg"); if (!sess?.sets.length) return;
+  const n = sess.sets.length, when = new Date(sess.sets[0].at || sess.started).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
+  d.querySelector("h2").textContent = pt("dsAsk"); d.querySelector("p").textContent = `${when}: ${tr(n === 1 ? "nSet" : "nSets", { n })}, ${[...new Set(sess.sets.map((x) => tr(x.activity)))].join(", ")}. ${pt(sess.sets.some((x) => x.assess) ? "dsWhatA" : "dsWhat")}`;
+  $("delYes").textContent = pt("dsBtn"); $("delNo").textContent = pt("msCancel"); $("delNo").onclick = () => d.close();
+  $("delYes").onclick = () => {
+    d.close(); const gone = deleteSession(started, currentAthlete()); if (!gone) { say(pt("mbNoRoom"), true); return; }
+    for (const i of gone) dropPath(started, i); if (getSession()?.started === started) { pageSets.length = 0; viewingSet = null; $("results").classList.add("hidden"); $("results").innerHTML = ""; setPlayer?.hide(); renderTraining(); }
+    scheduleSync(); say(pt("dsGone")); if (past) goHome(); renderDash();
+  };
+  d.showModal(); $("delNo").focus();
+}
+document.addEventListener("click", (e) => { const b = e.target.closest?.("button[data-rmsess]"); if (b) askDropSession(b.dataset.rmsess, !!b.closest("#sessionCard")); });
 /* Deleting a set, from its row: two taps. */
 function rmSetCell(s) { return `<td class="rmCell"><button type="button" class="ghost rmSet" data-rmset="${s.index}" aria-label="${esc(pt("delSet", { n: s.label || s.index }))}">\u00d7</button></td>`; }
 document.addEventListener("click", (e) => {

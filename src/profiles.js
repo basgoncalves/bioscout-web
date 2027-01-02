@@ -1348,6 +1348,18 @@ export function deleteSet(sessionStarted, setIndex) {
   return true;
 }
 
+/** Delete all sets of a session, open or filed, with their curves. As with deleteSet, its empty record stays, so that it goes on
+ *  the other devices too. Returns the indices that went, or null when nothing did. */
+export function deleteSession(sessionStarted, profile = null) {
+  const is = (x) => x && x.started === sessionStarted && (!profile || !x.profile || x.profile === profile), live = getSession(), arch = is(live) ? null : listArchive();
+  const sess = arch ? arch.find(is) : live; if (!sess || !sess.sets.length) return null;
+  const gone = sess.sets.map((x) => x.index); sess.sets = []; sess.u = stamp();
+  if (!(arch ? writeKeep(AKEY, arch) : writeKeep(SKEY, sess))) return null;
+  const store = read(CKEY, {}); let had = false; for (const i of gone) if (store[`${sessionStarted}|${i}`]) { delete store[`${sessionStarted}|${i}`]; had = true; }
+  if (had) write(CKEY, store);
+  return gone;
+}
+
 /**
  * How hard a set was, and what the heart was doing: {rpe, hr}.
  *
