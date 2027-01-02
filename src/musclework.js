@@ -19,6 +19,7 @@
  * deadlift. Runs, walks and sports are left out, as in the sets-a-week figure.
  */
 import { netVerticalKg } from "./loaddir.js";
+import { regionsFor } from "./bodymap.js";
 
 const G = 9.80665, RAD = Math.PI / 180, STEPS = 24;
 const at = (tab, from, step, x) => { const u = Math.max(0, Math.min(tab.length - 1, (x - from) / step)), i = Math.min(tab.length - 2, Math.floor(u)); return tab[i] + (tab[i + 1] - tab[i]) * (u - i); };
@@ -140,21 +141,48 @@ export function waveWork(wave) {
   return Object.fromEntries(Object.entries(one).map(([r, w]) => [r, w.map((v) => v * 2)]));
 }
 
+const KEPT = new Map(), FILMED = new WeakMap();      // a year of sets repeats a few exercises and loads
+/** One rep of a set: { work: { region: [con, ecc] }, film } in J, or null where the exercise has no work here. */
+function repOf(s, massKg, heightM) {
+  const film = MOVES[s.activity]?.leg && s.wave ? (FILMED.has(s.wave) ? FILMED.get(s.wave) : (FILMED.set(s.wave, waveWork(s.wave)), FILMED.get(s.wave))) : null; if (film) return { work: film, film: true };
+  const load = s.kg != null ? Number(s.kg) || 0 : netVerticalKg(s) || 0, m = Number(s.massKg) > 0 ? +s.massKg : massKg > 0 ? massKg : 70, h = heightM > 0 ? heightM : 1.72, k = [s.activity, m, h, load].join("|");
+  if (!KEPT.has(k)) { if (KEPT.size > 3000) KEPT.clear(); KEPT.set(k, repWork(s.activity, m, h, load)); }
+  return KEPT.get(k) ? { work: KEPT.get(k), film: false } : null;
+}
+/** Work of a whole set over all muscles (J, both halves), or null. */
+export function setWork(s, { massKg = null, heightM = null } = {}) {
+  const w = s.activity && s.reps > 0 ? repOf(s, massKg, heightM) : null;
+  return w ? s.reps * Object.values(w.work).reduce((a, [c, e]) => a + c + e, 0) : null;
+}
+/* HOW MUCH IS A LOT. No study gives a best or a largest amount of muscle work in joules, so the work is read in normal
+ * sets, for which there is one (12 to 20 a week, trainsummary.js weeklySets). A muscle the exercise is for (regionsFor)
+ * gets one normal set per set; a helper gets the part of one that its work is of an everyday exercise for that muscle
+ * (NORMAL: ten reps, added load as part of body weight). 5 to 12 reps are one set, more reps count up to two. */
+const NORMAL = { glutes: ["squat", 0], quads: ["squat", 0], adductors: ["squat", 0], hamstrings: ["bridge", 0], calves: ["heelraise", 0], chest: ["pushup", 0], triceps: ["pushup", 0], shoulders: ["ohpress", 0.2], back: ["row", 0.4], biceps: ["curl", 0.18] };
+const repShare = (n) => (n < 5 ? n / 5 : n <= 12 ? 1 : Math.min(2, n / 12));
+function normalSets(s, region, work, massKg, heightM) {
+  if (regionsFor(s.activity).includes(region)) return repShare(s.reps);
+  const [a, part] = NORMAL[region] || [], m = Number(s.massKg) > 0 ? +s.massKg : massKg > 0 ? massKg : 70, ref = a && repOf({ activity: a, kg: Math.round(part * m), massKg: m }, m, heightM)?.work[region];
+  return ref ? repShare(s.reps) * Math.min(1, (work[0] + work[1]) / (ref[0] + ref[1])) : 0;
+}
+/** Where a session stands, in normal sets of one muscle: 6 to 10 is the week's 12 to 20 trained twice, from 16 overload. */
+export const SESSION_SETS = { good: 6, much: 10, over: 16, top: 22 };
+export const sessionLevel = (n) => (n < 0.05 ? "None" : n < SESSION_SETS.good ? "Low" : n <= SESSION_SETS.much ? "Good" : n < SESSION_SETS.over ? "Much" : "Over");
+
 /**
  * Work per region over some sets. Each: { activity, reps, sets (planned, default 1), addedKg | kg, massKg, wave }.
- * Returns { rows: [{ region, con, ecc, total }] in J, most first; measured, sets; holds, left: activities without work here }.
+ * Returns { rows: [{ region, con, ecc, total, eq }] in J, eq in normal sets, most first; measured, sets; holds, left: activities without work here }.
  */
 export function muscleVolume(list, { massKg = null, heightM = null } = {}) {
-  const sum = new Map(WORK_REGIONS.map((r) => [r, [0, 0]])), holds = new Set(), left = new Set(); let measured = 0, sets = 0;
+  const sum = new Map(WORK_REGIONS.map((r) => [r, [0, 0, 0]])), holds = new Set(), left = new Set(); let measured = 0, sets = 0;
   for (const s of list || []) {
     const n = (Number(s.reps) || 0) * (Number(s.sets) || 1); if (!s.activity || !(n > 0)) continue;
     if (HOLD_MOVES.includes(s.activity)) { holds.add(s.activity); continue; }
-    const film = MOVES[s.activity]?.leg ? waveWork(s.wave) : null, load = s.kg != null ? Number(s.kg) || 0 : netVerticalKg(s) || 0;
-    const w = film || repWork(s.activity, Number(s.massKg) > 0 ? +s.massKg : massKg > 0 ? massKg : 70, heightM > 0 ? heightM : 1.72, load);
+    const w = repOf(s, massKg, heightM), times = Number(s.sets) || 1;
     if (!w) { left.add(s.activity); continue; }
-    sets += Number(s.sets) || 1; if (film) measured++;
-    for (const [r, [c, e]] of Object.entries(w)) if (sum.has(r)) { const o = sum.get(r); o[0] += c * n; o[1] += e * n; }
+    sets += times; if (w.film) measured++;
+    for (const [r, [c, e]] of Object.entries(w.work)) if (sum.has(r) && c + e > 0) { const o = sum.get(r); o[0] += c * n; o[1] += e * n; o[2] += times * normalSets(s, r, [c, e], massKg, heightM); }
   }
-  const rows = [...sum].map(([region, [con, ecc]]) => ({ region, con, ecc, total: con + ecc })).sort((a, b) => b.total - a.total);
+  const rows = [...sum].map(([region, [con, ecc, eq]]) => ({ region, con, ecc, total: con + ecc, eq })).sort((a, b) => b.total - a.total);
   return { rows, measured, sets, holds: [...holds], left: [...left] };
 }

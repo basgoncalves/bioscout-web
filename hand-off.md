@@ -582,3 +582,7 @@
 
 ## Build 435 (2027-01-02) - start today's plan from the overview
 - #planGoBtn, right of New training session, only for today and while a plan of today has sets left. "Continue" once sets of it are done: an open session of today with such a set goes on (startFromPlan(id, true)) instead of being filed.
+
+## Build 436 (2027-01-02) - volume as work in Training, and a scale with overload
+- Top 3 by volume (trainsummary.js topExercises) goes by muscle work in kJ (musclework.js setWork), not kg moved. repOf keeps worked-out reps, so a year of sets stays fast.
+- The volume figure and list now run from low to overload. There is no known limit in joules, so each muscle's work is read in normal sets (`eq`, normalSets, SESSION_SETS 6/10/16 = half of the week's scale): prime movers (regionsFor) one per set, helpers by their work against an everyday exercise, 5 to 12 reps one set, more reps up to two. Replaces the share of the busiest muscle.

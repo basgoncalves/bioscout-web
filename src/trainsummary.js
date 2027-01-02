@@ -19,7 +19,7 @@
 
 import { REGIONS, REGION_EXERCISES, regionsFor } from "./bodymap.js";
 import { netVerticalKg } from "./loaddir.js";
-import { liftedKg } from "./energy.js";
+import { setWork } from "./musclework.js";
 
 /* "weight" is drawn from the weigh-ins (weight.js), not from here; it is in
  * the list because it is picked from the same menu. */
@@ -203,19 +203,15 @@ export function weeklySets(list, weeks = 1) {
   for (const d of list) for (const s of d.sets || []) if (s.activity) for (const r of regionsFor(s.activity)) if (by.has(r)) by.set(r, by.get(r) + 1);
   return [...by].map(([region, n]) => ({ region, sets: n / weeks })).sort((a, b) => b.sets - a.sets);
 }
-/** kg moved in one rep: liftedKg, and for the movements it has no entry for (deadlift, curl, row, press ...) the load
- *  itself, with the part of the body that goes up with it: head, arms and trunk in a deadlift, all but the shins in a lunge. */
-const BODY_PART = { deadlift: 0.68, lunge: 0.85 };
-const movedKg = (s) => liftedKg(s) ?? Math.max(0, (Number(s.massKg) || 0) * (BODY_PART[s.activity] || 0) + (netVerticalKg(s) || 0));
-/** The exercises with the most volume: reps times the weight that moved (the moving part of the body, plus or minus the
- *  load). `massKg` stands in where a set has no body weight. Without any weight they go by reps. */
-export function topExercises(list, n = 3, massKg = null) {
+/** The exercises with the most volume: the work of all muscles (J, musclework.js). `body` ({ massKg, heightM }) stands in
+ *  where a set has no body weight. Exercises without work, such as holds, come last, by reps. */
+export function topExercises(list, n = 3, body = {}) {
   const by = new Map();
   for (const d of list) for (const s of d.sets || []) {
     if (!s.activity || !(s.reps > 0) || !regionsFor(s.activity).length) continue;
-    const r = by.get(s.activity) || { activity: s.activity, kg: 0, reps: 0, sets: 0 };
-    r.kg += s.reps * movedKg(s.massKg > 0 ? s : { ...s, massKg }); r.reps += s.reps; r.sets++;
+    const r = by.get(s.activity) || { activity: s.activity, work: 0, reps: 0, sets: 0 };
+    r.work += setWork(s, body) || 0; r.reps += s.reps; r.sets++;
     by.set(s.activity, r);
   }
-  return [...by.values()].sort((a, b) => b.kg - a.kg || b.reps - a.reps).slice(0, n);
+  return [...by.values()].sort((a, b) => b.work - a.work || b.reps - a.reps).slice(0, n);
 }

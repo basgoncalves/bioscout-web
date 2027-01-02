@@ -2811,10 +2811,10 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
   body.pf #sessionEndCard svg, body.pfm #sessionEndCard svg { overflow:visible; }
   #volDlg h2 { outline:none; margin:0 0 12px; } body.pf #addDlg #planVol { display:block; margin:8px 0 0; }
   .volSeg { display:grid; grid-template-columns:repeat(3, auto); gap:0; margin:6px auto 14px; padding:3px; border-radius:99px; background:var(--hc, var(--card)); max-width:380px; } body :is(#volDlg, #endVol) .volSeg button { width:auto; min-width:0; min-height:44px; margin:0; padding:0 4px; border:0; border-radius:99px; background:none; color:var(--muted); font-size:14px; font-weight:600; box-shadow:none; } body :is(#volDlg, #endVol) .volSeg button[aria-pressed="true"] { background:var(--ink); color:var(--bg); } :is(#volDlg, #endVol) .volSeg button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-  #volDlg, #endVol { --b0:#c3c8ce; --b1:#35a853; } :root[data-theme="dark"] :is(#volDlg, #endVol) { --b0:#4a4f57; --b1:#3fbf63; } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(#volDlg, #endVol) { --b0:#4a4f57; --b1:#3fbf63; } }
+  #volDlg, #endVol { --b0:#c3c8ce; --b1:#35a853; --b2:#f2c12e; --b3:#dd3b32; } :root[data-theme="dark"] :is(#volDlg, #endVol) { --b0:#4a4f57; --b1:#3fbf63; --b2:#ffd23f; --b3:#ff5148; } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(#volDlg, #endVol) { --b0:#4a4f57; --b1:#3fbf63; --b2:#ffd23f; --b3:#ff5148; } }
   .volFig { display:flex; justify-content:center; gap:26px; } .volFig svg { width:96px; height:auto; } .volFig g { stroke:var(--bg); stroke-width:1.1; fill:color-mix(in srgb, var(--b0) 45%, var(--bg)); } .volFig g.bm-hair { fill:color-mix(in srgb, var(--b0) 70%, var(--bg)); }
-  .volScale { display:grid; grid-template-columns:1fr 1fr; max-width:220px; margin:10px auto 16px; font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; } .volScale i { grid-column:1 / -1; height:7px; border-radius:9px; margin-bottom:3px; background:linear-gradient(90deg, var(--b0), var(--b1)); } .volScale span:last-child { text-align:right; }
-  .volList > div { display:grid; grid-template-columns:minmax(0, 112px) 1fr 66px; gap:10px; align-items:center; min-height:34px; font-size:15px; } .volList > div > span { overflow-wrap:anywhere; } .volList i { height:8px; border-radius:9px; overflow:hidden; background:var(--line); } .volList u { display:block; height:100%; border-radius:9px; } .volList b { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; } .volNote { margin:12px 0; font-size:14px; line-height:1.45; color:var(--muted); }
+  .volScale { max-width:330px; margin:12px auto 16px; font-size:12.5px; line-height:1.25; color:var(--muted); } .volScale i { display:block; height:8px; border-radius:9px; margin-bottom:5px; } .volScale > div { display:flex; } .volScale span { min-width:0; text-align:center; }
+  .volList > div { display:grid; grid-template-columns:minmax(0, 104px) 1fr 84px; gap:10px; align-items:center; min-height:44px; font-size:15px; } .volList > div > span { overflow-wrap:anywhere; } .volList i { height:8px; border-radius:9px; overflow:hidden; background:var(--line); } .volList u { display:block; height:100%; border-radius:9px; } .volList b { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; line-height:1.2; } .volList small { display:block; font-size:12.5px; font-weight:500; color:var(--muted); } .volNote { margin:12px 0; font-size:14px; line-height:1.45; color:var(--muted); }
 </style>
 </head>
 <body>
@@ -4204,8 +4204,8 @@ dialog.repDlg, :root[data-layout="desktop"] dialog.repDlg { width:min(97vw,1900p
 // that comes up on every single release.
 window.RELEASE = "V2";   // what everybody gets; version 3 is a preview behind Developer mode (window.VERSION)
 window.VERSION = "3.0.0";   // shown on the developer page; keep in step with package.json and the README
-window.BUILD = 435;
-window.BUILD_AT = "2027-01-02 08:50";   // local (Vienna) time; tools/bump_build.mjs keeps it current
+window.BUILD = 436;
+window.BUILD_AT = "2027-01-02 09:10";   // local (Vienna) time; tools/bump_build.mjs keeps it current
 // One source for the build number. It was written twice, and a release that
 // bumped only window.BUILD left the visible stamp reading v27 on a v28 page --
 // which defeats the whole point of having a stamp.
@@ -4609,7 +4609,7 @@ import { stillKeeper, makePicture, makeClip, shareFacts, postMeta, pickType,
          UPLOAD_MAX_BYTES } from "./src/sharepost.js";
 import { renderDashboard, homeCalendarHTML, homeLogs, homeTracks, mealFormHTML, diaryFormHTML,
          cycleFormHTML, cycleViewHTML, dayKey, allSessions,
-         collectDays, percentile, achievementsHTML } from "./src/dashboard.js";
+         collectDays, percentile, achievementsHTML, loadColour } from "./src/dashboard.js";
 import { probe as probeHelper, fetchClip } from "./src/fetcher.js";
 import { DEFAULT_TAGS, liveTags, toggleTag, stepTag, quickMoodAt } from "./src/diary.js";
 import { collectWeights, weightNear, latestWeight } from "./src/weight.js";
@@ -4635,7 +4635,7 @@ import { buildLabTrial, nextTrialName, saveTrialToSession } from "./src/labtrial
 import { saveFiles } from "./src/savefiles.js";
 import { ballFor } from "./src/ballmodel.js";
 import { S as labSession } from "./src/simsession.js";
-import { muscleVolume } from "./src/musclework.js";
+import { muscleVolume, SESSION_SETS, sessionLevel } from "./src/musclework.js";
 import { bodyHeatHTML, bodyMapHTML, regionsFor, REGION_EXERCISES, REC_REGION_ACTIVITIES, recRegionsFor } from "./src/bodymap.js";
 import { RTP_REGIONS, rtpPanelHTML, recentTest, INJURY } from "./src/rtp.js";
 import { DEFAULT_SYMPTOMS, collectCycle, phaseModel, cycleStarts,
@@ -7028,16 +7028,20 @@ function openAdd(step, planId = null) {
 /* ---- training volume per muscle: work, force times length change (src/musclework.js) ---- */
 let volPart = "total";                       // total, con or ecc
 const volumeOf = (sets) => { const c = energyCtx(), kg = c.massKg || goalMass(c) || null; return { ...muscleVolume(sets, { massKg: kg, heightM: c.heightM }), general: !kg || !c.heightM }; };
-/** The figure, each muscle the greener the more work it does, and the list under it. */
+/** The figure and the list, coloured by where each muscle stands on the scale from low to overload (musclework.js eq). */
 function volumeHTML(v) {
-  const max = Math.max(...v.rows.map((r) => r[volPart])), kj = (j) => (j / 1000).toLocaleString([], { maximumFractionDigits: j < 9950 ? 1 : 0, minimumFractionDigits: j < 9950 ? 1 : 0 });
-  const of = new Map(v.rows.map((r) => [r.region, r[volPart]])), colour = (j) => (j > max * 0.005 ? `color-mix(in srgb, var(--b1) ${Math.round(12 + 88 * j / max)}%, var(--b0))` : "var(--b0)"), name = (r) => (r === "adductors" ? pt("vAdd") : tr("bm_" + r));
+  const max = Math.max(...v.rows.map((r) => r[volPart])), S = SESSION_SETS, kj = (j) => (j / 1000).toLocaleString([], { maximumFractionDigits: j < 9950 ? 1 : 0, minimumFractionDigits: j < 9950 ? 1 : 0 });
+  // Only one half shown: its share of the load, on the same scale (half the work is a half load each way, so times two).
+  const eq = (r) => (volPart === "total" || !r.total ? r.eq : 2 * r.eq * r[volPart] / r.total), lit = (r) => r[volPart] > 20 && eq(r) >= 0.05, colour = (r) => (lit(r) ? loadColour(2 * eq(r)) : "var(--b0)"), word = (r) => pt("ld" + (lit(r) ? sessionLevel(eq(r)) : "None"));
+  const of = new Map(v.rows.map((r) => [r.region, r])), name = (r) => (r === "adductors" ? pt("vAdd") : tr("bm_" + r)), rows = v.rows.slice().sort((a, b) => eq(b) - eq(a) || b[volPart] - a[volPart]);
   const rest = [...v.holds.length ? [pt("vHolds", { what: v.holds.map((a) => tr(a)).join(", ") })] : [], ...v.left.length ? [pt("vLeft", { what: v.left.map((a) => tr(a)).join(", ") })] : []];
   if (!(max > 0)) return `<p class="volNote">${esc([pt("vNone"), ...rest].join(" "))}</p>`;
+  const grad = [[0, "--b0"], [S.good, "--b1"], [S.much, "--b1"], [(S.much + S.over) / 2, "--b2"], [S.over, "--b3"]].map(([at, c]) => `var(${c}) ${(100 * at / S.top).toFixed(1)}%`).join(", ");
   return `<div class="volSeg" role="group" aria-label="${esc(pt("vTitle"))}">${["total", "con", "ecc"].map((k) => `<button type="button" data-vol="${k}" aria-pressed="${k === volPart}">${esc(pt("v_" + k))}</button>`).join("")}</div>
-    <div class="volFig" role="img" aria-label="${esc(v.rows.slice(0, 3).map((r) => `${name(r.region)} ${kj(r[volPart])} kJ`).join(", "))}">${bodyHeatHTML((r) => (of.has(r) ? colour(of.get(r)) : null), getProfile(currentAthlete())?.sex === "F")}</div>
-    <div class="volScale"><i></i><span>0</span><span>${kj(max)} kJ</span></div>
-    <div class="volList">${v.rows.slice().sort((a, b) => b[volPart] - a[volPart]).map((r) => { const j = r[volPart]; return `<div><span>${esc(name(r.region))}</span><i><u style="width:${(100 * j / max).toFixed(1)}%;background:${colour(j)}"></u></i><b>${j > max * 0.005 ? `${kj(j)} kJ` : "\u2013"}</b></div>`; }).join("")}</div>
+    <div class="volFig" role="img" aria-label="${esc(rows.slice(0, 3).map((r) => `${name(r.region)} ${kj(r[volPart])} kJ, ${word(r)}`).join("; "))}">${bodyHeatHTML((r) => (of.has(r) ? colour(of.get(r)) : null), getProfile(currentAthlete())?.sex === "F")}</div>
+    <div class="volScale"><i style="background:linear-gradient(90deg, ${grad})"></i><div>${[["Low", 0, S.good], ["Good", S.good, S.much], ["Much", S.much, S.over], ["Over", S.over, S.top]].map(([k, a, b]) => `<span style="flex:${b - a}">${esc(pt("ld" + k))}</span>`).join("")}</div></div>
+    <div class="volList">${rows.map((r) => `<div><span>${esc(name(r.region))}</span><i><u style="width:${lit(r) ? Math.min(100, 100 * eq(r) / S.top).toFixed(1) : 0}%;background:${colour(r)}"></u></i><b>${lit(r) ? `${kj(r[volPart])} kJ<small>${esc(word(r))}</small>` : "\u2013"}</b></div>`).join("")}</div>
+    <p class="volNote">${esc(pt("vScale"))}</p>
     <p class="volNote">${esc([pt("vHow"), v.measured ? pt("vFilm", { n: v.measured, of: v.sets }) : "", v.general ? pt("vGen") : "", ...rest].filter(Boolean).join(" "))}</p>`;
 }
 function paintVolume(box, v) {

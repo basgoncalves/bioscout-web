@@ -1,5 +1,5 @@
 // Muscle work: what the muscles do adds up to the weight that was lifted, and a filmed set agrees with the worked-out one.
-import { repWork, waveWork, muscleVolume, shareForces, WORK_REGIONS } from "../src/musclework.js";
+import { repWork, waveWork, muscleVolume, shareForces, WORK_REGIONS, sessionLevel } from "../src/musclework.js";
 import { REGION_EXERCISES } from "../src/bodymap.js";
 import { readFileSync } from "node:fs";
 let bad = 0; const ok = (c, m, x = "") => { if (!c) { bad++; console.error("FAIL", m, x); } };
@@ -20,4 +20,8 @@ const v = muscleVolume([{ activity: "squat", sets: 3, reps: 10, kg: 40 }, { acti
 ok(v.rows[0].region === "quads" && near(v.rows[0].con, one.quads[0] * 30, 1e-9) && near(v.rows[0].total, v.rows[0].con + v.rows[0].ecc, 1e-9) && v.sets === 3, "sets times reps"); ok(v.holds.join() === "plank" && v.left.join() === "walk", "holds and walks are named, not counted");
 ok(muscleVolume([{ activity: "squat", reps: 5, addedKg: 0, massKg: 63, wave: M.squat.wave }]).measured === 1 && muscleVolume([]).rows.every((r) => r.total === 0) && v.rows.length === WORK_REGIONS.length, "measured sets, and nothing at all");
 for (const r of WORK_REGIONS) if (!["adductors", "core"].includes(r)) ok(REGION_EXERCISES[r].some((a) => repWork(a, 75, 1.75, 20)?.[r]?.[0] > 0), r + " is trained by something");
+// The scale: many light sets are overload for the muscle they are for, not for its helpers; a normal session is optimal.
+const eq = (l) => Object.fromEntries(muscleVolume(l, { massKg: 82, heightM: 1.81 }).rows.map((r) => [r.region, sessionLevel(r.eq)]));
+const kb = eq([{ activity: "kickback", sets: 25, reps: 20, kg: 0 }, { activity: "bridge", sets: 3, reps: 10, kg: 0 }]); ok(kb.glutes === "Over" && kb.quads === "Low" && kb.calves === "None" && kb.chest === "None", "25 x 20 kick backs", JSON.stringify(kb));
+ok(eq([{ activity: "squat", sets: 4, reps: 8, kg: 80 }, { activity: "lunge", sets: 3, reps: 10, kg: 20 }]).quads === "Good" && eq([{ activity: "squat", sets: 3, reps: 10, kg: 0 }]).quads === "Low" && eq([{ activity: "pushup", sets: 12, reps: 12 }]).chest === "Much" && eq([{ activity: "squat", sets: 5, reps: 5, kg: 140 }]).quads === "Low", "load changes the work, not the number of sets");
 if (bad) { console.error(bad + " failed"); process.exit(1); } console.log("musclework: ok");
